@@ -1,0 +1,59 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "inkk:ink_kunai",
+      "is_summonable": true,
+      "is_spawnable": false
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "projectile",
+          "inkk_kunai"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 0.25,
+        "height": 0.25
+      },
+      "minecraft:physics": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:conditional_bandwidth_optimization": {
+        "default_values": {
+          "max_dropped_ticks": 7,
+          "max_optimized_distance": 80.0,
+          "use_motion_prediction_hints": true
+        }
+      },
+      "minecraft:projectile": {
+        "anchor": "eye_height",
+        "offset": [
+          0,
+          -0.1,
+          0
+        ],
+        "power": 2.2,
+        "gravity": 0.04,
+        "uncertainty_base": 1,
+        "uncertainty_multiplier": 0,
+        "hit_sound": "bow.hit",
+        "isolated_physics": false,
+        "on_hit": {
+          "impact_damage": {
+            "damage": {
+              "min": 4,
+              "max": 5
+            },
+            "knockback": true,
+            "apply_knockback_to_blocking_targets": true,
+            "destroy_on_hit": true
+          },
+          "stick_in_ground": {
+            "shake_time": 0.35
+          }
+        }
+      }
+    }
+  }
+}

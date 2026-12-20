@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:ipad",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_ipad"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:ipad.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:ipad",
+        "replace_block_item": true
+      }
+    }
+  }
+}

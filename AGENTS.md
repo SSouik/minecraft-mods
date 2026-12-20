@@ -11,6 +11,9 @@ Claude acts as the **Minecraft manager** here: owns the add-ons, the workflow an
 |---|---|---|
 | `Starter-Addon/` | Leap Wand (`starter:`): the template for new add-ons | Works in game (2026-12-20) |
 | `Fish-Weapons/` | Five fish weapons with powers (`fishy:`), made with the kids | Converted to TypeScript 2026-12-20; needs an in-game retest |
+| `Ink-Kunai/` | Throwing kunai with ink tips that splatter ink on hit (`inkk:`), made for the kids | Works in game (2026-12-20) |
+| `Ninja-Pack/` | Ninja outfit (hood, gi, pants, tabi; full set gives speed and jump) plus kunai and katanas in ink, poison, fire and ice (`ninja:`); textures from `art/make-textures.mjs` | Works in game (2026-12-20) |
+| `Furniture/` | Placeable furniture blocks (`furn:`): TVs, couches, arm chair, dining table and chair, gaming PC, game console, iPad, iPhone; sit on seats, switch screens on | Works in game (2026-12-20) |
 | `tools/` | Shared `build.mjs` and `deploy.mjs` (find add-ons automatically) | |
 | `package.json` | Shared dev dependencies (`typescript`, `@minecraft/server` types) and npm scripts | |
 | `tsconfig.base.json` | Compiler settings every add-on's `tsconfig.json` extends | |

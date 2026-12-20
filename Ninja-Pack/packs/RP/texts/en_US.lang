@@ -1,0 +1,16 @@
+item.ninja:ninja_hood=Ninja Hood
+item.ninja:ninja_gi=Ninja Gi
+item.ninja:ninja_pants=Ninja Pants
+item.ninja:ninja_tabi=Ninja Tabi
+item.ninja:ink_kunai=Ink Kunai
+entity.ninja:ink_kunai.name=Ink Kunai
+item.ninja:ink_katana=Ink Katana
+item.ninja:poison_kunai=Poison Kunai
+entity.ninja:poison_kunai.name=Poison Kunai
+item.ninja:poison_katana=Poison Katana
+item.ninja:fire_kunai=Fire Kunai
+entity.ninja:fire_kunai.name=Fire Kunai
+item.ninja:fire_katana=Fire Katana
+item.ninja:ice_kunai=Ice Kunai
+entity.ninja:ice_kunai.name=Ice Kunai
+item.ninja:ice_katana=Ice Katana

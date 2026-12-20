@@ -1,0 +1,54 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Ninja Pack (Behavior)",
+    "description": "Ninja outfit, elemental kunai and katanas: ink, poison, fire and ice.",
+    "uuid": "c964c9ee-5642-4c48-89c5-42b0ae13101f",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "974108d2-163d-43ed-9ddd-00b389bd1cc3",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "36c12420-3d6b-40ed-9b08-e0763bfaeb31",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    },
+    {
+      "uuid": "630bf5d9-3a48-43df-a8ef-f8998fcd54be",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

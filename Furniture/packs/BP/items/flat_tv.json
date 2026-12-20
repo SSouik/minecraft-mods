@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:flat_tv",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_flat_tv"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:flat_tv.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:flat_tv",
+        "replace_block_item": true
+      }
+    }
+  }
+}

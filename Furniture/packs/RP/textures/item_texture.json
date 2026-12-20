@@ -1,0 +1,39 @@
+{
+  "resource_pack_name": "furniture",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "furn_flat_tv": {
+      "textures": "textures/items/flat_tv"
+    },
+    "furn_wall_tv": {
+      "textures": "textures/items/wall_tv"
+    },
+    "furn_couch_grey": {
+      "textures": "textures/items/couch_grey"
+    },
+    "furn_couch_red": {
+      "textures": "textures/items/couch_red"
+    },
+    "furn_armchair": {
+      "textures": "textures/items/armchair"
+    },
+    "furn_dining_table": {
+      "textures": "textures/items/dining_table"
+    },
+    "furn_dining_chair": {
+      "textures": "textures/items/dining_chair"
+    },
+    "furn_gaming_pc": {
+      "textures": "textures/items/gaming_pc"
+    },
+    "furn_game_console": {
+      "textures": "textures/items/game_console"
+    },
+    "furn_ipad": {
+      "textures": "textures/items/ipad"
+    },
+    "furn_iphone": {
+      "textures": "textures/items/iphone"
+    }
+  }
+}

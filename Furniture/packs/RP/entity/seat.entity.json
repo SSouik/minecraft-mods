@@ -1,0 +1,18 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "furn:seat",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/seat"
+      },
+      "geometry": {
+        "default": "geometry.furn_seat"
+      },
+      "render_controllers": ["controller.render.default"]
+    }
+  }
+}

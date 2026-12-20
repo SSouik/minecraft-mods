@@ -1,0 +1,42 @@
+{
+  "resource_pack_name": "ninja",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "ninja_ninja_hood": {
+      "textures": "textures/items/ninja_hood"
+    },
+    "ninja_ninja_gi": {
+      "textures": "textures/items/ninja_gi"
+    },
+    "ninja_ninja_pants": {
+      "textures": "textures/items/ninja_pants"
+    },
+    "ninja_ninja_tabi": {
+      "textures": "textures/items/ninja_tabi"
+    },
+    "ninja_ink_kunai": {
+      "textures": "textures/items/ink_kunai"
+    },
+    "ninja_ink_katana": {
+      "textures": "textures/items/ink_katana"
+    },
+    "ninja_poison_kunai": {
+      "textures": "textures/items/poison_kunai"
+    },
+    "ninja_poison_katana": {
+      "textures": "textures/items/poison_katana"
+    },
+    "ninja_fire_kunai": {
+      "textures": "textures/items/fire_kunai"
+    },
+    "ninja_fire_katana": {
+      "textures": "textures/items/fire_katana"
+    },
+    "ninja_ice_kunai": {
+      "textures": "textures/items/ice_kunai"
+    },
+    "ninja_ice_katana": {
+      "textures": "textures/items/ice_katana"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:game_console",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_game_console"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:game_console.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:game_console",
+        "replace_block_item": true
+      }
+    }
+  }
+}

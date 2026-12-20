@@ -1,0 +1,12 @@
+tile.furn:flat_tv.name=Flat-Screen TV
+tile.furn:wall_tv.name=Wall TV
+tile.furn:couch_grey.name=Grey Couch
+tile.furn:couch_red.name=Red Couch
+tile.furn:armchair.name=Arm Chair
+tile.furn:dining_table.name=Dining Table
+tile.furn:dining_chair.name=Dining Chair
+tile.furn:gaming_pc.name=Gaming PC
+tile.furn:game_console.name=Game Console
+tile.furn:ipad.name=iPad
+tile.furn:iphone.name=iPhone
+entity.furn:seat.name=Seat

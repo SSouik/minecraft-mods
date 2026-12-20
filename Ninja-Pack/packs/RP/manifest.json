@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Ninja Pack (Resources)",
+    "description": "Outfit, weapon textures, kunai model and elemental splats.",
+    "uuid": "630bf5d9-3a48-43df-a8ef-f8998fcd54be",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "42f81393-7864-4d77-9170-efb1897ee8cc",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

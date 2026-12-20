@@ -1,0 +1,90 @@
+{
+  "resource_pack_name": "furniture",
+  "texture_name": "atlas.terrain",
+  "texture_data": {
+    "furn_plastic_black": {
+      "textures": "textures/blocks/plastic_black"
+    },
+    "furn_metal_dark": {
+      "textures": "textures/blocks/metal_dark"
+    },
+    "furn_screen_off": {
+      "textures": "textures/blocks/screen_off"
+    },
+    "furn_tv_show": {
+      "textures": "textures/blocks/tv_show"
+    },
+    "furn_fabric_grey": {
+      "textures": "textures/blocks/fabric_grey"
+    },
+    "furn_cushion_grey": {
+      "textures": "textures/blocks/cushion_grey"
+    },
+    "furn_wood_dark": {
+      "textures": "textures/blocks/wood_dark"
+    },
+    "furn_fabric_red": {
+      "textures": "textures/blocks/fabric_red"
+    },
+    "furn_cushion_red": {
+      "textures": "textures/blocks/cushion_red"
+    },
+    "furn_fabric_blue": {
+      "textures": "textures/blocks/fabric_blue"
+    },
+    "furn_cushion_blue": {
+      "textures": "textures/blocks/cushion_blue"
+    },
+    "furn_wood_light": {
+      "textures": "textures/blocks/wood_light"
+    },
+    "furn_cushion_chair": {
+      "textures": "textures/blocks/cushion_chair"
+    },
+    "furn_glass_dark": {
+      "textures": "textures/blocks/glass_dark"
+    },
+    "furn_keyboard": {
+      "textures": "textures/blocks/keyboard"
+    },
+    "furn_pc_game": {
+      "textures": "textures/blocks/pc_game"
+    },
+    "furn_rgb_glow": {
+      "textures": "textures/blocks/rgb_glow"
+    },
+    "furn_keyboard_rgb": {
+      "textures": "textures/blocks/keyboard_rgb"
+    },
+    "furn_led_off": {
+      "textures": "textures/blocks/led_off"
+    },
+    "furn_controller": {
+      "textures": "textures/blocks/controller"
+    },
+    "furn_led_on": {
+      "textures": "textures/blocks/led_on"
+    },
+    "furn_metal_silver": {
+      "textures": "textures/blocks/metal_silver"
+    },
+    "furn_tablet_home": {
+      "textures": "textures/blocks/tablet_home"
+    },
+    "furn_tablet_game": {
+      "textures": "textures/blocks/tablet_game"
+    },
+    "furn_tablet_pig": {
+      "textures": "textures/blocks/tablet_pig"
+    },
+    "furn_phone_home": {
+      "textures": "textures/blocks/phone_home"
+    },
+    "furn_phone_game": {
+      "textures": "textures/blocks/phone_game"
+    },
+    "furn_phone_pig": {
+      "textures": "textures/blocks/phone_pig"
+    }
+  }
+}

@@ -6,6 +6,9 @@ Bedrock Edition add-ons, all in this one git repo. Each add-on is its own folder
 |---|---|
 | `Starter-Addon` | Leap Wand. Copy it to start a new add-on |
 | `Fish-Weapons` | Five fish weapons with powers |
+| `Ink-Kunai` | Throwing kunai with ink tips that splatter ink on hit |
+| `Ninja-Pack` | Ninja outfit, plus kunai and katanas with ink, poison, fire and ice powers |
+| `Furniture` | TVs, couches, chairs, a dining table, a gaming PC, a game console, an iPad and an iPhone. Sit on seats and switch screens on |
 
 ## Use
 

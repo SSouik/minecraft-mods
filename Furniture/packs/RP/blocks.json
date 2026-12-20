@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.40",
+  "furn:flat_tv": {
+    "sound": "metal"
+  },
+  "furn:wall_tv": {
+    "sound": "metal"
+  },
+  "furn:couch_grey": {
+    "sound": "cloth"
+  },
+  "furn:couch_red": {
+    "sound": "cloth"
+  },
+  "furn:armchair": {
+    "sound": "cloth"
+  },
+  "furn:dining_table": {
+    "sound": "wood"
+  },
+  "furn:dining_chair": {
+    "sound": "wood"
+  },
+  "furn:gaming_pc": {
+    "sound": "metal"
+  },
+  "furn:game_console": {
+    "sound": "metal"
+  },
+  "furn:ipad": {
+    "sound": "metal"
+  },
+  "furn:iphone": {
+    "sound": "metal"
+  }
+}

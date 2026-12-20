@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:armchair",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_armchair"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:armchair.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:armchair",
+        "replace_block_item": true
+      }
+    }
+  }
+}
