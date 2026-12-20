@@ -16,7 +16,7 @@ Claude acts as the **Minecraft manager** here: owns the add-ons, the workflow an
 | `Furniture/` | Placeable furniture blocks (`furn:`): TVs, couches, arm chair, dining table and chair, gaming PC, game console, iPad, iPhone; sit on seats, switch screens on | Works in game (2026-12-20) |
 | `Elemental-Powers/` | Elemental super powers (`elem:`): Fire Power, hold for a flame stream, sneak + use for a fireball; more elements later | Built 2026-12-20; not yet tested in game |
 | `tools/` | Shared `build.mjs`, `deploy.mjs`, `package.mjs`, `version.mjs`, `check.mjs` (find add-ons automatically) | |
-| `.github/workflows/` | CI (`ci.yml`) and the release to the public repo (`release.yml`) | Written 2026-12-20; not run yet (needs a commit, a push and the `RELEASES_TOKEN` secret) |
+| `.github/workflows/` | CI (`ci.yml`) and the release to the public repo (`release.yml`) | Working: CI passes; v0.0.1 released 2026-12-20 |
 | `package.json` | Shared dev dependencies (`typescript`, `@minecraft/server` types), npm scripts, and **the one version of every add-on** | |
 | `tsconfig.base.json` | Compiler settings every add-on's `tsconfig.json` extends | |
 
@@ -134,7 +134,7 @@ The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist
 - **iPad distribution (2026-12-20):** working. First release **v0.0.1** published to `SSouik/minecraft-mods-releases` (Leap Wand, Fish Weapons, Ink Kunai, Ninja Pack, Furniture; Elemental Powers waits for its in-game test). `RELEASES_TOKEN` secret is set (fine-grained, Contents: Read and write on the releases repo; a 403 on "Create release" means that permission is missing). Left: test the install on the real iPad.
 - VS Code Bedrock extensions (Blockception, Mojang debugger): suggested, not installed.
 - All 33 saved worlds (Bedrock, Preview, Java) were moved to the Recycle Bin on 2026-12-20 by the "fish-weapons-mod" session, at the user's request. Restorable only until the bin is emptied.
-- GitHub (since 2026-12-20, account `SSouik`): code in **private** `SSouik/minecraft-mods` (`origin`, push `main` after each commit); releases go to **public** `SSouik/minecraft-mods-releases` (README only so far). Never push code or docs to the public repo, only built `.mcaddon` files.
+- GitHub (since 2026-12-20, account `SSouik`): code in **private** `SSouik/minecraft-mods` (`origin`, push `main` after each commit); releases go to **public** `SSouik/minecraft-mods-releases` (first release v0.0.1). Never push code or docs to the public repo, only built `.mcaddon` files.
 
 ## Related
 
