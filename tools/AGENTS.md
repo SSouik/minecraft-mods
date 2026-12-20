@@ -1,7 +1,7 @@
 # Minecraft-Mods/tools
 
 **What:** Node scripts shared by every add-on in the repo. Run on the PC, not in the game.
-**Why:** One build and deploy path for all add-ons, instead of a copy per add-on.
+**Why:** One build, deploy and release path for all add-ons, instead of a copy per add-on.
 
 ## Contents
 
@@ -9,6 +9,9 @@
 |---|---|
 | `addons.mjs` | Finds add-ons (top-level folders with `packs/BP/manifest.json`); validates names given on the command line |
 | `build.mjs` | Runs `tsc -p <Addon>/tsconfig.json` for each add-on (all, or the names given). Exits non-zero if any fail |
+| `check.mjs` | Strict JSON parse of every `.json` under each add-on's `packs/` (`npm run check`; also called by `package.mjs`) |
+| `package.mjs` | Validates manifests (all versions = `package.json` version, BP->RP dependency, `build/` script present), writes `dist/<Addon>.mcaddon`, `dist/Family-Mods.mcaddon`, `dist/versions.json`, `dist/release-notes.md`. Own zip writer (deflate, fixed timestamps: same input = same bytes). `--check-against <url|file>` fails unless the version is higher than that release (404 = first release). `--out <dir>` |
+| `version.mjs` | `npm run version:set -- <patch\|minor\|major\|x.y.z>`: sets the version in `package.json`, `package-lock.json` and every manifest (header, modules, BP->RP dependency); keeps each file's formatting; never touches `@minecraft/server` |
 | `deploy.mjs` | Replaces `<Addon>-BP` / `<Addon>-RP` in Minecraft's `development_*_packs` with `packs/BP` (+ `build/` as `scripts/`) and `packs/RP`. Skips `.md` files |
 
 ## How to use
@@ -17,7 +20,11 @@
 - `MOJANG_DIR` overrides the target `com.mojang` folder (e.g. for Minecraft Preview; untested).
 - Deploy only ever deletes the `<Addon>-BP`/`-RP` folders it owns. Keep it that way.
 - Agents: run `deploy.mjs` from the user's Terminal panel, not the agent shell (see `../AGENTS.md`).
+- `package.mjs` assembles packs exactly like `deploy.mjs` (BP minus `.md` + `build/` as `scripts/`, RP minus `.md`). Change both together.
+- `package.mjs` only writes into its output folder; it never deletes. Stale `.mcaddon` files from an earlier run stay in `dist/` until removed by hand.
 
 ## Related
 
 - `../../../04-Reference/Minecraft-Bedrock/testing-and-debugging.md`
+- `../../../04-Reference/Minecraft-Bedrock/sharing-and-devices.md` — `.mcaddon` format and the iPad
+- `../.github/workflows/` — CI and release run these scripts

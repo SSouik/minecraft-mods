@@ -5,9 +5,9 @@
     "description": "Textures for Fish Weapons",
     "uuid": "bee86ddf-fe74-4bfe-9d2f-949f41d33b98",
     "version": [
-      1,
-      1,
-      0
+      0,
+      0,
+      1
     ],
     "min_engine_version": [
       1,
@@ -20,9 +20,9 @@
       "type": "resources",
       "uuid": "f64c6eeb-9346-4738-8235-aa65a09e04e7",
       "version": [
-        1,
-        1,
-        0
+        0,
+        0,
+        1
       ]
     }
   ]

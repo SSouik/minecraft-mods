@@ -1,0 +1,46 @@
+// Checks that every .json file under each add-on's packs/ parses as strict JSON
+// (no comments, no trailing commas). Minecraft is more forgiving, but strict JSON
+// keeps the tools able to read the files and catches typos before the game does.
+// Usage: node tools/check.mjs [Addon-Name ...]   (no names = all add-ons)
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { pathToFileURL } from "node:url";
+import { repoRoot, selectAddons } from "./addons.mjs";
+
+function* jsonFiles(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) yield* jsonFiles(full);
+    else if (entry.name.toLowerCase().endsWith(".json")) yield full;
+  }
+}
+
+// Returns a list of "path: error" strings; empty means every file parsed.
+export function checkJson(addons) {
+  const problems = [];
+  let count = 0;
+  for (const addon of addons) {
+    const packs = join(repoRoot, addon, "packs");
+    if (!existsSync(packs)) continue;
+    for (const file of jsonFiles(packs)) {
+      count++;
+      const text = readFileSync(file, "utf8").replace(/^\uFEFF/, "");
+      try {
+        JSON.parse(text);
+      } catch (err) {
+        problems.push(`${relative(repoRoot, file).replaceAll("\\", "/")}: ${err.message}`);
+      }
+    }
+  }
+  return { count, problems };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { count, problems } = checkJson(selectAddons(process.argv.slice(2)));
+  if (problems.length > 0) {
+    console.error(`JSON check FAILED (${problems.length} of ${count} files):`);
+    for (const p of problems) console.error(`  ${p}`);
+    process.exit(1);
+  }
+  console.log(`JSON check: ${count} files OK`);
+}

@@ -1,0 +1,22 @@
+# Minecraft-Mods/.github/workflows
+
+**What:** GitHub Actions workflows for this repo.
+**Why:** Catch broken builds and manifests on every push, and turn a version tag into a public release the iPad can download.
+
+## Contents
+
+| File | Runs on | Does |
+|---|---|---|
+| `ci.yml` | push to `main`, pull requests | `npm ci`, `npm run check`, `npm run build`, `npm run package`; uploads `dist/*.mcaddon` as a run artifact (14 days). Cancels older runs on the same ref |
+| `release.yml` | tag `v*` push; manual "Run workflow" | Tag must equal `v` + `package.json` version; secret `RELEASES_TOKEN` must exist; packages with `--check-against` the last release's `versions.json` (version must be higher); `gh release create` in `SSouik/minecraft-mods-releases` with every `.mcaddon`, `versions.json` and generated notes. Manual run = dry run: files uploaded as a run artifact, no release |
+
+## How to use
+
+- Release: see `../../AGENTS.md`, "Package and release" (bump with `npm run version:set`, commit, `git tag vX.Y.Z`, `git push origin main --tags`, `gh run watch`).
+- Both use `permissions: contents: read`; the only write access is the fine-grained `RELEASES_TOKEN`, limited to the releases repo. Agents never create, read or set it.
+- Actions are pinned to major versions (`actions/checkout@v4`, `actions/setup-node@v4`, `actions/upload-artifact@v4`); Node 24 in CI.
+- Only committed files are built: uncommitted add-ons never reach a release.
+
+## Related
+
+- `../../tools/package.mjs` — packaging, version checks, release notes

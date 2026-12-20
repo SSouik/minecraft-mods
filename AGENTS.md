@@ -14,8 +14,10 @@ Claude acts as the **Minecraft manager** here: owns the add-ons, the workflow an
 | `Ink-Kunai/` | Throwing kunai with ink tips that splatter ink on hit (`inkk:`), made for the kids | Works in game (2026-12-20) |
 | `Ninja-Pack/` | Ninja outfit (hood, gi, pants, tabi; full set gives speed and jump) plus kunai and katanas in ink, poison, fire and ice (`ninja:`); textures from `art/make-textures.mjs` | Works in game (2026-12-20) |
 | `Furniture/` | Placeable furniture blocks (`furn:`): TVs, couches, arm chair, dining table and chair, gaming PC, game console, iPad, iPhone; sit on seats, switch screens on | Works in game (2026-12-20) |
-| `tools/` | Shared `build.mjs` and `deploy.mjs` (find add-ons automatically) | |
-| `package.json` | Shared dev dependencies (`typescript`, `@minecraft/server` types) and npm scripts | |
+| `Elemental-Powers/` | Elemental super powers (`elem:`): Fire Power, hold for a flame stream, sneak + use for a fireball; more elements later | Built 2026-12-20; not yet tested in game |
+| `tools/` | Shared `build.mjs`, `deploy.mjs`, `package.mjs`, `version.mjs`, `check.mjs` (find add-ons automatically) | |
+| `.github/workflows/` | CI (`ci.yml`) and the release to the public repo (`release.yml`) | Written 2026-12-20; not run yet (needs a commit, a push and the `RELEASES_TOKEN` secret) |
+| `package.json` | Shared dev dependencies (`typescript`, `@minecraft/server` types), npm scripts, and **the one version of every add-on** | |
 | `tsconfig.base.json` | Compiler settings every add-on's `tsconfig.json` extends | |
 
 An add-on is any top-level folder containing `packs/BP/manifest.json`.
@@ -37,10 +39,55 @@ An add-on is any top-level folder containing `packs/BP/manifest.json`.
 | `npm run build -- Fish-Weapons` | Just one add-on (any list of folder names works) |
 | `npm run deploy` | Build, then copy every add-on to Minecraft's development folders as `<Addon>-BP` / `<Addon>-RP` |
 | `npm run deploy -- Starter-Addon` | Build all, deploy just one |
+| `npm run check` | Strict JSON parse of every `.json` under each add-on's `packs/` |
+| `npm run package` | Build, check JSON and manifest versions, write `dist/<Addon>.mcaddon`, `dist/Family-Mods.mcaddon`, `dist/versions.json`, `dist/release-notes.md` |
+| `npm run package -- Ink-Kunai --out C:\temp\x` | Just some add-ons, other output folder |
+| `npm run package -- --check-against <url-or-file>` | Also fail unless the version is higher than that previous `versions.json` (what the release does) |
+| `npm run version:set -- patch` | Set the repo version (`patch`, `minor`, `major` or `x.y.z`) in `package.json`, `package-lock.json` and every manifest |
 
 **Agents: run the deploy copy in the user's Terminal panel** (`run_in_terminal`), e.g. after building:
 `& 'C:\Program Files\nodejs\node.exe' 'C:\Users\essou\Documents\Workspace\02-Projects\Minecraft-Mods\tools\deploy.mjs'`
 Copies made from the agent's own shell into `%APPDATA%` may be invisible to the game.
+
+## Package and release
+
+Releases go to the **public** repo `SSouik/minecraft-mods-releases` as `.mcaddon` files; no code goes there. The iPad bookmarks
+**https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Family-Mods.mcaddon** (always the newest release).
+
+### Versioning: one version for everything
+
+- The version lives in `package.json` (`"version"`). Every add-on's BP and RP `header.version`, every module `version` and the BP's dependency on its RP all equal it as `[x, y, z]`. `npm run package` (and CI) fail if any differ. The `@minecraft/server` dependency `"2.12.0"` is the API version, not ours; never change it with the pack version.
+- Change it only with `npm run version:set -- <patch|minor|major|x.y.z>`.
+- **patch** (0.0.1 -> 0.0.2): fixes and tweaks (numbers, textures, bug fixes).
+- **minor** (0.0.x -> 0.1.0): a new add-on or new items, blocks, powers.
+- **major** (0.x -> 1.0.0): breaking changes, e.g. an item, block or add-on removed (worlds lose it).
+- Tags are exactly `v` + the version (`v0.0.2`). The release workflow refuses a tag that doesn't match `package.json`, and a version that isn't higher than the last release.
+- Why bump at all: Minecraft only replaces an installed pack (same uuid) when the new `header.version` is higher. A pack with an unchanged version won't update on the iPad.
+- `versions.json` in each release records the version and, per add-on, BP/RP uuids and a content hash (pack version numbers and line endings ignored). The next release compares hashes to mark each add-on new / changed / unchanged in its notes.
+
+### Release steps
+
+1. `npm run version:set -- patch` (or `minor` / `major`, see above).
+2. `npm run build`, deploy, test in game (`npm run package` also runs the checks).
+3. Commit: `Release v0.0.2`.
+4. `git tag v0.0.2`
+5. `git push origin main --tags`
+6. Watch: `gh run watch --repo SSouik/minecraft-mods` (or the Actions tab). The release appears at https://github.com/SSouik/minecraft-mods-releases/releases.
+
+CI only sees **committed** add-ons; anything untested and uncommitted is not released. A manual "Run workflow" of **Release** is a dry run: it builds and packages and attaches the files to the run, no release (it still fails if the version wasn't bumped since the last release).
+
+Agents never create tags, releases, tokens or secrets, and never push, unless the user asks in chat for that step.
+
+### One-time setup (user only; agents never see or handle the token)
+
+1. github.com -> Settings -> Developer settings -> Personal access tokens -> **Fine-grained tokens** -> Generate new token.
+2. Resource owner `SSouik`; Repository access: **Only select repositories** -> `SSouik/minecraft-mods-releases`; Permissions -> Repository -> **Contents: Read and write** (Metadata: read-only is added automatically). Pick an expiry; note it.
+3. In a terminal: `gh secret set RELEASES_TOKEN --repo SSouik/minecraft-mods` and paste the token when prompted.
+4. When the token expires, the release fails at "Release token must exist" or at "Create release"; make a new one and repeat step 3.
+
+### Known issue: Fish Weapons on the iPad
+
+The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist/`), which has the same pack uuid. Version 0.0.x counts as **older**, so importing won't replace it. Fix on the iPad: Minecraft **Settings > Storage**, delete the old Fish Weapons packs, then import `Family-Mods.mcaddon` again. The release notes carry the same tip.
 
 ## Ways of working
 
@@ -76,7 +123,7 @@ Copies made from the agent's own shell into `%APPDATA%` may be invisible to the 
 
 - Test in a throwaway world, never in the kids' worlds.
 - Agents can't see the game: ask the user to test and what they saw, including content-log errors.
-- Before sharing to the iPad: bump `header.version` (and module versions, and the BP's RP dependency) in the add-on's manifests.
+- Before sharing to the iPad: bump the repo version with `npm run version:set` (see Package and release). Never hand-edit one manifest's version.
 - Tunable numbers go in named constants at the top of `src/main.ts`.
 - New Bedrock knowledge (a fix, a gotcha, a version change) goes into `../../04-Reference/Minecraft-Bedrock/`.
 - Never install add-ons into the game's normal `behavior_packs`/`resource_packs` folders from here; use the development folders via `deploy`. Two packs with the same UUID in both places conflict.
@@ -84,7 +131,7 @@ Copies made from the agent's own shell into `%APPDATA%` may be invisible to the 
 ## Open items
 
 - Retest Fish Weapons in game after the TypeScript conversion and 2.12.0 move.
-- **iPad distribution (chosen 2026-12-20; both repos created, package script and workflow next):** private repo for this code; a public releases-only repo; `npm run package` builds `dist/<Addon>.mcaddon` plus a combined `Family-Mods.mcaddon` and refuses versions that were not bumped; a GitHub Actions workflow on a tag push builds the files and publishes them as a release in the public repo; the iPad bookmarks `releases/latest/download/Family-Mods.mcaddon` and opens it in Minecraft. Not built yet. Fish Weapons has an older hand-made export in `Fish-Weapons/dist/` (version 1.0.0, pre-conversion).
+- **iPad distribution (2026-12-20):** built: `npm run package`, `npm run version:set`, `npm run check`, `.github/workflows/ci.yml` and `release.yml`; every add-on set to version 0.0.1. Left: user creates the `RELEASES_TOKEN` secret (see One-time setup); commit, push, `git tag v0.0.1`, push the tag; check the release; test the download on the iPad (first time: also the Fish Weapons tip). Old hand-made export in `Fish-Weapons/dist/` (1.0.0) is superseded; archive it when the user agrees.
 - VS Code Bedrock extensions (Blockception, Mojang debugger): suggested, not installed.
 - All 33 saved worlds (Bedrock, Preview, Java) were moved to the Recycle Bin on 2026-12-20 by the "fish-weapons-mod" session, at the user's request. Restorable only until the bin is emptied.
 - GitHub (since 2026-12-20, account `SSouik`): code in **private** `SSouik/minecraft-mods` (`origin`, push `main` after each commit); releases go to **public** `SSouik/minecraft-mods-releases` (README only so far). Never push code or docs to the public repo, only built `.mcaddon` files.

@@ -5,9 +5,9 @@
     "description": "Throwing kunai with ink-dipped tips that splatter on hit.",
     "uuid": "22099d2c-d47f-4832-ba34-f796f47334ef",
     "version": [
-      1,
       0,
-      0
+      0,
+      1
     ],
     "min_engine_version": [
       1,
@@ -20,9 +20,9 @@
       "type": "data",
       "uuid": "a3304ac7-affe-470a-b72f-9291fa001452",
       "version": [
-        1,
         0,
-        0
+        0,
+        1
       ]
     },
     {
@@ -31,9 +31,9 @@
       "entry": "scripts/main.js",
       "uuid": "cd75f4fc-8b92-43f4-bafc-e641b9440af2",
       "version": [
-        1,
         0,
-        0
+        0,
+        1
       ]
     }
   ],
@@ -45,9 +45,9 @@
     {
       "uuid": "8c5a169f-e946-4a89-ac02-f72fdb905b29",
       "version": [
-        1,
         0,
-        0
+        0,
+        1
       ]
     }
   ]

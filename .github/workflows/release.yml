@@ -1,0 +1,82 @@
+# Publishes a release of every committed add-on to the PUBLIC repo SSouik/minecraft-mods-releases.
+#   Tag push v<version>  -> build, package, create the release there (needs secret RELEASES_TOKEN).
+#   Run workflow (manual) -> dry run: build and package, upload the files as a workflow artifact, no release.
+# The tag must be exactly "v" + package.json "version", and that version must be higher than the
+# last release (package.mjs --check-against the last release's versions.json).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  RELEASES_REPO: SSouik/minecraft-mods-releases
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Tag must match package.json version
+        if: github.ref_type == 'tag'
+        run: |
+          VERSION=$(node -e "process.stdout.write(JSON.parse(require('fs').readFileSync('package.json','utf8')).version)")
+          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $VERSION (expected tag v$VERSION)."
+            exit 1
+          fi
+
+      - name: Release token must exist
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Secret RELEASES_TOKEN is missing. Create a fine-grained token for $RELEASES_REPO (Contents: Read and write), then run: gh secret set RELEASES_TOKEN --repo SSouik/minecraft-mods"
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - name: Check JSON in every pack
+        run: npm run check
+
+      - name: Build and package (refuses a version that is not higher than the last release)
+        run: npm run package -- --check-against "https://github.com/${RELEASES_REPO}/releases/latest/download/versions.json"
+
+      - name: Upload files (dry run)
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-dry-run-${{ github.sha }}
+          path: |
+            dist/*.mcaddon
+            dist/versions.json
+            dist/release-notes.md
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Create release in the public repo
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/*.mcaddon dist/versions.json \
+            --repo "$RELEASES_REPO" \
+            --title "$TAG" \
+            --notes-file dist/release-notes.md

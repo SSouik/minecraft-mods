@@ -1,0 +1,44 @@
+# Builds and packages every committed add-on on each push to main and each pull request.
+# Fails on TypeScript errors, broken JSON, or manifests that don't match package.json's version.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check JSON in every pack
+        run: npm run check
+
+      - name: Build (TypeScript)
+        run: npm run build
+
+      - name: Package (validates manifests and versions)
+        run: npm run package
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mcaddon-${{ github.sha }}
+          path: dist/*.mcaddon
+          retention-days: 14
+          if-no-files-found: error
