@@ -84,10 +84,10 @@ Copies made from the agent's own shell into `%APPDATA%` may be invisible to the 
 ## Open items
 
 - Retest Fish Weapons in game after the TypeScript conversion and 2.12.0 move.
-- `npm run package` to build `.mcaddon` files for the iPad: offered, not built yet. Fish Weapons has an older hand-made export in `Fish-Weapons/dist/` (version 1.0.0, pre-conversion).
+- **iPad distribution (chosen 2026-12-20, waiting on a GitHub account):** private repo for this code; a public releases-only repo; `npm run package` builds `dist/<Addon>.mcaddon` plus a combined `Family-Mods.mcaddon` and refuses versions that were not bumped; a GitHub Actions workflow on a tag push builds the files and publishes them as a release in the public repo; the iPad bookmarks `releases/latest/download/Family-Mods.mcaddon` and opens it in Minecraft. Not built yet. Fish Weapons has an older hand-made export in `Fish-Weapons/dist/` (version 1.0.0, pre-conversion).
 - VS Code Bedrock extensions (Blockception, Mojang debugger): suggested, not installed.
 - All 33 saved worlds (Bedrock, Preview, Java) were moved to the Recycle Bin on 2026-12-20 by the "fish-weapons-mod" session, at the user's request. Restorable only until the bin is emptied.
-- Repo is local only (no GitHub remote yet).
+- Repo is local only (no GitHub remote yet); see the iPad distribution item.
 
 ## Related
 
