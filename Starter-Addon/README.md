@@ -7,14 +7,16 @@
 
 Adds the **Leap Wand** (feather above a stick in a crafting table). Use it to leap where you're looking, then fall slowly.
 
-## Build and try it
+## Try it
+
+From the `Minecraft-Mods` folder:
 
 1. `npm install` (first time only)
-2. `npm run deploy` builds the script and copies both packs into Minecraft's development folders.
-3. In Minecraft, create a new test world and activate **Starter Add-on (Behavior)** under Behavior Packs. Turn on cheats.
+2. `npm run deploy -- Starter-Addon`
+3. In Minecraft, create a test world with cheats on and activate **Starter Add-on (Behavior)** under Behavior Packs.
 4. In the world, run `/give @s starter:leap_wand`.
 
-After a script change, run `npm run deploy` and then `/reload` in the game. After changing an item, recipe or texture, leave the world and open it again.
+After a script change, deploy again and type `/reload`. After changing an item, recipe or texture, leave the world and open it again.
 
 ## Where things are
 
@@ -23,6 +25,5 @@ After a script change, run `npm run deploy` and then `/reload` in the game. Afte
 | `src/main.ts` | The leap effect; strengths and cooldown are at the top |
 | `packs/BP` | Behavior pack: item and recipe |
 | `packs/RP` | Resource pack: texture and item name |
-| `scripts/deploy.mjs` | Copies the build into Minecraft |
 
-When copying this project for a new add-on, replace every `uuid` in both manifests (the resource pack's header `uuid` also appears in the behavior pack's `dependencies`), the `starter:` prefix, and the folder names in `deploy.mjs`.
+To start a new add-on from this one, see "New add-on" in `../AGENTS.md`.

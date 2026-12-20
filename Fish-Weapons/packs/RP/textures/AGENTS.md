@@ -1,4 +1,4 @@
-# FishWeapons_RP/textures
+# Fish-Weapons/packs/RP/textures
 
 **What:** `item_texture.json` maps the short names `fishy_cod_sword`, `fishy_salmon_hammer`, `fishy_puffer_mace`, `fishy_tropical_dagger`, `fishy_swordfish_blade` to PNGs in `items/`.
 
@@ -8,4 +8,4 @@
 
 ## Related
 
-- `../../FishWeapons_BP/items/` — items using these short names
+- `../../BP/items/` — items using these short names

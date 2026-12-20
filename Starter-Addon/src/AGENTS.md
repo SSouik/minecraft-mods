@@ -11,12 +11,12 @@
 
 ## How to use
 
-- Change tunables at the top of `main.ts`, then `npm run build` (in `..`), deploy, `/reload` in game.
+- Change tunables at the top of `main.ts`, then `npm run deploy -- Starter-Addon` in the repo root (`../..`), `/reload` in game.
 - Only import `@minecraft/*` modules: the game is not Node.
 - More files: plain relative imports (`./util.js`) work; keep `main.ts` as the entry.
 
 ## Related
 
 - `../../../../04-Reference/Minecraft-Bedrock/scripting.md`
-- `../node_modules/@minecraft/server/index.d.ts` — API types
+- `../../node_modules/@minecraft/server/index.d.ts` — API types
 - `../packs/BP/items/leap_wand.json` — declares the component this file implements

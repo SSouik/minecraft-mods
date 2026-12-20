@@ -14,7 +14,7 @@
 
 ## How to use
 
-- Script module version must equal the `@minecraft/server` version in `../../package.json`.
+- Script module version must equal the `@minecraft/server` version in the repo's `package.json` (`../../../package.json`).
 - Changes here need a world reopen (not just `/reload`).
 
 ## Related

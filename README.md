@@ -1,5 +1,18 @@
 # Minecraft mods
 
-Bedrock Edition add-ons. One subfolder per add-on, each its own git repo. Note the Minecraft version and `@minecraft/server` version in each README.
+Bedrock Edition add-ons, all in this one git repo. Each add-on is its own folder.
 
-Start a new one by copying `Starter-Addon`; its README lists what to change.
+| Add-on | What |
+|---|---|
+| `Starter-Addon` | Leap Wand. Copy it to start a new add-on |
+| `Fish-Weapons` | Five fish weapons with powers |
+
+## Use
+
+Open a terminal in this folder:
+
+1. `npm install` (first time only)
+2. `npm run deploy` builds every add-on and copies them into Minecraft. Add a name to do just one: `npm run deploy -- Fish-Weapons`
+3. In Minecraft, activate the add-on's behavior pack in a test world. After a script change type `/reload`; after an item, recipe or texture change, reopen the world.
+
+How to start a new add-on, and everything else: `AGENTS.md`.

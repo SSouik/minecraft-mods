@@ -1,14 +1,14 @@
-# FishWeapons_BP/recipes
+# Fish-Weapons/packs/BP/recipes
 
 **What:** Shaped crafting-table recipes for the five weapons, ids `fishy:<item>_recipe`. Each unlocks when the player has its main ingredient.
 
 ## How to use
 
-- Patterns are summarized in the table in `../AGENTS.md`.
+- Patterns are summarized in the weapon table in `../../../AGENTS.md`.
 - The Swordfish Blade recipe consumes a Cod Sword (upgrade path).
-- Changes need the world reopened (and, because this pack is installed as a normal pack, a version bump + reinstall; see `../AGENTS.md`).
+- Changes need the world reopened after deploying.
 
 ## Related
 
 - `../items/`
-- `../../../../04-Reference/Minecraft-Bedrock/items-blocks-recipes.md`
+- `../../../../../../04-Reference/Minecraft-Bedrock/items-blocks-recipes.md`

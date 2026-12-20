@@ -1,4 +1,4 @@
-import { world, system } from "@minecraft/server";
+import { world, system, EquipmentSlot, Player, type Entity } from "@minecraft/server";
 
 // ===== FISH POWERS! Change these numbers and see what happens =====
 const COD_PUSH = 2;             // how far the Cod Sword slaps mobs back
@@ -9,7 +9,7 @@ const SWORDFISH_DASH = 3;       // how far you dash on right-click / use
 const DASH_COOLDOWN_SECONDS = 2;
 
 // What happens when each weapon hits something
-const hitPowers = {
+const hitPowers: Record<string, (player: Player, target: Entity) => void> = {
   "fishy:cod_sword": (player, target) => {
     const look = player.getViewDirection();
     target.applyKnockback({ x: look.x * COD_PUSH, z: look.z * COD_PUSH }, 0.3);
@@ -25,9 +25,10 @@ const hitPowers = {
   },
 };
 
-world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: player, hitEntity: target }) => {
-  if (player.typeId !== "minecraft:player") return;
-  const item = player.getComponent("minecraft:equippable")?.getEquipment("Mainhand");
+world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity: target }) => {
+  if (!(damagingEntity instanceof Player)) return;
+  const player = damagingEntity;
+  const item = player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand);
   if (!item?.typeId.startsWith("fishy:")) return;
   try {
     player.dimension.playSound("mob.slime.small", player.location);
@@ -38,7 +39,7 @@ world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: player, hitEntity
 });
 
 // Swordfish Blade: use it to dash forward
-const nextDash = new Map();
+const nextDash = new Map<string, number>();
 world.afterEvents.itemUse.subscribe(({ source: player, itemStack }) => {
   if (itemStack.typeId !== "fishy:swordfish_blade") return;
   if (system.currentTick < (nextDash.get(player.id) ?? 0)) return;
