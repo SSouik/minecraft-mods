@@ -1,7 +1,7 @@
 import { system, type Player } from "@minecraft/server";
 
 const FORWARD_STRENGTH = 1.5;
-const UP_STRENGTH = 0.9;
+const UP_STRENGTH = 3.0;
 const COOLDOWN_TICKS = 30; // 20 ticks = 1 second
 const SLOW_FALL_TICKS = 80;
 
