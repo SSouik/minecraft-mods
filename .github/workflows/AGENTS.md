@@ -14,7 +14,7 @@
 
 - Release: see `../../AGENTS.md`, "Package and release" (bump with `npm run version:set`, commit, `git tag vX.Y.Z`, `git push origin main --tags`, `gh run watch`).
 - Both use `permissions: contents: read`; the only write access is the fine-grained `RELEASES_TOKEN`, limited to the releases repo. Agents never create, read or set it.
-- Actions are pinned to major versions (`actions/checkout@v4`, `actions/setup-node@v4`, `actions/upload-artifact@v4`); Node 24 in CI.
+- Actions are pinned to major versions (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`); Node 24 in CI.
 - Only committed files are built: uncommitted add-ons never reach a release.
 
 ## Related
