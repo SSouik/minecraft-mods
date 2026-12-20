@@ -1,0 +1,32 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fishy:tropical_dagger_recipe"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "T",
+      "S"
+    ],
+    "key": {
+      "T": {
+        "item": "minecraft:tropical_fish"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:tropical_fish"
+      }
+    ],
+    "result": {
+      "item": "fishy:tropical_dagger",
+      "count": 1
+    }
+  }
+}

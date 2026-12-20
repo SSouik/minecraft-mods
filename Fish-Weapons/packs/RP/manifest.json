@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Fish Weapons Resources",
+    "description": "Textures for Fish Weapons",
+    "uuid": "bee86ddf-fe74-4bfe-9d2f-949f41d33b98",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "f64c6eeb-9346-4738-8235-aa65a09e04e7",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

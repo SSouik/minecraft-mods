@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fishy:puffer_mace_recipe"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " P ",
+      " P ",
+      " S "
+    ],
+    "key": {
+      "P": {
+        "item": "minecraft:pufferfish"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:pufferfish"
+      }
+    ],
+    "result": {
+      "item": "fishy:puffer_mace",
+      "count": 1
+    }
+  }
+}

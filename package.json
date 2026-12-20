@@ -1,11 +1,11 @@
 {
-  "name": "starter-addon",
+  "name": "minecraft-mods",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc",
-    "deploy": "npm run build && node scripts/deploy.mjs"
+    "build": "node tools/build.mjs",
+    "deploy": "node tools/build.mjs && node tools/deploy.mjs"
   },
   "devDependencies": {
     "@minecraft/server": "2.12.0",

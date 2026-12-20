@@ -1,0 +1,36 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "fishy:salmon_hammer_recipe"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "FIF",
+      "FSF",
+      " S "
+    ],
+    "key": {
+      "F": {
+        "item": "minecraft:salmon"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:salmon"
+      }
+    ],
+    "result": {
+      "item": "fishy:salmon_hammer",
+      "count": 1
+    }
+  }
+}
