@@ -131,7 +131,7 @@ The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist
 ## Open items
 
 - Retest Fish Weapons in game after the TypeScript conversion and 2.12.0 move.
-- **iPad distribution (2026-12-20):** built: `npm run package`, `npm run version:set`, `npm run check`, `.github/workflows/ci.yml` and `release.yml`; every add-on set to version 0.0.1. Left: user creates the `RELEASES_TOKEN` secret (see One-time setup); commit, push, `git tag v0.0.1`, push the tag; check the release; test the download on the iPad (first time: also the Fish Weapons tip). Old hand-made export in `Fish-Weapons/dist/` (1.0.0) is superseded; archive it when the user agrees.
+- **iPad distribution (2026-12-20):** working. First release **v0.0.1** published to `SSouik/minecraft-mods-releases` (Leap Wand, Fish Weapons, Ink Kunai, Ninja Pack, Furniture; Elemental Powers waits for its in-game test). `RELEASES_TOKEN` secret is set (fine-grained, Contents: Read and write on the releases repo; a 403 on "Create release" means that permission is missing). Left: test the install on the real iPad.
 - VS Code Bedrock extensions (Blockception, Mojang debugger): suggested, not installed.
 - All 33 saved worlds (Bedrock, Preview, Java) were moved to the Recycle Bin on 2026-12-20 by the "fish-weapons-mod" session, at the user's request. Restorable only until the bin is emptied.
 - GitHub (since 2026-12-20, account `SSouik`): code in **private** `SSouik/minecraft-mods` (`origin`, push `main` after each commit); releases go to **public** `SSouik/minecraft-mods-releases` (README only so far). Never push code or docs to the public repo, only built `.mcaddon` files.
