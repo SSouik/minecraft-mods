@@ -25,6 +25,11 @@ Our own bone names (`elem_cape`, `elem_hood`) on purpose: the player already has
 
 `geometry.elem_ice_spear` (format 1.16.0, texture 64x32 `textures/models/elem_ice_spear`), used by `../../attachables/ice_spear.json`. **Generated** by `art/elements/ice.mjs` (`SPEAR_MODEL_CUBES`, `SPEAR_CROSSBAR`, `spearModelLayout`, `spearModelGeometry`). One bone `weapon` in vanilla `geometry.trident`'s frame: pivot 0, 24, 0, `binding` `q.item_slot_to_bone_name(c.item_slot)` (follows the holding hand), shaft along +y. Per-face UV cubes (all centred on x = z = 0): butt tip 0.5 px y -7..-6, butt 1 px y -6..-4, butt cap 1.5 px y -4..-2, shaft 1x24x1 y -2..22, grip 1.5 px y 2..10 (where the hand holds, as on the trident), crossbar 4x1x1.5 and 1.5x1x4 at y 21, head 2.5 / 2 / 1.5 / 1 / 0.5 px, 2 px each, y 22..32. 39 px long (~2.4 blocks). The bone name `weapon` is what the shared hold animations (`../../animations/elem_weapon.animation.json`) move: keep it for every long weapon.
 
+
+## Wind Glaive held model: `elem_wind_glaive.geo.json` (2026-12-21, not yet tested in game)
+
+`geometry.elem_wind_glaive` (format 1.16.0, texture 64x64 `textures/models/elem_wind_glaive`), used by `../../attachables/wind_glaive.json`. **Generated** by `art/elements/wind.mjs` (`GLAIVE_ROUND`, `GLAIVE_BLADE`, `GLAIVE_RIBBONS`, `glaiveLayout`, `glaiveGeometry`): one bone `weapon` in the trident frame (pivot 0, 24, 0, `binding` `q.item_slot_to_bone_name(c.item_slot)`), pointed butt y -7, staff y -4..22, grip y 2..10, collar y 21..24, a flat crescent blade of 1 px rows y 21..35, two flat ribbons y 14..21; 43 px. Edit the generator, not this file.
+
 ## Related
 
 - `../../textures/models/armor/` — the textures (UV map there)

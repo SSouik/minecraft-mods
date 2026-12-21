@@ -23,6 +23,33 @@ export interface InstantSpecial {
   cast(player: Player, origin: Vector3, dir: Vector3): void;
 }
 
+/** Elytra-style gliding without an elytra (wind): numbers for core/glide.ts. Speeds in blocks per tick. */
+export interface GlideSettings {
+  /** A glide starts after falling this many blocks below where you left the ground (for at least fallTicks ticks)... */
+  startDrop: number;
+  fallTicks: number;
+  /** ...or at once when you let go of jump after thrust-flying at least this many ticks (a normal jump doesn't count). */
+  afterThrustTicks: number;
+  /** Always sinking this much per tick, on top of the look (level flight = a slow sink). */
+  sink: number;
+  /** Looking down speeds you up by this much per tick (times how steeply you look); looking up costs the same. */
+  diveAccel: number;
+  /** Share of the speed lost per tick (mild air drag). */
+  drag: number;
+  /** Slowest and fastest glide; at minSpeed looking up you stall (no lift, the nose drops). */
+  minSpeed: number;
+  maxSpeed: number;
+  /** Fastest drop while gliding (blocks per tick), however steep the dive. */
+  maxFall: number;
+  /** Particle behind you every particleEveryTicks ticks, and a soft sound every soundEveryTicks ticks. */
+  particle: string;
+  particleEveryTicks: number;
+  sound: string;
+  soundEveryTicks: number;
+  soundVolume: number;
+  soundPitch: number;
+}
+
 export interface Element {
   /** Name shown on the heat bar, with a § colour code. */
   label: string;
@@ -54,6 +81,16 @@ export interface Element {
   flySound?: string;
   /** Optional weapon item id (e.g. `elem:fire_sword`): a second item that gives exactly the same powers as the power item. See core/items.ts. */
   weapon?: string;
+  /** Optional: called when a player hits a mob in melee holding this element's weapon (only targets canHurt allows; e.g. the Wind Glaive's gust). */
+  weaponHit?(target: Entity, player: Player): void;
+  /** true = no fall damage while holding the power item or weapon (wind, void). Checked by core/fall.ts. */
+  noFallDamage?: boolean;
+  /** Optional extra no-fall-damage rule, even when not holding it (void: a while after a blink). Runs in a before-event: read only. */
+  fallSafe?(player: Player): boolean;
+  /** Optional: elytra-style gliding while held (wind), see core/glide.ts. Needs the "flying" world setting. */
+  glide?: GlideSettings;
+  /** Optional: thrust flying speed times this (wind 1.3), combined with the matching-cape bonus. */
+  flySpeedBonus?: number;
   /** Effect given to whoever holds the power item (refreshed while held). */
   holderEffect?: string;
   /** Anything else done to the holder every half second while held (e.g. cure Poison). */

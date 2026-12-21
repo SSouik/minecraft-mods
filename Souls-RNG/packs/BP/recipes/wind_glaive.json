@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:wind_glaive"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "P",
+      "D",
+      "S"
+    ],
+    "key": {
+      "P": {
+        "item": "elem:wind_power"
+      },
+      "D": {
+        "item": "minecraft:diamond"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "elem:wind_power"
+      }
+    ],
+    "result": {
+      "item": "elem:wind_glaive",
+      "count": 1
+    }
+  }
+}

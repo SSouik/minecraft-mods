@@ -9,6 +9,7 @@
 - New (2026-12-21): **Soul**, the power this pack is named after: ghostly blue soul fire that heals you when it hits, and a pack of **spirit wolves** that hunt mobs for you. With its own cape, suit and eye colour.
 - New (2026-12-21): the **Fire Sword**, the first power weapon. Fight with it like a sword and still use every Fire power.
 - New (2026-12-21): the **Icicle Spear**, a spear made of ice for the Ice power.
+- New (2026-12-21): **Wind is the flying expert** (no fall damage, higher jumps, gliding like an elytra, faster flying) and the **Wind Glaive**, Wind's weapon. Both work in the game (2026-12-21).
 - Goal: elemental super powers! Fourteen powers: **fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal, void and soul**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
@@ -24,7 +25,12 @@ Hold a power in your hand (it looks like a little flame, icicles, whirlwind, bub
 | Special | Sneak (Shift) and right-click | Turn on sneak, then tap |
 | Fly | Jump, then keep holding Space (add W to fly where you look) | Jump, then keep holding jump (push forward to fly where you look) |
 
-- Let go of jump to float down gently: no fall damage. (With Void Power you never take fall damage at all.)
+- Let go of jump to float down gently: no fall damage. (With Void Power or Wind Power you never take fall damage at all.)
+- **Wind is the flying expert.** Holding Wind Power (or the Wind Glaive) you never take fall damage, you jump higher (Jump Boost II) and you fly faster. And you can **glide like you have an elytra**:
+  - Jump off something high (2 blocks or more) and **don't** hold jump: you start gliding. Or fly, then let go of jump: you glide straight away.
+  - **Look down** to dive and go faster, **look straight ahead** to sail and sink slowly, **look up** to climb a little (you slow down, and if you get too slow you start sinking).
+  - Turn by looking left or right. Hold jump again to fly.
+  - **Sneak** to stop gliding and drop down (still no fall damage).
 - Streams get hot! After 6 seconds your hand overheats and needs 2 seconds to cool down. Watch the bar above your hotbar.
 - Land after flying and you make a **landing splash** in your power's style: flames, ice shards, swirls, slime, sparks, water, dust, leaves, light, shadow smoke, lava, crystal shards, a void warp or soul flames. The higher you fall from, the bigger the splash.
 - Every power leaves a trail behind you when you move and sparkles in your hands. Trails are just for looks.
@@ -78,6 +84,8 @@ The **Fire Sword** is a short, glowing gladius (a Roman gladiator's sword). It's
 
 The **Icicle Spear** is a long spear made of ice from end to end: a sharp icicle point, a little frozen crossbar and a shaft of clear blue ice with frosty white bands. It hits like a sword (6 damage), **never breaks** and can be enchanted like a sword. And it **is** your Ice Power too: the ice shard stream, the icicle you throw, flying, the frost trail, glowing ice-blue eyes and the suit bonus.
 
+The **Wind Glaive** is a long staff like a wizard's, pale silver-white with blue wind wraps spiralling round it, and at the top one curved, moon-shaped blade with a white edge and a glowing blue line. Two little ribbons flutter under the blade. It hits like a sword (6 damage), **never breaks** and can be enchanted like a sword, and every hit **blows the mob away** with a gust. It **is** your Wind Power too: the gust stream, the tornado, flying, gliding, no fall damage and higher jumps.
+
 More power weapons may come later.
 
 Craft them on a crafting table, all in the middle column:
@@ -86,6 +94,7 @@ Craft them on a crafting table, all in the middle column:
 |---|---|---|---|
 | Fire Sword | Fire Power | Diamond | Stick |
 | Icicle Spear | Ice Power | Diamond | Stick |
+| Wind Glaive | Wind Power | Diamond | Stick |
 
 In Creative they're in the Equipment tab, in the **Souls Weapons** group.
 
@@ -144,7 +153,7 @@ In a world with cheats on, type in chat:
 /elem:suit fire
 ```
 
-You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
+You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear, Wind: the Wind Glaive). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
 
 ## Turn things on and off (grown-ups)
 

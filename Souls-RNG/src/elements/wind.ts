@@ -1,9 +1,40 @@
-import { EntityDamageCause, MolangVariableMap, system, type Block, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
+import { EntityDamageCause, MolangVariableMap, system, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
 import { blockEffects, changeBlocks, FIRES, LOOSE_PLANTS, SLIME_PUDDLE } from "../core/blocks.js";
 import { add, BALL_COOLDOWN_SECONDS, canHurt, hurt, NOT_TARGETS, NS, playAt, push, ringBurst, safe, STREAM_BLOCK_RADIUS, sub, TICKS } from "../core/helpers.js";
 import type { Element } from "../core/types.js";
 
 // ===== WIND TUNABLES =====
+// --- Flying expert (while holding Wind Power or the Wind Glaive; gliding and faster flying need the "flying" setting) ---
+/** No fall damage while holding wind (shared rule in core/fall.ts, like Void). */
+const WIND_NO_FALL_DAMAGE = true;
+/** Jump Boost while held (2 = Jump Boost II), refreshed every half second, no particles. 0 = none. */
+const WIND_JUMP_BOOST_LEVEL = 2;
+/** Thrust flying (hold jump) is this much faster forward, times the matching-cape bonus. */
+const WIND_FLY_SPEED_BONUS = 1.3;
+/** Gliding like an elytra (core/glide.ts), speeds in blocks per tick (1 = 20 blocks a second).
+ *  Starts after falling WIND_GLIDE_START_DROP blocks below where you left the ground (falling WIND_GLIDE_FALL_TICKS ticks in a row),
+ *  or as soon as you let go of jump after flying at least WIND_GLIDE_AFTER_THRUST_TICKS ticks (a normal jump doesn't glide). */
+const WIND_GLIDE = true;
+const WIND_GLIDE_START_DROP = 2;
+const WIND_GLIDE_FALL_TICKS = 2;
+const WIND_GLIDE_AFTER_THRUST_TICKS = 6;
+/** Always sinking this much (looking level = a slow sink); looking down speeds you up by WIND_GLIDE_DIVE_ACCEL per tick at most
+ *  (straight down), looking up costs the same; WIND_GLIDE_DRAG = share of the speed lost per tick. */
+const WIND_GLIDE_SINK = 0.06;
+const WIND_GLIDE_DIVE_ACCEL = 0.03;
+const WIND_GLIDE_DRAG = 0.01;
+/** Slowest glide (you never stop dead in the air; looking up at this speed = stall, you sink) and fastest dive. */
+const WIND_GLIDE_MIN_SPEED = 0.3;
+const WIND_GLIDE_MAX_SPEED = 1.0;
+/** Fastest you drop while gliding, in blocks per tick, however steep you dive (0.4 = 8 blocks a second; a normal fall reaches ~3.9). */
+const WIND_GLIDE_MAX_FALL = 0.4;
+/** Wind swirls behind you every WIND_GLIDE_PARTICLE_EVERY_TICKS, a soft wind sound every WIND_GLIDE_SOUND_EVERY_TICKS. */
+const WIND_GLIDE_PARTICLE_EVERY_TICKS = 2;
+const WIND_GLIDE_SOUND_EVERY_TICKS = 20;
+const WIND_GLIDE_SOUND_VOLUME = 0.35;
+// --- Wind Glaive (elem:wind_glaive): a melee hit with it also blows the mob away (only mobs canHurt allows) ---
+const WIND_GLAIVE_HIT_PUSH = 0.8;
+const WIND_GLAIVE_HIT_LIFT = 0.3;
 /** Gust: pushes mobs away (blocks of push, and a little lift). Damage 0 = just a push. */
 const WIND_STREAM_PUSH = 1.2;
 const WIND_STREAM_LIFT = 0.25;
@@ -337,6 +368,23 @@ function touchDown(dimension: Dimension, at: Vector3, source: Entity | undefined
   }, 1);
 }
 
+// ===== Wind Glaive hit =====
+/** A melee hit with the Wind Glaive: a gust pushes the mob away from the player, with a swirl and a soft whoosh. */
+function glaiveGust(target: Entity, player: Player): void {
+  push(target, sub(target.location, player.location), WIND_GLAIVE_HIT_PUSH, WIND_GLAIVE_HIT_LIFT);
+  safe("glaive gust", () => {
+    const at = add(target.location, { x: 0, y: 0.8, z: 0 });
+    // wind_puff drifts along variable.stream.direction_*: away from the player.
+    const away = sub(target.location, player.location);
+    const flat = Math.hypot(away.x, away.z) || 1;
+    const vars = new MolangVariableMap();
+    vars.setSpeedAndDirection("variable.stream", 2, { x: away.x / flat, y: 0.2, z: away.z / flat });
+    target.dimension.spawnParticle(`${NS}:wind_puff`, at, vars);
+    target.dimension.spawnParticle(`${NS}:hand_wind`, at);
+  });
+  playAt(target.dimension, "item.trident.throw", target.location, 0.6, 1.3);
+}
+
 // ===== the element =====
 export const wind: Element = {
   label: "§fWind",
@@ -352,6 +400,32 @@ export const wind: Element = {
   handParticle: `${NS}:hand_wind`,
   trailParticle: `${NS}:wind_trail`,
   flySound: "mob.breeze.idle_air",
+  weapon: `${NS}:wind_glaive`,
+  weaponHit: glaiveGust,
+  noFallDamage: WIND_NO_FALL_DAMAGE,
+  flySpeedBonus: WIND_FLY_SPEED_BONUS,
+  glide: WIND_GLIDE
+    ? {
+        startDrop: WIND_GLIDE_START_DROP,
+        fallTicks: WIND_GLIDE_FALL_TICKS,
+        afterThrustTicks: WIND_GLIDE_AFTER_THRUST_TICKS,
+        sink: WIND_GLIDE_SINK,
+        diveAccel: WIND_GLIDE_DIVE_ACCEL,
+        drag: WIND_GLIDE_DRAG,
+        minSpeed: WIND_GLIDE_MIN_SPEED,
+        maxSpeed: WIND_GLIDE_MAX_SPEED,
+        maxFall: WIND_GLIDE_MAX_FALL,
+        particle: `${NS}:wind_trail`,
+        particleEveryTicks: WIND_GLIDE_PARTICLE_EVERY_TICKS,
+        sound: "mob.breeze.idle_air",
+        soundEveryTicks: WIND_GLIDE_SOUND_EVERY_TICKS,
+        soundVolume: WIND_GLIDE_SOUND_VOLUME,
+        soundPitch: 1.3,
+      }
+    : undefined,
+  holderTick(player) {
+    if (WIND_JUMP_BOOST_LEVEL > 0) player.addEffect("jump_boost", 40, { amplifier: WIND_JUMP_BOOST_LEVEL - 1, showParticles: false });
+  },
   special: {
     projectile: `${NS}:wind_ball`,
     projectileTrail: `${NS}:wind_ball_trail`,

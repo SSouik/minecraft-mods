@@ -19,7 +19,7 @@
 | `void_power.json` | `elem:void_power` | `void` | `elem_void_power` |
 | `soul_power.json` | `elem:soul_power` | `soul` | `elem_soul_power` |
 
-72 files in all: these fourteen plus the capes, armour, the Fire Sword and the Icicle Spear below (earth, nature, light, then shadow, lava, crystal, then void added 2026-12-21, all work in game; soul added 2026-12-21, not yet tested in game).
+73 files in all: these fourteen plus the capes, armour, the Fire Sword, the Icicle Spear and the Wind Glaive below (earth, nature, light, then shadow, lava, crystal, then void added 2026-12-21, all work in game; soul added 2026-12-21, not yet tested in game).
 
 ## Capes (added 2026-12-20, work in game)
 
@@ -36,11 +36,13 @@
 - `minecraft:durability` 800; `minecraft:repairable` with the element's wool (+200). Tag `minecraft:is_armor`. Rarity rare, stack 1. No enchanting, no glint (like the capes).
 - Full set bonus (cape + all three of the held power's element: Resistance I) is in the script (`FULL_SET_BONUS`).
 
-## Weapons (added 2026-12-21; Fire Sword works in game, Icicle Spear not yet tested)
+## Weapons (added 2026-12-21; Fire Sword and Icicle Spear work in game, Wind Glaive not yet tested)
 
 `fire_sword.json`: `elem:fire_sword` "Fire Sword", icon `elem_fire_sword`, format 1.26.70, Equipment tab, group `elem:weapons` (see `../item_catalog/`). Gives exactly the powers of Fire Power: the same `use_modifiers` and `"elem:power": { "element": "fire" }`, and the script maps the id to fire (`src/core/items.ts`, `weapon` in `src/elements/fire.ts`). Sword parts (like the Ninja Pack katanas): `hand_equipped` true, `minecraft:damage` 6, `can_destroy_in_creative` false, `enchantable` slot `sword` value 14, tag `minecraft:is_sword`. **No `minecraft:durability`**: it never breaks. Checklist for the next weapon: "Weapons" in `../../../AGENTS.md`.
 
 `ice_spear.json` (2026-12-21, not yet tested in game): `elem:ice_spear` "Icicle Spear", icon `elem_ice_spear`: a copy of `fire_sword.json` with `"elem:power": { "element": "ice" }` (same damage 6, `enchantable` slot `sword`, tag `minecraft:is_sword`, no durability). No vanilla spear components (charge, lunge): hold use stays the Ice stream.
+
+`wind_glaive.json` (2026-12-21, not yet tested in game): `elem:wind_glaive` "Wind Glaive", icon `elem_wind_glaive`: a copy of `ice_spear.json` with `"elem:power": { "element": "wind" }` (damage 6, `enchantable` slot `sword` value 14, tag `minecraft:is_sword`, no durability). Held as a 3D staff-like glaive (`../../RP/attachables/wind_glaive.json`); a melee hit also pushes the mob away (script, `weaponHit` in `src/elements/wind.ts`).
 
 ## How it works
 
