@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:front_door_red",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:doors"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_front_door_red"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:front_door_red.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:front_door_red",
+        "replace_block_item": true
+      }
+    }
+  }
+}

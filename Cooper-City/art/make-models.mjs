@@ -1665,6 +1665,41 @@ const PICTURE_WINDOW = { frame: windowFrame(32, 32), glass: [[[1.5, 1.5, -0.25],
   });
 }
 
+// ===== Front doors (2026-12-21): 1 x 2, swing open into the house =====
+// Leaf in the middle of the block (z -1.5..1.5), global X 0..16, Y 0..32; hinge on
+// the viewer's left (X 0). door_open = the same cubes turned 90 degrees about the
+// hinge, swinging away from the player (+z, inside). Materials: * leaf, glass, metal.
+function doorParts(style) {
+  const leaf = [], deco = [];
+  const L = (x0, y0, x1, y1) => leaf.push([[x0, y0, -1.5], [x1, y1, 1.5], "*"]);
+  if (style === "classic") {
+    L(0, 0, 16, 32);
+    for (const [x0, x1] of [[2.5, 7], [9, 13.5]]) for (const [y0, y1] of [[2, 11], [13, 21], [23, 30]]) {
+      deco.push([[x0, y0, -2], [x1, y1, -1.5], "*"], [[x0, y0, 1.5], [x1, y1, 2], "*"]);
+    }
+    deco.push([[13, 15, -2.75], [14.5, 16.5, -1.5], "metal"], [[13, 15, 1.5], [14.5, 16.5, 2.75], "metal"]);
+  } else if (style === "glass") {
+    L(0, 0, 16, 22); L(0, 29, 16, 32); L(0, 22, 3, 29); L(13, 22, 16, 29);
+    deco.push([[3, 22, -0.25], [13, 29, 0.25], "glass"], [[7.5, 22, -0.5], [8.5, 29, 0.5], "*"], [[3, 25, -0.5], [13, 26, 0.5], "*"]);
+    for (const [y0, y1] of [[3, 10], [12, 20]]) deco.push([[3, y0, -2], [13, y1, -1.5], "*"], [[3, y0, 1.5], [13, y1, 2], "*"]);
+    deco.push([[13, 15, -2.75], [14.5, 16.5, -1.5], "metal"], [[13, 15, 1.5], [14.5, 16.5, 2.75], "metal"]);
+  } else {
+    L(0, 0, 16, 4); L(0, 28, 16, 32); L(0, 4, 3, 28); L(6, 4, 16, 28);
+    deco.push([[3, 4, -0.25], [6, 28, 0.25], "glass"]);
+    for (const z of [[-3.5, -3], [3, 3.5]]) deco.push([[12.5, 9, z[0]], [13.5, 23, z[1]], "metal"]);
+    deco.push([[12.5, 10, -3], [13.5, 11, -1.5], "metal"], [[12.5, 21, -3], [13.5, 22, -1.5], "metal"], [[12.5, 10, 1.5], [13.5, 11, 3], "metal"], [[12.5, 21, 1.5], [13.5, 22, 3], "metal"]);
+  }
+  const closed = [...leaf, ...deco];
+  // Turn about the hinge (X 0): X' = 3.5 - z (handles stay inside the cell), z' = X.
+  const open = closed.map(([f, t, m]) => [[3.5 - t[2], f[1], f[0]], [3.5 - f[2], t[1], t[0]], m]);
+  return { door: closed, door_open: open };
+}
+for (const style of ["classic", "glass", "modern"]) {
+  const [bottom, top] = cutCells(doorParts(style), 1, 2);
+  models[`front_door_${style}_bottom`] = geo(`front_door_${style}_bottom`, bottom);
+  models[`front_door_${style}_top`] = geo(`front_door_${style}_top`, top);
+}
+
 // ===== Multi-block TVs =====
 // A W x H TV is W x H blocks of the same type; state furn:cell says which
 // slice a block is. The whole TV is described in "TV space" (x 0..16W to the

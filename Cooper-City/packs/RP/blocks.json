@@ -1490,5 +1490,20 @@
   },
   "furn:picture_window_metal": {
     "sound": "glass"
+  },
+  "furn:front_door_red": {
+    "sound": "wood"
+  },
+  "furn:front_door_white": {
+    "sound": "wood"
+  },
+  "furn:front_door_sage": {
+    "sound": "wood"
+  },
+  "furn:front_door_oak": {
+    "sound": "wood"
+  },
+  "furn:front_door_black": {
+    "sound": "metal"
   }
 }

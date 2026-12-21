@@ -1492,6 +1492,21 @@
     },
     "furn_picture_window_metal": {
       "textures": "textures/items/picture_window_metal"
+    },
+    "furn_front_door_red": {
+      "textures": "textures/items/front_door_red"
+    },
+    "furn_front_door_white": {
+      "textures": "textures/items/front_door_white"
+    },
+    "furn_front_door_sage": {
+      "textures": "textures/items/front_door_sage"
+    },
+    "furn_front_door_oak": {
+      "textures": "textures/items/front_door_oak"
+    },
+    "furn_front_door_black": {
+      "textures": "textures/items/front_door_black"
     }
   }
 }

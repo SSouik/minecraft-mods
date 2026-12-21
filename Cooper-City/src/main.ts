@@ -56,6 +56,8 @@ const OPEN_SOUNDS: Record<string, [open: string, close: string]> = {
   "furn:window_": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
   "furn:tall_window_": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
   "furn:wide_window_": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
+  "furn:front_door_black": ["open.iron_door", "close.iron_door"],
+  "furn:front_door_": ["open.wooden_door", "close.wooden_door"],
 };
 /** Beds: tapping one at night skips to morning (and sets your spawn there); in the day you sit on it. */
 const NIGHT_START = 12542;
@@ -223,6 +225,7 @@ const MULTI_BLOCKS: [prefix: string, w: number, h: number, d: number][] = [
   ["furn:tall_window_", 1, 2, 1],
   ["furn:wide_window_", 2, 1, 1],
   ["furn:picture_window_", 2, 2, 1],
+  ["furn:front_door_", 1, 2, 1],
 ];
 function bigTvShape(typeId: string): Shape | undefined {
   const mb = MULTI_BLOCKS.find(([p]) => typeId.startsWith(p));

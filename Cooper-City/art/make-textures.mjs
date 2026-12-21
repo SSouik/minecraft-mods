@@ -1368,6 +1368,20 @@ function windowIcon(col, kind) {
 }
 for (const [m, col] of Object.entries(WINDOW_FRAMES)) for (const kind of ["window", "tall", "wide", "picture"]) vi(kind === "window" ? `window_${m}` : `${kind}_window_${m}`, windowIcon(col, kind));
 
+// Front doors: icons.
+function doorIcon(col, style, handle) {
+  return icon((g) => {
+    rect(g, 4, 0, 8, 16, col);
+    const d = shade(col, -0.18);
+    if (style === "classic") for (const [x, y, h] of [[5, 1, 4], [9, 1, 4], [5, 6, 4], [9, 6, 4], [5, 11, 4], [9, 11, 4]]) { rect(g, x, y, 2, h, d); }
+    if (style === "glass") { rect(g, 5, 1, 6, 4, "#bfe0f5"); rect(g, 8, 1, 1, 4, col); rect(g, 5, 3, 6, 1, col); rect(g, 5, 7, 6, 3, d); rect(g, 5, 11, 6, 3, d); }
+    if (style === "modern") { rect(g, 5, 2, 2, 12, "#bfe0f5"); rect(g, 9, 4, 1, 8, handle); }
+    else rect(g, 10, 8, 1, 1, handle);
+  });
+}
+export const DOORS = { red: ["classic", "#b5332e"], white: ["classic", "#eeeeea"], sage: ["classic", "#9cae8a"], oak: ["glass", CABINET_FINISHES.oak.base], black: ["modern", VARIANTS.metals.black] };
+for (const [n, [style, col]] of Object.entries(DOORS)) vi(`front_door_${n}`, doorIcon(col, style, style === "modern" ? C.metalSilver : "#c9a24a"));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));

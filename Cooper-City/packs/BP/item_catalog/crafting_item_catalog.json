@@ -794,6 +794,19 @@
               "furn:wide_window_metal",
               "furn:picture_window_metal"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:front_door_red",
+              "name": "furn:doors"
+            },
+            "items": [
+              "furn:front_door_red",
+              "furn:front_door_white",
+              "furn:front_door_sage",
+              "furn:front_door_oak",
+              "furn:front_door_black"
+            ]
           }
         ]
       }
