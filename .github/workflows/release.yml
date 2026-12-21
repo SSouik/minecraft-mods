@@ -52,7 +52,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Check JSON in every pack
+      - name: Check JSON and cross-references in every pack
         run: npm run check
 
       - name: Build and package (refuses a version that is not higher than the last release)
