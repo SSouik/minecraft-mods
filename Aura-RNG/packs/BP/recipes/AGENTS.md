@@ -11,6 +11,17 @@
 | `lightning_power.json` | `minecraft:copper_ingot` | `minecraft:lightning_rod` | `minecraft:glowstone_dust` |
 | `water_power.json` | `minecraft:kelp` | `minecraft:lapis_lazuli` | `minecraft:gold_ingot` |
 
+**Capes** (`<element>_cape.json`, added 2026-12-20): shape `" W "`, `"WXW"`, `"WXW"` (a hood on top, the cape below): 5 wool + 2 of the element's cheap ingredient -> 1 cape. Unlocks with the wool.
+
+| File | Wool (W) | Ingredient (X) |
+|---|---|---|
+| `fire_cape.json` | `minecraft:red_wool` | `minecraft:blaze_powder` |
+| `ice_cape.json` | `minecraft:light_blue_wool` | `minecraft:snowball` |
+| `wind_cape.json` | `minecraft:white_wool` | `minecraft:feather` |
+| `poison_cape.json` | `minecraft:green_wool` | `minecraft:spider_eye` |
+| `lightning_cape.json` | `minecraft:blue_wool` | `minecraft:copper_ingot` |
+| `water_cape.json` | `minecraft:cyan_wool` | `minecraft:kelp` |
+
 Item ids checked in `vendor/bedrock-samples/metadata/vanilladata_modules/mojang-items.json`. A water bucket was avoided (unclear whether crafting gives the bucket back).
 
 ## Related

@@ -87,6 +87,14 @@ const FIRE_TRAIL_EVERY_TICKS = 2;
 /** You must move at least this far per tick (blocks) for a trail; walking is about 0.2. */
 const FIRE_TRAIL_MIN_MOVE = 0.08;
 
+// --- Capes (wear one in the chest slot: Fire Cape, Ice Cape, ...) ---
+/** true = wearing the cape of the power you hold gives a small bonus: faster flying and a thicker trail. */
+const CAPE_MATCH_BONUS = true;
+/** Flying speed with the matching cape, times FLY_SPEED (1.15 = 15% faster). */
+const CAPE_FLY_SPEED_BONUS = 1.15;
+/** Trail with the matching cape: a new bit every this many ticks (instead of FIRE_TRAIL_EVERY_TICKS; lower = thicker). */
+const CAPE_TRAIL_EVERY_TICKS = 1;
+
 // --- Power balls of the other elements (ice, wind, poison, water) ---
 /** Seconds between two power balls (fire uses FIREBALL_COOLDOWN_SECONDS). All balls fizzle after FIREBALL_MAX_SECONDS. */
 const BALL_COOLDOWN_SECONDS = 1.5;
@@ -670,6 +678,12 @@ function heldElement(player: Player): string | undefined {
   return elementOfItem(player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand));
 }
 
+/** True when the player wears the cape of this element (`elem:<element>_cape` in the chest slot). */
+function wearsMatchingCape(player: Player, elementId: string): boolean {
+  if (!CAPE_MATCH_BONUS) return false;
+  return player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Chest)?.typeId === `${NS}:${elementId}_cape`;
+}
+
 // ===== flame stream =====
 interface Stream {
   player: Player;
@@ -976,6 +990,8 @@ function moveTick(player: Player, now: number): void {
   }
   if (!elementId) return;
   const element = ELEMENTS[elementId]!;
+  // Matching cape: a little faster flying and a thicker trail.
+  const caped = wearsMatchingCape(player, elementId);
 
   // Flying: hold jump while in the air.
   let thrusting = false;
@@ -986,8 +1002,9 @@ function moveTick(player: Player, now: number): void {
     const flat = Math.hypot(dir.x, dir.z);
     const forward = player.inputInfo.getMovementVector().y > 0.1;
     if (forward && flat > 0.01) {
-      const up = Math.max(-FLY_MAX_DOWN, Math.min(FLY_MAX_UP, dir.y * FLY_SPEED + FLY_FORWARD_LIFT));
-      player.applyKnockback({ x: dir.x * FLY_SPEED, z: dir.z * FLY_SPEED }, up);
+      const speed = caped ? FLY_SPEED * CAPE_FLY_SPEED_BONUS : FLY_SPEED;
+      const up = Math.max(-FLY_MAX_DOWN, Math.min(FLY_MAX_UP, dir.y * speed + FLY_FORWARD_LIFT));
+      player.applyKnockback({ x: dir.x * speed, z: dir.z * speed }, up);
     } else {
       player.applyKnockback({ x: 0, z: 0 }, FLY_LIFT);
     }
@@ -1000,7 +1017,8 @@ function moveTick(player: Player, now: number): void {
   }
 
   // Trail of flames behind you while moving.
-  if (FIRE_TRAIL && element.trailParticle && before && now % FIRE_TRAIL_EVERY_TICKS === 0) {
+  const trailEvery = caped ? CAPE_TRAIL_EVERY_TICKS : FIRE_TRAIL_EVERY_TICKS;
+  if (FIRE_TRAIL && element.trailParticle && before && now % trailEvery === 0) {
     const moved = length(sub(here, before));
     if (thrusting || moved >= FIRE_TRAIL_MIN_MOVE) player.dimension.spawnParticle(element.trailParticle, add(here, { x: 0, y: 0.05, z: 0 }));
   }

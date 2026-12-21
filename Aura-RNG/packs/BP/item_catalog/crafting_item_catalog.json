@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "equipment",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "elem:fire_cape",
+              "name": "elem:capes"
+            },
+            "items": [
+              "elem:fire_cape",
+              "elem:ice_cape",
+              "elem:wind_cape",
+              "elem:poison_cape",
+              "elem:lightning_cape",
+              "elem:water_cape"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

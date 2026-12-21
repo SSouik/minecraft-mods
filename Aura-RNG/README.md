@@ -1,6 +1,7 @@
 # Aura RNG
 
 - Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20).
+- New (2026-12-20): **six hooded capes**, one for each power.
 - Goal: elemental super powers! Six powers: **fire, ice, wind, poison, lightning and water**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
@@ -47,10 +48,32 @@ In a crafting table. The first item goes on the top, left and right, the second 
 
 In Creative they're in the Equipment tab.
 
+## Capes
+
+Every power has its own **hooded cape**: Fire Cape, Ice Cape, Wind Cape, Poison Cape, Lightning Cape and Water Cape. The hood goes over your head (your face still shows) and the cape hangs down your back and flaps behind you when you run, jump or fly.
+
+- **Wear it:** put it in the chestplate slot of your inventory. It takes the place of a chestplate.
+- **Looks:** Fire is red with flames, Ice is light blue with frost and a snowflake, Wind is white with grey gusts, Poison is green with bubbles and purple edges, Lightning is dark blue with a yellow bolt, Water is blue with waves.
+- **Bonus:** wear the cape that matches the power in your hand (Fire Cape + Fire Power) and you fly a little faster and leave a thicker trail.
+- It protects you a little (like a leather tunic) and lasts a very long time. Fix it on an anvil with its wool.
+
+Craft a cape in a crafting table: wool in the top middle, the left and right of the middle row and the left and right of the bottom row (5 wool); the ingredient in the two middle squares below the top one (2):
+
+| Cape | Wool | Ingredient |
+|---|---|---|
+| Fire | Red wool | Blaze powder |
+| Ice | Light blue wool | Snowball |
+| Wind | White wool | Feather |
+| Poison | Green wool | Spider eye |
+| Lightning | Blue wool | Copper ingot |
+| Water | Cyan wool | Kelp |
+
+In Creative they're in the Equipment tab, in their own **Capes** group.
+
 ## Change the powers
 
 Open `src/main.ts`. The numbers under "TUNABLES" control range, damage, overheating and every special, grouped per power. Change one, then from the `Minecraft-Mods` folder run `npm run deploy -- Aura-RNG` and type `/reload` in the game.
 
 ## Change the pictures
 
-The icons are drawn by `art/make-textures.mjs`. Change a colour at the top, run `node Aura-RNG/art/make-textures.mjs`, then deploy again.
+The icons and the capes are drawn by `art/make-textures.mjs`. Change a colour at the top, run `node Aura-RNG/art/make-textures.mjs`, then deploy again.

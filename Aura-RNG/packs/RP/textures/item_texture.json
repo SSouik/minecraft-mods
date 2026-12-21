@@ -19,6 +19,24 @@
     },
     "elem_water_power": {
       "textures": "textures/items/water_power"
+    },
+    "elem_fire_cape": {
+      "textures": "textures/items/fire_cape"
+    },
+    "elem_ice_cape": {
+      "textures": "textures/items/ice_cape"
+    },
+    "elem_wind_cape": {
+      "textures": "textures/items/wind_cape"
+    },
+    "elem_poison_cape": {
+      "textures": "textures/items/poison_cape"
+    },
+    "elem_lightning_cape": {
+      "textures": "textures/items/lightning_cape"
+    },
+    "elem_water_cape": {
+      "textures": "textures/items/water_cape"
     }
   }
 }

@@ -1,0 +1,156 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.elem_cape",
+        "texture_width": 64,
+        "texture_height": 64,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2.5,
+        "visible_bounds_offset": [
+          0,
+          1.25,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "body",
+          "pivot": [
+            0,
+            24,
+            0
+          ]
+        },
+        {
+          "name": "elem_cape",
+          "parent": "body",
+          "pivot": [
+            0,
+            24,
+            2.5
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5,
+                8,
+                2.5
+              ],
+              "size": [
+                10,
+                16,
+                1
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "name": "head",
+          "parent": "body",
+          "pivot": [
+            0,
+            24,
+            0
+          ]
+        },
+        {
+          "name": "elem_hood",
+          "parent": "head",
+          "pivot": [
+            0,
+            24,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -5.5,
+                32.5,
+                -5.5
+              ],
+              "size": [
+                11,
+                1,
+                11
+              ],
+              "uv": [
+                0,
+                18
+              ]
+            },
+            {
+              "origin": [
+                -4.5,
+                23.5,
+                4.5
+              ],
+              "size": [
+                9,
+                9,
+                1
+              ],
+              "uv": [
+                0,
+                31
+              ]
+            },
+            {
+              "origin": [
+                -5.5,
+                23.5,
+                -5.5
+              ],
+              "size": [
+                1,
+                9,
+                11
+              ],
+              "uv": [
+                22,
+                31
+              ]
+            },
+            {
+              "origin": [
+                4.5,
+                23.5,
+                -5.5
+              ],
+              "size": [
+                1,
+                9,
+                11
+              ],
+              "uv": [
+                40,
+                0
+              ]
+            },
+            {
+              "origin": [
+                -4.5,
+                31.5,
+                -5.5
+              ],
+              "size": [
+                9,
+                1,
+                1
+              ],
+              "uv": [
+                24,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
