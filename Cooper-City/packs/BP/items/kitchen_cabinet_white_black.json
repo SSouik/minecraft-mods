@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:kitchen_cabinet_white_black",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:kitchen_black"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_kitchen_cabinet_white_black"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:kitchen_cabinet_white_black.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:kitchen_cabinet_white_black",
+        "replace_block_item": true
+      }
+    }
+  }
+}

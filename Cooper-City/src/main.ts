@@ -42,6 +42,7 @@ const OPEN_SOUNDS: Record<string, [open: string, close: string]> = {
   "furn:vanity_cabinet": ["open.wooden_door", "close.wooden_door"],
   "furn:mirror_cabinet": ["open.wooden_door", "close.wooden_door"],
   "furn:wall_cabinet": ["open.wooden_door", "close.wooden_door"],
+  "furn:kitchen_cabinet": ["open.wooden_door", "close.wooden_door"],
   "furn:bathroom_window": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
   "furn:stove": ["open.iron_trapdoor", "close.iron_trapdoor"],
   "furn:cooktop": ["open.wooden_door", "close.wooden_door"],

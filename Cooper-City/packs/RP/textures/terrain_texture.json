@@ -490,6 +490,18 @@
     },
     "furn_shingles": {
       "textures": "textures/blocks/shingles"
+    },
+    "furn_marble_black": {
+      "textures": "textures/blocks/marble_black"
+    },
+    "furn_bamboo": {
+      "textures": "textures/blocks/bamboo"
+    },
+    "furn_solid_white": {
+      "textures": "textures/blocks/solid_white"
+    },
+    "furn_solid_black": {
+      "textures": "textures/blocks/solid_black"
     }
   }
 }

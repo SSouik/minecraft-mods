@@ -1507,6 +1507,126 @@
     },
     "furn_front_door_black": {
       "textures": "textures/items/front_door_black"
+    },
+    "furn_kitchen_cabinet_white_white_marble": {
+      "textures": "textures/items/kitchen_cabinet_white_white_marble"
+    },
+    "furn_kitchen_cabinet_oak_white_marble": {
+      "textures": "textures/items/kitchen_cabinet_oak_white_marble"
+    },
+    "furn_kitchen_cabinet_walnut_white_marble": {
+      "textures": "textures/items/kitchen_cabinet_walnut_white_marble"
+    },
+    "furn_kitchen_cabinet_birch_white_marble": {
+      "textures": "textures/items/kitchen_cabinet_birch_white_marble"
+    },
+    "furn_kitchen_cabinet_sage_white_marble": {
+      "textures": "textures/items/kitchen_cabinet_sage_white_marble"
+    },
+    "furn_kitchen_cabinet_blue_white_marble": {
+      "textures": "textures/items/kitchen_cabinet_blue_white_marble"
+    },
+    "furn_kitchen_cabinet_grey_white_marble": {
+      "textures": "textures/items/kitchen_cabinet_grey_white_marble"
+    },
+    "furn_kitchen_cabinet_charcoal_white_marble": {
+      "textures": "textures/items/kitchen_cabinet_charcoal_white_marble"
+    },
+    "furn_kitchen_cabinet_white_black_marble": {
+      "textures": "textures/items/kitchen_cabinet_white_black_marble"
+    },
+    "furn_kitchen_cabinet_oak_black_marble": {
+      "textures": "textures/items/kitchen_cabinet_oak_black_marble"
+    },
+    "furn_kitchen_cabinet_walnut_black_marble": {
+      "textures": "textures/items/kitchen_cabinet_walnut_black_marble"
+    },
+    "furn_kitchen_cabinet_birch_black_marble": {
+      "textures": "textures/items/kitchen_cabinet_birch_black_marble"
+    },
+    "furn_kitchen_cabinet_sage_black_marble": {
+      "textures": "textures/items/kitchen_cabinet_sage_black_marble"
+    },
+    "furn_kitchen_cabinet_blue_black_marble": {
+      "textures": "textures/items/kitchen_cabinet_blue_black_marble"
+    },
+    "furn_kitchen_cabinet_grey_black_marble": {
+      "textures": "textures/items/kitchen_cabinet_grey_black_marble"
+    },
+    "furn_kitchen_cabinet_charcoal_black_marble": {
+      "textures": "textures/items/kitchen_cabinet_charcoal_black_marble"
+    },
+    "furn_kitchen_cabinet_white_bamboo": {
+      "textures": "textures/items/kitchen_cabinet_white_bamboo"
+    },
+    "furn_kitchen_cabinet_oak_bamboo": {
+      "textures": "textures/items/kitchen_cabinet_oak_bamboo"
+    },
+    "furn_kitchen_cabinet_walnut_bamboo": {
+      "textures": "textures/items/kitchen_cabinet_walnut_bamboo"
+    },
+    "furn_kitchen_cabinet_birch_bamboo": {
+      "textures": "textures/items/kitchen_cabinet_birch_bamboo"
+    },
+    "furn_kitchen_cabinet_sage_bamboo": {
+      "textures": "textures/items/kitchen_cabinet_sage_bamboo"
+    },
+    "furn_kitchen_cabinet_blue_bamboo": {
+      "textures": "textures/items/kitchen_cabinet_blue_bamboo"
+    },
+    "furn_kitchen_cabinet_grey_bamboo": {
+      "textures": "textures/items/kitchen_cabinet_grey_bamboo"
+    },
+    "furn_kitchen_cabinet_charcoal_bamboo": {
+      "textures": "textures/items/kitchen_cabinet_charcoal_bamboo"
+    },
+    "furn_kitchen_cabinet_white_white": {
+      "textures": "textures/items/kitchen_cabinet_white_white"
+    },
+    "furn_kitchen_cabinet_oak_white": {
+      "textures": "textures/items/kitchen_cabinet_oak_white"
+    },
+    "furn_kitchen_cabinet_walnut_white": {
+      "textures": "textures/items/kitchen_cabinet_walnut_white"
+    },
+    "furn_kitchen_cabinet_birch_white": {
+      "textures": "textures/items/kitchen_cabinet_birch_white"
+    },
+    "furn_kitchen_cabinet_sage_white": {
+      "textures": "textures/items/kitchen_cabinet_sage_white"
+    },
+    "furn_kitchen_cabinet_blue_white": {
+      "textures": "textures/items/kitchen_cabinet_blue_white"
+    },
+    "furn_kitchen_cabinet_grey_white": {
+      "textures": "textures/items/kitchen_cabinet_grey_white"
+    },
+    "furn_kitchen_cabinet_charcoal_white": {
+      "textures": "textures/items/kitchen_cabinet_charcoal_white"
+    },
+    "furn_kitchen_cabinet_white_black": {
+      "textures": "textures/items/kitchen_cabinet_white_black"
+    },
+    "furn_kitchen_cabinet_oak_black": {
+      "textures": "textures/items/kitchen_cabinet_oak_black"
+    },
+    "furn_kitchen_cabinet_walnut_black": {
+      "textures": "textures/items/kitchen_cabinet_walnut_black"
+    },
+    "furn_kitchen_cabinet_birch_black": {
+      "textures": "textures/items/kitchen_cabinet_birch_black"
+    },
+    "furn_kitchen_cabinet_sage_black": {
+      "textures": "textures/items/kitchen_cabinet_sage_black"
+    },
+    "furn_kitchen_cabinet_blue_black": {
+      "textures": "textures/items/kitchen_cabinet_blue_black"
+    },
+    "furn_kitchen_cabinet_grey_black": {
+      "textures": "textures/items/kitchen_cabinet_grey_black"
+    },
+    "furn_kitchen_cabinet_charcoal_black": {
+      "textures": "textures/items/kitchen_cabinet_charcoal_black"
     }
   }
 }

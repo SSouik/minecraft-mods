@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "furn:kitchen_cabinet_walnut_bamboo"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "furn:vanity_cabinet_walnut"
+      },
+      {
+        "item": "minecraft:bamboo_planks"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:kitchen_cabinet_walnut_bamboo",
+      "count": 1
+    }
+  }
+}

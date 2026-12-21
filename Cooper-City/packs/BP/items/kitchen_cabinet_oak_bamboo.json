@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:kitchen_cabinet_oak_bamboo",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:kitchen_bamboo"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_kitchen_cabinet_oak_bamboo"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:kitchen_cabinet_oak_bamboo.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:kitchen_cabinet_oak_bamboo",
+        "replace_block_item": true
+      }
+    }
+  }
+}

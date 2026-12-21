@@ -1505,5 +1505,125 @@
   },
   "furn:front_door_black": {
     "sound": "metal"
+  },
+  "furn:kitchen_cabinet_white_white_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_oak_white_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_walnut_white_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_birch_white_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_sage_white_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_blue_white_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_grey_white_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_charcoal_white_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_white_black_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_oak_black_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_walnut_black_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_birch_black_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_sage_black_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_blue_black_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_grey_black_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_charcoal_black_marble": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_white_bamboo": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_oak_bamboo": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_walnut_bamboo": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_birch_bamboo": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_sage_bamboo": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_blue_bamboo": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_grey_bamboo": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_charcoal_bamboo": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_white_white": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_oak_white": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_walnut_white": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_birch_white": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_sage_white": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_blue_white": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_grey_white": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_charcoal_white": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_white_black": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_oak_black": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_walnut_black": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_birch_black": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_sage_black": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_blue_black": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_grey_black": {
+    "sound": "wood"
+  },
+  "furn:kitchen_cabinet_charcoal_black": {
+    "sound": "wood"
   }
 }

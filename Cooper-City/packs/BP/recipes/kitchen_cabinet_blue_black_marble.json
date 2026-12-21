@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "furn:kitchen_cabinet_blue_black_marble"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "furn:vanity_cabinet_blue"
+      },
+      {
+        "item": "minecraft:polished_blackstone"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:kitchen_cabinet_blue_black_marble",
+      "count": 1
+    }
+  }
+}

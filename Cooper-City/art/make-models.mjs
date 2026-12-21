@@ -1700,6 +1700,34 @@ for (const style of ["classic", "glass", "modern"]) {
   models[`front_door_${style}_top`] = geo(`front_door_${style}_top`, top);
 }
 
+// ===== Kitchen cabinets (2026-12-21): base cabinet + countertop =====
+// Full block: countertop (material "top") 14..16 with a half-pixel overhang at the
+// front, a drawer front, two doors that swing out (door / door_open), a toe kick.
+// Materials: * finish, top, inside, metal, plate, cup.
+Object.assign(models, {
+  kitchen_cabinet: geo("kitchen_cabinet", [
+    bone("body", [
+      box([-8, 0, 7], [8, 14, 8], "*"), box([-8, 0, -7], [-7, 14, 7], "*"), box([7, 0, -7], [8, 14, 7], "*"),
+      box([-7, 0, -6], [7, 1, 7], "inside"), box([-7, 6, -6], [7, 7, 7], "inside"), box([-7, 10.5, -6.5], [7, 11, 7], "inside"),
+      box([-7, 11, -7], [7, 14, -6], "*"), box([-2, 12.25, -7.5], [2, 12.75, -7], "metal"),
+    ]),
+    bone("top", [box([-8, 14, -8.5], [8, 16, 8], "top")]),
+    bone("stuff", [
+      box([-6, 1, -2], [-1, 1.5, 3], "plate"), box([-6, 1.5, -2], [-1, 2, 3], "plate"), box([-6, 2, -2], [-1, 2.5, 3], "plate"),
+      box([1, 1, -2], [3, 4, 0], "cup"), box([3.5, 1, 0], [5.5, 4, 2], "cup"),
+      box([-5, 7, -1], [-2, 9, 2], "cup"), box([1, 7, -2], [6, 8, 3], "plate"),
+    ]),
+    bone("door", [
+      box([-7, 1, -7], [-0.1, 10.5, -6], "*"), box([0.1, 1, -7], [7, 10.5, -6], "*"),
+      box([-1.25, 7, -7.5], [-0.75, 9.5, -7], "metal"), box([0.75, 7, -7.5], [1.25, 9.5, -7], "metal"),
+    ]),
+    bone("door_open", [
+      box([-8, 1, -14], [-7, 10.5, -7.1], "*"), box([7, 1, -14], [8, 10.5, -7.1], "*"),
+      box([-8.5, 7, -13.25], [-8, 9.5, -12.75], "metal"), box([8, 7, -13.25], [8.5, 9.5, -12.75], "metal"),
+    ]),
+  ]),
+});
+
 // ===== Multi-block TVs =====
 // A W x H TV is W x H blocks of the same type; state furn:cell says which
 // slice a block is. The whole TV is described in "TV space" (x 0..16W to the

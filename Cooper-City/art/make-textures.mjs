@@ -1382,6 +1382,38 @@ function doorIcon(col, style, handle) {
 export const DOORS = { red: ["classic", "#b5332e"], white: ["classic", "#eeeeea"], sage: ["classic", "#9cae8a"], oak: ["glass", CABINET_FINISHES.oak.base], black: ["modern", VARIANTS.metals.black] };
 for (const [n, [style, col]] of Object.entries(DOORS)) vi(`front_door_${n}`, doorIcon(col, style, style === "modern" ? C.metalSilver : "#c9a24a"));
 
+// Kitchen countertops: black marble, bamboo, solid white, solid black (white marble exists).
+{
+  const bm = image(16, 16, "#1f2124");
+  for (let x = 0; x < 16; x++) { px(bm, x, Math.round(5 + Math.sin(x / 2.2) * 2), "#d8dade"); px(bm, x, Math.round(12 + Math.cos(x / 3.1) * 1.5), "#7d8188"); }
+  for (const [x, y] of [[3, 2], [9, 9], [13, 14], [6, 15]]) px(bm, x, y, "#9a9ea5");
+  blocks.marble_black = bm;
+  const bb = image(16, 16, "#d9b779");
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    if (x % 4 === 3) px(bb, x, y, "#b8935a");
+    else if ((y + x * 5) % 9 === 0) px(bb, x, y, "#e8c98e");
+  }
+  for (let x = 0; x < 16; x += 4) px(bb, x + 1, (x * 3) % 16, "#a9824c");
+  blocks.bamboo = bb;
+  const sw = image(16, 16, "#f6f6f3");
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x * 7 + y * 11) % 23 === 0) px(sw, x, y, "#e9e9e5");
+  blocks.solid_white = sw;
+  const sb = image(16, 16, "#232427");
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x * 7 + y * 11) % 23 === 0) px(sb, x, y, "#2e3034");
+  blocks.solid_black = sb;
+}
+export const COUNTERTOPS = { white_marble: "marble", black_marble: "marble_black", bamboo: "bamboo", white: "solid_white", black: "solid_black" };
+function kitchenCabinetIcon(col, top) {
+  return icon((g) => {
+    for (let y = 2; y < 5; y++) for (let x = 0; x < 16; x++) px(g, x, y, get(top, x, y + 5));
+    rect(g, 0, 4, 16, 1, shade(get(top, 4, 4), -0.15));
+    rect(g, 1, 5, 14, 10, col); rect(g, 2, 5, 12, 2, shade(col, 0.08)); px(g, 7, 6, C.metalSilver); px(g, 8, 6, C.metalSilver);
+    rect(g, 2, 8, 6, 6, shade(col, 0.05)); rect(g, 8, 8, 6, 6, shade(col, 0.05)); rect(g, 7, 8, 2, 6, shade(col, -0.2));
+    px(g, 6, 10, C.metalSilver); px(g, 9, 10, C.metalSilver); rect(g, 2, 15, 12, 1, shade(col, -0.45));
+  });
+}
+for (const f of ["white", ...Object.keys(CABINET_FINISHES)]) for (const [t, tex] of Object.entries(COUNTERTOPS)) vi(`kitchen_cabinet_${f}_${t}`, kitchenCabinetIcon(finishColour(f), blocks[tex]));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));
