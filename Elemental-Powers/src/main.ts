@@ -42,7 +42,9 @@ const FIREBALL_COOLDOWN_SECONDS = 1.5;
 const FIREBALL_SPEED = 1.6;
 /** Blast damage to every mob within FIREBALL_RADIUS (a direct hit adds 2 more: packs/BP/entities/fireball.json). */
 const FIREBALL_DAMAGE = 6;
-const FIREBALL_RADIUS = 2.5;
+const FIREBALL_RADIUS = 5;
+/** Extra explosion puffs in a ring around the hit, so the blast looks as big as FIREBALL_RADIUS. */
+const FIREBALL_BLAST_PUFFS = 8;
 const FIREBALL_BURN_SECONDS = 5;
 /** A fireball that hits nothing fizzles out after this long. */
 const FIREBALL_MAX_SECONDS = 5;
@@ -169,8 +171,15 @@ const ELEMENTS: Record<string, Element> = {
       safe("fire burst particles", () => {
         dimension.spawnParticle(`${NS}:fire_burst`, at);
         dimension.spawnParticle("minecraft:large_explosion", at);
+        for (let i = 0; i < FIREBALL_BLAST_PUFFS; i++) {
+          const angle = (i / FIREBALL_BLAST_PUFFS) * Math.PI * 2;
+          const ring = FIREBALL_RADIUS * 0.5;
+          const puff = { x: at.x + Math.cos(angle) * ring, y: at.y + 0.5, z: at.z + Math.sin(angle) * ring };
+          dimension.spawnParticle("minecraft:large_explosion", puff);
+          dimension.spawnParticle(`${NS}:fire_burst`, puff);
+        }
       });
-      playAt(dimension, "random.explode", at, 0.6, 1.4);
+      playAt(dimension, "random.explode", at, 1.0, 1.0);
       if (BREAK_BLOCKS) {
         safe("explosion", () => dimension.createExplosion(at, FIREBALL_RADIUS * 0.6, { breaksBlocks: true, causesFire: SET_BLOCKS_ON_FIRE, source }));
       }

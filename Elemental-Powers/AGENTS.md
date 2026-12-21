@@ -43,7 +43,8 @@ Backup: if holding doesn't start a stream on some device, every tap gives a shor
 | `STREAM_TAP_SECONDS` | 1.5 | Backup burst per tap |
 | `FIREBALL_COOLDOWN_SECONDS` | 1.5 | Between fireballs |
 | `FIREBALL_SPEED` | 1.6 | Blocks per tick |
-| `FIREBALL_DAMAGE`, `FIREBALL_RADIUS`, `FIREBALL_BURN_SECONDS` | 6, 2.5, 5 | The blast |
+| `FIREBALL_DAMAGE`, `FIREBALL_RADIUS`, `FIREBALL_BURN_SECONDS` | 6, 5, 5 | The blast (radius doubled from 2.5 on 2026-12-20) |
+| `FIREBALL_BLAST_PUFFS` | 8 | Extra explosion puffs in a ring, so the blast looks as big as its radius |
 | `FIREBALL_MAX_SECONDS` | 5 | Fizzles out after this |
 | `BREAK_BLOCKS` | **false** | true = real explosion (`createExplosion`, breaks blocks) |
 | `SET_BLOCKS_ON_FIRE` | **false** | true = light fire on the block hit (and in the explosion if `BREAK_BLOCKS`) |
