@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:pillow_green",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:pillows_blankets"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_pillow_green"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:pillow_green.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:pillow_green",
+        "replace_block_item": true
+      }
+    }
+  }
+}

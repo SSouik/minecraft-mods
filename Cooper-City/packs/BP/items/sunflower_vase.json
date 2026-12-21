@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:sunflower_vase",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:flowers"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_sunflower_vase"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:sunflower_vase.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:sunflower_vase",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:bonsai",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:trees"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_bonsai"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:bonsai.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:bonsai",
+        "replace_block_item": true
+      }
+    }
+  }
+}

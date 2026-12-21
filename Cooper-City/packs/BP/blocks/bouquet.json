@@ -1,0 +1,174 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:bouquet",
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "furn:low": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:bouquet.name",
+      "minecraft:geometry": "geometry.furn_bouquet",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_wood_light",
+          "render_method": "blend"
+        },
+        "glass": {
+          "texture": "furn_glass_clear",
+          "render_method": "blend"
+        },
+        "green": {
+          "texture": "furn_colour_green",
+          "render_method": "blend"
+        },
+        "red": {
+          "texture": "furn_colour_red",
+          "render_method": "blend"
+        },
+        "yellow": {
+          "texture": "furn_colour_yellow",
+          "render_method": "blend"
+        },
+        "pink": {
+          "texture": "furn_colour_pink",
+          "render_method": "blend"
+        },
+        "blue": {
+          "texture": "furn_colour_blue",
+          "render_method": "blend"
+        },
+        "orange": {
+          "texture": "furn_colour_orange",
+          "render_method": "blend"
+        },
+        "white": {
+          "texture": "furn_porcelain",
+          "render_method": "blend"
+        },
+        "purple": {
+          "texture": "furn_colour_purple",
+          "render_method": "blend"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -3.5,
+            0,
+            -3.25
+          ],
+          "size": [
+            6.75,
+            13.75,
+            6.5
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -3.5,
+          0,
+          -3.25
+        ],
+        "size": [
+          6.75,
+          13.75,
+          6.5
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#f29bb8",
+      "furn:rest": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:low') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.furn_bouquet_low",
+          "minecraft:collision_box": false,
+          "minecraft:selection_box": {
+            "origin": [
+              -3.5,
+              0,
+              -3.25
+            ],
+            "size": [
+              6.75,
+              4.75,
+              6.5
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

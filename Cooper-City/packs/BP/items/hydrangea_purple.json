@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:hydrangea_purple",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:flowers"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_hydrangea_purple"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:hydrangea_purple.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:hydrangea_purple",
+        "replace_block_item": true
+      }
+    }
+  }
+}

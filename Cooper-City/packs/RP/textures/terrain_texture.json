@@ -394,6 +394,60 @@
     },
     "furn_arcade_panel": {
       "textures": "textures/blocks/arcade_panel"
+    },
+    "furn_colour_purple": {
+      "textures": "textures/blocks/colour_purple"
+    },
+    "furn_colour_lavender": {
+      "textures": "textures/blocks/colour_lavender"
+    },
+    "furn_colour_olive": {
+      "textures": "textures/blocks/colour_olive"
+    },
+    "furn_colour_blossom": {
+      "textures": "textures/blocks/colour_blossom"
+    },
+    "furn_colour_bark": {
+      "textures": "textures/blocks/colour_bark"
+    },
+    "furn_colour_white": {
+      "textures": "textures/blocks/colour_white"
+    },
+    "furn_blanket_cream": {
+      "textures": "textures/blocks/blanket_cream"
+    },
+    "furn_blanket_grey": {
+      "textures": "textures/blocks/blanket_grey"
+    },
+    "furn_blanket_red": {
+      "textures": "textures/blocks/blanket_red"
+    },
+    "furn_blanket_blue": {
+      "textures": "textures/blocks/blanket_blue"
+    },
+    "furn_blanket_green": {
+      "textures": "textures/blocks/blanket_green"
+    },
+    "furn_blanket_pink": {
+      "textures": "textures/blocks/blanket_pink"
+    },
+    "furn_blanket_plaid_red": {
+      "textures": "textures/blocks/blanket_plaid_red"
+    },
+    "furn_blanket_plaid_blue": {
+      "textures": "textures/blocks/blanket_plaid_blue"
+    },
+    "furn_pillow_stripes": {
+      "textures": "textures/blocks/pillow_stripes"
+    },
+    "furn_pillow_check": {
+      "textures": "textures/blocks/pillow_check"
+    },
+    "furn_pillow_heart": {
+      "textures": "textures/blocks/pillow_heart"
+    },
+    "furn_pillow_star": {
+      "textures": "textures/blocks/pillow_star"
     }
   }
 }

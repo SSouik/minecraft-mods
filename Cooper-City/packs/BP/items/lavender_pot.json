@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:lavender_pot",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:flowers"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_lavender_pot"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:lavender_pot.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:lavender_pot",
+        "replace_block_item": true
+      }
+    }
+  }
+}

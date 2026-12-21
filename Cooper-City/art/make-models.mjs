@@ -1203,6 +1203,228 @@ Object.assign(models, {
   ]),
 });
 
+// ===== Living room (2026-12-21): coffee tables, lamps, plants, trees, flowers, pillows, blankets =====
+// Pieces that rest on a couch seat or a coffee table (both 7 px high) get a
+// "<id>_low" copy 9 px lower; the script picks it on place (furn:low).
+// Lamps: material "shade" glows while on, "bulb" too (furn:off like the lights).
+const disc = (y0, y1, r, mat) => [box([-r, y0, -r * 0.6], [r, y1, r * 0.6], mat), box([-r * 0.6, y0, -r], [r * 0.6, y1, r], mat)];
+const bigPot = (h = 6, r = 4, mat = "pot") => bone("pot", [box([-r, 0, -r], [r, h, r], mat), box([-r - 0.5, h - 1, -r - 0.5], [r + 0.5, h, r + 0.5], mat), box([-r + 0.5, h, -r + 0.5], [r - 0.5, h + 0.05, r - 0.5], "soil")]);
+const canopy = (cx, cy, cz, r, mat) => [box([cx - r, cy - r * 0.7, cz - r], [cx + r, cy + r * 0.7, cz + r], mat), box([cx - r * 0.7, cy + r * 0.7, cz - r * 0.7], [cx + r * 0.7, cy + r, cz + r * 0.7], mat)];
+Object.assign(models, {
+  // ----- coffee tables (top at 7 px, like the couch seat) -----
+  coffee_table: geo("coffee_table", [
+    bone("top", [box([-7, 6, -5], [7, 7, 5], "*")]),
+    bone("legs", legs(5.5, 3.5, 6, "*", 1)),
+    bone("shelf", [box([-6, 2, -4], [6, 2.5, 4], "*")]),
+  ]),
+  round_coffee_table: geo("round_coffee_table", [
+    bone("top", disc(6, 7, 6.5, "*")),
+    bone("stand", [box([-1, 1, -1], [1, 6, 1], "*"), ...disc(0, 1, 3.5, "*")]),
+  ]),
+  // Materials: * metal frame, glass.
+  glass_coffee_table: geo("glass_coffee_table", [
+    bone("frame", [...legs(6, 4, 6.5, "*", 0.75), box([-6.75, 6, -4.75], [6.75, 6.5, -4], "*"), box([-6.75, 6, 4], [6.75, 6.5, 4.75], "*"), box([-6.75, 6, -4], [-6, 6.5, 4], "*"), box([6, 6, -4], [6.75, 6.5, 4], "*")]),
+    bone("glass", [box([-7, 6.5, -5], [7, 7, 5], "glass"), box([-6, 2, -4], [6, 2.4, 4], "glass")]),
+  ]),
+
+  // ----- lamps -----
+  // Table lamp. Materials: * shade, base, metal, bulb.
+  table_lamp: geo("table_lamp", [
+    bone("base", [box([-2, 0, -2], [2, 1, 2], "base"), box([-2.5, 1, -2.5], [2.5, 5, 2.5], "base"), box([-1, 5, -1], [1, 6, 1], "base")]),
+    bone("stem", [box([-0.5, 6, -0.5], [0.5, 9, 0.5], "metal")]),
+    bone("shade", [box([-4.5, 8, -4.5], [4.5, 11, 4.5], "*"), box([-3.5, 11, -3.5], [3.5, 14, 3.5], "*")]),
+    bone("bulb", [box([-4, 7.95, -4], [4, 8, 4], "bulb")]),
+  ]),
+  // Desk lamp with a bent arm. Materials: * metal, bulb.
+  desk_lamp: geo("desk_lamp", [
+    bone("base", disc(0, 1, 3, "*")),
+    bone("arm", [box([-0.5, 1, 1.5], [0.5, 7, 2.5], "*"), box([-0.5, 6, -1], [0.5, 7, 2.5], "*"), box([-0.5, 7, -1.5], [0.5, 11, -0.5], "*"), box([-0.5, 10, -3], [0.5, 11, -0.5], "*")]),
+    bone("head", [box([-2, 8, -6], [2, 11, -2.5], "*"), box([-1.5, 7.9, -5.5], [1.5, 8, -3], "bulb")]),
+  ]),
+  // Floor lamp, up to 29 px. Materials: * metal, shade, bulb.
+  floor_lamp: geo("floor_lamp", [
+    bone("base", disc(0, 1, 3.5, "*")),
+    bone("pole", [box([-0.5, 1, -0.5], [0.5, 22, 0.5], "*")]),
+    bone("shade", [box([-5, 21, -5], [5, 25, 5], "shade"), box([-4, 25, -4], [4, 29, 4], "shade")]),
+    bone("bulb", [box([-4.5, 20.95, -4.5], [4.5, 21, 4.5], "bulb")]),
+  ]),
+  // Arc lamp: heavy base at the back, arcs forward over a couch or table.
+  arc_lamp: geo("arc_lamp", [
+    bone("base", [box([-3, 0, 2], [3, 2, 8], "*")]),
+    bone("arc", [
+      box([-0.5, 2, 4.5], [0.5, 24, 5.5], "*"),
+      box([-0.5, 24, 2], [0.5, 26, 5.5], "*"),
+      box([-0.5, 25.5, -3], [0.5, 27.5, 2], "*"),
+      box([-0.5, 25, -8], [0.5, 27, -3], "*"),
+      box([-0.5, 22, -11], [0.5, 25.5, -8], "*"),
+    ]),
+    bone("shade", [box([-3, 20, -13], [3, 22, -7], "*"), box([-4, 18, -14], [4, 20, -6], "*")]),
+    bone("bulb", [box([-3.5, 17.95, -13.5], [3.5, 18, -6.5], "bulb")]),
+  ]),
+  // Wooden tripod floor lamp. Materials: * wood, shade, bulb.
+  tripod_lamp: geo("tripod_lamp", [
+    bone("legs", [
+      box([-5, 0, 2.5], [-4, 7, 3.5], "*"), box([-4, 7, 1.75], [-3, 14, 2.75], "*"), box([-3, 14, 1], [-2, 20, 2], "*"),
+      box([4, 0, 2.5], [5, 7, 3.5], "*"), box([3, 7, 1.75], [4, 14, 2.75], "*"), box([2, 14, 1], [3, 20, 2], "*"),
+      box([-0.5, 0, -5], [0.5, 7, -4], "*"), box([-0.5, 7, -3.5], [0.5, 14, -2.5], "*"), box([-0.5, 14, -2], [0.5, 20, -1], "*"),
+    ]),
+    bone("shade", [box([-5, 19, -5], [5, 23, 5], "shade"), box([-4, 23, -4], [4, 27, 4], "shade")]),
+    bone("bulb", [box([-4.5, 18.95, -4.5], [4.5, 19, 4.5], "bulb")]),
+  ]),
+
+  // ----- plants (more for the Plants group) -----
+  fiddle_leaf_fig: geo("fiddle_leaf_fig", [
+    bigPot(6, 3.5, "white"),
+    bone("trunk", [box([-0.5, 6, -0.5], [0.5, 22, 0.5], "bark")]),
+    bone("leaves", [[-3, 10, 0], [3, 13, -1], [-2, 16, 2], [2.5, 18, 1.5], [-2.5, 21, -1.5], [0.5, 24, 0], [2, 21, -3], [-3, 14, -2.5]].map(([x, y, z], i) =>
+      box([x - 2, y - 2, z - 0.5], [x + 2, y + 2, z + 0.5], i % 2 ? "leaf" : "green"))),
+  ]),
+  rubber_plant: geo("rubber_plant", [
+    plantPot(5, 3),
+    bone("stem", [box([-0.5, 5, -0.5], [0.5, 17, 0.5], "bark")]),
+    bone("leaves", [[-2.5, 8, 0], [2.5, 10, 0], [0, 12, -2.5], [0, 14, 2.5], [-2, 16, -1], [1.5, 17.5, 1]].map(([x, y, z]) => box([x - 1.5, y - 2.5, z - 1.5], [x + 1.5, y + 2.5, z + 1.5], "slate"))),
+  ]),
+  peace_lily: geo("peace_lily", [
+    plantPot(5, 3),
+    bone("leaves", [box([-5, 5, -1], [5, 9, 1], "leaf"), box([-1, 5, -5], [1, 9, 5], "leaf"), box([-3, 7, -3], [3, 11, 3], "green")]),
+    bone("flowers", [[-1.5, -1.5], [2, 0.5], [-0.5, 2.5]].map(([x, z]) => box([x - 0.75, 11, z - 0.5], [x + 0.75, 14, z + 0.5], "white"))),
+  ]),
+  cactus_plant: geo("cactus_plant", [
+    plantPot(5, 3, "pot"),
+    bone("cactus", [box([-1.5, 5, -1.5], [1.5, 22, 1.5], "green"), box([1.5, 11, -1], [4, 13, 1], "green"), box([3, 13, -1], [5, 18, 1], "green"), box([-4, 14, -1], [-1.5, 16, 1], "green"), box([-5, 16, -1], [-3, 20, 1], "green"), box([-0.5, 22, -0.5], [0.5, 23, 0.5], "pink")]),
+  ]),
+  areca_palm: geo("areca_palm", [
+    bigPot(6, 3.5, "white"),
+    bone("stems", [box([-1, 6, -1], [1, 14, 1], "green")]),
+    bone("fronds", [
+      box([-8, 14, -1], [-1, 15, 1], "leaf"), box([1, 15, -1], [8, 16, 1], "leaf"), box([-1, 16, -8], [1, 17, -1], "leaf"), box([-1, 13, 1], [1, 14, 8], "leaf"),
+      box([-6, 18, -6], [-1, 19, -1], "green"), box([1, 19, 1], [6, 20, 6], "green"), box([-1.5, 17, -1.5], [1.5, 24, 1.5], "leaf"),
+    ]),
+  ]),
+
+  // ----- indoor trees (big pots, up to 30 px) -----
+  olive_tree: geo("olive_tree", [
+    bigPot(6, 4, "pot"),
+    bone("trunk", [box([-1, 6, -1], [1, 18, 1], "bark"), box([0, 16, -0.5], [3, 20, 0.5], "bark")]),
+    bone("canopy", [...canopy(0, 22, 0, 6, "olive"), ...canopy(3, 20, 2, 3, "olive")]),
+  ]),
+  lemon_tree: geo("lemon_tree", [
+    bigPot(6, 4, "white"),
+    bone("trunk", [box([-1, 6, -1], [1, 17, 1], "bark")]),
+    bone("canopy", canopy(0, 22, 0, 6.5, "leaf")),
+    bone("fruit", [[-5, 20, -4], [4, 22, -5], [6, 19, 2], [-2, 25, -6], [-6, 23, 3], [1, 18, -6.5]].map(([x, y, z]) => box([x - 1, y - 1, z - 1], [x + 1, y + 1, z + 1], "yellow"))),
+  ]),
+  cherry_blossom_tree: geo("cherry_blossom_tree", [
+    bigPot(6, 4, "slate"),
+    bone("trunk", [box([-1, 6, -1], [1, 16, 1], "bark"), box([-4, 15, -0.5], [-1, 19, 0.5], "bark"), box([1, 16, -0.5], [4, 20, 0.5], "bark")]),
+    bone("canopy", [...canopy(-3, 22, 0, 5, "blossom"), ...canopy(3, 23, 1, 5, "pink"), ...canopy(0, 26, -1, 3.5, "blossom")]),
+  ]),
+  palm_tree: geo("palm_tree", [
+    bigPot(6, 4, "pot"),
+    bone("trunk", [0, 1, 2, 3, 4].map((i) => box([-1.25 + i * 0.25, 6 + i * 4, -1.25], [1.25 + i * 0.25, 10 + i * 4, 1.25], i % 2 ? "bark" : "brown"))),
+    bone("fronds", [
+      box([-9, 26, -1], [0, 27, 1], "leaf"), box([2, 26, -1], [11, 27, 1], "leaf"), box([0, 26, -10], [2, 27, 0], "green"), box([0, 26, 2], [2, 27, 11], "green"),
+      box([-9, 24, -1], [-7, 26, 1], "leaf"), box([9, 24, -1], [11, 26, 1], "leaf"), box([-1, 26, -1], [3, 28, 3], "leaf"),
+    ]),
+  ]),
+  // Small enough for a table (rests on a coffee table).
+  bonsai: geo("bonsai", [
+    bone("pot", [box([-4, 0, -2.5], [4, 2, 2.5], "slate"), box([-3.5, 2, -2], [3.5, 2.05, 2], "soil")]),
+    bone("trunk", [box([-0.5, 2, -0.5], [0.5, 5, 0.5], "bark"), box([0, 4, -0.5], [2.5, 5, 0.5], "bark"), box([-2.5, 5, -0.5], [0, 6, 0.5], "bark")]),
+    bone("canopy", [box([-5, 6, -2], [0, 8, 2], "leaf"), box([1, 5, -1.5], [4.5, 7, 1.5], "green"), box([-2, 8, -1.5], [1.5, 9.5, 1.5], "leaf")]),
+  ]),
+  money_tree: geo("money_tree", [
+    bigPot(6, 3.5, "white"),
+    bone("trunk", [box([-1, 6, -0.5], [0, 16, 0.5], "bark"), box([0, 6, -0.5], [1, 16, 0.5], "brown"), box([-0.5, 6, 0], [0.5, 16, 1], "bark")]),
+    bone("canopy", [...canopy(0, 21, 0, 5.5, "green"), ...canopy(-2, 19, 2, 3, "leaf"), ...canopy(2, 24, -1, 3, "leaf")]),
+  ]),
+
+  // ----- flowers (material "bloom" is the flower colour) -----
+  // Roses in a glass vase (blend).
+  rose_vase: geo("rose_vase", [
+    bone("vase", [box([-1.5, 0, -1.5], [1.5, 6, 1.5], "glass"), box([-1, 6, -1], [1, 7, 1], "glass")]),
+    bone("stems", [box([-0.25, 3, -0.25], [0.25, 11, 0.25], "green"), box([-1.5, 7, -0.25], [-1, 10, 0.25], "green"), box([1, 7, -0.25], [1.5, 10, 0.25], "green")]),
+    bone("blooms", [[0, 11.5, 0], [-1.75, 10.5, 0.5], [1.75, 10.5, -0.5], [0.5, 10, -1.75], [-0.5, 10, 1.75]].map(([x, y, z]) => box([x - 1, y - 1, z - 1], [x + 1, y + 1, z + 1], "bloom"))),
+    bone("leaves", [box([-2, 7.5, -0.25], [2, 8, 0.25], "leaf")]),
+  ]),
+  // Tulips in a white jug.
+  tulip_vase: geo("tulip_vase", [
+    bone("vase", [box([-2, 0, -2], [2, 5, 2], "white"), box([-1.5, 5, -1.5], [1.5, 6, 1.5], "white")]),
+    bone("stems", [[-1.5, 0], [1.5, 0.5], [0, -1.5], [0, 1.5], [0.5, 0]].map(([x, z]) => box([x - 0.25, 6, z - 0.25], [x + 0.25, 11, z + 0.25], "green"))),
+    bone("blooms", [[-1.5, 0, 11], [1.5, 0.5, 12], [0, -1.5, 10.5], [0, 1.5, 11.5], [0.5, 0, 13]].map(([x, z, y]) => box([x - 0.75, y, z - 0.75], [x + 0.75, y + 2, z + 0.75], "bloom"))),
+    bone("leaves", [box([-2.5, 6, -0.25], [2.5, 8, 0.25], "leaf")]),
+  ]),
+  // Hydrangea: big round flower heads in a bowl.
+  hydrangea: geo("hydrangea", [
+    bone("bowl", [box([-3, 0, -3], [3, 4, 3], "white")]),
+    bone("leaves", [box([-4, 4, -1.5], [4, 5.5, 1.5], "leaf"), box([-1.5, 4, -4], [1.5, 5.5, 4], "leaf")]),
+    bone("blooms", [[-2, 7, -1], [2, 7.5, 1], [0, 9, 0], [-0.5, 7, 2.5], [1, 7, -2.5]].map(([x, y, z]) => box([x - 2, y - 1.75, z - 2], [x + 2, y + 1.75, z + 2], "bloom"))),
+  ]),
+  sunflower_vase: geo("sunflower_vase", [
+    bone("vase", [box([-2, 0, -2], [2, 7, 2], "pot")]),
+    bone("stems", [box([-0.25, 7, -0.25], [0.25, 15, 0.25], "green"), box([-2.5, 7, -0.25], [-2, 13, 0.25], "green"), box([2, 7, -0.25], [2.5, 12, 0.25], "green")]),
+    bone("blooms", [[0, 15, -0.5], [-2.25, 13, -0.5], [2.25, 12, -0.5]].map(([x, y, z]) => box([x - 2, y - 2, z - 0.5], [x + 2, y + 2, z], "yellow"))),
+    bone("centres", [[0, 15], [-2.25, 13], [2.25, 12]].map(([x, y]) => box([x - 0.75, y - 0.75, -1.25], [x + 0.75, y + 0.75, -1], "brown"))),
+  ]),
+  lavender_pot: geo("lavender_pot", [
+    bone("pot", [box([-3, 0, -2], [3, 4, 2], "white")]),
+    bone("stems", [-2.25, -1.25, -0.25, 0.75, 1.75].map((x, i) => box([x, 4, -0.25 + (i % 2) - 0.5], [x + 0.5, 9 + (i % 3), 0.25 + (i % 2) - 0.5], "green"))),
+    bone("blooms", [-2.25, -1.25, -0.25, 0.75, 1.75].map((x, i) => box([x - 0.25, 9 + (i % 3), -0.5 + (i % 2) - 0.5], [x + 0.75, 12 + (i % 3), 0.5 + (i % 2) - 0.5], "lavender"))),
+  ]),
+  daisy_pot: geo("daisy_pot", [
+    plantPot(4, 2.5),
+    bone("leaves", [box([-3, 4, -3], [3, 6, 3], "leaf")]),
+    bone("blooms", [[-1.5, 7, -1], [1.5, 6.5, 1], [0, 7.5, 1.5], [1, 7, -2], [-2, 6.5, 1.5]].map(([x, y, z]) => box([x - 1, y, z - 1], [x + 1, y + 0.5, z + 1], "white"))),
+    bone("centres", [[-1.5, 7, -1], [1.5, 6.5, 1], [0, 7.5, 1.5], [1, 7, -2], [-2, 6.5, 1.5]].map(([x, y, z]) => box([x - 0.4, y + 0.5, z - 0.4], [x + 0.4, y + 0.75, z + 0.4], "yellow"))),
+  ]),
+  // Mixed bouquet in a glass vase (blend).
+  bouquet: geo("bouquet", [
+    bone("vase", [box([-2, 0, -2], [2, 7, 2], "glass")]),
+    bone("stems", [box([-1.5, 5, -1.5], [1.5, 10, 1.5], "green")]),
+    bone("blooms", [[-2, 11, 0, "red"], [2, 11, 0.5, "yellow"], [0, 12.5, 0, "pink"], [0.5, 10.5, -2, "blue"], [-0.5, 10.5, 2, "orange"], [-2.25, 9.5, -1.75, "white"], [2, 9.5, 2, "purple"]].map(([x, y, z, m]) => box([x - 1.25, y - 1.25, z - 1.25], [x + 1.25, y + 1.25, z + 1.25], m))),
+  ]),
+
+  // ----- pillows and blankets -----
+  // Throw pillow leaning at the back (against a couch back when it rests on the seat).
+  pillow: geo("pillow", [
+    bone("pillow", [box([-3.75, 0, 2], [3.75, 7.5, 3.5], "*"), box([-3.25, 0.5, 1.25], [3.25, 7, 4], "*")]),
+  ]),
+  // Folded blanket (on the floor or a table).
+  blanket: geo("blanket", [
+    bone("folds", [box([-5, 0, -4], [5, 1.5, 4], "*"), box([-4.75, 1.5, -3.75], [4.75, 3, 3.75], "*"), box([-4.5, 3, -3.5], [4.5, 4, 3.5], "*")]),
+  ]),
+  // Blanket thrown over a couch seat (the furn:low look): over the seat, down
+  // the front, a corner up the back cushion. Already 9 px low.
+  blanket_draped: geo("blanket_draped", [
+    bone("throw", [
+      box([-7, -9, -7.5], [2, -8.5, 4], "*"),
+      box([-7, -13.75, -8], [2, -8.5, -7.5], "*"),
+      box([-7, -8.5, 3.5], [-1, -3, 4], "*"),
+      box([-7.5, -9, -7.5], [-7, -6, 4], "*"),
+    ]),
+  ]),
+});
+// "_low" copies for pieces that rest on a couch seat or coffee table: the same
+// cubes 9 px lower (UVs unchanged), bounds moved down too.
+export const LOW_MODELS = ["table_lamp", "desk_lamp", "rose_vase", "tulip_vase", "hydrangea", "sunflower_vase", "lavender_pot", "daisy_pot", "bouquet", "bonsai", "pillow"];
+for (const id of LOW_MODELS) {
+  const g = structuredClone(models[id]);
+  const d = g["minecraft:geometry"][0];
+  d.description.identifier = `geometry.furn_${id}_low`;
+  d.description.visible_bounds_offset = [0, 0.25, 0];
+  for (const b of d.bones) for (const c of b.cubes) c.origin[1] = r(c.origin[1] - 9);
+  models[`${id}_low`] = g;
+}
+// A rotated block's model must reach into its own block on every axis
+// ("not included within the unit cube on axis y"), and no cube may go below
+// -14 px. Models that sit wholly below the block get a speck (0.05 px, too
+// small to see) at the block's floor.
+for (const id of [...LOW_MODELS.map((m) => `${m}_low`), "blanket_draped"]) {
+  const d = models[id]["minecraft:geometry"][0];
+  const top = Math.max(...d.bones.flatMap((b) => b.cubes.map((c) => c.origin[1] + c.size[1])));
+  if (top <= 0) d.bones.push(bone("anchor", [box([-0.025, 0, 6], [0.025, 0.05, 6.05], "*")]));
+  if (id === "blanket_draped") d.description.visible_bounds_offset = [0, 0.25, 0];
+}
 // ===== Multi-block TVs =====
 // A W x H TV is W x H blocks of the same type; state furn:cell says which
 // slice a block is. The whole TV is described in "TV space" (x 0..16W to the

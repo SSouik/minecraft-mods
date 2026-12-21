@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:blanket_red",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:pillows_blankets"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_blanket_red"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:blanket_red.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:blanket_red",
+        "replace_block_item": true
+      }
+    }
+  }
+}

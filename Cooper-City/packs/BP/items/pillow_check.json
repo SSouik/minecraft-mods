@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:pillow_check",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:pillows_blankets"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_pillow_check"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:pillow_check.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:pillow_check",
+        "replace_block_item": true
+      }
+    }
+  }
+}

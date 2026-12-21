@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:floor_lamp_chrome",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:lamps"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_floor_lamp_chrome"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:floor_lamp_chrome.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:floor_lamp_chrome",
+        "replace_block_item": true
+      }
+    }
+  }
+}

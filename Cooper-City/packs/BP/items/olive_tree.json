@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:olive_tree",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:trees"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_olive_tree"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:olive_tree.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:olive_tree",
+        "replace_block_item": true
+      }
+    }
+  }
+}

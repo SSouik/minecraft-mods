@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:money_tree",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:trees"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_money_tree"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:money_tree.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:money_tree",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -994,6 +994,279 @@
     },
     "furn_controller_blue": {
       "textures": "textures/items/controller_blue"
+    },
+    "furn_coffee_table": {
+      "textures": "textures/items/coffee_table"
+    },
+    "furn_coffee_table_oak": {
+      "textures": "textures/items/coffee_table_oak"
+    },
+    "furn_coffee_table_walnut": {
+      "textures": "textures/items/coffee_table_walnut"
+    },
+    "furn_coffee_table_birch": {
+      "textures": "textures/items/coffee_table_birch"
+    },
+    "furn_coffee_table_white": {
+      "textures": "textures/items/coffee_table_white"
+    },
+    "furn_coffee_table_sage": {
+      "textures": "textures/items/coffee_table_sage"
+    },
+    "furn_coffee_table_blue": {
+      "textures": "textures/items/coffee_table_blue"
+    },
+    "furn_coffee_table_grey": {
+      "textures": "textures/items/coffee_table_grey"
+    },
+    "furn_coffee_table_charcoal": {
+      "textures": "textures/items/coffee_table_charcoal"
+    },
+    "furn_round_coffee_table_oak": {
+      "textures": "textures/items/round_coffee_table_oak"
+    },
+    "furn_round_coffee_table_walnut": {
+      "textures": "textures/items/round_coffee_table_walnut"
+    },
+    "furn_round_coffee_table_white": {
+      "textures": "textures/items/round_coffee_table_white"
+    },
+    "furn_round_coffee_table_charcoal": {
+      "textures": "textures/items/round_coffee_table_charcoal"
+    },
+    "furn_glass_coffee_table_chrome": {
+      "textures": "textures/items/glass_coffee_table_chrome"
+    },
+    "furn_glass_coffee_table_black": {
+      "textures": "textures/items/glass_coffee_table_black"
+    },
+    "furn_glass_coffee_table_brass": {
+      "textures": "textures/items/glass_coffee_table_brass"
+    },
+    "furn_table_lamp_white": {
+      "textures": "textures/items/table_lamp_white"
+    },
+    "furn_table_lamp_light_grey": {
+      "textures": "textures/items/table_lamp_light_grey"
+    },
+    "furn_table_lamp_black": {
+      "textures": "textures/items/table_lamp_black"
+    },
+    "furn_table_lamp_blue": {
+      "textures": "textures/items/table_lamp_blue"
+    },
+    "furn_table_lamp_green": {
+      "textures": "textures/items/table_lamp_green"
+    },
+    "furn_table_lamp_pink": {
+      "textures": "textures/items/table_lamp_pink"
+    },
+    "furn_table_lamp_yellow": {
+      "textures": "textures/items/table_lamp_yellow"
+    },
+    "furn_table_lamp_red": {
+      "textures": "textures/items/table_lamp_red"
+    },
+    "furn_desk_lamp_chrome": {
+      "textures": "textures/items/desk_lamp_chrome"
+    },
+    "furn_floor_lamp_chrome": {
+      "textures": "textures/items/floor_lamp_chrome"
+    },
+    "furn_arc_lamp_chrome": {
+      "textures": "textures/items/arc_lamp_chrome"
+    },
+    "furn_desk_lamp_black": {
+      "textures": "textures/items/desk_lamp_black"
+    },
+    "furn_floor_lamp_black": {
+      "textures": "textures/items/floor_lamp_black"
+    },
+    "furn_arc_lamp_black": {
+      "textures": "textures/items/arc_lamp_black"
+    },
+    "furn_desk_lamp_brass": {
+      "textures": "textures/items/desk_lamp_brass"
+    },
+    "furn_floor_lamp_brass": {
+      "textures": "textures/items/floor_lamp_brass"
+    },
+    "furn_arc_lamp_brass": {
+      "textures": "textures/items/arc_lamp_brass"
+    },
+    "furn_tripod_lamp_oak": {
+      "textures": "textures/items/tripod_lamp_oak"
+    },
+    "furn_tripod_lamp_walnut": {
+      "textures": "textures/items/tripod_lamp_walnut"
+    },
+    "furn_tripod_lamp_white": {
+      "textures": "textures/items/tripod_lamp_white"
+    },
+    "furn_fiddle_leaf_fig": {
+      "textures": "textures/items/fiddle_leaf_fig"
+    },
+    "furn_rubber_plant": {
+      "textures": "textures/items/rubber_plant"
+    },
+    "furn_peace_lily": {
+      "textures": "textures/items/peace_lily"
+    },
+    "furn_cactus_plant": {
+      "textures": "textures/items/cactus_plant"
+    },
+    "furn_areca_palm": {
+      "textures": "textures/items/areca_palm"
+    },
+    "furn_olive_tree": {
+      "textures": "textures/items/olive_tree"
+    },
+    "furn_lemon_tree": {
+      "textures": "textures/items/lemon_tree"
+    },
+    "furn_cherry_blossom_tree": {
+      "textures": "textures/items/cherry_blossom_tree"
+    },
+    "furn_palm_tree": {
+      "textures": "textures/items/palm_tree"
+    },
+    "furn_money_tree": {
+      "textures": "textures/items/money_tree"
+    },
+    "furn_bonsai": {
+      "textures": "textures/items/bonsai"
+    },
+    "furn_rose_vase_red": {
+      "textures": "textures/items/rose_vase_red"
+    },
+    "furn_rose_vase_pink": {
+      "textures": "textures/items/rose_vase_pink"
+    },
+    "furn_rose_vase_white": {
+      "textures": "textures/items/rose_vase_white"
+    },
+    "furn_rose_vase_yellow": {
+      "textures": "textures/items/rose_vase_yellow"
+    },
+    "furn_tulip_vase_red": {
+      "textures": "textures/items/tulip_vase_red"
+    },
+    "furn_tulip_vase_yellow": {
+      "textures": "textures/items/tulip_vase_yellow"
+    },
+    "furn_tulip_vase_pink": {
+      "textures": "textures/items/tulip_vase_pink"
+    },
+    "furn_tulip_vase_purple": {
+      "textures": "textures/items/tulip_vase_purple"
+    },
+    "furn_tulip_vase_orange": {
+      "textures": "textures/items/tulip_vase_orange"
+    },
+    "furn_hydrangea_blue": {
+      "textures": "textures/items/hydrangea_blue"
+    },
+    "furn_hydrangea_pink": {
+      "textures": "textures/items/hydrangea_pink"
+    },
+    "furn_hydrangea_purple": {
+      "textures": "textures/items/hydrangea_purple"
+    },
+    "furn_sunflower_vase": {
+      "textures": "textures/items/sunflower_vase"
+    },
+    "furn_lavender_pot": {
+      "textures": "textures/items/lavender_pot"
+    },
+    "furn_daisy_pot": {
+      "textures": "textures/items/daisy_pot"
+    },
+    "furn_bouquet": {
+      "textures": "textures/items/bouquet"
+    },
+    "furn_pillow_white": {
+      "textures": "textures/items/pillow_white"
+    },
+    "furn_pillow_light_grey": {
+      "textures": "textures/items/pillow_light_grey"
+    },
+    "furn_pillow_grey": {
+      "textures": "textures/items/pillow_grey"
+    },
+    "furn_pillow_black": {
+      "textures": "textures/items/pillow_black"
+    },
+    "furn_pillow_brown": {
+      "textures": "textures/items/pillow_brown"
+    },
+    "furn_pillow_red": {
+      "textures": "textures/items/pillow_red"
+    },
+    "furn_pillow_orange": {
+      "textures": "textures/items/pillow_orange"
+    },
+    "furn_pillow_yellow": {
+      "textures": "textures/items/pillow_yellow"
+    },
+    "furn_pillow_lime": {
+      "textures": "textures/items/pillow_lime"
+    },
+    "furn_pillow_green": {
+      "textures": "textures/items/pillow_green"
+    },
+    "furn_pillow_cyan": {
+      "textures": "textures/items/pillow_cyan"
+    },
+    "furn_pillow_light_blue": {
+      "textures": "textures/items/pillow_light_blue"
+    },
+    "furn_pillow_blue": {
+      "textures": "textures/items/pillow_blue"
+    },
+    "furn_pillow_purple": {
+      "textures": "textures/items/pillow_purple"
+    },
+    "furn_pillow_magenta": {
+      "textures": "textures/items/pillow_magenta"
+    },
+    "furn_pillow_pink": {
+      "textures": "textures/items/pillow_pink"
+    },
+    "furn_pillow_stripes": {
+      "textures": "textures/items/pillow_stripes"
+    },
+    "furn_pillow_check": {
+      "textures": "textures/items/pillow_check"
+    },
+    "furn_pillow_heart": {
+      "textures": "textures/items/pillow_heart"
+    },
+    "furn_pillow_star": {
+      "textures": "textures/items/pillow_star"
+    },
+    "furn_blanket_cream": {
+      "textures": "textures/items/blanket_cream"
+    },
+    "furn_blanket_grey": {
+      "textures": "textures/items/blanket_grey"
+    },
+    "furn_blanket_red": {
+      "textures": "textures/items/blanket_red"
+    },
+    "furn_blanket_blue": {
+      "textures": "textures/items/blanket_blue"
+    },
+    "furn_blanket_green": {
+      "textures": "textures/items/blanket_green"
+    },
+    "furn_blanket_pink": {
+      "textures": "textures/items/blanket_pink"
+    },
+    "furn_blanket_plaid_red": {
+      "textures": "textures/items/blanket_plaid_red"
+    },
+    "furn_blanket_plaid_blue": {
+      "textures": "textures/items/blanket_plaid_blue"
     }
   }
 }

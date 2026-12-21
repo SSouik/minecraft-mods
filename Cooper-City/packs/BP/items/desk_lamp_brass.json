@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:desk_lamp_brass",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:lamps"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_desk_lamp_brass"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:desk_lamp_brass.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:desk_lamp_brass",
+        "replace_block_item": true
+      }
+    }
+  }
+}

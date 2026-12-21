@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:lemon_tree",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:trees"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_lemon_tree"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:lemon_tree.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:lemon_tree",
+        "replace_block_item": true
+      }
+    }
+  }
+}

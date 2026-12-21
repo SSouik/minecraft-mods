@@ -16,6 +16,8 @@ const SEAT_HEIGHT: Record<string, number> = {
   gaming_chair: 0.45,
 };
 const DEFAULT_SEAT_HEIGHT = 0.3;
+/** Pillows, blankets, table lamps, flowers and the bonsai placed on top of one of these sink onto its seat / top (furn:low). */
+const REST_ON = ["furn:couch_", "furn:armchair", "furn:coffee_table", "furn:round_coffee_table_", "furn:glass_coffee_table_"];
 /** How often empty or orphaned seats are cleaned up (20 ticks = 1 second). */
 const SEAT_CHECK_TICKS = 10;
 /** Set to true if couch arms (and bathtub ends) show up on the joined side instead of the open ends. */
@@ -237,6 +239,15 @@ function toggleFridge(block: Block): void {
   const open = getNum(block.permutation, OPEN_STATE) === 1 ? 0 : 1;
   for (const b of bigTvBlocks(block.dimension, block.location, block.permutation)) b?.setPermutation(withNum(b.permutation, OPEN_STATE, open));
   block.dimension.playSound(FRIDGE_SOUNDS[open ? 0 : 1], block.center());
+}
+
+const LOW_STATE = "furn:low";
+const restsOn = (typeId: string): boolean => REST_ON.some((p) => typeId.startsWith(p));
+/** A resting piece sinks onto a couch seat or coffee table below it. */
+function settle(block: Block): void {
+  const below = block.below();
+  const low = below && restsOn(below.typeId) ? 1 : 0;
+  if (getNum(block.permutation, LOW_STATE) !== low) block.setPermutation(withNum(block.permutation, LOW_STATE, low));
 }
 
 /** Lights start on (furn:off 0); a tap switches them off and on. */
@@ -576,6 +587,9 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
       onPlayerInteract: ({ block }) => safe(`${name} use`, () => interact(block)),
     });
   }
+  blockComponentRegistry.registerCustomComponent("furn:rest", {
+    onPlace: ({ block }) => safe("rest", () => settle(block)),
+  });
   blockComponentRegistry.registerCustomComponent("furn:lamp", {
     onPlayerInteract: ({ block }) => safe("lamp", () => toggleLamp(block)),
   });
@@ -629,3 +643,11 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
 });
 
 system.runInterval(cleanSeats, SEAT_CHECK_TICKS);
+// A couch or coffee table broken from under a resting piece: it stands up again.
+world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation }) =>
+  safe("rest break", () => {
+    if (!restsOn(brokenBlockPermutation.type.id)) return;
+    const above = block.above();
+    if (above && above.permutation.getState(LOW_STATE as never) !== undefined) settle(above);
+  }),
+);

@@ -1128,6 +1128,94 @@ for (const [c, [col, trim]] of Object.entries(CHAIR_COLOURS)) vi(`gaming_chair_$
 for (const c of ["black", "red", "blue", "pink"]) vi(`gaming_headset_${c}`, headsetIcon(P[c]));
 for (const c of ["black", "white", "red", "blue"]) vi(`controller_${c}`, controllerIcon(P[c]));
 
+// ===== Living room (2026-12-21): no rand() here. =====
+// LIVING_COLOURS become colour_<name> (flowers, trees, bark).
+export const LIVING_COLOURS = { purple: "#8a4fc8", lavender: "#9b7fd6", olive: "#7d8f5a", blossom: "#f8c8dc", bark: "#5a3b22", white: "#f7f7f2" };
+for (const [n, c] of Object.entries(LIVING_COLOURS)) blocks[`colour_${n}`] = flat(c, 0.08);
+// Blankets: knit rows and a border stripe; plaids cross two colours.
+export const BLANKETS = { cream: ["#efe3c6"], grey: ["#9a9ea3"], red: ["#b8383a"], blue: ["#3f6fb0"], green: ["#4f7f3f"], pink: ["#eaa0bb"], plaid_red: ["#b8383a", "#2b2b31"], plaid_blue: ["#3f6fb0", "#e8e6df"] };
+for (const [n, [a, b]] of Object.entries(BLANKETS)) {
+  const img = image(16, 16, a);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    if (b) { if (x % 8 < 2 || y % 8 < 2) px(img, x, y, (x % 8 < 2 && y % 8 < 2) ? b : shade(b, 0.25)); }
+    else if (y % 2 === 0 && x % 4 === (y % 4 ? 0 : 2)) px(img, x, y, shade(a, -0.12));
+  }
+  if (!b) { rect(img, 0, 1, 16, 1, shade(a, -0.25)); rect(img, 0, 14, 16, 1, shade(a, -0.25)); }
+  blocks[`blanket_${n}`] = img;
+}
+// Patterned pillows: the pattern sits where the pillow's front face is
+// (x 4..11, y 8..15 of the texture).
+{
+  const base = (c) => image(16, 16, c);
+  const st = base("#e8e6df"); for (let y = 0; y < 16; y++) if (y % 3 === 0) rect(st, 0, y, 16, 1, "#3f6fb0"); blocks.pillow_stripes = st;
+  const ch = base("#e8e6df"); for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((((x >> 1) + (y >> 1)) & 1) === 0) px(ch, x, y, "#2b2b31"); blocks.pillow_check = ch;
+  const he = base("#f2c6d4");
+  for (const [x, y, w] of [[5, 9, 2], [9, 9, 2], [4, 10, 7], [4, 11, 7], [5, 12, 5], [6, 13, 3], [7, 14, 1]]) rect(he, x, y, w, 1, "#d23a52");
+  px(he, 5, 9, "#d23a52"); blocks.pillow_heart = he;
+  const sr = base("#2f4f8f");
+  for (const [x, y, w] of [[7, 8, 1], [7, 9, 1], [4, 10, 7], [5, 11, 5], [6, 12, 3], [5, 13, 2], [8, 13, 2], [4, 14, 2], [9, 14, 2]]) rect(sr, x, y, w, 1, "#f4d03f");
+  blocks.pillow_star = sr;
+}
+const LC = LIVING_COLOURS;
+const finishIcon = (f) => (f === "wood" ? C.woodLight : finishColour(f));
+const METAL_ICON = { chrome: C.metalSilver, black: VARIANTS.metals.black, brass: C.brass };
+function coffeeTableIcon(col) { return icon((g) => { rect(g, 0, 7, 16, 2, col); rect(g, 0, 7, 16, 1, shade(col, 0.15)); rect(g, 1, 9, 2, 5, shade(col, -0.15)); rect(g, 13, 9, 2, 5, shade(col, -0.15)); rect(g, 2, 11, 12, 1, shade(col, -0.1)); }); }
+function roundCoffeeIcon(col) { return icon((g) => { rect(g, 1, 7, 14, 2, col); rect(g, 3, 6, 10, 1, shade(col, 0.15)); rect(g, 7, 9, 2, 4, shade(col, -0.15)); rect(g, 4, 13, 8, 1, shade(col, -0.15)); }); }
+function glassCoffeeIcon(col) { return icon((g) => { rect(g, 0, 7, 16, 1, "#cfe6f0"); rect(g, 0, 8, 16, 1, col); rect(g, 1, 9, 1, 5, col); rect(g, 14, 9, 1, 5, col); rect(g, 2, 11, 12, 1, "#cfe6f0"); }); }
+function tableLampIcon(sh) { return icon((g) => { rect(g, 3, 1, 10, 3, shade(sh, 0.1)); rect(g, 2, 4, 12, 3, sh); rect(g, 7, 7, 2, 2, C.brass); rect(g, 5, 9, 6, 5, C.porcelain); rect(g, 6, 14, 4, 1, C.porcelainShade); rect(g, 4, 7, 8, 1, "#fff2a0"); }); }
+function deskLampIcon(m) { return icon((g) => { rect(g, 3, 14, 8, 2, m); rect(g, 9, 6, 1, 8, m); rect(g, 5, 4, 5, 1, m); rect(g, 1, 4, 5, 3, m); rect(g, 2, 7, 3, 1, "#fff2a0"); }); }
+function floorLampIcon(m, sh = U.white) { return icon((g) => { rect(g, 5, 0, 6, 2, shade(sh, -0.05)); rect(g, 4, 2, 8, 3, sh); rect(g, 7, 5, 2, 9, m); rect(g, 4, 14, 8, 2, m); rect(g, 5, 5, 6, 1, "#fff2a0"); }); }
+function arcLampIcon(m) { return icon((g) => { rect(g, 11, 2, 1, 12, m); rect(g, 5, 1, 7, 1, m); rect(g, 4, 2, 1, 3, m); rect(g, 1, 5, 7, 2, m); rect(g, 2, 7, 5, 1, "#fff2a0"); rect(g, 9, 14, 5, 2, m); }); }
+function tripodIcon(w) { return icon((g) => { rect(g, 4, 0, 8, 2, U.white); rect(g, 3, 2, 10, 3, shade(U.white, -0.06)); for (let y = 5; y < 16; y++) { px(g, 7 - ((y - 5) >> 1), y, w); px(g, 8 + ((y - 5) >> 1), y, w); px(g, 8, y, shade(w, -0.2)); } }); }
+const pot = (g, c = F.terracotta, w = 6) => { rect(g, 8 - w / 2, 11, w, 5, c); rect(g, 8 - w / 2 - 1, 11, w + 2, 1, shade(c, 0.1)); };
+const LIVING_ICONS = {
+  fiddle_leaf_fig: (g) => { pot(g, LC.white); rect(g, 8, 3, 1, 8, LC.bark); for (const [x, y, c] of [[4, 7, F.leaf], [10, 5, F.green], [5, 3, F.green], [10, 1, F.leaf], [7, 0, F.leaf]]) rect(g, x, y, 3, 3, c); },
+  rubber_plant: (g) => { pot(g); rect(g, 8, 3, 1, 8, LC.bark); for (const [x, y] of [[4, 6], [10, 5], [5, 2], [9, 1]]) rect(g, x, y, 3, 4, "#2f3b2f"); },
+  peace_lily: (g) => { pot(g); rect(g, 2, 7, 12, 4, F.leaf); rect(g, 4, 5, 8, 2, F.green); for (const x of [5, 8, 11]) rect(g, x, 1 + (x % 3), 1, 4, LC.white); },
+  cactus_plant: (g) => { pot(g); rect(g, 7, 1, 3, 10, F.green); rect(g, 10, 4, 3, 2, F.green); rect(g, 12, 1, 2, 4, F.green); rect(g, 4, 5, 3, 2, F.green); rect(g, 3, 2, 2, 4, F.green); px(g, 8, 0, F.pink); },
+  areca_palm: (g) => { pot(g, LC.white); rect(g, 7, 4, 2, 7, F.green); rect(g, 0, 4, 7, 1, F.leaf); rect(g, 9, 3, 7, 1, F.leaf); rect(g, 2, 1, 5, 1, F.green); rect(g, 9, 0, 5, 1, F.green); rect(g, 7, 0, 2, 4, F.leaf); },
+  olive_tree: (g) => { pot(g, F.terracotta, 8); rect(g, 7, 6, 2, 5, LC.bark); rect(g, 2, 0, 12, 7, LC.olive); rect(g, 4, 1, 3, 2, shade(LC.olive, 0.2)); },
+  lemon_tree: (g) => { pot(g, LC.white, 8); rect(g, 7, 6, 2, 5, LC.bark); rect(g, 2, 0, 12, 7, F.leaf); for (const [x, y] of [[3, 2], [10, 1], [6, 4], [12, 5]]) rect(g, x, y, 2, 2, F.yellow); },
+  cherry_blossom_tree: (g) => { pot(g, "#4a4e54", 8); rect(g, 7, 6, 2, 5, LC.bark); rect(g, 1, 1, 7, 6, LC.blossom); rect(g, 8, 0, 7, 6, F.pink); rect(g, 5, 0, 6, 3, LC.blossom); },
+  palm_tree: (g) => { pot(g, F.terracotta, 8); rect(g, 7, 2, 2, 9, LC.bark); rect(g, 0, 1, 7, 1, F.leaf); rect(g, 9, 1, 7, 1, F.leaf); rect(g, 0, 2, 1, 2, F.leaf); rect(g, 15, 2, 1, 2, F.leaf); rect(g, 6, 0, 4, 2, F.green); },
+  bonsai: (g) => { rect(g, 2, 12, 12, 3, "#4a4e54"); rect(g, 7, 8, 2, 4, LC.bark); rect(g, 8, 7, 3, 1, LC.bark); rect(g, 1, 5, 7, 3, F.leaf); rect(g, 9, 6, 5, 2, F.green); rect(g, 5, 3, 5, 2, F.leaf); },
+  money_tree: (g) => { pot(g, LC.white); rect(g, 7, 6, 1, 5, LC.bark); rect(g, 8, 6, 1, 5, F.brown); rect(g, 3, 0, 10, 7, F.green); rect(g, 2, 4, 4, 3, F.leaf); },
+  sunflower_vase: (g) => { rect(g, 6, 10, 4, 6, F.terracotta); rect(g, 7, 5, 1, 5, F.green); for (const [x, y] of [[5, 1], [1, 4], [10, 5]]) { rect(g, x, y, 5, 5, F.yellow); rect(g, x + 2, y + 2, 1, 1, F.brown); px(g, x + 1, y + 2, F.brown); } },
+  lavender_pot: (g) => { rect(g, 3, 11, 10, 5, LC.white); for (const x of [4, 6, 8, 10, 12]) { rect(g, x, 6, 1, 5, F.green); rect(g, x, 1 + (x % 3), 1, 5, LC.lavender); } },
+  daisy_pot: (g) => { pot(g); rect(g, 3, 8, 10, 3, F.leaf); for (const [x, y] of [[3, 5], [7, 3], [11, 5], [9, 7]]) { rect(g, x, y, 3, 3, LC.white); px(g, x + 1, y + 1, F.yellow); } },
+  bouquet: (g) => { rect(g, 5, 9, 6, 7, "#cfe6f0"); rect(g, 6, 7, 4, 4, F.green); for (const [x, y, c] of [[2, 3, F.red], [10, 3, F.yellow], [6, 0, F.pink], [4, 5, F.blue], [10, 6, F.orange], [8, 3, LC.purple]]) rect(g, x, y, 3, 3, c); },
+};
+for (const [id, draw] of Object.entries(LIVING_ICONS)) vi(id, icon(draw));
+function roseIcon(c) { return icon((g) => { rect(g, 6, 10, 4, 6, "#cfe6f0"); rect(g, 7, 4, 1, 7, F.green); rect(g, 4, 7, 8, 1, F.leaf); for (const [x, y] of [[6, 1], [3, 3], [9, 3], [5, 5], [9, 6]]) rect(g, x, y, 3, 3, c); }); }
+function tulipIcon(c) { return icon((g) => { rect(g, 5, 10, 6, 6, LC.white); for (const [x, y] of [[3, 3], [6, 1], [9, 2], [12, 4]]) { rect(g, x + 1, y + 3, 1, 10 - y - 3, F.green); rect(g, x, y, 3, 3, c); px(g, x + 1, y, shade(c, 0.3)); } }); }
+function hydrangeaIcon(c) { return icon((g) => { rect(g, 3, 11, 10, 5, LC.white); rect(g, 1, 9, 14, 2, F.leaf); for (const [x, y] of [[1, 3], [6, 1], [10, 3], [4, 6], [9, 6]]) { rect(g, x, y, 5, 4, c); px(g, x + 1, y + 1, shade(c, 0.3)); } }); }
+const FLOWER_ICON_COLOURS = { red: F.red, pink: F.pink, white: LC.white, yellow: F.yellow, purple: LC.purple, orange: F.orange, blue: "#5d8fe0" };
+for (const c of ["red", "pink", "white", "yellow"]) vi(`rose_vase_${c}`, roseIcon(FLOWER_ICON_COLOURS[c]));
+for (const c of ["red", "yellow", "pink", "purple", "orange"]) vi(`tulip_vase_${c}`, tulipIcon(FLOWER_ICON_COLOURS[c]));
+for (const c of ["blue", "pink", "purple"]) vi(`hydrangea_${c}`, hydrangeaIcon(FLOWER_ICON_COLOURS[c]));
+for (const f of ["wood", "oak", "walnut", "birch", "white", "sage", "blue", "grey", "charcoal"]) vi(f === "wood" ? "coffee_table" : `coffee_table_${f}`, coffeeTableIcon(finishIcon(f)));
+for (const f of ["oak", "walnut", "white", "charcoal"]) vi(`round_coffee_table_${f}`, roundCoffeeIcon(finishIcon(f)));
+for (const m of ["chrome", "black", "brass"]) { vi(`glass_coffee_table_${m}`, glassCoffeeIcon(METAL_ICON[m])); vi(`desk_lamp_${m}`, deskLampIcon(METAL_ICON[m])); vi(`floor_lamp_${m}`, floorLampIcon(METAL_ICON[m])); vi(`arc_lamp_${m}`, arcLampIcon(METAL_ICON[m])); }
+for (const f of ["oak", "walnut", "white"]) vi(`tripod_lamp_${f}`, tripodIcon(finishIcon(f)));
+export const LAMP_SHADES = ["white", "light_grey", "black", "blue", "green", "pink", "yellow", "red"];
+for (const c of LAMP_SHADES) vi(`table_lamp_${c}`, tableLampIcon(upholstery(c)[0]));
+function pillowIcon(col, pattern) {
+  return icon((g) => {
+    rect(g, 2, 3, 12, 10, col); rect(g, 3, 2, 10, 1, col); rect(g, 3, 13, 10, 1, col); rect(g, 1, 4, 1, 8, col); rect(g, 14, 4, 1, 8, col);
+    if (pattern) pattern(g);
+    rect(g, 3, 12, 10, 2, shade(col, -0.18)); px(g, 2, 3, shade(col, 0.2)); px(g, 13, 3, shade(col, 0.2));
+  });
+}
+for (const c of Object.keys(UPHOLSTERY)) vi(`pillow_${c}`, pillowIcon(upholstery(c)[1]));
+vi("pillow_stripes", pillowIcon("#e8e6df", (g) => { for (const y of [4, 7, 10]) rect(g, 2, y, 12, 1, "#3f6fb0"); }));
+vi("pillow_check", pillowIcon("#e8e6df", (g) => { for (let y = 3; y < 13; y++) for (let x = 2; x < 14; x++) if ((((x >> 1) + (y >> 1)) & 1) === 0) px(g, x, y, "#2b2b31"); }));
+vi("pillow_heart", pillowIcon("#f2c6d4", (g) => { for (const [x, y, w] of [[5, 5, 2], [9, 5, 2], [4, 6, 8], [4, 7, 8], [5, 8, 6], [6, 9, 4], [7, 10, 2]]) rect(g, x, y, w, 1, "#d23a52"); }));
+vi("pillow_star", pillowIcon("#2f4f8f", (g) => { for (const [x, y, w] of [[7, 4, 2], [7, 5, 2], [4, 6, 8], [5, 7, 6], [6, 8, 4], [5, 9, 2], [9, 9, 2], [4, 10, 2], [10, 10, 2]]) rect(g, x, y, w, 1, "#f4d03f"); }));
+for (const [n, [a, b]] of Object.entries(BLANKETS)) vi(`blanket_${n}`, icon((g) => {
+  for (const [y, h, d] of [[10, 5, -0.15], [6, 4, -0.05], [3, 3, 0.08]]) { rect(g, 1 + (10 - y) / 4, y, 14 - (10 - y) / 2, h, shade(a, d)); if (b) for (let x = 2; x < 15; x += 4) rect(g, x, y, 1, h, b); }
+  rect(g, 1, 14, 14, 1, shade(a, -0.3));
+}));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));

@@ -437,7 +437,12 @@
               "furn:succulent",
               "furn:orchid",
               "furn:bamboo_vase",
-              "furn:hanging_plant"
+              "furn:hanging_plant",
+              "furn:fiddle_leaf_fig",
+              "furn:rubber_plant",
+              "furn:peace_lily",
+              "furn:cactus_plant",
+              "furn:areca_palm"
             ]
           },
           {
@@ -539,6 +544,132 @@
               "furn:controller_white",
               "furn:controller_red",
               "furn:controller_blue"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:coffee_table_oak",
+              "name": "furn:coffee_tables"
+            },
+            "items": [
+              "furn:coffee_table",
+              "furn:coffee_table_oak",
+              "furn:coffee_table_walnut",
+              "furn:coffee_table_birch",
+              "furn:coffee_table_white",
+              "furn:coffee_table_sage",
+              "furn:coffee_table_blue",
+              "furn:coffee_table_grey",
+              "furn:coffee_table_charcoal",
+              "furn:round_coffee_table_oak",
+              "furn:round_coffee_table_walnut",
+              "furn:round_coffee_table_white",
+              "furn:round_coffee_table_charcoal",
+              "furn:glass_coffee_table_chrome",
+              "furn:glass_coffee_table_black",
+              "furn:glass_coffee_table_brass"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:table_lamp_white",
+              "name": "furn:lamps"
+            },
+            "items": [
+              "furn:table_lamp_white",
+              "furn:table_lamp_light_grey",
+              "furn:table_lamp_black",
+              "furn:table_lamp_blue",
+              "furn:table_lamp_green",
+              "furn:table_lamp_pink",
+              "furn:table_lamp_yellow",
+              "furn:table_lamp_red",
+              "furn:desk_lamp_chrome",
+              "furn:floor_lamp_chrome",
+              "furn:arc_lamp_chrome",
+              "furn:desk_lamp_black",
+              "furn:floor_lamp_black",
+              "furn:arc_lamp_black",
+              "furn:desk_lamp_brass",
+              "furn:floor_lamp_brass",
+              "furn:arc_lamp_brass",
+              "furn:tripod_lamp_oak",
+              "furn:tripod_lamp_walnut",
+              "furn:tripod_lamp_white"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:lemon_tree",
+              "name": "furn:trees"
+            },
+            "items": [
+              "furn:olive_tree",
+              "furn:lemon_tree",
+              "furn:cherry_blossom_tree",
+              "furn:palm_tree",
+              "furn:money_tree",
+              "furn:bonsai"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:rose_vase_red",
+              "name": "furn:flowers"
+            },
+            "items": [
+              "furn:rose_vase_red",
+              "furn:rose_vase_pink",
+              "furn:rose_vase_white",
+              "furn:rose_vase_yellow",
+              "furn:tulip_vase_red",
+              "furn:tulip_vase_yellow",
+              "furn:tulip_vase_pink",
+              "furn:tulip_vase_purple",
+              "furn:tulip_vase_orange",
+              "furn:hydrangea_blue",
+              "furn:hydrangea_pink",
+              "furn:hydrangea_purple",
+              "furn:sunflower_vase",
+              "furn:lavender_pot",
+              "furn:daisy_pot",
+              "furn:bouquet"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:pillow_heart",
+              "name": "furn:pillows_blankets"
+            },
+            "items": [
+              "furn:pillow_white",
+              "furn:pillow_light_grey",
+              "furn:pillow_grey",
+              "furn:pillow_black",
+              "furn:pillow_brown",
+              "furn:pillow_red",
+              "furn:pillow_orange",
+              "furn:pillow_yellow",
+              "furn:pillow_lime",
+              "furn:pillow_green",
+              "furn:pillow_cyan",
+              "furn:pillow_light_blue",
+              "furn:pillow_blue",
+              "furn:pillow_purple",
+              "furn:pillow_magenta",
+              "furn:pillow_pink",
+              "furn:pillow_stripes",
+              "furn:pillow_check",
+              "furn:pillow_heart",
+              "furn:pillow_star",
+              "furn:blanket_cream",
+              "furn:blanket_grey",
+              "furn:blanket_red",
+              "furn:blanket_blue",
+              "furn:blanket_green",
+              "furn:blanket_pink",
+              "furn:blanket_plaid_red",
+              "furn:blanket_plaid_blue"
             ]
           }
         ]

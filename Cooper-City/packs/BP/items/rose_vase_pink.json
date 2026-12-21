@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:rose_vase_pink",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:flowers"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_rose_vase_pink"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:rose_vase_pink.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:rose_vase_pink",
+        "replace_block_item": true
+      }
+    }
+  }
+}

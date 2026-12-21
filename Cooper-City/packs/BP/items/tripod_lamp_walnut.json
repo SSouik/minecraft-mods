@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:tripod_lamp_walnut",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:lamps"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_tripod_lamp_walnut"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:tripod_lamp_walnut.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:tripod_lamp_walnut",
+        "replace_block_item": true
+      }
+    }
+  }
+}

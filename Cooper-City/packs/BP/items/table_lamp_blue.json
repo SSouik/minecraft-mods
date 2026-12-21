@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:table_lamp_blue",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:lamps"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_table_lamp_blue"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:table_lamp_blue.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:table_lamp_blue",
+        "replace_block_item": true
+      }
+    }
+  }
+}

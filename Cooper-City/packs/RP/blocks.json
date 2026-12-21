@@ -992,5 +992,278 @@
   },
   "furn:controller_blue": {
     "sound": "stone"
+  },
+  "furn:coffee_table": {
+    "sound": "wood"
+  },
+  "furn:coffee_table_oak": {
+    "sound": "wood"
+  },
+  "furn:coffee_table_walnut": {
+    "sound": "wood"
+  },
+  "furn:coffee_table_birch": {
+    "sound": "wood"
+  },
+  "furn:coffee_table_white": {
+    "sound": "wood"
+  },
+  "furn:coffee_table_sage": {
+    "sound": "wood"
+  },
+  "furn:coffee_table_blue": {
+    "sound": "wood"
+  },
+  "furn:coffee_table_grey": {
+    "sound": "wood"
+  },
+  "furn:coffee_table_charcoal": {
+    "sound": "wood"
+  },
+  "furn:round_coffee_table_oak": {
+    "sound": "wood"
+  },
+  "furn:round_coffee_table_walnut": {
+    "sound": "wood"
+  },
+  "furn:round_coffee_table_white": {
+    "sound": "wood"
+  },
+  "furn:round_coffee_table_charcoal": {
+    "sound": "wood"
+  },
+  "furn:glass_coffee_table_chrome": {
+    "sound": "glass"
+  },
+  "furn:glass_coffee_table_black": {
+    "sound": "glass"
+  },
+  "furn:glass_coffee_table_brass": {
+    "sound": "glass"
+  },
+  "furn:table_lamp_white": {
+    "sound": "stone"
+  },
+  "furn:table_lamp_light_grey": {
+    "sound": "stone"
+  },
+  "furn:table_lamp_black": {
+    "sound": "stone"
+  },
+  "furn:table_lamp_blue": {
+    "sound": "stone"
+  },
+  "furn:table_lamp_green": {
+    "sound": "stone"
+  },
+  "furn:table_lamp_pink": {
+    "sound": "stone"
+  },
+  "furn:table_lamp_yellow": {
+    "sound": "stone"
+  },
+  "furn:table_lamp_red": {
+    "sound": "stone"
+  },
+  "furn:desk_lamp_chrome": {
+    "sound": "metal"
+  },
+  "furn:floor_lamp_chrome": {
+    "sound": "metal"
+  },
+  "furn:arc_lamp_chrome": {
+    "sound": "metal"
+  },
+  "furn:desk_lamp_black": {
+    "sound": "metal"
+  },
+  "furn:floor_lamp_black": {
+    "sound": "metal"
+  },
+  "furn:arc_lamp_black": {
+    "sound": "metal"
+  },
+  "furn:desk_lamp_brass": {
+    "sound": "metal"
+  },
+  "furn:floor_lamp_brass": {
+    "sound": "metal"
+  },
+  "furn:arc_lamp_brass": {
+    "sound": "metal"
+  },
+  "furn:tripod_lamp_oak": {
+    "sound": "wood"
+  },
+  "furn:tripod_lamp_walnut": {
+    "sound": "wood"
+  },
+  "furn:tripod_lamp_white": {
+    "sound": "wood"
+  },
+  "furn:fiddle_leaf_fig": {
+    "sound": "grass"
+  },
+  "furn:rubber_plant": {
+    "sound": "grass"
+  },
+  "furn:peace_lily": {
+    "sound": "grass"
+  },
+  "furn:cactus_plant": {
+    "sound": "grass"
+  },
+  "furn:areca_palm": {
+    "sound": "grass"
+  },
+  "furn:olive_tree": {
+    "sound": "grass"
+  },
+  "furn:lemon_tree": {
+    "sound": "grass"
+  },
+  "furn:cherry_blossom_tree": {
+    "sound": "grass"
+  },
+  "furn:palm_tree": {
+    "sound": "grass"
+  },
+  "furn:money_tree": {
+    "sound": "grass"
+  },
+  "furn:bonsai": {
+    "sound": "grass"
+  },
+  "furn:rose_vase_red": {
+    "sound": "grass"
+  },
+  "furn:rose_vase_pink": {
+    "sound": "grass"
+  },
+  "furn:rose_vase_white": {
+    "sound": "grass"
+  },
+  "furn:rose_vase_yellow": {
+    "sound": "grass"
+  },
+  "furn:tulip_vase_red": {
+    "sound": "grass"
+  },
+  "furn:tulip_vase_yellow": {
+    "sound": "grass"
+  },
+  "furn:tulip_vase_pink": {
+    "sound": "grass"
+  },
+  "furn:tulip_vase_purple": {
+    "sound": "grass"
+  },
+  "furn:tulip_vase_orange": {
+    "sound": "grass"
+  },
+  "furn:hydrangea_blue": {
+    "sound": "grass"
+  },
+  "furn:hydrangea_pink": {
+    "sound": "grass"
+  },
+  "furn:hydrangea_purple": {
+    "sound": "grass"
+  },
+  "furn:sunflower_vase": {
+    "sound": "grass"
+  },
+  "furn:lavender_pot": {
+    "sound": "grass"
+  },
+  "furn:daisy_pot": {
+    "sound": "grass"
+  },
+  "furn:bouquet": {
+    "sound": "grass"
+  },
+  "furn:pillow_white": {
+    "sound": "cloth"
+  },
+  "furn:pillow_light_grey": {
+    "sound": "cloth"
+  },
+  "furn:pillow_grey": {
+    "sound": "cloth"
+  },
+  "furn:pillow_black": {
+    "sound": "cloth"
+  },
+  "furn:pillow_brown": {
+    "sound": "cloth"
+  },
+  "furn:pillow_red": {
+    "sound": "cloth"
+  },
+  "furn:pillow_orange": {
+    "sound": "cloth"
+  },
+  "furn:pillow_yellow": {
+    "sound": "cloth"
+  },
+  "furn:pillow_lime": {
+    "sound": "cloth"
+  },
+  "furn:pillow_green": {
+    "sound": "cloth"
+  },
+  "furn:pillow_cyan": {
+    "sound": "cloth"
+  },
+  "furn:pillow_light_blue": {
+    "sound": "cloth"
+  },
+  "furn:pillow_blue": {
+    "sound": "cloth"
+  },
+  "furn:pillow_purple": {
+    "sound": "cloth"
+  },
+  "furn:pillow_magenta": {
+    "sound": "cloth"
+  },
+  "furn:pillow_pink": {
+    "sound": "cloth"
+  },
+  "furn:pillow_stripes": {
+    "sound": "cloth"
+  },
+  "furn:pillow_check": {
+    "sound": "cloth"
+  },
+  "furn:pillow_heart": {
+    "sound": "cloth"
+  },
+  "furn:pillow_star": {
+    "sound": "cloth"
+  },
+  "furn:blanket_cream": {
+    "sound": "cloth"
+  },
+  "furn:blanket_grey": {
+    "sound": "cloth"
+  },
+  "furn:blanket_red": {
+    "sound": "cloth"
+  },
+  "furn:blanket_blue": {
+    "sound": "cloth"
+  },
+  "furn:blanket_green": {
+    "sound": "cloth"
+  },
+  "furn:blanket_pink": {
+    "sound": "cloth"
+  },
+  "furn:blanket_plaid_red": {
+    "sound": "cloth"
+  },
+  "furn:blanket_plaid_blue": {
+    "sound": "cloth"
   }
 }

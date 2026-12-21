@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:areca_palm",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:plants"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_areca_palm"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:areca_palm.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:areca_palm",
+        "replace_block_item": true
+      }
+    }
+  }
+}

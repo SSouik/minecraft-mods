@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:palm_tree",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:trees"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_palm_tree"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:palm_tree.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:palm_tree",
+        "replace_block_item": true
+      }
+    }
+  }
+}

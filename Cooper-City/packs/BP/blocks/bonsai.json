@@ -1,0 +1,152 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:bonsai",
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "furn:low": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:bonsai.name",
+      "minecraft:geometry": "geometry.furn_bonsai",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_wood_light"
+        },
+        "slate": {
+          "texture": "furn_colour_slate"
+        },
+        "soil": {
+          "texture": "furn_colour_brown"
+        },
+        "bark": {
+          "texture": "furn_colour_bark"
+        },
+        "leaf": {
+          "texture": "furn_colour_leaf"
+        },
+        "green": {
+          "texture": "furn_colour_green"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -5,
+            0,
+            -2.5
+          ],
+          "size": [
+            9.5,
+            9.5,
+            5
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -5,
+          0,
+          -2.5
+        ],
+        "size": [
+          9.5,
+          9.5,
+          5
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.6
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#3f8f3a",
+      "furn:rest": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:low') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.furn_bonsai_low",
+          "minecraft:collision_box": false,
+          "minecraft:selection_box": {
+            "origin": [
+              -5,
+              0,
+              -2.5
+            ],
+            "size": [
+              9.5,
+              2,
+              5
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

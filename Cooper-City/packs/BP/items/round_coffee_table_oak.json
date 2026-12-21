@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:round_coffee_table_oak",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:coffee_tables"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_round_coffee_table_oak"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:round_coffee_table_oak.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:round_coffee_table_oak",
+        "replace_block_item": true
+      }
+    }
+  }
+}

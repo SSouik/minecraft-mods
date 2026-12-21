@@ -40,6 +40,10 @@ Couches and arm chairs come in every wool colour: white, light grey, grey, black
 | **Gaming PC** | Tap it: the game starts and the keyboard and case glow in rainbow colours. |
 | **Game Console** | Tap it: the blue light turns on. Comes with a controller. |
 | **Tablet** and **Phone** | Tap again and again: home screen, then a game, then funny pig videos, then off. They tell you in chat what's on. Phones come in 7 colours, tablets in 5. |
+| **Coffee tables** | Square, round and glass ones in lots of wood colours. Put things on them! |
+| **Lamps** | Table lamps in 8 colours, desk lamps, tall floor lamps, arc lamps that bend over the couch, wooden tripod lamps. Tap to switch off and on. |
+| **Plants, trees and flowers** | Fiddle leaf fig, cactus, palm, olive, lemon and cherry blossom trees, a bonsai, roses, tulips, sunflowers, lavender, daisies, a bouquet... |
+| **Pillows and blankets** | Pillows in 16 colours plus stripes, checks, a heart and a star; cosy blankets. **Sneak and tap a couch** to put a pillow or blanket on it: the blanket gets thrown over the seat. Table lamps and flowers sit on coffee tables the same way. |
 | **More gaming gear** | Gaming PCs in 6 colours, gaming laptops, gaming desks with a rainbow light strip (put the PC on top), game consoles in 5 colours, handheld consoles, retro consoles, arcade machines (2 blocks tall, tap to play), gaming chairs you can sit in (7 colours), headsets on stands and controllers. |
 
 ### Bathroom (new)
@@ -65,7 +69,7 @@ To stand up from a seat: **sneak**. To put a block next to furniture: **sneak an
 
 - **TVs:** black concrete, a glass pane, redstone (+ an iron ingot for the stand). **Small Ceiling TV:** a small wall TV + an iron ingot. **Bigger TVs:** two smaller TVs of the same kind + redstone (Medium = Small + Small, Large = Medium + Small, XL = Large + Medium).
 
-In the creative inventory everything with variants has its own group: TVs, Couches, Arm Chairs, Cabinets, Dining, Lights, Fridges, Showers, Sinks, Toilets, Bathtubs, Stoves and Cooktops, Dishwashers and Microwaves, Garbage Cans, Bar Stools, Small Appliances, Counter Decor, Kitchen Utensils, Bathroom Accessories, Towels and Mats, Plants, Spa, Gaming PCs, Game Consoles, Phones and Tablets, Gaming Accessories.
+In the creative inventory everything with variants has its own group: TVs, Couches, Arm Chairs, Cabinets, Dining, Lights, Fridges, Showers, Sinks, Toilets, Bathtubs, Stoves and Cooktops, Dishwashers and Microwaves, Garbage Cans, Bar Stools, Small Appliances, Counter Decor, Kitchen Utensils, Bathroom Accessories, Towels and Mats, Plants, Spa, Gaming PCs, Game Consoles, Phones and Tablets, Gaming Accessories, Coffee Tables, Lamps, Indoor Trees, Flowers, Pillows and Blankets.
 - **Couches:** six wool of one colour and two planks, makes 2.
 - **Arm Chairs:** five wool of one colour and two planks.
 - **Table and chairs:** planks and sticks. **Other finishes:** a classic table or chair + planks or dye (like the cabinets; white dye for white).
@@ -79,6 +83,7 @@ In the creative inventory everything with variants has its own group: TVs, Couch
 - **Gaming PC:** black concrete, glass pane, iron, redstone and glowstone dust.
 - **Game Console:** black concrete, redstone, stone buttons.
 - **Tablet:** iron, glass pane, redstone. **Phone:** black concrete, glass pane, redstone in a column.
+- **Living room:** coffee table = dining table + stick (round: coffee table + stick; glass: 2 glass panes + iron). Table lamp = wool + torch + clay ball. Floor lamp = white wool + torch + 2 iron. Plants and trees = a sapling or flower + flower pot. Roses = rose bush + glass bottle, tulips = red tulip + flower pot, then add a dye for other colours. Pillow = wool + feather. Blanket = 2 wool + string.
 - **Gaming gear colours:** the black (or first) one + a dye. **Laptop:** gaming PC + iron ingot. **Gaming desk:** dining table + redstone + black dye. **Handheld:** game console + glass pane. **Retro console:** game console + clay ball. **Arcade machine:** oak planks around a glass pane, stone buttons and redstone. **Gaming chair:** black wool and an iron ingot. **Headset:** iron, black wool, redstone. **Controller:** 2 stone buttons + redstone.
 - **Toilet, sink, bathtub, shower tray:** white concrete, plus iron for the sink, bathtub and tray.
 - **Shower:** iron ingots. **Rain shower:** shower + iron ingot. **Handheld:** shower + string. **Black / brass:** + black dye / gold nugget.

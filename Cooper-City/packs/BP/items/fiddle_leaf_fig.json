@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:fiddle_leaf_fig",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:plants"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_fiddle_leaf_fig"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:fiddle_leaf_fig.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:fiddle_leaf_fig",
+        "replace_block_item": true
+      }
+    }
+  }
+}

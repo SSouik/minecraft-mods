@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:rubber_plant",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:plants"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_rubber_plant"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:rubber_plant.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:rubber_plant",
+        "replace_block_item": true
+      }
+    }
+  }
+}

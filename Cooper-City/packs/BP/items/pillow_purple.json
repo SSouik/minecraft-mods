@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:pillow_purple",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:pillows_blankets"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_pillow_purple"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:pillow_purple.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:pillow_purple",
+        "replace_block_item": true
+      }
+    }
+  }
+}
