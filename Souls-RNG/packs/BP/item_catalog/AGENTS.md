@@ -1,0 +1,15 @@
+# Souls-RNG/packs/BP/item_catalog
+
+**What:** `crafting_item_catalog.json` (`minecraft:crafting_items_catalog`, `format_version` 1.26.50). Adds a collapsible **Capes** group (`elem:capes`, icon `elem:fire_cape`) to the creative inventory's Equipment tab holding the twelve element capes (worn in the helmet slot since 2026-12-20), and three more groups for the armour (added 2026-12-20): **Souls Chestplates** (`elem:chestplates`), **Souls Pants** (`elem:pants`), **Souls Boots** (`elem:boots`), icon = the fire piece of each.
+**Why:** The user asked on 2026-12-20 for the capes to have their own group instead of sitting with the chestplates.
+
+## How to use
+
+- New cape or armour piece: add its id to the group's `items` and set the item's `menu_category.group` to the group name.
+- The Capes group works in game (2026-12-20); the armour groups were in the builds tested in game on 2026-12-21 with no problem reported, but not checked on their own. New pieces go at the end of each group (earth, nature, light, then shadow, lava, crystal added 2026-12-21).
+- Each group name is a lang key (`elem:capes`, `elem:chestplates`, `elem:pants`, `elem:boots`) in `../../RP/texts/en_US.lang`. Icon must be one of our own items (a vanilla icon broke expanding: MCPE-189368).
+- Same pattern as `Cooper-City/packs/BP/item_catalog/` (works in game).
+
+## Related
+
+- `../items/`, `../../../AGENTS.md`
