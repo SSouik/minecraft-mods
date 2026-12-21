@@ -1,5 +1,6 @@
 # Builds and packages every committed add-on on each push to main and each pull request.
-# Fails on TypeScript errors, broken JSON, or manifests that don't match package.json's version.
+# Fails on TypeScript errors, broken JSON, references to things that don't exist (items, textures,
+# models, translations: tools/xref.mjs), or manifests that don't match package.json's version.
 name: CI
 
 on:
@@ -27,7 +28,7 @@ jobs:
 
       - run: npm ci
 
-      - name: Check JSON in every pack
+      - name: Check JSON and cross-references in every pack
         run: npm run check
 
       - name: Build (TypeScript)

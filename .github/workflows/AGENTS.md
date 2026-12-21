@@ -7,7 +7,7 @@
 
 | File | Runs on | Does |
 |---|---|---|
-| `ci.yml` | push to `main`, pull requests | `npm ci`, `npm run check`, `npm run build`, `npm run package`; uploads `dist/*.mcaddon` as a run artifact (14 days). Cancels older runs on the same ref |
+| `ci.yml` | push to `main`, pull requests | `npm ci`, `npm run check` (strict JSON + cross-references), `npm run build`, `npm run package`; uploads `dist/*.mcaddon` as a run artifact (14 days). Cancels older runs on the same ref |
 | `release.yml` | tag `v*` push; manual "Run workflow" | Tag must equal `v` + `package.json` version; secret `RELEASES_TOKEN` must exist; packages with `--check-against` the last release's `versions.json` (version must be higher); `gh release create` in `SSouik/minecraft-mods-releases` with every `.mcaddon`, `versions.json` and generated notes. Manual run = dry run: files uploaded as a run artifact, no release |
 
 ## How to use
