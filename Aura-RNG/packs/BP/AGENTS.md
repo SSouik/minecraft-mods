@@ -4,9 +4,9 @@
 
 | Folder | Holds |
 |---|---|
-| `items/` | Power items (`elem:<element>_power`) |
-| `entities/` | Power projectiles (`elem:fireball`) |
-| `recipes/` | Crafting recipes |
+| `items/` | Six power items (`elem:<element>_power`: fire, ice, wind, poison, lightning, water) |
+| `entities/` | Power projectiles (`elem:fireball`, `ice_ball`, `wind_ball`, `poison_ball`, `water_ball`; lightning has none) |
+| `recipes/` | Six crafting recipes |
 
 `scripts/main.js` is added by deploy from `../../build/`.
 

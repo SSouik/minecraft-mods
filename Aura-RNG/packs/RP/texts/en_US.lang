@@ -1,2 +1,11 @@
 item.elem:fire_power=Fire Power
 entity.elem:fireball.name=Fireball
+item.elem:ice_power=Ice Power
+item.elem:wind_power=Wind Power
+item.elem:poison_power=Poison Power
+item.elem:lightning_power=Lightning Power
+item.elem:water_power=Water Power
+entity.elem:ice_ball.name=Ice Ball
+entity.elem:wind_ball.name=Wind Ball
+entity.elem:poison_ball.name=Poison Ball
+entity.elem:water_ball.name=Water Ball

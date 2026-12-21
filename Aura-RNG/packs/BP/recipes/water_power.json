@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:water_power"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " X ",
+      "XMX",
+      " B "
+    ],
+    "key": {
+      "X": {
+        "item": "minecraft:kelp"
+      },
+      "M": {
+        "item": "minecraft:lapis_lazuli"
+      },
+      "B": {
+        "item": "minecraft:gold_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:kelp"
+      }
+    ],
+    "result": {
+      "item": "elem:water_power",
+      "count": 1
+    }
+  }
+}

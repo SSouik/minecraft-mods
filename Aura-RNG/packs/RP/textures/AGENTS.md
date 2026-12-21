@@ -1,6 +1,6 @@
 # Aura-RNG/packs/RP/textures
 
-**What:** `item_texture.json` (atlas `atlas.items`, prefix `elem_`: `elem_fire_power` -> `textures/items/fire_power`) and `items/`.
+**What:** `item_texture.json` (atlas `atlas.items`, prefix `elem_`: `elem_<element>_power` -> `textures/items/<element>_power` for fire, ice, wind, poison, lightning, water) and `items/`.
 
 ## How to use
 

@@ -2,7 +2,7 @@
   "format_version": 2,
   "header": {
     "name": "Aura RNG (Resources)",
-    "description": "Power icons, flame stream particles and the fireball look.",
+    "description": "Power icons, stream and blast particles and the power ball looks.",
     "uuid": "b8b1c2c9-aada-4823-8e52-d7666a988fcc",
     "version": [0, 0, 1],
     "min_engine_version": [1, 26, 70]

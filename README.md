@@ -8,7 +8,7 @@ Bedrock Edition add-ons, all in this one git repo. Each add-on is its own folder
 | `Fish-Weapons` | Five fish weapons with powers |
 | `Ninja-Pack` | Ninja outfit, plus kunai and katanas with ink, poison, fire and ice powers |
 | `Cooper-City` | Cooper City: TVs, couches, chairs, a dining table, a gaming PC, a game console, an iPad and an iPhone. Sit on seats and switch screens on |
-| `Aura-RNG` | Aura RNG super powers: a stream of fire, fireballs, flying and a fire trail |
+| `Aura-RNG` | Aura RNG super powers: fire, ice, wind, poison, lightning and water. Streams, power balls, a lightning strike, flying and trails |
 
 ## Use
 

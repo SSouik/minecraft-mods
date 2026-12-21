@@ -4,6 +4,21 @@
   "texture_data": {
     "elem_fire_power": {
       "textures": "textures/items/fire_power"
+    },
+    "elem_ice_power": {
+      "textures": "textures/items/ice_power"
+    },
+    "elem_wind_power": {
+      "textures": "textures/items/wind_power"
+    },
+    "elem_poison_power": {
+      "textures": "textures/items/poison_power"
+    },
+    "elem_lightning_power": {
+      "textures": "textures/items/lightning_power"
+    },
+    "elem_water_power": {
+      "textures": "textures/items/water_power"
     }
   }
 }

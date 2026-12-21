@@ -1,21 +1,25 @@
 # Aura-RNG/packs/RP/particles
 
-**What:** Fire particles, all on the vanilla `textures/particle/particles` atlas (flame sprite at uv 0,24; smoke flipbook at 56,0).
+**What:** The particles of all six elements, on the vanilla `textures/particle/particles` atlas (128x128) unless noted. Sprites used (checked on the samples' `particles.png`): flame `[0, 24]`; smoke/puff flipbook `[56, 0]` step -8 (frames of it also look like snowflakes: `[40, 0]`, `[48, 0]`, `[56, 0]`); bubble `[0, 16]`; splash `[24..48, 8]`; drop `[0, 48]`; sparkle `[16, 48]` (vanilla `electric_spark`); cross `[8, 32]`; crit flipbook `[0, 72]`; spell swirls `[24, 64]`, `[32, 64]`, `[40, 64]`; round dot `[32, 88]`; big glow `[32, 16]` size 32.
 
-| Id | Spawned | Look |
-|---|---|---|
-| `elem:flame_stream` | Every tick at the hand while streaming | 4 flames flying along `variable.stream.direction_*` at `variable.stream.speed`, growing, white-yellow -> orange -> dark red, rising, die on walls |
-| `elem:flame_smoke` | Every 3 ticks near the end of the stream | 2 grey smoke puffs drifting up |
-| `elem:fireball_trail` | Every tick at a flying fireball | 3 small shrinking flames |
-| `elem:fire_burst` | Fireball hit, plus a ring of 8 around it | 80-110 flames bursting outwards (plus vanilla `minecraft:large_explosion`) |
-| `elem:fire_trail` | Every 2 ticks at the feet of a moving holder | 3-5 flames that stay put about a second, flicker up and fade: a trail |
-| `elem:hand_flame` | Every 2 ticks at each hand while a power is held | 2-3 small flames flickering upwards and shrinking |
+| Element | Stream (also the flying jet) | Extra, near the stream end | Hand | Trail | Ball trail | Blast |
+|---|---|---|---|---|---|---|
+| Fire | `elem:flame_stream` | `elem:flame_smoke` | `elem:hand_flame` | `elem:fire_trail` | `elem:fireball_trail` | `elem:fire_burst` (+ vanilla `minecraft:large_explosion`) |
+| Ice | `elem:frost_stream` (snowflakes, white -> light blue, sinking) | `elem:frost_mist` | `elem:hand_snow` (falling flakes) | `elem:frost_trail` (sparkles) | `elem:ice_ball_trail` | `elem:ice_burst` (flakes) + `elem:ice_shards` (crosses) |
+| Wind | `elem:gust_stream` (spinning white swirls) | `elem:wind_puff` | `elem:hand_wind` | `elem:wind_trail` | `elem:wind_ball_trail` | `elem:wind_burst` (+ vanilla `minecraft:wind_explosion_emitter`) |
+| Poison | `elem:poison_stream` (green puffs fading to purple, rising) | `elem:poison_cloud` | `elem:hand_poison` (bubbles) | `elem:poison_trail` | `elem:poison_ball_trail` | `elem:poison_burst` (lingering cloud, 1.2-2 s) |
+| Lightning | `elem:spark_stream` (8 sparks, white -> yellow -> light blue) | `elem:spark_pop` (also on each mob hit) | `elem:hand_spark` | `elem:spark_trail` | none | `elem:lightning_segment` (the bolt), `elem:lightning_burst`, `elem:lightning_flash` |
+| Water | `elem:water_stream` (blue dots, falling in an arc) | `elem:water_spray` | `elem:hand_water` (drips) | `elem:water_trail` (splashes) | `elem:water_ball_trail` | `elem:water_burst` |
+
+- `elem:lightning_segment`: texture `textures/particle/pixel` (1x1 white, used by vanilla `firefly_particle`), material `particles_blend`, `facing_camera_mode` `lookat_y`, size 0.07 x 0.32: a short upright bar. The script draws a zig-zag column of them every 0.5 block.
+- `elem:lightning_flash`: the big glow sprite, size 2.5 shrinking to 0 in 0.3 s, `particles_blend`.
+- Swirls spin with `minecraft:particle_initial_spin` (as in vanilla `cherry_leaves_particle`).
 
 ## How to use
 
-- The script sets `variable.stream` with `MolangVariableMap.setSpeedAndDirection`; speed = range / 0.41 so the flames end where the stream ends.
-- Change colours in `minecraft:particle_appearance_tinting` gradients. Reopen the world after changes.
+- The script sets `variable.stream` with `MolangVariableMap.setSpeedAndDirection`; speed = range / 0.41. Every stream particle keeps lifetime 0.4-0.55 s and drag 0.6 like `flame_stream`, so it ends where the stream ends. The same particle, pointed down at speed 3, is the flying jet.
+- Change colours in `minecraft:particle_appearance_tinting`. Reopen the world after changes.
 
 ## Related
 
-- `../../../src/main.ts` — `streamTick`, `ELEMENTS.fire`
+- `../../../src/main.ts` — `streamTick`, `moveTick`, `ELEMENTS`, `lightningStrike`

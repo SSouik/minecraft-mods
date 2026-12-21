@@ -13,7 +13,7 @@ Claude acts as the **Minecraft manager** here: owns the add-ons, the workflow an
 | `Fish-Weapons/` | Five fish weapons with powers (`fishy:`), made with the kids | Converted to TypeScript 2026-12-20; needs an in-game retest |
 | `Ninja-Pack/` | Ninja outfit (hood, gi, pants, tabi; full set gives speed and jump) plus kunai and katanas in ink, poison, fire and ice (`ninja:`); textures from `art/make-textures.mjs` | Works in game (2026-12-20) |
 | `Cooper-City/` | Cooper City (was Furniture): placeable furniture blocks (`furn:`): TVs, couches, arm chair, dining table and chair, gaming PC, game console, iPad, iPhone; sit on seats, switch screens on | Works in game (2026-12-20) |
-| `Aura-RNG/` | Aura RNG (named by the kids; was Elemental Powers): elemental super powers (`elem:`). Fire Power: hold for a flame stream, sneak + use for a fireball, hold jump to fly, fire trail; more elements later | Works in game (2026-12-20) |
+| `Aura-RNG/` | Aura RNG (named by the kids; was Elemental Powers): elemental super powers (`elem:`). Six powers: Fire, Ice, Wind, Poison, Lightning, Water. Each: hold for a stream, sneak + use for a special (balls; lightning strikes where you look), hold jump to fly, a trail | Fire works in game (2026-12-20); Ice, Wind, Poison, Lightning, Water built, not tested in game yet |
 | `tools/` | Shared `build.mjs`, `deploy.mjs`, `package.mjs`, `version.mjs`, `check.mjs` (find add-ons automatically) | |
 | `.github/workflows/` | CI (`ci.yml`) and the release to the public repo (`release.yml`) | Working: CI passes; v0.0.1 released 2026-12-20 |
 | `package.json` | Shared dev dependencies (`typescript`, `@minecraft/server` types), npm scripts, and **the one version of every add-on** | |

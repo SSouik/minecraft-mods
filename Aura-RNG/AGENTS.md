@@ -1,25 +1,30 @@
 # Minecraft-Mods/Aura-RNG
 
-**What:** "Aura RNG" (namespace `elem`): elemental super powers held in the hand. First element: **fire**, a continuous flame stream and a fireball. Built so more elements (ice, water, lightning, earth, wind...) are one table entry in the script plus one power item.
+**What:** "Aura RNG" (namespace `elem`): elemental super powers held in the hand. Six elements: **fire**, **ice**, **wind**, **poison**, **lightning**, **water**. Each has a stream (hold use), a special (sneak + use), hand particles, a flying jet and a trail. A new element is one table entry in the script plus one power item, its particles, icon and recipe.
 **Why:** The user asked on 2026-12-20 for an elemental super powers pack for the kids, starting with "a consistent stream of fire from my hand" and "a fire ball as well".
 **Name:** renamed from "Elemental Powers" to **Aura RNG** on 2026-12-20, a special request from one of the kids. Only names changed (folder, pack names, docs); the namespace `elem:`, item ids and pack UUIDs stayed, so worlds keep their items.
-**Status:** active. Works in game (2026-12-20). Version follows the repo version (`package.json`).
+**Status:** active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water (added 2026-12-20, the user asked for "more auras (elements)"): **built, not tested in game yet**. Version follows the repo version (`package.json`).
 
 ## Items
 
 | Item | What it does | Recipe |
 |---|---|---|
 | `elem:fire_power` Fire Power | Hold use: flame stream. Sneak + use: fireball. Hold jump in the air: fly. Leaves a fire trail when moving. Holding it gives Fire Resistance | Crafting table: blaze powder top, left and right, fire charge in the middle, gold ingot below -> 1 |
+| `elem:ice_power` Ice Power | Stream: frost breath (1 freezing damage, Slowness III 3 s, puts out burning mobs, players and pets). Special: ice ball, blast radius 4: 4 freezing damage, Slowness IV 6 s, Weakness 6 s. Snowflakes at the hands, frost sparkles trail | Snowballs top, left and right, packed ice in the middle, gold ingot below -> 1 |
+| `elem:wind_power` Wind Power | Stream: gust, no damage, pushes mobs away (1.2 + lift 0.25). Special: wind ball (vanilla wind charge look), radius 5: 2 damage, throws mobs up and away (2, lift 0.9). Little white swirls at the hands and as trail. No holder effect | Feathers top, left and right, breeze rod in the middle, gold ingot below -> 1 |
+| `elem:poison_power` Poison Power | Stream: toxic cloud (1 magic damage, Poison I 4 s). Special: poison ball (slimeball look), radius 4.5: 3 damage, Poison II 8 s, Nausea 8 s. Holding it cures you of Poison. Green bubbles at the hands and as trail | Spider eyes top, left and right, poisonous potato in the middle, gold ingot below -> 1 |
+| `elem:lightning_power` Lightning Power | Stream: electric arc, range 5, 3 damage per hit. Special: **no projectile**, a lightning strike where you look (up to 40 blocks): a particle bolt, 8 damage in radius 3, thunder. No real lightning bolt unless `REAL_LIGHTNING`. Sparks at the hands and as trail | Copper ingots top, left and right, lightning rod in the middle, glowstone dust below -> 1 |
+| `elem:water_power` Water Power | Stream: water jet (1 damage, +4 to blaze and magma cubes, small push, puts out anything burning, friends too). Special: water ball, radius 4: 3 damage (+4 fire mobs), push back, puts out fires. Holding it gives Water Breathing. Drips at the hands, splashes as trail | Kelp top, left and right, lapis lazuli in the middle, gold ingot below -> 1 |
 
-Creative inventory: Equipment tab. Stack size 1, rare (aqua) name, no enchant glint: the item is a small flame, so in your hand it looks like you hold a flame (2026-12-20).
+Creative inventory: Equipment tab. Stack size 1, rare (aqua) name, no enchant glint: each item is a small icon (flame, snowflake, whirlwind, bubbles, bolt, droplet) in an otherwise transparent 16x16, so in your hand it looks like you hold the element (2026-12-20).
 Why an item: Bedrock can't detect "use with an empty hand", so the power lives in an item. It has `hand_equipped: false`, so it's held like a small item (a flame in the hand) rather than like a tool.
 
 ## Controls
 
 | Action | PC | iPad |
 |---|---|---|
-| Flame stream | Hold right mouse button | Long-press the screen (hold) |
-| Fireball | Sneak (Shift) + right-click | Sneak button on + tap |
+| Stream (flames, frost, gust, toxic cloud, electric arc, water jet) | Hold right mouse button | Long-press the screen (hold) |
+| Special (fireball, ice ball, wind ball, poison ball, lightning strike, water ball) | Sneak (Shift) + right-click | Sneak button on + tap |
 | Stop the stream | Let go, or switch hotbar slot | Lift your finger, or switch slot |
 | Fly up | Jump, then keep holding Space | Jump, then keep holding the jump button |
 | Fly where you look | Hold Space + W | Hold jump + push the joystick forward |
@@ -32,9 +37,12 @@ Backup: if holding doesn't start a stream on some device, every tap gives a shor
 - **Stream:** the item has `minecraft:use_modifiers` with `use_duration` 3600 s, so it can be "used" (held) for an hour and nothing is consumed. `world.afterEvents.itemStartUse` starts a stream for that player; `itemStopUse` / `itemReleaseUse` / `itemCompleteUse` end it. A `system.runInterval` every tick, per streaming player: finds the hand position (head + 0.7 forward, 0.3 right, 0.35 down), clips the range with `dimension.getBlockFromRay` (walls and water stop it), spawns `elem:flame_stream` with a `MolangVariableMap` (`setSpeedAndDirection("variable.stream", ...)`: the particle reads direction and speed from it), smoke near the end every 3 ticks, a crackle every 8 ticks, and every 10 ticks hits mobs inside the cone: `applyDamage` (cause `fire`, damaging entity = player) + `setOnFire`. Stops when the item is no longer in the main hand.
 - **Overheat:** heat counts ticks of flames; at `STREAM_MAX_SECONDS` the stream pauses for `STREAM_COOLDOWN_SECONDS` (fizz sound), then resumes by itself if still held. Heat bar on the action bar. Heat cools at 2x speed when not streaming.
 - **Fireball:** the custom component `elem:power` (`onUse`) fires when sneaking; `itemStartUse` while sneaking too (a script cooldown swallows the double trigger). Script spawns `elem:fireball` at the hand, sets `projectile.owner = player` and calls `EntityProjectileComponent.shoot(dir * FIREBALL_SPEED)`. On hit (`projectileHitEntity` / `projectileHitBlock`): `elem:fire_burst` + vanilla `minecraft:large_explosion` particles, explode sound, `FIREBALL_DAMAGE` + burn to every mob within `FIREBALL_RADIUS` (not the thrower). Direct hit adds 2 from the entity JSON. No block damage unless `BREAK_BLOCKS`. Backups: a fireball that vanished or stopped moving blasts where it last was; one that flies `FIREBALL_MAX_SECONDS` fizzles; strays from before a `/reload` are removed every 5 s.
-- **Flying** (added 2026-12-20, `moveTick`): every tick, a player holding a power who is in the air (`!isOnGround`, not in water, not creative-flying or gliding) and holding jump (`isJumping`) is pushed with `applyKnockback` (works on players; replaces their velocity). Forward input (`inputInfo.getMovementVector().y > 0.1`) = fly along the view direction at `FLY_SPEED`, else rise at `FLY_LIFT`. A downward `elem:flame_stream` jet at the feet and a blaze breath sound. Until they land they get `slow_falling` every 10 ticks (no fall damage), even if they switch item. Uses jump, not sneak, because on touch screens sneak only reports 1 tick.
-- **Fire trail:** every 2 ticks a holder who moved at least `FIRE_TRAIL_MIN_MOVE` blocks since last tick (position delta; player velocity is unreliable on the server) leaves `elem:fire_trail` at their feet. Particles only: no blocks burn, no damage.
-- **Safety:** never hurts the user, other players (`PVP` off), tamed pets (`SPARE_PETS`), items, armor stands, projectiles.
+- **Other elements** (2026-12-20): same stream, overheat, flying, trail and hand code as fire; only the `ELEMENTS` entry differs. `special` is either a **projectile special** (`projectile`, `projectileTrail`, `launchSound`, optional `speed` / `cooldownSeconds`, `impact()`; fire, ice, wind, poison, water) or an **instant special** (`cast(player, origin, dir)`, optional `cooldownSeconds`; lightning). New balls (`elem:ice_ball`, `wind_ball`, `poison_ball`, `water_ball`) have **no** `impact_damage` in JSON: all their damage is scripted through `canHurt`. Shared helpers: `hurt(target, source, damage, cause)`, `effect(target, id, seconds, level)`, `push(target, along, strength, lift)` (`applyKnockback`), `douse` (`extinguishFire`), `areaEffect(dimension, at, radius, source, hit, friendly?)` (hit = mobs canHurt allows; friendly = harmless touch for everyone else, used to put out fires), `ringBurst`. Optional element fields: `streamRange` (lightning 5), `streamFriendly` (ice, water: put out burning players/pets in the stream), `holderTick` (poison: `removeEffect("poison")`).
+- **Lightning strike:** `strikePoint`: `getBlockFromRay` and `getEntitiesFromRay` from the head along the view, up to `LIGHTNING_STRIKE_RANGE`; nearest block or mob (not the caster) wins; looking at the sky strikes the ground below the far end. Visual: `elem:lightning_segment` every 0.5 block from `LIGHTNING_BOLT_HEIGHT` down, zig-zagging, plus `elem:lightning_burst` ring and `elem:lightning_flash`; sounds `ambient.weather.lightning.impact` and `ambient.weather.thunder` (volume 0.6). Only with `REAL_LIGHTNING` also `spawnEntity("minecraft:lightning_bolt")`.
+- **Damage causes:** fire `fire`; ice `freezing` (blazes and striders are `freezing_vulnerable`, snow golems immune); poison `magic` (witches resist it); wind, lightning and water `entityAttack`. Not `lightning`: vanilla axolotls and turtles take 2000x lightning damage. Not `drowning`.
+- **Flying** (added 2026-12-20, `moveTick`): every tick, a player holding a power who is in the air (`!isOnGround`, not in water, not creative-flying or gliding) and holding jump (`isJumping`) is pushed with `applyKnockback` (works on players; replaces their velocity). Forward input (`inputInfo.getMovementVector().y > 0.1`) = fly along the view direction at `FLY_SPEED`, else rise at `FLY_LIFT`. A downward jet of the element's stream particle at the feet (flames, frost, gust, toxic cloud, sparks, water) and its `flySound`. Until they land they get `slow_falling` every 10 ticks (no fall damage), even if they switch item. Uses jump, not sneak, because on touch screens sneak only reports 1 tick.
+- **Trail:** every 2 ticks a holder who moved at least `FIRE_TRAIL_MIN_MOVE` blocks since last tick (position delta; player velocity is unreliable on the server) leaves the element's `trailParticle` at their feet (`elem:fire_trail`, `frost_trail`, `wind_trail`, `poison_trail`, `spark_trail`, `water_trail`). Particles only: no blocks change, no damage.
+- **Safety:** never hurts, pushes or gives effects to the user, other players (`PVP` off), tamed pets (`SPARE_PETS`), items, armor stands, projectiles. Only putting out fire (water, ice) touches friends. No element changes blocks.
 
 ## Tunables (top of `src/main.ts`)
 
@@ -67,27 +75,47 @@ Backup: if holding doesn't start a stream on some device, every tap gives a shor
 | `PVP` | false | Hurt other players |
 | `SPARE_PETS` | true | Never hurt tamed animals |
 | `HOLDER_FIRE_RESISTANCE` | true | Fire Resistance while holding Fire Power |
+| `BALL_COOLDOWN_SECONDS` | 1.5 | Between ice, wind, poison and water balls (all fizzle after `FIREBALL_MAX_SECONDS`) |
+| `ICE_STREAM_DAMAGE`, `ICE_STREAM_SLOW_SECONDS`, `ICE_STREAM_SLOW_LEVEL` | 1, 3, 3 | Frost breath per hit |
+| `ICE_BALL_SPEED`, `ICE_BALL_DAMAGE`, `ICE_BALL_RADIUS` | 1.5, 4, 4 | Ice ball |
+| `ICE_BALL_SLOW_SECONDS`, `ICE_BALL_SLOW_LEVEL`, `ICE_BALL_WEAKNESS_SECONDS` | 6, 4, 6 | Ice ball effects |
+| `WIND_STREAM_PUSH`, `WIND_STREAM_LIFT`, `WIND_STREAM_DAMAGE` | 1.2, 0.25, 0 | Gust per hit |
+| `WIND_BALL_SPEED`, `WIND_BALL_RADIUS`, `WIND_BALL_PUSH`, `WIND_BALL_LIFT`, `WIND_BALL_DAMAGE` | 1.8, 5, 2, 0.9, 2 | Wind ball |
+| `POISON_STREAM_DAMAGE`, `POISON_STREAM_SECONDS`, `POISON_STREAM_LEVEL` | 1, 4, 1 | Toxic cloud per hit |
+| `POISON_BALL_SPEED`, `POISON_BALL_DAMAGE`, `POISON_BALL_RADIUS` | 1.3, 3, 4.5 | Poison ball |
+| `POISON_BALL_SECONDS`, `POISON_BALL_LEVEL`, `POISON_BALL_NAUSEA_SECONDS` | 8, 2, 8 | Poison ball effects |
+| `HOLDER_POISON_IMMUNE` | true | Holding Poison Power removes Poison from you |
+| `LIGHTNING_STREAM_RANGE`, `LIGHTNING_STREAM_DAMAGE` | 5, 3 | Electric arc |
+| `LIGHTNING_STRIKE_RANGE`, `LIGHTNING_STRIKE_DAMAGE`, `LIGHTNING_STRIKE_RADIUS` | 40, 8, 3 | Lightning strike |
+| `LIGHTNING_COOLDOWN_SECONDS`, `LIGHTNING_BOLT_HEIGHT` | 2.5, 16 | Between strikes; how tall the bolt looks |
+| `REAL_LIGHTNING` | **false** | true = also a real `minecraft:lightning_bolt` (lights fires, hurts players and pets, transforms mobs) |
+| `WATER_STREAM_DAMAGE`, `WATER_STREAM_PUSH` | 1, 0.5 | Water jet per hit |
+| `WATER_FIRE_MOB_BONUS` | 4 | Extra water damage to blazes and magma cubes |
+| `WATER_BALL_SPEED`, `WATER_BALL_DAMAGE`, `WATER_BALL_RADIUS`, `WATER_BALL_PUSH`, `WATER_BALL_LIFT` | 1.5, 3, 4, 1.2, 0.4 | Water ball |
+| `HOLDER_WATER_BREATHING` | true | Water Breathing while holding Water Power |
 
-JSON tunables: walking speed while streaming `movement_modifier` 0.7 (`packs/BP/items/fire_power.json`); direct-hit damage 2, fireball look size `scale` 0.75 (`packs/BP/entities/fireball.json`, `packs/RP/entity/fireball.entity.json`); flame looks in `packs/RP/particles/`.
+Levels are effect levels (1 = amplifier 0). Damage is in half-hearts.
 
-## How to add a new element (e.g. ice)
+JSON tunables: walking speed while streaming `movement_modifier` 0.7 (`packs/BP/items/*_power.json`); fireball direct-hit damage 2, fireball look size `scale` 0.75 (`packs/BP/entities/fireball.json`, `packs/RP/entity/fireball.entity.json`); ball gravity in `packs/BP/entities/*_ball.json` (ice 0.01, wind 0, poison and water 0.02), ball look size `scale` in `packs/RP/entity/`; all looks in `packs/RP/particles/`.
 
-1. `src/main.ts`: add an entry to `ELEMENTS` (key = element id, e.g. `ice`): label, stream particle(s), sounds, `streamHit` (e.g. slowness + `extinguishFire`), optional `holderEffect`, projectile id, trail particle, launch sound, `impact()`.
-2. Item `packs/BP/items/ice_power.json`: copy `fire_power.json`, identifier `elem:ice_power`, icon `elem_ice_power`, `"elem:power": { "element": "ice" }`. The script finds the element from the id `elem:<element>_power`.
-3. Projectile: copy `packs/BP/entities/fireball.json` and `packs/RP/entity/fireball.entity.json` (new id, texture, e.g. vanilla `textures/items/snowball`).
-4. Particles in `packs/RP/particles/` (copy the fire ones; they read `variable.stream.*`).
-5. Icon: add colours to `ELEMENTS` in `art/make-textures.mjs` and a `savePng(smallFlameIcon(...))` line; add `elem_ice_power` to `packs/RP/textures/item_texture.json`; names in `packs/RP/texts/en_US.lang`; a recipe.
-6. Build, deploy, test, update this file.
+## How to add a new element (e.g. earth)
+
+1. `src/main.ts`: tunables at the top, then an entry in `ELEMENTS` (key = element id, e.g. `earth`): `label` (with a § colour), `streamParticle` (also the flying jet), optional `streamExtraParticle` / `streamRange`, `streamStartSound`, `streamSound`, `streamHit` (use `hurt`, `effect`, `push`, `douse`), optional `streamFriendly`, `handParticle`, `trailParticle`, `flySound`, optional `holderEffect` / `holderTick`, and `special`: a projectile special (`projectile`, `projectileTrail`, `launchSound`, `speed`, `cooldownSeconds`, `impact()` using `areaEffect` + `ringBurst`) or an instant one (`cast(player, origin, dir)`). Only use vanilla sound ids that are in `vendor/bedrock-samples/resource_pack/sounds/sound_definitions.json`.
+2. Item `packs/BP/items/earth_power.json`: copy `fire_power.json`, identifier `elem:earth_power`, icon `elem_earth_power`, `"elem:power": { "element": "earth" }`. The script finds the element from the id `elem:<element>_power`.
+3. Projectile (projectile special only): copy `packs/BP/entities/ice_ball.json` (no JSON damage) and a client entity in `packs/RP/entity/` (vanilla look, or `geometry.item_sprite` with any texture).
+4. Particles in `packs/RP/particles/` (copy the matching ones of another element; streams keep lifetime 0.4-0.55 and drag 0.6, because the script sets speed = range / 0.41).
+5. Icon: colours in `ELEMENTS` and a grid in `SMALL_ICONS` in `art/make-textures.mjs`, run it; add `elem_earth_power` to `packs/RP/textures/item_texture.json`; names in `packs/RP/texts/en_US.lang`; a recipe in `packs/BP/recipes/`.
+6. Build, deploy, test, update this file and the sub-folder AGENTS.md files.
 
 ## Layout
 
 | Path | What |
 |---|---|
 | `src/main.ts` | All power logic, tunables at the top, `ELEMENTS` table |
-| `packs/BP/` | Behavior pack: manifest, `items/fire_power.json`, `entities/fireball.json`, `recipes/fire_power.json` |
-| `packs/RP/` | Resource pack: fireball client entity (vanilla fireball look), particles, icon, names |
-| `art/make-textures.mjs` | Draws the item icon, both pack icons, `aura_preview.png` |
-| `aura_preview.png` | Icon, stream and fireball, for the README |
+| `packs/BP/` | Behavior pack: manifest, six `items/<element>_power.json`, five projectile `entities/`, six `recipes/` |
+| `packs/RP/` | Resource pack: projectile client entities, particles, six item icons, names |
+| `art/make-textures.mjs` | Draws the six item icons, both pack icons, `aura_preview.png` |
+| `aura_preview.png` | Fire icon, stream and fireball, plus all six item icons, for the README |
 | `tsconfig.json` | Extends `../tsconfig.base.json` |
 | `build/` | Compiled script, git-ignored |
 
@@ -96,9 +124,18 @@ JSON tunables: walking speed while streaming `movement_modifier` 0.7 (`packs/BP/
 - Deploy: `npm run deploy -- Aura-RNG` in the repo root (agents: only via the user's Terminal panel). Deploys as `Aura-RNG-BP` / `Aura-RNG-RP`.
 - Script tunables: edit `src/main.ts`, deploy, `/reload`. JSON or texture changes: deploy, reopen the world.
 - Header UUIDs: BP `727c4471-6f12-4392-917d-cd9971b99c71`, RP `b8b1c2c9-aada-4823-8e52-d7666a988fcc`.
-- Before sharing to the iPad: bump the version (header, modules, and the BP's RP dependency) in both manifests.
+- Before sharing to the iPad: bump the repo version with `npm run version:set` in the repo root (never hand-edit a manifest version).
 
 ## Untested assumptions (check in the first game test)
+
+New elements (2026-12-20), not yet seen in game:
+- Every new particle (looks, sizes, colours), especially: snowflake sprite `uv [48, 0]` (a frame of the vanilla smoke puff), spinning swirls (`particle_initial_spin` on `uv [24..40, 64]`), the lightning bolt segments (`textures/particle/pixel`, `lookat_y`, 0.5-block steps) and the flash (glow sprite `uv [32, 16]` size 32).
+- The new projectile looks: `snowball` material + `geometry.item_sprite` + `controller.render.item_sprite` with `textures/items/snowball`, `slimeball`, and our own `textures/items/water_power`; the vanilla wind charge look (`breeze_wind` material, `geometry.wind_charge`, `animation.wind_charge.rotate`, `controller.render.wind_charge`) on a custom id. The wind charge render controller hides the model for its first 0.2 s.
+- Balls with only `remove_on_hit` (no `impact_damage`) still fire `projectileHitEntity` on mobs (vanilla ender pearl works this way).
+- `applyKnockback` pushes mobs as strongly as tuned (wind, water); mobs with knockback resistance move less.
+- `minecraft:wind_explosion_emitter` spawned by script shows the vanilla wind burst.
+- Sounds: `dig.powder_snow`, `step.powder_snow`, `mob.breeze.*`, `bubble.pop`, `bubble.up`, `block.copper_bulb.turn_on/off`, `random.swim` as stream/fly sounds; thunder volume 0.6 (may be loud or quiet).
+- Recipes: `minecraft:breeze_rod` and `minecraft:poisonous_potato` as ingredients.
 
 - **Holding:** `minecraft:use_modifiers` alone (no food/throwable/shooter) makes the item usable for `use_duration` and fires `itemStartUse` / `itemStopUse`. The 1.26.50 schema's `start_using` field suggests so, but it's not proven. If it doesn't, the tap burst backup still works; next fix would be a chargeable `minecraft:throwable` or a toggle.
 - `onUse` of the custom component fires for a usable item (and while sneaking). If not, the fireball still comes from `itemStartUse` + sneaking.

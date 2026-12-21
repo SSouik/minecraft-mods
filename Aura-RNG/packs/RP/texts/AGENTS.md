@@ -1,6 +1,6 @@
 # Aura-RNG/packs/RP/texts
 
-**What:** `languages.json` (`en_US`) and `en_US.lang`: `item.elem:fire_power=Fire Power`, `entity.elem:fireball.name=Fireball`.
+**What:** `languages.json` (`en_US`) and `en_US.lang`: item names `item.elem:<element>_power` (Fire, Ice, Wind, Poison, Lightning, Water Power) and projectile names `entity.elem:<id>.name` (Fireball, Ice Ball, Wind Ball, Poison Ball, Water Ball).
 
 ## How to use
 

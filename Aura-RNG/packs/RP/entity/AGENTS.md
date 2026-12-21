@@ -1,8 +1,16 @@
 # Aura-RNG/packs/RP/entity
 
-**What:** `fireball.entity.json`: client entity for `elem:fireball`. Reuses the **vanilla** small fireball look: material `fireball`, texture `textures/items/fireball`, `geometry.fireball`, `animation.actor.billboard` (always faces the camera), `controller.render.fireball`. Size: `scale` 0.75 (vanilla small fireball: 0.5).
+**What:** Client entities (looks) of the power projectiles. All reuse **vanilla** materials, models and render controllers.
+
+| File | Id | Look |
+|---|---|---|
+| `fireball.entity.json` | `elem:fireball` | Vanilla small fireball: material `fireball`, `textures/items/fireball`, `geometry.fireball`, `animation.actor.billboard`, `controller.render.fireball`, `scale` 0.75 (vanilla: 0.5) |
+| `ice_ball.entity.json` | `elem:ice_ball` | Like a vanilla snowball: material `snowball`, `textures/items/snowball`, `geometry.item_sprite`, `controller.render.item_sprite`, billboard, `scale` 1.2 |
+| `poison_ball.entity.json` | `elem:poison_ball` | Same item-sprite setup with `textures/items/slimeball`, `scale` 1.1 |
+| `water_ball.entity.json` | `elem:water_ball` | Same item-sprite setup with our own `textures/items/water_power` (the water drop icon), `scale` 1.8 |
+| `wind_ball.entity.json` | `elem:wind_ball` | Vanilla wind charge: material `breeze_wind`, `textures/entity/wind_charge`, `geometry.wind_charge`, `animation.wind_charge.rotate`, `controller.render.wind_charge` (hidden for its first 0.2 s, like vanilla) |
 
 ## Related
 
-- `../../BP/entities/fireball.json`
-- Vanilla: `../../../../../../04-Reference/Minecraft-Bedrock/vendor/bedrock-samples/resource_pack/entity/small_fireball.entity.json`
+- `../../BP/entities/`
+- Vanilla: `../../../../../../04-Reference/Minecraft-Bedrock/vendor/bedrock-samples/resource_pack/entity/` (`small_fireball`, `snowball`, `wind_charge_projectile`)

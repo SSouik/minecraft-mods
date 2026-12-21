@@ -1,14 +1,23 @@
 # Aura-RNG/packs/BP/entities
 
-**What:** `fireball.json`: `elem:fireball` (format 1.26.70), the projectile launched by script on sneak + use. Family `projectile`, `elem_fireball`.
+**What:** The power projectiles (format 1.26.70), launched by script on sneak + use. Lightning has none (its special is instant).
+
+| File | Id | Families | Gravity | On hit |
+|---|---|---|---|---|
+| `fireball.json` | `elem:fireball` | `projectile`, `elem_fireball` | 0.005 | `impact_damage` 2 with `catch_fire` (burns `on_fire_time` 5 s), knockback; `remove_on_hit` |
+| `ice_ball.json` | `elem:ice_ball` | `projectile`, `elem_ice_ball` | 0.01 | `remove_on_hit` only; hit sound `random.glass` |
+| `wind_ball.json` | `elem:wind_ball` | `projectile`, `elem_wind_ball` | 0 | `remove_on_hit` only; hit sound `wind_charge.burst` |
+| `poison_ball.json` | `elem:poison_ball` | `projectile`, `elem_poison_ball` | 0.02 | `remove_on_hit` only; hit sound `entity.splash_potion.break` |
+| `water_ball.json` | `elem:water_ball` | `projectile`, `elem_water_ball` | 0.02 | `remove_on_hit` only; hit sound `random.splash` |
 
 ## How it works
 
-- Modeled on vanilla `small_fireball.json`: `minecraft:projectile` with `inertia` 1 (no air drag), `gravity` 0.005 (nearly straight), `uncertainty_base` 0, `power` 1.6 (the script's `shoot()` velocity is what really counts).
-- `on_hit`: `impact_damage` 2 with `catch_fire` (burns `on_fire_time` 5 s) and knockback, then `remove_on_hit`. **No** `catch_fire` on_hit subcomponent, so blocks never catch fire from the JSON side.
-- The blast (area damage, particles, optional explosion/fire) is scripted in `../../../src/main.ts`.
-- `is_summonable` true so `spawnEntity` can create it; `is_spawnable` false (no spawn egg).
+- Modeled on vanilla `small_fireball.json`: `minecraft:projectile` with `inertia` 1 (no air drag), `uncertainty_base` 0, `power` 1.6 (the script's `shoot()` velocity is what really counts: `FIREBALL_SPEED`, `ICE_BALL_SPEED`...).
+- The four new balls have **no** `impact_damage` (like vanilla `ender_pearl.json`, which also hits entities with only `remove_on_hit`): every bit of their damage is scripted through `canHurt`, so `PVP` and `SPARE_PETS` always apply.
+- **No** `catch_fire` on_hit subcomponent anywhere, so blocks never catch fire from the JSON side.
+- The blasts (area damage, effects, pushes, particles, optional fireball explosion/fire) are scripted in `../../../src/main.ts`.
+- `is_summonable` true so `spawnEntity` can create them; `is_spawnable` false (no spawn eggs).
 
 ## Related
 
-- `../../RP/entity/fireball.entity.json` — its look
+- `../../RP/entity/` — their looks

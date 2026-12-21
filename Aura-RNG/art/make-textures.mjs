@@ -11,6 +11,11 @@ import { fileURLToPath } from "node:url";
 // Element colours from the outside of a flame to its core: [outline, outer, middle, inner, core]
 const ELEMENTS = {
   fire: ["#4a0f06", "#c4280f", "#ff7a1a", "#ffd23a", "#fff6c8"],
+  ice: ["#1d4f80", "#4a9ae0", "#8fd0ff", "#d2f0ff", "#ffffff"],
+  wind: ["#4d6270", "#9fb6c4", "#cfe0ea", "#eef7fb", "#ffffff"],
+  poison: ["#22400c", "#3f8a16", "#6fcf2a", "#b6f05a", "#efffd0"],
+  lightning: ["#6b4300", "#e0a000", "#ffd21f", "#fff27a", "#ffffff"],
+  water: ["#0c2a5c", "#1f63c4", "#3f8ff0", "#8cc8ff", "#e8f6ff"],
 };
 // The hand holding the power
 const HAND_OUTLINE = "#4a2e1a";
@@ -210,10 +215,115 @@ function smallFlameIcon(colours) {
   return img;
 }
 
+// ===== item icons of the other elements (16x16), same style as the small flame =====
+// Small shape in the middle, transparent around it. Digits = colour index (1 outer ... 4 core).
+// outline: true draws colour 0 around the shape (needed for solid shapes, too busy for thin ones).
+const SMALL_ICONS = {
+  // ice crystal / snowflake
+  ice: {
+    outline: false,
+    grid: [
+      "....1....",
+      ".1..2..1.",
+      "..2.3.2..",
+      "...343...",
+      "123444321",
+      "...343...",
+      "..2.3.2..",
+      ".1..2..1.",
+      "....1....",
+    ],
+  },
+  // a little whirlwind
+  wind: {
+    outline: true,
+    grid: [
+      "234444432",
+      ".1111111.",
+      "..23432..",
+      "...111...",
+      "....43...",
+      "....21...",
+      "...32....",
+      "...2.....",
+    ],
+  },
+  // toxic bubbles
+  poison: {
+    outline: true,
+    grid: [
+      ".......22.",
+      "...2..2432",
+      "......2332",
+      "..222..22.",
+      ".23332....",
+      "2343332...",
+      "2433332...",
+      "2333332...",
+      ".23332....",
+      "..222.....",
+    ],
+  },
+  // lightning bolt
+  lightning: {
+    outline: true,
+    grid: [
+      "....333",
+      "...343.",
+      "..343..",
+      ".34333.",
+      ".33343.",
+      "...343.",
+      "..343..",
+      "..33...",
+      ".33....",
+      ".3.....",
+    ],
+  },
+  // water droplet
+  water: {
+    outline: true,
+    grid: [
+      "...2...",
+      "..222..",
+      ".22222.",
+      ".24222.",
+      "2243222",
+      "2232222",
+      "2222222",
+      ".22222.",
+      "..222..",
+    ],
+  },
+};
+function smallIcon({ grid, outline }, colours) {
+  const w = grid[0].length + (outline ? 2 : 0);
+  const h = grid.length + (outline ? 2 : 0);
+  const ox = Math.ceil((16 - w) / 2) + (outline ? 1 : 0);
+  const oy = Math.min(16 - h, Math.ceil((16 - h) / 2) + 1) + (outline ? 1 : 0);
+  const img = new Img(16, 16);
+  const filled = (x, y) => y >= 0 && y < grid.length && x >= 0 && x < grid[0].length && grid[y][x] !== ".";
+  if (outline)
+    for (let y = -1; y <= grid.length; y++)
+      for (let x = -1; x <= grid[0].length; x++)
+        if (!filled(x, y) && (filled(x - 1, y) || filled(x + 1, y) || filled(x, y - 1) || filled(x, y + 1))) img.set(ox + x, oy + y, colours[0]);
+  grid.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      if (ch !== ".") img.set(ox + x, oy + y, colours[Number(ch)]);
+    }),
+  );
+  return img;
+}
+
 // ===== build everything =====
 // The big hand-and-flame art is for the pack icon and preview; the item itself is a small flame.
 const icon = powerIcon(ELEMENTS.fire);
 savePng(smallFlameIcon(ELEMENTS.fire), path.join(RP, "textures", "items", "fire_power.png"));
+const itemIcons = { fire: smallFlameIcon(ELEMENTS.fire) };
+for (const [id, shape] of Object.entries(SMALL_ICONS)) {
+  itemIcons[id] = smallIcon(shape, ELEMENTS[id]);
+  savePng(itemIcons[id], path.join(RP, "textures", "items", `${id}_power.png`));
+}
 
 // Pack icon: dark ember background, glowing hand icon, 32x32 art scaled x4
 const icon32 = new Img(32, 32);
@@ -227,9 +337,10 @@ icon128.blit(icon32, 0, 0, 4);
 savePng(icon128, path.join(BP, "pack_icon.png"));
 savePng(icon128, path.join(RP, "pack_icon.png"));
 
-// Preview: the item icon, a flame stream and a fireball, x4
+// Preview: the item icon, a flame stream and a fireball, x4; below, the six power items x2
 const S = 4, PAD = 8, GAP = 16;
-const prev = new Img(GAP * 2 + (16 * S + 2 * PAD) * 3 + GAP * 2, 16 * S + 2 * PAD + 2 * GAP);
+const ROW2 = 16 * 2 + 8; // icon slot size in the second row
+const prev = new Img(GAP * 2 + (16 * S + 2 * PAD) * 3 + GAP * 2, 16 * S + 2 * PAD + 2 * GAP + ROW2 + GAP);
 prev.rect(0, 0, prev.w, prev.h, PREVIEW_BG);
 const slot = (i) => GAP + i * (16 * S + 2 * PAD + GAP);
 for (let i = 0; i < 3; i++) prev.rect(slot(i), GAP, 16 * S + 2 * PAD, 16 * S + 2 * PAD, PREVIEW_SLOT);
@@ -249,4 +360,12 @@ for (let x = 0; x < 16; x++) {
 }
 prev.blit(stream, slot(1) + PAD, GAP + PAD, S);
 prev.blit(orb(16, F, 2), slot(2) + PAD, GAP + PAD, S);
+const icons = Object.values(itemIcons);
+const row2Gap = Math.floor((prev.w - 2 * GAP - icons.length * ROW2) / (icons.length - 1));
+const row2Y = GAP + 16 * S + 2 * PAD + GAP;
+icons.forEach((ic, i) => {
+  const x = GAP + i * (ROW2 + row2Gap);
+  prev.rect(x, row2Y, ROW2, ROW2, PREVIEW_SLOT);
+  prev.blit(ic, x + 4, row2Y + 4, 2);
+});
 savePng(prev, path.join(ADDON, "aura_preview.png"));
