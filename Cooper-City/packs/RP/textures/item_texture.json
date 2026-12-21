@@ -1405,6 +1405,18 @@
     },
     "furn_clothes_rack_oak": {
       "textures": "textures/items/clothes_rack_oak"
+    },
+    "furn_fireplace_stone": {
+      "textures": "textures/items/fireplace_stone"
+    },
+    "furn_fireplace_brick": {
+      "textures": "textures/items/fireplace_brick"
+    },
+    "furn_fireplace_white": {
+      "textures": "textures/items/fireplace_white"
+    },
+    "furn_wood_stove": {
+      "textures": "textures/items/wood_stove"
     }
   }
 }

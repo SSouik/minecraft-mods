@@ -475,6 +475,18 @@
     },
     "furn_mattress": {
       "textures": "textures/blocks/mattress"
+    },
+    "furn_fireplace_stone": {
+      "textures": "textures/blocks/fireplace_stone"
+    },
+    "furn_fireplace_brick": {
+      "textures": "textures/blocks/fireplace_brick"
+    },
+    "furn_fireplace_white": {
+      "textures": "textures/blocks/fireplace_white"
+    },
+    "furn_soot": {
+      "textures": "textures/blocks/soot"
     }
   }
 }

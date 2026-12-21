@@ -63,6 +63,30 @@ const NOT_NIGHT_MESSAGE = "You can only sleep at night. Spawn point set.";
 /** Clothes racks: tap to change what hangs on them (furn:clothes 0 shirts, 1 dresses, 2 jackets, 3 empty). */
 const CLOTHES_MESSAGES = ["Shirts", "Dresses", "Jackets", "Empty rack"];
 const CLOTHES_SOUND = "armor.equip_leather";
+
+/** Fireplaces and the wood stove: tap to light / put out; tap a lit one holding raw food to cook it. */
+const FIRE_ON_SOUND = "fire.ignite";
+const FIRE_OFF_SOUND = "random.fizz";
+const CRACKLE_SOUND = "block.campfire.crackle";
+const CRACKLE_CHANCE = 0.3; // per tick of the block (every 10 game ticks)
+const FIREBOX_SMOKE_CHANCE = 0.35;
+const COOK_TICKS = 60;
+const COOK_START_SOUND = "random.fizz";
+const COOK_DONE_SOUND = "random.pop";
+const COOKING_MESSAGE = "Cooking...";
+const COOKED: Record<string, string> = {
+  "minecraft:beef": "minecraft:cooked_beef",
+  "minecraft:porkchop": "minecraft:cooked_porkchop",
+  "minecraft:chicken": "minecraft:cooked_chicken",
+  "minecraft:mutton": "minecraft:cooked_mutton",
+  "minecraft:rabbit": "minecraft:cooked_rabbit",
+  "minecraft:cod": "minecraft:cooked_cod",
+  "minecraft:salmon": "minecraft:cooked_salmon",
+  "minecraft:potato": "minecraft:baked_potato",
+  "minecraft:kelp": "minecraft:dried_kelp",
+};
+/** Where flames and smoke come from, in blocks: [firebox back, firebox up, chimney back]. */
+const FIRE_SPOTS: Record<string, [number, number, number]> = { fireplace: [0.2, 0.25, 0.3], wood_stove: [0.05, 0.35, 0.15] };
 /**
  * Coffee machine, toaster, blender (furn:step 0 ready -> 1 working -> 2 done).
  * Tap to start; after `ticks` it is done; tap again to drink / eat it.
@@ -180,6 +204,8 @@ const MULTI_BLOCKS: [prefix: string, w: number, h: number, d: number][] = [
   ["furn:single_bed_", 1, 1, 2],
   ["furn:double_bed_", 2, 1, 2],
   ["furn:bunk_bed_", 1, 2, 2],
+  ["furn:fireplace_", 2, 2, 1],
+  ["furn:wood_stove", 1, 2, 1],
 ];
 function bigTvShape(typeId: string): Shape | undefined {
   const mb = MULTI_BLOCKS.find(([p]) => typeId.startsWith(p));
@@ -299,6 +325,70 @@ function settle(block: Block): void {
   const below = block.below();
   const low = below && restsOn(below.typeId) ? 1 : 0;
   if (getNum(block.permutation, LOW_STATE) !== low) block.setPermutation(withNum(block.permutation, LOW_STATE, low));
+}
+
+// ===== fireplaces =====
+function fireSpots(typeId: string): [number, number, number] {
+  return typeId.startsWith("furn:wood_stove") ? FIRE_SPOTS.wood_stove : FIRE_SPOTS.fireplace;
+}
+/** Middle of a row of cells, at floor level. */
+function rowCenter(cells: Vector3[]): Vector3 {
+  const n = cells.length;
+  return { x: cells.reduce((a, c) => a + c.x, 0) / n + 0.5, y: cells[0].y, z: cells.reduce((a, c) => a + c.z, 0) / n + 0.5 };
+}
+/** Raw food in the hand of someone at a lit fire: take one, give back the cooked one after a moment. */
+function cook(block: Block, player: Player): boolean {
+  const inv = player.getComponent("minecraft:inventory")?.container;
+  if (!inv) return false;
+  const slot = player.selectedSlotIndex;
+  const held = inv.getItem(slot);
+  const cooked = held ? COOKED[held.typeId] : undefined;
+  if (!held || !cooked) return false;
+  if (held.amount <= 1) inv.setItem(slot, undefined);
+  else {
+    held.amount -= 1;
+    inv.setItem(slot, held);
+  }
+  const dimension = block.dimension;
+  const at = block.center();
+  dimension.playSound(COOK_START_SOUND, at);
+  player.onScreenDisplay.setActionBar(COOKING_MESSAGE);
+  system.runTimeout(
+    () =>
+      safe("cooked", () => {
+        const food = new ItemStack(cooked, 1);
+        const left = player.isValid ? player.getComponent("minecraft:inventory")?.container?.addItem(food) : food;
+        if (left) dimension.spawnItem(left, player.isValid ? player.location : at);
+        dimension.playSound(COOK_DONE_SOUND, player.isValid ? player.location : at);
+      }),
+    COOK_TICKS,
+  );
+  return true;
+}
+/** Tap: cook raw food on a lit fire, otherwise light it / put it out (every cell together). */
+function useFireplace(block: Block, player?: Player): void {
+  const on = getNum(block.permutation, POWER_STATE) === 1;
+  if (on && player && cook(block, player)) return;
+  for (const b of bigTvBlocks(block.dimension, block.location, block.permutation)) b?.setPermutation(withNum(b.permutation, POWER_STATE, on ? 0 : 1));
+  block.dimension.playSound(on ? FIRE_OFF_SOUND : FIRE_ON_SOUND, block.center());
+}
+/** The anchor of a lit fire: flames and a wisp of smoke in the firebox, smoke from the chimney top, crackling. */
+function fireplaceTick(block: Block): void {
+  const perm = block.permutation;
+  if (getNum(perm, CELL_STATE) !== 0 || getNum(perm, POWER_STATE) !== 1) return;
+  const shape = bigTvShape(perm.type.id);
+  const cells = bigTvPositions(block.location, perm);
+  if (!shape || !cells) return;
+  const back = STEP[OPPOSITE[facing(perm)]];
+  const [fireBack, fireUp, chimneyBack] = fireSpots(perm.type.id);
+  const bottom = rowCenter(cells.slice(0, shape.w));
+  const top = rowCenter(cells.slice(-shape.w));
+  const firebox = { x: bottom.x + back.x * fireBack, y: bottom.y + fireUp, z: bottom.z + back.z * fireBack };
+  const dimension = block.dimension;
+  dimension.spawnParticle("furn:fire_flame", firebox);
+  if (Math.random() < FIREBOX_SMOKE_CHANCE) dimension.spawnParticle("furn:chimney_smoke", { ...firebox, y: firebox.y + 0.4 });
+  dimension.spawnParticle("furn:chimney_smoke", { x: top.x + back.x * chimneyBack, y: top.y + 1.05, z: top.z + back.z * chimneyBack });
+  if (Math.random() < CRACKLE_CHANCE) dimension.playSound(CRACKLE_SOUND, firebox, { volume: 0.6 });
 }
 
 /** Lights start on (furn:off 0); a tap switches them off and on. */
@@ -621,11 +711,12 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     onPlayerInteract: ({ block }) => safe("power", () => togglePower(block)),
   });
   // Multi-block TVs and fridges: room check, fill, break together; tap = power / doors.
-  for (const [name, interact] of [
+  for (const [name, interact, tick] of [
     ["furn:big_tv", toggleBigTv],
     ["furn:fridge", toggleFridge],
     ["furn:bed", useBed],
-  ] as const) {
+    ["furn:fireplace", useFireplace, fireplaceTick],
+  ] as [string, (block: Block, player?: Player) => void, ((block: Block) => void)?][]) {
     blockComponentRegistry.registerCustomComponent(name, {
       beforeOnPlayerPlace: (e) =>
         safe(`${name} check`, () => {
@@ -637,6 +728,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
       onPlace: ({ block }) => safe(`${name} place`, () => placeBigTv(block)),
       onBreak: ({ block, dimension, brokenBlockPermutation }) => safe(`${name} break`, () => breakBigTv(dimension, block.location, brokenBlockPermutation)),
       onPlayerInteract: ({ block, player }) => safe(`${name} use`, () => interact(block, player)),
+      ...(tick ? { onTick: ({ block }: { block: Block }) => safe(`${name} tick`, () => tick(block)) } : {}),
     });
   }
   blockComponentRegistry.registerCustomComponent("furn:clothes", {

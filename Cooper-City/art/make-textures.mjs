@@ -1268,6 +1268,50 @@ for (const [f, c] of Object.entries(BUNK_BEDS)) vi(`bunk_bed_${f}`, bunkIcon(BED
 for (const f of ["white", ...Object.keys(CABINET_FINISHES)]) { vi(`nightstand_${f}`, nightstandIcon(finishColour(f))); vi(`dresser_${f}`, dresserIcon(finishColour(f))); vi(`wardrobe_${f}`, wardrobeIcon(finishColour(f))); }
 for (const [m, col] of Object.entries({ chrome: C.metalSilver, black: VARIANTS.metals.black, oak: CABINET_FINISHES.oak.base })) vi(`clothes_rack_${m}`, rackIcon(col));
 
+// ===== Fireplaces (2026-12-21): no rand() here. =====
+// fireplace_<style> surround textures, soot for the firebox inside; icons.
+export const FIREPLACES = { stone: "#8f8a82", brick: "#a5523e", white: "#ecebe6" };
+{
+  // Bricks: 4 px rows, 8 px long, staggered; mortar lines.
+  for (const n of ["brick", "white"]) {
+    const base = FIREPLACES[n], mortar = n === "white" ? "#cfcdc6" : "#cdbfae";
+    const img = image(16, 16, base);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const row = Math.floor(y / 4), off = row % 2 ? 4 : 0;
+      if (y % 4 === 3 || (x + off) % 8 === 7) px(img, x, y, mortar);
+      else if ((x * 7 + y * 13 + row * 5) % 11 === 0) px(img, x, y, shade(base, n === "white" ? -0.05 : -0.12));
+      else if ((x * 3 + y * 5) % 17 === 0) px(img, x, y, shade(base, 0.08));
+    }
+    blocks[`fireplace_${n}`] = img;
+  }
+  // Fieldstone: irregular stones in grey and tan with dark joints.
+  const img = image(16, 16, "#5e5a55");
+  const stones = [[0, 0, 6, 5, "#9a958c"], [7, 0, 5, 4, "#8a857d"], [13, 0, 3, 5, "#a39c8f"], [0, 6, 4, 5, "#a09a90"], [5, 5, 6, 5, "#837e77"], [12, 6, 4, 4, "#958f86"], [0, 12, 7, 4, "#8c877f"], [8, 11, 4, 5, "#a7a094"], [13, 11, 3, 5, "#88837b"]];
+  for (const [x, y, w, h, c] of stones) { rect(img, x, y, w, h, c); rect(img, x, y, w, 1, shade(c, 0.1)); }
+  blocks.fireplace_stone = img;
+  const soot = image(16, 16, "#2a2522");
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x * 5 + y * 3) % 7 === 0) px(soot, x, y, "#3a312b");
+  blocks.soot = soot;
+}
+function fireplaceIcon(col) {
+  return icon((g) => {
+    rect(g, 3, 0, 10, 6, col); rect(g, 0, 6, 16, 2, CABINET_FINISHES.walnut.base);
+    rect(g, 1, 8, 14, 7, col); rect(g, 4, 9, 8, 6, "#2a2522");
+    rect(g, 5, 13, 6, 2, LIVING_COLOURS.bark); rect(g, 6, 11, 2, 2, C.flame); rect(g, 8, 10, 2, 3, "#ffd25a"); px(g, 10, 12, C.flame);
+    rect(g, 0, 15, 16, 1, "#5f6670");
+  });
+}
+function woodStoveIcon() {
+  const k = VARIANTS.metals.black;
+  return icon((g) => {
+    rect(g, 6, 0, 3, 6, k); rect(g, 2, 6, 12, 1, shade(k, 0.2)); rect(g, 3, 7, 10, 7, k);
+    rect(g, 5, 8, 6, 4, "#2a2522"); rect(g, 6, 10, 4, 2, C.flame); px(g, 7, 9, "#ffd25a");
+    rect(g, 3, 14, 2, 2, k); rect(g, 11, 14, 2, 2, k);
+  });
+}
+for (const [n, col] of Object.entries(FIREPLACES)) vi(`fireplace_${n}`, fireplaceIcon(col));
+vi("wood_stove", woodStoveIcon());
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));

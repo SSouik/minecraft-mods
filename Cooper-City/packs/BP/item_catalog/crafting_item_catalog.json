@@ -741,6 +741,18 @@
               "furn:clothes_rack_black",
               "furn:clothes_rack_oak"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:fireplace_brick",
+              "name": "furn:fireplaces"
+            },
+            "items": [
+              "furn:fireplace_stone",
+              "furn:fireplace_brick",
+              "furn:fireplace_white",
+              "furn:wood_stove"
+            ]
           }
         ]
       }

@@ -1540,6 +1540,65 @@ Object.assign(models, {
   ]),
 });
 
+// ===== Fireplaces (2026-12-21): 2 x 2 fireplaces and a 1 x 2 wood stove =====
+// Built in "global" pixels (X 0..16*w from the viewer's left to right, Y 0..16*h)
+// and cut into cells in furn:cell order (row by row, left to right; see
+// bigTvCells in main.ts). The back (+z) goes against the wall.
+// Bones in every cell (some empty, so bone_visibility always finds them): body, logs, fire.
+// Materials: * surround, hearth, mantel, inside (soot), log, flame, metal.
+function cutCells(parts, w, h) {
+  const cells = [];
+  for (let rr = 0; rr < h; rr++) for (let c = 0; c < w; c++) {
+    const bones = [];
+    for (const [name, list] of Object.entries(parts)) {
+      const cubes = [];
+      for (const [f, t, m] of list) {
+        const x0 = Math.max(f[0], c * 16), x1 = Math.min(t[0], c * 16 + 16);
+        const y0 = Math.max(f[1], rr * 16), y1 = Math.min(t[1], rr * 16 + 16);
+        if (x1 - x0 <= 0 || y1 - y0 <= 0) continue;
+        cubes.push(box([x0 - c * 16 - 8, y0 - rr * 16, f[2]], [x1 - c * 16 - 8, y1 - rr * 16, t[2]], m));
+      }
+      bones.push(bone(name, cubes));
+    }
+    cells.push(bones);
+  }
+  return cells;
+}
+// Blocky flames: [x0, x1, height] standing on y0, between z0 and z1.
+const flames = (list, y0, z0, z1) => list.map(([x0, x1, fh]) => [[x0, y0, z0], [x1, y0 + fh, z1], "flame"]);
+const FIREPLACE = cutCells({
+  body: [
+    [[0, 0, -6], [32, 1, 8], "hearth"],
+    [[2, 1, 0], [9, 14, 8], "*"], [[23, 1, 0], [30, 14, 8], "*"], [[9, 10, 0], [23, 14, 8], "*"],
+    [[9, 1, 6], [23, 10, 8], "inside"], [[9, 1, 0.5], [9.5, 10, 6], "inside"], [[22.5, 1, 0.5], [23, 10, 6], "inside"], [[9.5, 9.5, 0.5], [22.5, 10, 6], "inside"],
+    [[0, 14, -2], [32, 16, 8], "mantel"],
+    [[4, 16, 2], [28, 32, 8], "*"],
+    [[5, 16, -1], [6.5, 19.5, 0.5], "candle"], [[7.5, 16, -1], [9, 18, 0.5], "candle"], [[24, 16, -1.5], [27, 20, 0.5], "metal"],
+  ],
+  logs: [[[10, 1, 2], [22, 2.5, 4.5], "log"], [[11.5, 2.5, 2.5], [20.5, 4, 5], "log"]],
+  fire: [[[10, 1, 1], [22, 1.25, 5.5], "flame"], ...flames([[11, 13, 6], [13, 15, 8], [15, 17.5, 9], [17.5, 19.5, 7.5], [19.5, 21, 5]], 2.5, 2.5, 4.5)],
+}, 2, 2);
+const WOOD_STOVE = cutCells({
+  body: [
+    ...[[3, -4], [11.5, -4], [3, 5], [11.5, 5]].map(([x, z]) => [[x, 0, z], [x + 1.5, 2, z + 1.5], "*"]),
+    [[3, 2, -4], [13, 3, 6.5], "*"], [[3, 3, -4], [4, 11, 6.5], "*"], [[12, 3, -4], [13, 11, 6.5], "*"], [[4, 3, 5.5], [12, 11, 6.5], "*"],
+    [[4, 3, -4], [12, 4, -3], "*"], [[4, 9, -4], [12, 11, -3], "*"], [[4, 4, -4], [5, 9, -3], "*"], [[11, 4, -4], [12, 9, -3], "*"],
+    [[4, 3, -3], [12, 3.25, 5.5], "inside"], [[4, 4, 5], [12, 9, 5.5], "inside"], [[4.25, 8.75, -3], [11.75, 9, 5], "inside"],
+    [[2.5, 11, -4.5], [13.5, 12, 7], "*"], [[11.5, 6, -4.75], [12.75, 7, -4], "metal"],
+    [[6.5, 12, 1], [9.5, 32, 4], "*"], [[6, 30, 0.5], [10, 32, 4.5], "*"],
+  ],
+  logs: [[[5.5, 3.25, -1], [10.5, 4.5, 3], "log"]],
+  fire: [[[5, 3.25, -2], [11, 3.5, 4], "flame"], ...flames([[5.5, 7, 3], [7, 9, 4.5], [9, 10.5, 2.5]], 4.5, -0.5, 2.5)],
+}, 1, 2);
+Object.assign(models, {
+  fireplace_bottom_left: geo("fireplace_bottom_left", FIREPLACE[0]),
+  fireplace_bottom_right: geo("fireplace_bottom_right", FIREPLACE[1]),
+  fireplace_top_left: geo("fireplace_top_left", FIREPLACE[2]),
+  fireplace_top_right: geo("fireplace_top_right", FIREPLACE[3]),
+  wood_stove_bottom: geo("wood_stove_bottom", WOOD_STOVE[0]),
+  wood_stove_top: geo("wood_stove_top", WOOD_STOVE[1]),
+});
+
 // ===== Multi-block TVs =====
 // A W x H TV is W x H blocks of the same type; state furn:cell says which
 // slice a block is. The whole TV is described in "TV space" (x 0..16W to the

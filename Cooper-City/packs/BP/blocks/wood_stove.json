@@ -1,0 +1,239 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:wood_stove",
+      "states": {
+        "furn:cell": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        "furn:on": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:wood_stove.name",
+      "minecraft:geometry": {
+        "identifier": "geometry.furn_wood_stove_bottom",
+        "bone_visibility": {
+          "fire": "query.block_state('furn:on') == 1"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_metal_black"
+        },
+        "hearth": {
+          "texture": "furn_colour_slate"
+        },
+        "mantel": {
+          "texture": "furn_cabinet_walnut"
+        },
+        "inside": {
+          "texture": "furn_soot"
+        },
+        "log": {
+          "texture": "furn_colour_bark"
+        },
+        "flame": {
+          "texture": "furn_flame",
+          "face_dimming": false,
+          "ambient_occlusion": 0
+        },
+        "candle": {
+          "texture": "furn_colour_cream"
+        },
+        "metal": {
+          "texture": "furn_brass"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -5.5,
+            0,
+            -4.5
+          ],
+          "size": [
+            11,
+            12,
+            11.5
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -5.5,
+          0,
+          -4.5
+        ],
+        "size": [
+          11,
+          12,
+          11.5
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#2b2d31",
+      "furn:fireplace": {},
+      "minecraft:tick": {
+        "interval_range": [
+          10,
+          10
+        ],
+        "looping": true
+      }
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:cell') == 0",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.furn_wood_stove_bottom",
+            "bone_visibility": {
+              "fire": "query.block_state('furn:on') == 1"
+            }
+          },
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -5.5,
+                0,
+                -4.5
+              ],
+              "size": [
+                11,
+                12,
+                11.5
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -5.5,
+              0,
+              -4.5
+            ],
+            "size": [
+              11,
+              12,
+              11.5
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:cell') == 1",
+        "components": {
+          "minecraft:geometry": {
+            "identifier": "geometry.furn_wood_stove_top",
+            "bone_visibility": {
+              "fire": "query.block_state('furn:on') == 1"
+            }
+          },
+          "minecraft:collision_box": [
+            {
+              "origin": [
+                -2,
+                0,
+                0.5
+              ],
+              "size": [
+                4,
+                16,
+                4
+              ]
+            }
+          ],
+          "minecraft:selection_box": {
+            "origin": [
+              -2,
+              0,
+              0.5
+            ],
+            "size": [
+              4,
+              16,
+              4
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:on') == 1 && query.block_state('furn:cell') < 1",
+        "components": {
+          "minecraft:light_emission": 11
+        }
+      }
+    ]
+  }
+}

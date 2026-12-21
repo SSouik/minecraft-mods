@@ -1,6 +1,6 @@
 # Souls RNG
 
-- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20). Earth, Nature and Light (added 2026-12-21) work in game (2026-12-21). Shadow, Lava and Crystal (added 2026-12-21) work in game (2026-12-21). Void (added 2026-12-21) works in game (2026-12-21).
+- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20). Earth, Nature and Light (added 2026-12-21) work in game (2026-12-21). Shadow, Lava and Crystal (added 2026-12-21) work in game (2026-12-21). Void (added 2026-12-21) works in game (2026-12-21). Wind's tornado (2026-12-21) not yet tested in game.
 - New (2026-12-20): **six hooded capes**, one for each power, and now a whole **superhero suit** for every power: chestplate, pants and boots, plus **glowing eyes** in your power's colour.
 - New (2026-12-21): **block effects**. A grown-up can switch them on so the powers change the world: fire, snow, ice, slime puddles and more.
 - New (2026-12-21): **three more powers**: **Earth**, **Nature** and **Light**, each with its own cape, suit and eye colour.
@@ -33,7 +33,7 @@ Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, b
 |---|---|---|---|
 | **Fire** | Flames that set mobs on fire | Fireball that bursts into flames | You can't get burned |
 | **Ice** | Frost breath that freezes mobs and makes them very slow (and puts out fires) | Ice ball: a frosty blast that makes mobs slow and weak | Snowflakes fall from your hands |
-| **Wind** | A gust that blows mobs away | Wind ball: throws mobs up into the air and away | Little swirls of wind |
+| **Wind** | A gust that blows mobs away | Wind ball: where it lands, a little **tornado** touches down! It slowly moves along, sucks mobs in, spins them round, lifts them up and throws them out the top. Dropped items get whirled around too | Little swirls of wind |
 | **Poison** | A green toxic cloud that poisons mobs | Poison ball: a big green cloud, mobs get poisoned and dizzy | Poison can't hurt you |
 | **Lightning** | A crackling electric zap (short range, strong) | Lightning strike! It hits wherever you look, up to 40 blocks away | Sparks jump from your hands |
 | **Water** | A water jet that pushes mobs back and puts out fires (extra strong against blazes and magma cubes) | Water ball: a big splash | You can breathe under water |
@@ -149,7 +149,7 @@ Then every power does something to the blocks it hits:
 | **Fire** | Sets things on fire and melts snow and ice. The fireball starts a few fires where it lands. Careful: fire spreads to wood! |
 | **Ice** | Freezes water into ice (it melts again later) and puts snow on the ground. Puts out fires |
 | **Poison** | Leaves green **slime puddles**. Mobs that step in one get poisoned and slow. Puddles dry up after about 20 seconds |
-| **Wind** | Blows away grass, flowers and snow (you get the flowers back as items), and blows out fires |
+| **Wind** | Blows away grass, flowers and snow (you get the flowers back as items), and blows out fires. The tornado rips up grass and flowers along its path |
 | **Lightning** | Turns sand into glass and makes old green copper shiny again. The lightning strike starts a small fire |
 | **Water** | Puts out fires, turns lava into obsidian (or cobblestone) and makes farmland wet |
 | **Earth** | The stone pillars are real blocks you can stand on! They crumble away after about 6 seconds. The pebble blast turns sand into sandstone and mud into packed mud |

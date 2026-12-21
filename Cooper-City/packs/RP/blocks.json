@@ -1403,5 +1403,17 @@
   },
   "furn:clothes_rack_oak": {
     "sound": "wood"
+  },
+  "furn:fireplace_stone": {
+    "sound": "stone"
+  },
+  "furn:fireplace_brick": {
+    "sound": "stone"
+  },
+  "furn:fireplace_white": {
+    "sound": "stone"
+  },
+  "furn:wood_stove": {
+    "sound": "metal"
   }
 }

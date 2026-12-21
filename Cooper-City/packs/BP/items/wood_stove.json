@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:wood_stove",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:fireplaces"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_wood_stove"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:wood_stove.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:wood_stove",
+        "replace_block_item": true
+      }
+    }
+  }
+}
