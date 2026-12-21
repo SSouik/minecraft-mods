@@ -8,7 +8,8 @@
 | File | Runs on | Does |
 |---|---|---|
 | `ci.yml` | push to `main`, pull requests | `npm ci`, `npm run check` (strict JSON + cross-references), `npm run build`, `npm run package`; uploads `dist/*.mcaddon` as a run artifact (14 days). Cancels older runs on the same ref. Second job `test`: `npm ci`, `npm run build`, `npm test`. Both jobs must pass before a PR is merged |
-| `release.yml` | tag `v*` push; manual "Run workflow" | Tag must equal `v` + `package.json` version; secret `RELEASES_TOKEN` must exist; runs `npm test`; packages with `--check-against` the last release's `versions.json` (version must be higher); `gh release create` in `SSouik/minecraft-mods-releases` with every `.mcaddon`, `versions.json` and generated notes. Manual run = dry run: files uploaded as a run artifact, no release |
+| `pr.yml` | pull requests (opened, edited, new commits, labels) | Job `conventions`: `node tools/changelog.mjs pr`: title `<Scope>: <summary>`, a new `## Unreleased` entry in `<Addon>/CHANGELOG.md` for every add-on whose `packs/` or `src/` changed (label `no-changelog` skips this), one add-on per PR |
+| `release.yml` | tag `v*` push; manual "Run workflow" | Tag must equal `v` + `package.json` version; root `CHANGELOG.md` must have that version's section (its release notes); secret `RELEASES_TOKEN` must exist; runs `npm test`; packages with `--check-against` the last release's `versions.json` (version must be higher); `gh release create` in `SSouik/minecraft-mods-releases` with every `.mcaddon`, `versions.json` and generated notes. Manual run = dry run: files uploaded as a run artifact, no release |
 
 ## How to use
 

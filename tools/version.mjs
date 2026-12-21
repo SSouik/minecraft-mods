@@ -74,4 +74,4 @@ for (const addon of findAddons()) {
 }
 
 console.log(`Version ${current.join(".")} -> ${nextText}: package.json${hasLock ? ", package-lock.json" : ""} and ${files} manifest(s) updated.`);
-console.log(`Next: npm run build, test, commit "Release v${nextText}", git tag v${nextText}`);
+console.log(`Next: npm run changelog:release, npm run build, test, commit and PR "Release: v${nextText}", merge, then git tag v${nextText}`);

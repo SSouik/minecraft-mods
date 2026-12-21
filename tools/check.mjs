@@ -8,6 +8,7 @@ import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { repoRoot, selectAddons } from "./addons.mjs";
 import { checkRefs } from "./xref.mjs";
+import { lintAll } from "./changelog.mjs";
 
 function* jsonFiles(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -56,4 +57,13 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     process.exit(1);
   }
   console.log(`Cross-reference check: ${refs.refs} references OK`);
+
+  // Then the changelogs (tools/changelog.mjs): every add-on has one, all in the agreed format.
+  const changelogs = lintAll(repoRoot, addons);
+  if (changelogs.length > 0) {
+    console.error(`Changelog check FAILED (${changelogs.length}):`);
+    for (const p of changelogs) console.error(`  ${p}`);
+    process.exit(1);
+  }
+  console.log("Changelog check: OK");
 }

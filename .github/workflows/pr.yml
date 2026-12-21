@@ -1,0 +1,39 @@
+# Checks every pull request against the repo's conventions (tools/changelog.mjs pr):
+#   - the title is "<Scope>: <summary>" with an add-on name or Family Mods / Tools / CI / Docs / Release
+#     (the title becomes the squash commit on main, so this keeps the history readable per add-on)
+#   - a PR changing an add-on's packs/ or src/ adds an entry to that add-on's CHANGELOG.md "## Unreleased"
+#     (label the PR `no-changelog` to skip, for changes players can't notice)
+#   - one add-on per PR
+# Re-runs when the title, labels or commits change.
+name: PR
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  conventions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: PR title, changelog entries, one add-on per PR
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          NO_CHANGELOG: ${{ contains(github.event.pull_request.labels.*.name, 'no-changelog') }}
+        run: node tools/changelog.mjs pr
