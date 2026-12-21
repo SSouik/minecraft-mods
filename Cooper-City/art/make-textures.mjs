@@ -1324,6 +1324,35 @@ function chimneyIcon(col, pipe) {
 for (const [n, col] of Object.entries(FIREPLACES)) vi(`chimney_${n}`, chimneyIcon(col, false));
 vi("chimney_pipe", chimneyIcon(null, true));
 
+// Bricks, stairs and roofs in the fireplace materials; slate shingles on the roofs.
+{
+  const img = image(16, 16, "#4a4f57");
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    const row = Math.floor(y / 4), off = row % 2 ? 2 : 0;
+    if (y % 4 === 3) px(img, x, y, "#2f3339");
+    else if ((x + off) % 4 === 3) px(img, x, y, "#383c43");
+    else if (y % 4 === 0) px(img, x, y, "#5d636c");
+  }
+  blocks.shingles = img;
+}
+function masonryIcon(kind, tex) {
+  return icon((g) => {
+    const t = blocks[tex], sh = blocks.shingles;
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      let src = null;
+      if (kind === "block") src = t;
+      else if (kind === "stairs") src = y >= 8 || x >= 8 ? t : null;
+      else src = y >= 15 - x ? (y <= 16 - x ? sh : t) : null; // slope up to the right
+      if (src) px(g, x, y, get(src, x, y));
+    }
+  });
+}
+for (const n of Object.keys(FIREPLACES)) {
+  vi(`${n}_masonry`, masonryIcon("block", `fireplace_${n}`));
+  vi(`${n}_masonry_stairs`, masonryIcon("stairs", `fireplace_${n}`));
+  vi(`${n}_roof`, masonryIcon("roof", `fireplace_${n}`));
+}
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));

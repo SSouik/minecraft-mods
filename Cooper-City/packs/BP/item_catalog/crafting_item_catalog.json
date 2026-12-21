@@ -757,6 +757,23 @@
               "furn:chimney_white",
               "furn:chimney_pipe"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:brick_roof",
+              "name": "furn:masonry"
+            },
+            "items": [
+              "furn:stone_masonry",
+              "furn:stone_masonry_stairs",
+              "furn:stone_roof",
+              "furn:brick_masonry",
+              "furn:brick_masonry_stairs",
+              "furn:brick_roof",
+              "furn:white_masonry",
+              "furn:white_masonry_stairs",
+              "furn:white_roof"
+            ]
           }
         ]
       }

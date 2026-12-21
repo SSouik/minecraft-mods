@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:white_masonry",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:masonry"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_white_masonry"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:white_masonry.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:white_masonry",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:brick_masonry",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:masonry"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_brick_masonry"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:brick_masonry.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:brick_masonry",
+        "replace_block_item": true
+      }
+    }
+  }
+}

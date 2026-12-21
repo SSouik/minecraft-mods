@@ -1,0 +1,35 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "furn:white_masonry"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "furn:brick_masonry"
+      },
+      {
+        "item": "furn:brick_masonry"
+      },
+      {
+        "item": "furn:brick_masonry"
+      },
+      {
+        "item": "furn:brick_masonry"
+      },
+      {
+        "item": "minecraft:white_dye"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:white_masonry",
+      "count": 4
+    }
+  }
+}

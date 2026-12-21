@@ -1427,5 +1427,32 @@
   },
   "furn:chimney_pipe": {
     "sound": "metal"
+  },
+  "furn:stone_masonry": {
+    "sound": "stone"
+  },
+  "furn:stone_masonry_stairs": {
+    "sound": "stone"
+  },
+  "furn:stone_roof": {
+    "sound": "stone"
+  },
+  "furn:brick_masonry": {
+    "sound": "stone"
+  },
+  "furn:brick_masonry_stairs": {
+    "sound": "stone"
+  },
+  "furn:brick_roof": {
+    "sound": "stone"
+  },
+  "furn:white_masonry": {
+    "sound": "stone"
+  },
+  "furn:white_masonry_stairs": {
+    "sound": "stone"
+  },
+  "furn:white_roof": {
+    "sound": "stone"
   }
 }

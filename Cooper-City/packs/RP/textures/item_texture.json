@@ -1429,6 +1429,33 @@
     },
     "furn_chimney_pipe": {
       "textures": "textures/items/chimney_pipe"
+    },
+    "furn_stone_masonry": {
+      "textures": "textures/items/stone_masonry"
+    },
+    "furn_stone_masonry_stairs": {
+      "textures": "textures/items/stone_masonry_stairs"
+    },
+    "furn_stone_roof": {
+      "textures": "textures/items/stone_roof"
+    },
+    "furn_brick_masonry": {
+      "textures": "textures/items/brick_masonry"
+    },
+    "furn_brick_masonry_stairs": {
+      "textures": "textures/items/brick_masonry_stairs"
+    },
+    "furn_brick_roof": {
+      "textures": "textures/items/brick_roof"
+    },
+    "furn_white_masonry": {
+      "textures": "textures/items/white_masonry"
+    },
+    "furn_white_masonry_stairs": {
+      "textures": "textures/items/white_masonry_stairs"
+    },
+    "furn_white_roof": {
+      "textures": "textures/items/white_roof"
     }
   }
 }

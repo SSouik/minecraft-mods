@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "furn:stone_masonry_stairs"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "furn:stone_masonry"
+      },
+      {
+        "item": "furn:stone_masonry"
+      },
+      {
+        "item": "furn:stone_masonry"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:stone_masonry_stairs",
+      "count": 4
+    }
+  }
+}

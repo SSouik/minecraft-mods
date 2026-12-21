@@ -487,6 +487,9 @@
     },
     "furn_soot": {
       "textures": "textures/blocks/soot"
+    },
+    "furn_shingles": {
+      "textures": "textures/blocks/shingles"
     }
   }
 }

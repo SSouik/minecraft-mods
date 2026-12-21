@@ -1615,6 +1615,18 @@ Object.assign(models, {
   ]),
 });
 
+// ===== Bricks, stairs and roofs (2026-12-21) matching the fireplaces =====
+// Stairs: low step at the front (-z, towards the player), high step at the back.
+// Roof: a brick triangle rising from the front edge to the back top, covered by
+// a 1 px stepped slope of "shingles" (no rotated cubes, so it can't tilt the wrong way).
+Object.assign(models, {
+  masonry_stairs: geo("masonry_stairs", [bone("body", [box([-8, 0, -8], [8, 8, 8], "*"), box([-8, 8, 0], [8, 16, 8], "*")])]),
+  masonry_roof: geo("masonry_roof", [
+    bone("body", Array.from({ length: 15 }, (_, j) => box([-8, j, -7.5 + j], [8, j + 1, 8], "*"))),
+    bone("shingles", [...Array.from({ length: 16 }, (_, i) => box([-8.5, i, -8.5 + i], [8.5, i + 1.5, -7.5 + i], "shingles")), box([-8.5, 15, 7.5], [8.5, 16.5, 8], "shingles")]),
+  ]),
+});
+
 // ===== Multi-block TVs =====
 // A W x H TV is W x H blocks of the same type; state furn:cell says which
 // slice a block is. The whole TV is described in "TV space" (x 0..16W to the
