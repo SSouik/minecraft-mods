@@ -1,0 +1,115 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:gaming_headset_blue",
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:gaming_headset_blue.name",
+      "minecraft:geometry": "geometry.furn_gaming_headset",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_plastic_blue"
+        },
+        "cup": {
+          "texture": "furn_plastic_black"
+        },
+        "stand": {
+          "texture": "furn_plastic_black"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -5,
+            0,
+            -4.5
+          ],
+          "size": [
+            10,
+            10,
+            6.5
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -5,
+          0,
+          -4.5
+        ],
+        "size": [
+          10,
+          10,
+          6.5
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.3
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#2d5fa8"
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

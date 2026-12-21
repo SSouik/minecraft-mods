@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:controller_red",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:gaming_accessories"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_controller_red"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:controller_red.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:controller_red",
+        "replace_block_item": true
+      }
+    }
+  }
+}

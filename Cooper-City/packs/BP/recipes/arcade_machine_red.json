@@ -1,0 +1,37 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:arcade_machine_red"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "PGP",
+      "BRB",
+      "PPP"
+    ],
+    "key": {
+      "P": {
+        "item": "minecraft:oak_planks"
+      },
+      "G": {
+        "item": "minecraft:glass_pane"
+      },
+      "B": {
+        "item": "minecraft:stone_button"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:arcade_machine_red",
+      "count": 1
+    }
+  }
+}

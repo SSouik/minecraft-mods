@@ -27,10 +27,10 @@
   "furn:game_console": {
     "sound": "metal"
   },
-  "furn:ipad": {
+  "furn:tablet": {
     "sound": "metal"
   },
-  "furn:iphone": {
+  "furn:phone": {
     "sound": "metal"
   },
   "furn:toilet": {
@@ -839,5 +839,158 @@
   },
   "furn:spa_tray": {
     "sound": "wood"
+  },
+  "furn:gaming_pc_white": {
+    "sound": "metal"
+  },
+  "furn:gaming_pc_pink": {
+    "sound": "metal"
+  },
+  "furn:gaming_pc_blue": {
+    "sound": "metal"
+  },
+  "furn:gaming_pc_red": {
+    "sound": "metal"
+  },
+  "furn:gaming_pc_purple": {
+    "sound": "metal"
+  },
+  "furn:gaming_laptop_black": {
+    "sound": "metal"
+  },
+  "furn:gaming_laptop_silver": {
+    "sound": "metal"
+  },
+  "furn:gaming_laptop_red": {
+    "sound": "metal"
+  },
+  "furn:gaming_laptop_blue": {
+    "sound": "metal"
+  },
+  "furn:gaming_desk_black": {
+    "sound": "wood"
+  },
+  "furn:gaming_desk_white": {
+    "sound": "wood"
+  },
+  "furn:game_console_white": {
+    "sound": "metal"
+  },
+  "furn:game_console_red": {
+    "sound": "metal"
+  },
+  "furn:game_console_blue": {
+    "sound": "metal"
+  },
+  "furn:game_console_purple": {
+    "sound": "metal"
+  },
+  "furn:handheld_console_black": {
+    "sound": "stone"
+  },
+  "furn:handheld_console_red": {
+    "sound": "stone"
+  },
+  "furn:handheld_console_blue": {
+    "sound": "stone"
+  },
+  "furn:handheld_console_pink": {
+    "sound": "stone"
+  },
+  "furn:handheld_console_green": {
+    "sound": "stone"
+  },
+  "furn:retro_console_grey": {
+    "sound": "stone"
+  },
+  "furn:retro_console_black": {
+    "sound": "stone"
+  },
+  "furn:arcade_machine_red": {
+    "sound": "wood"
+  },
+  "furn:arcade_machine_blue": {
+    "sound": "wood"
+  },
+  "furn:arcade_machine_purple": {
+    "sound": "wood"
+  },
+  "furn:arcade_machine_black": {
+    "sound": "wood"
+  },
+  "furn:phone_white": {
+    "sound": "metal"
+  },
+  "furn:phone_pink": {
+    "sound": "metal"
+  },
+  "furn:phone_blue": {
+    "sound": "metal"
+  },
+  "furn:phone_red": {
+    "sound": "metal"
+  },
+  "furn:phone_purple": {
+    "sound": "metal"
+  },
+  "furn:phone_green": {
+    "sound": "metal"
+  },
+  "furn:tablet_grey": {
+    "sound": "metal"
+  },
+  "furn:tablet_pink": {
+    "sound": "metal"
+  },
+  "furn:tablet_blue": {
+    "sound": "metal"
+  },
+  "furn:tablet_purple": {
+    "sound": "metal"
+  },
+  "furn:gaming_chair_black": {
+    "sound": "cloth"
+  },
+  "furn:gaming_chair_red": {
+    "sound": "cloth"
+  },
+  "furn:gaming_chair_blue": {
+    "sound": "cloth"
+  },
+  "furn:gaming_chair_green": {
+    "sound": "cloth"
+  },
+  "furn:gaming_chair_pink": {
+    "sound": "cloth"
+  },
+  "furn:gaming_chair_purple": {
+    "sound": "cloth"
+  },
+  "furn:gaming_chair_white": {
+    "sound": "cloth"
+  },
+  "furn:gaming_headset_black": {
+    "sound": "stone"
+  },
+  "furn:gaming_headset_red": {
+    "sound": "stone"
+  },
+  "furn:gaming_headset_blue": {
+    "sound": "stone"
+  },
+  "furn:gaming_headset_pink": {
+    "sound": "stone"
+  },
+  "furn:controller_black": {
+    "sound": "stone"
+  },
+  "furn:controller_white": {
+    "sound": "stone"
+  },
+  "furn:controller_red": {
+    "sound": "stone"
+  },
+  "furn:controller_blue": {
+    "sound": "stone"
   }
 }

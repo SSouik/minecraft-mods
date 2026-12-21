@@ -4,7 +4,8 @@
     "description": {
       "identifier": "furn:gaming_pc",
       "menu_category": {
-        "category": "items"
+        "category": "items",
+        "group": "furn:gaming_pcs"
       }
     },
     "components": {

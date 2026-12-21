@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:arcade_machine_red",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:consoles"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_arcade_machine_red"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:arcade_machine_red.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:arcade_machine_red",
+        "replace_block_item": true
+      }
+    }
+  }
+}

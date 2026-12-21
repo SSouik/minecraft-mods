@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:tablet_blue",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:phones_tablets"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_tablet_blue"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:tablet_blue.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:tablet_blue",
+        "replace_block_item": true
+      }
+    }
+  }
+}

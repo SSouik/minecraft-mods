@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:phone_green",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:phones_tablets"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_phone_green"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:phone_green.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:phone_green",
+        "replace_block_item": true
+      }
+    }
+  }
+}

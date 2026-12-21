@@ -29,11 +29,11 @@
     "furn_game_console": {
       "textures": "textures/items/game_console"
     },
-    "furn_ipad": {
-      "textures": "textures/items/ipad"
+    "furn_tablet": {
+      "textures": "textures/items/tablet"
     },
-    "furn_iphone": {
-      "textures": "textures/items/iphone"
+    "furn_phone": {
+      "textures": "textures/items/phone"
     },
     "furn_toilet": {
       "textures": "textures/items/toilet"
@@ -841,6 +841,159 @@
     },
     "furn_spa_tray": {
       "textures": "textures/items/spa_tray"
+    },
+    "furn_gaming_pc_white": {
+      "textures": "textures/items/gaming_pc_white"
+    },
+    "furn_gaming_pc_pink": {
+      "textures": "textures/items/gaming_pc_pink"
+    },
+    "furn_gaming_pc_blue": {
+      "textures": "textures/items/gaming_pc_blue"
+    },
+    "furn_gaming_pc_red": {
+      "textures": "textures/items/gaming_pc_red"
+    },
+    "furn_gaming_pc_purple": {
+      "textures": "textures/items/gaming_pc_purple"
+    },
+    "furn_gaming_laptop_black": {
+      "textures": "textures/items/gaming_laptop_black"
+    },
+    "furn_gaming_laptop_silver": {
+      "textures": "textures/items/gaming_laptop_silver"
+    },
+    "furn_gaming_laptop_red": {
+      "textures": "textures/items/gaming_laptop_red"
+    },
+    "furn_gaming_laptop_blue": {
+      "textures": "textures/items/gaming_laptop_blue"
+    },
+    "furn_gaming_desk_black": {
+      "textures": "textures/items/gaming_desk_black"
+    },
+    "furn_gaming_desk_white": {
+      "textures": "textures/items/gaming_desk_white"
+    },
+    "furn_game_console_white": {
+      "textures": "textures/items/game_console_white"
+    },
+    "furn_game_console_red": {
+      "textures": "textures/items/game_console_red"
+    },
+    "furn_game_console_blue": {
+      "textures": "textures/items/game_console_blue"
+    },
+    "furn_game_console_purple": {
+      "textures": "textures/items/game_console_purple"
+    },
+    "furn_handheld_console_black": {
+      "textures": "textures/items/handheld_console_black"
+    },
+    "furn_handheld_console_red": {
+      "textures": "textures/items/handheld_console_red"
+    },
+    "furn_handheld_console_blue": {
+      "textures": "textures/items/handheld_console_blue"
+    },
+    "furn_handheld_console_pink": {
+      "textures": "textures/items/handheld_console_pink"
+    },
+    "furn_handheld_console_green": {
+      "textures": "textures/items/handheld_console_green"
+    },
+    "furn_retro_console_grey": {
+      "textures": "textures/items/retro_console_grey"
+    },
+    "furn_retro_console_black": {
+      "textures": "textures/items/retro_console_black"
+    },
+    "furn_arcade_machine_red": {
+      "textures": "textures/items/arcade_machine_red"
+    },
+    "furn_arcade_machine_blue": {
+      "textures": "textures/items/arcade_machine_blue"
+    },
+    "furn_arcade_machine_purple": {
+      "textures": "textures/items/arcade_machine_purple"
+    },
+    "furn_arcade_machine_black": {
+      "textures": "textures/items/arcade_machine_black"
+    },
+    "furn_phone_white": {
+      "textures": "textures/items/phone_white"
+    },
+    "furn_phone_pink": {
+      "textures": "textures/items/phone_pink"
+    },
+    "furn_phone_blue": {
+      "textures": "textures/items/phone_blue"
+    },
+    "furn_phone_red": {
+      "textures": "textures/items/phone_red"
+    },
+    "furn_phone_purple": {
+      "textures": "textures/items/phone_purple"
+    },
+    "furn_phone_green": {
+      "textures": "textures/items/phone_green"
+    },
+    "furn_tablet_grey": {
+      "textures": "textures/items/tablet_grey"
+    },
+    "furn_tablet_pink": {
+      "textures": "textures/items/tablet_pink"
+    },
+    "furn_tablet_blue": {
+      "textures": "textures/items/tablet_blue"
+    },
+    "furn_tablet_purple": {
+      "textures": "textures/items/tablet_purple"
+    },
+    "furn_gaming_chair_black": {
+      "textures": "textures/items/gaming_chair_black"
+    },
+    "furn_gaming_chair_red": {
+      "textures": "textures/items/gaming_chair_red"
+    },
+    "furn_gaming_chair_blue": {
+      "textures": "textures/items/gaming_chair_blue"
+    },
+    "furn_gaming_chair_green": {
+      "textures": "textures/items/gaming_chair_green"
+    },
+    "furn_gaming_chair_pink": {
+      "textures": "textures/items/gaming_chair_pink"
+    },
+    "furn_gaming_chair_purple": {
+      "textures": "textures/items/gaming_chair_purple"
+    },
+    "furn_gaming_chair_white": {
+      "textures": "textures/items/gaming_chair_white"
+    },
+    "furn_gaming_headset_black": {
+      "textures": "textures/items/gaming_headset_black"
+    },
+    "furn_gaming_headset_red": {
+      "textures": "textures/items/gaming_headset_red"
+    },
+    "furn_gaming_headset_blue": {
+      "textures": "textures/items/gaming_headset_blue"
+    },
+    "furn_gaming_headset_pink": {
+      "textures": "textures/items/gaming_headset_pink"
+    },
+    "furn_controller_black": {
+      "textures": "textures/items/controller_black"
+    },
+    "furn_controller_white": {
+      "textures": "textures/items/controller_white"
+    },
+    "furn_controller_red": {
+      "textures": "textures/items/controller_red"
+    },
+    "furn_controller_blue": {
+      "textures": "textures/items/controller_blue"
     }
   }
 }

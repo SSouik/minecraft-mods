@@ -1,0 +1,150 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:retro_console_black",
+      "states": {
+        "furn:on": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:retro_console_black.name",
+      "minecraft:geometry": "geometry.furn_retro_console",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_plastic_black"
+        },
+        "cart": {
+          "texture": "furn_colour_red"
+        },
+        "pad": {
+          "texture": "furn_controller"
+        },
+        "led": {
+          "texture": "furn_led_off"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -5,
+            0,
+            -7.5
+          ],
+          "size": [
+            10,
+            6,
+            11.5
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -5,
+          0,
+          -7.5
+        ],
+        "size": [
+          10,
+          6,
+          11.5
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.4
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#1d1d23",
+      "minecraft:light_emission": 0,
+      "furn:power": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:on') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_plastic_black"
+            },
+            "cart": {
+              "texture": "furn_colour_red"
+            },
+            "pad": {
+              "texture": "furn_controller"
+            },
+            "led": {
+              "texture": "furn_led_on",
+              "face_dimming": false,
+              "ambient_occlusion": 0
+            }
+          },
+          "minecraft:light_emission": 2
+        }
+      }
+    ]
+  }
+}

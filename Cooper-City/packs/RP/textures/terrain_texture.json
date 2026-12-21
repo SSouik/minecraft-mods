@@ -376,6 +376,24 @@
     },
     "furn_colour_slate": {
       "textures": "textures/blocks/colour_slate"
+    },
+    "furn_plastic_white": {
+      "textures": "textures/blocks/plastic_white"
+    },
+    "furn_plastic_grey": {
+      "textures": "textures/blocks/plastic_grey"
+    },
+    "furn_plastic_red": {
+      "textures": "textures/blocks/plastic_red"
+    },
+    "furn_plastic_pink": {
+      "textures": "textures/blocks/plastic_pink"
+    },
+    "furn_plastic_purple": {
+      "textures": "textures/blocks/plastic_purple"
+    },
+    "furn_arcade_panel": {
+      "textures": "textures/blocks/arcade_panel"
     }
   }
 }

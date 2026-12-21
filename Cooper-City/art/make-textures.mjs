@@ -501,15 +501,11 @@ const icons = {
     px(g, 9, 11, "#8a8a95"); px(g, 8, 11, "#8a8a95"); px(g, 9, 10, "#8a8a95");
     px(g, 12, 11, "#ff5a5a"); px(g, 13, 10, "#3ad16a"); px(g, 13, 12, "#2fa8ff");
   }),
-  ipad: icon((g) => {
+  tablet: icon((g) => {
     rect(g, 0, 2, 16, 12, C.plasticBlack);
     homeInto(g, [1, 3, 14, 10]);
   }),
-  iphone: icon((g) => {
-    rect(g, 4, 0, 8, 16, C.plasticBlack);
-    homeInto(g, [5, 1, 6, 14]);
-    rect(g, 7, 0, 2, 1, "#33333d");
-  }),
+  phone: icon(() => {}), // drawn later with phoneIcon (half size)
 
   // ----- bathroom -----
   toilet: icon((g) => {
@@ -1042,6 +1038,96 @@ for (const m of Object.keys(M)) { vi(`toilet_paper_holder_${m}`, tpIcon(M[m], fa
 for (const [c, col] of Object.entries(TOWELS)) { vi(`towel_bar_${c}`, towelBarIcon(col)); vi(`bath_mat_${c}`, matIcon(col)); }
 for (const [id, draw] of Object.entries(BATH_ICONS)) vi(id, icon(draw));
 
+// ===== Gaming gear (2026-12-21): generic, no brands. No rand() here. =====
+// PLASTICS names match the block generator (texture plastic_<colour>; black,
+// blue and green already exist).
+export const PLASTICS = { black: C.plasticBlack, white: "#eceef0", grey: "#8b9095", silver: C.metalSilver, red: "#c8302c", pink: "#f07ab0", purple: "#7a3fb8", blue: OUTDOOR_CANS.blue, green: OUTDOOR_CANS.green };
+for (const [c, base] of Object.entries(PLASTICS)) {
+  if (["black", "blue", "green", "silver"].includes(c)) continue;
+  const img = image(16, 16, base);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x * 5 + y * 3) % 13 === 0) px(img, x, y, shade(base, c === "white" ? -0.06 : 0.1));
+  blocks[`plastic_${c}`] = img;
+}
+{
+  const img = image(16, 16, "#1a1a22");
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (Math.hypot(x - 4.5, y - 8.5) < 2.6) px(img, x, y, "#3a3a46");
+  [[9, 6, F.red], [12, 6, F.blue], [9, 10, F.yellow], [12, 10, F.green]].forEach(([x, y, c]) => rect(img, x, y, 2, 2, c));
+  blocks.arcade_panel = img;
+}
+const P = PLASTICS, U = UPHOLSTERY;
+const rgbRow = (g, x0, y, w) => { for (let x = x0; x < x0 + w; x++) px(g, x, y, hsv(x * 40, 0.85, 1)); };
+function pcIcon(col) {
+  return icon((g) => {
+    rect(g, 0, 2, 10, 8, col); gameInto(g, [1, 3, 8, 6]);
+    rect(g, 4, 10, 2, 2, col); rect(g, 2, 12, 6, 1, col);
+    rect(g, 11, 1, 5, 13, col); for (let y = 2; y < 13; y++) px(g, 13, y, hsv(y * 30, 0.85, 1));
+    rect(g, 0, 14, 9, 2, "#3a3a44"); rgbRow(g, 0, 14, 9);
+  });
+}
+function laptopIcon(col) {
+  return icon((g) => { rect(g, 2, 2, 12, 8, col); gameInto(g, [3, 3, 10, 6]); rect(g, 0, 10, 16, 3, col); rect(g, 1, 10, 14, 1, "#3a3a44"); rgbRow(g, 2, 11, 12); rect(g, 0, 12, 16, 1, shade(col, -0.25)); });
+}
+function deskIcon(col) {
+  return icon((g) => { rect(g, 0, 3, 16, 2, col); rgbRow(g, 0, 5, 16); rect(g, 0, 6, 2, 10, col); rect(g, 14, 6, 2, 10, col); rect(g, 2, 6, 12, 5, shade(col, -0.2)); });
+}
+function consoleIcon(col) {
+  return icon((g) => {
+    rect(g, 1, 5, 11, 4, col); rect(g, 2, 7, 8, 1, C.ledOn); rect(g, 1, 5, 11, 1, shade(col, 0.12));
+    rect(g, 7, 10, 8, 3, col); rect(g, 7, 13, 2, 2, col); rect(g, 13, 13, 2, 2, col);
+    px(g, 12, 11, "#ff5a5a"); px(g, 13, 10, "#3ad16a"); px(g, 13, 12, "#2fa8ff"); px(g, 9, 11, "#555560");
+  });
+}
+function handheldIcon(col) {
+  return icon((g) => { rect(g, 0, 5, 4, 7, col); rect(g, 12, 5, 4, 7, col); rect(g, 4, 5, 8, 7, C.plasticBlack); gameInto(g, [5, 6, 6, 5]); px(g, 1, 7, C.white); px(g, 2, 8, C.white); px(g, 13, 7, C.white); px(g, 14, 9, C.white); rect(g, 5, 12, 6, 2, C.plasticBlack); });
+}
+function retroIcon(col) {
+  return icon((g) => { rect(g, 5, 2, 6, 5, F.red); rect(g, 6, 3, 4, 2, "#e8e8e8"); rect(g, 1, 7, 14, 5, col); rect(g, 1, 7, 14, 1, shade(col, 0.15)); px(g, 3, 9, F.red); rect(g, 1, 13, 6, 3, C.plasticBlack); px(g, 2, 14, "#8a8a95"); px(g, 5, 14, F.red); });
+}
+function arcadeIcon(col) {
+  return icon((g) => { rect(g, 3, 0, 10, 16, col); rect(g, 4, 1, 8, 2, "#ffffff"); rgbRow(g, 4, 1, 8); rect(g, 4, 4, 8, 5, "#101018"); gameInto(g, [5, 5, 6, 3]); rect(g, 2, 9, 12, 2, "#1a1a22"); px(g, 5, 9, F.red); px(g, 9, 10, F.yellow); px(g, 11, 10, F.blue); rect(g, 4, 11, 8, 5, shade(col, -0.2)); });
+}
+// Half size inside the 16 px icon (2026-12-21), so the phone held in the hand
+// (drawn from this icon) is small like the placed one.
+function phoneIcon(col) {
+  return icon((g) => {
+    rect(g, 6, 4, 5, 9, col); rect(g, 7, 5, 3, 7, C.plasticBlack);
+    for (let y = 0; y < 6; y++) rect(g, 7, 5 + y, 3, 1, shade("#5a3fb0", (y / 6) * 0.35 - 0.1));
+    px(g, 7, 6, "#ff5a5a"); px(g, 9, 6, "#3ad16a"); px(g, 7, 8, "#2fa8ff"); px(g, 9, 8, "#ffe14a");
+    rect(g, 7, 11, 3, 1, "#33333d");
+  });
+}
+function tabletIcon(col) {
+  return icon((g) => { rect(g, 0, 2, 16, 12, col); rect(g, 1, 3, 14, 10, C.plasticBlack); homeInto(g, [1, 3, 14, 10]); });
+}
+function gamingChairIcon(col, trim) {
+  return icon((g) => {
+    rect(g, 4, 0, 8, 9, col); rect(g, 3, 2, 1, 6, trim); rect(g, 12, 2, 1, 6, trim); rect(g, 6, 0, 4, 2, trim); rect(g, 7, 3, 2, 5, trim);
+    rect(g, 3, 9, 10, 2, col); rect(g, 2, 8, 1, 3, trim); rect(g, 13, 8, 1, 3, trim);
+    rect(g, 7, 11, 2, 3, "#555560"); rect(g, 2, 14, 12, 1, "#555560"); px(g, 2, 15, trim); px(g, 13, 15, trim); px(g, 7, 15, trim);
+  });
+}
+function headsetIcon(col) {
+  return icon((g) => { rect(g, 4, 1, 8, 2, col); rect(g, 3, 2, 2, 6, col); rect(g, 11, 2, 2, 6, col); rect(g, 1, 6, 3, 5, C.plasticBlack); rect(g, 12, 6, 3, 5, C.plasticBlack); px(g, 2, 8, col); px(g, 13, 8, col); rect(g, 7, 3, 2, 12, "#555560"); rect(g, 4, 15, 8, 1, "#555560"); });
+}
+function controllerIcon(col) {
+  return icon((g) => { rect(g, 2, 5, 12, 5, col); rect(g, 1, 7, 4, 6, col); rect(g, 11, 7, 4, 6, col); rect(g, 3, 6, 2, 2, "#3a3a44"); px(g, 4, 9, C.plasticBlack); px(g, 8, 8, C.plasticBlack); px(g, 12, 6, F.green); px(g, 13, 7, F.red); px(g, 11, 7, F.blue); px(g, 12, 8, F.yellow); });
+}
+export const CHAIR_COLOURS = { black: [U.black, "red"], red: [U.red, "black"], blue: [U.blue, "black"], green: [U.green, "black"], pink: [U.pink, "white"], purple: [U.purple, "black"], white: [U.white, "black"] };
+const trimCol = (t) => (t === "red" ? U.red : t === "white" ? U.white : U.black);
+for (const c of ["white", "pink", "blue", "red", "purple"]) vi(`gaming_pc_${c}`, pcIcon(P[c]));
+for (const c of ["black", "silver", "red", "blue"]) vi(`gaming_laptop_${c}`, laptopIcon(P[c]));
+for (const c of ["black", "white"]) vi(`gaming_desk_${c}`, deskIcon(P[c]));
+for (const c of ["white", "red", "blue", "purple"]) vi(`game_console_${c}`, consoleIcon(P[c]));
+for (const c of ["black", "red", "blue", "pink", "green"]) vi(`handheld_console_${c}`, handheldIcon(P[c]));
+for (const c of ["grey", "black"]) vi(`retro_console_${c}`, retroIcon(P[c]));
+for (const c of ["red", "blue", "purple", "black"]) vi(`arcade_machine_${c}`, arcadeIcon(P[c]));
+for (const c of ["white", "pink", "blue", "red", "purple", "green"]) vi(`phone_${c}`, phoneIcon(P[c]));
+icons.phone = phoneIcon("#2a2a32");
+for (const c of ["grey", "pink", "blue", "purple"]) vi(`tablet_${c}`, tabletIcon(P[c]));
+for (const [c, [col, trim]] of Object.entries(CHAIR_COLOURS)) vi(`gaming_chair_${c}`, gamingChairIcon(col, trimCol(trim)));
+for (const c of ["black", "red", "blue", "pink"]) vi(`gaming_headset_${c}`, headsetIcon(P[c]));
+for (const c of ["black", "white", "red", "blue"]) vi(`controller_${c}`, controllerIcon(P[c]));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));
@@ -1057,7 +1143,7 @@ function packIcon() {
   for (let y = 96; y < 128; y++) rect(img, 0, y, 128, 1, y % 8 === 0 ? C.woodLightGrain : C.floor);
   blit(img, icons.wall_tv, 32, -4, 4);
   blit(img, icons.couch_red, 8, 48, 5);
-  blit(img, icons.iphone, 92, 72, 2);
+  blit(img, icons.phone, 92, 72, 2);
   blit(img, icons.game_console, 88, 92, 2);
   return img;
 }

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:gaming_headset_black",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:gaming_accessories"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_gaming_headset_black"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:gaming_headset_black.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:gaming_headset_black",
+        "replace_block_item": true
+      }
+    }
+  }
+}

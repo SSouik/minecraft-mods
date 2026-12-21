@@ -7,7 +7,7 @@ Bedrock Edition add-ons, all in this one git repo. Each add-on is its own folder
 | `Starter-Addon` | Leap Wand. Copy it to start a new add-on |
 | `Fish-Weapons` | Five fish weapons with powers |
 | `Ninja-Pack` | Ninja outfit, plus kunai and katanas with ink, poison, fire and ice powers |
-| `Cooper-City` | Cooper City: TVs, couches, chairs, a dining table, a gaming PC, a game console, an iPad and an iPhone, plus a bathroom (toilet, sink, bathtub, shower, cabinets, window). Sit on seats, switch screens on, run water |
+| `Cooper-City` | Cooper City: TVs, couches, chairs, a dining table, gaming gear (PCs, consoles, arcade machines, phones, tablets, gaming chairs), a kitchen, a bathroom with spa and plants, all in many colours. Sit on seats, switch screens on, run water |
 | `Aura-RNG` | Aura RNG super powers: fire, ice, wind, poison, lightning, water, earth, nature and light. Streams, power balls, a lightning strike, stone pillars, a radiant flash, flying and trails, plus a hooded cape, a superhero suit (chestplate, pants, boots) and glowing eyes for each element. Optional block effects (fire, snow, ice, slime puddles, stone pillars, flowers, light spots...) a grown-up turns on with `/elem:settings blockeffects true` |
 
 ## Use

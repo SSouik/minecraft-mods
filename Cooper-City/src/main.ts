@@ -13,6 +13,7 @@ const SEAT_HEIGHT: Record<string, number> = {
   clawfoot_bathtub: 0.2,
   bar_stool: 0.55,
   metal_bar_stool: 0.6,
+  gaming_chair: 0.45,
 };
 const DEFAULT_SEAT_HEIGHT = 0.3;
 /** How often empty or orphaned seats are cleaned up (20 ticks = 1 second). */
@@ -77,7 +78,7 @@ const CLICK_SOUND = "random.click";
 /** Chat message when a multi-block TV or fridge doesn't fit where it's placed. */
 const NO_ROOM_MESSAGE = "Not enough room here.";
 const SIT_SOUND = "dig.cloth";
-/** What the iPad / iPhone says in chat for each screen (index = furn:screen state). */
+/** What the tablet / phone says in chat for each screen (index = furn:screen state). */
 const DEVICE_MESSAGES = [
   "§7Screen off. Bye bye!",
   "§bHome screen. Tap again to play a game!",
@@ -94,7 +95,7 @@ const CELL_STATE = "furn:cell";
 const LAMP_OFF_STATE = "furn:off";
 
 /** Styles that come in several colours / finishes: furn:<style> or furn:<style>_<variant>. */
-const STYLES = ["metal_bar_stool", "bar_stool", "coffee_machine", "toaster", "blender", "dining_chair", "modern_toilet", "toilet", "clawfoot_bathtub", "bathtub", "vessel_sink", "wall_sink", "sink", "rain_shower", "handheld_shower", "shower_head"];
+const STYLES = ["gaming_chair", "metal_bar_stool", "bar_stool", "coffee_machine", "toaster", "blender", "dining_chair", "modern_toilet", "toilet", "clawfoot_bathtub", "bathtub", "vessel_sink", "wall_sink", "sink", "rain_shower", "handheld_shower", "shower_head"];
 function styleOf(typeId: string): string | undefined {
   return STYLES.find((st) => typeId === `furn:${st}` || typeId.startsWith(`furn:${st}_`));
 }
@@ -154,7 +155,7 @@ function safe(label: string, fn: () => void): void {
 const BIG_TV_SIZES: Record<string, [w: number, h: number]> = { medium: [2, 1], large: [3, 2], xl: [4, 3] };
 
 function bigTvShape(typeId: string): { w: number; h: number; ceiling: boolean } | undefined {
-  if (typeId.startsWith("furn:fridge_")) return { w: 1, h: 2, ceiling: false };
+  if (typeId.startsWith("furn:fridge_") || typeId.startsWith("furn:arcade_machine_")) return { w: 1, h: 2, ceiling: false };
   const m = /^furn:(medium|large|xl)_(stand|wall|ceiling)_tv$/.exec(typeId);
   if (!m) return undefined;
   const [w, h] = BIG_TV_SIZES[m[1]];
@@ -308,7 +309,7 @@ function togglePower(block: Block): void {
   block.dimension.playSound(CLICK_SOUND, block.center());
 }
 
-// ===== iPad / iPhone: off -> home -> game -> pig video -> off =====
+// ===== tablet / phone: off -> home -> game -> pig video -> off =====
 function nextScreen(block: Block, player?: Player): void {
   const perm = block.permutation;
   const next = (getNum(perm, SCREEN_STATE) + 1) % DEVICE_SCREENS;

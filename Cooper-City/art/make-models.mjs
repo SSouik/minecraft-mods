@@ -216,17 +216,17 @@ const models = {
     ]),
   ]),
 
-  // iPhone standing in a little dock. Materials: * body, dock, screen.
-  iphone: geo("iphone", [
-    bone("dock", [box([-3, 0, -1], [3, 1, 2], "dock")]),
+  // Phone standing in a little dock (half size since 2026-12-21). Materials: * body, dock, screen.
+  phone: geo("phone", [
+    bone("dock", [box([-1.5, 0, -0.5], [1.5, 0.5, 1], "dock")]),
     bone("phone", [
-      box([-2.5, 1, 0], [2.5, 9, 1], "*"),
-      box([-2, 1.5, -0.1], [2, 8.5, 0], "*", { north: { mat: "screen", win: "phone" } }),
+      box([-1.25, 0.5, 0], [1.25, 4.5, 0.5], "*"),
+      box([-1, 0.75, -0.05], [1, 4.25, 0], "*", { north: { mat: "screen", win: "phone" } }),
     ]),
   ]),
 
-  // iPad on a stand. Materials: * bezel, back, screen.
-  ipad: geo("ipad", [
+  // Tablet on a stand. Materials: * bezel, back, screen.
+  tablet: geo("tablet", [
     bone("stand", [box([-3, 0, -0.5], [3, 1, 3], "back"), box([-1, 1, 2], [1, 4, 3], "back")]),
     bone("tablet", [
       box([-5, 1, 1], [5, 9, 1.6], "*"),
@@ -1096,6 +1096,109 @@ Object.assign(models, {
       box([-4.5, 2.75, -1.75], [-3, 3.75, -0.25], "pink"), box([-3.25, 3, -1.25], [-2, 4, 0], "red"),
       box([1.5, 0.75, -2], [3.5, 5, 0], "bottle"), box([2, 5, -1.5], [3, 6, -0.5], "wood"),
       box([1, 0.75, 1], [5, 1.75, 3], "jar"),
+    ]),
+  ]),
+});
+
+// ===== Gaming gear (2026-12-21): all generic, no real brands =====
+// Screens use the same windows and screen textures as the PC / tablet.
+// Powered pieces: "screen" / "glow" / "led" materials swap when furn:on is 1.
+Object.assign(models, {
+  // Laptop on a desk. Materials: * body, keys, screen.
+  gaming_laptop: geo("gaming_laptop", [
+    bone("base", [box([-5, 0, -4], [5, 0.75, 3], "*"), box([-4.5, 0.75, -3.5], [4.5, 0.8, 0], "*", { up: { mat: "keys", win: "full" } })]),
+    bone("lid", [box([-5, 0.75, 3], [5, 7.5, 3.75], "*"), box([-4.5, 1.25, 2.9], [4.5, 7, 3], "*", { north: { mat: "screen", win: "pc" } })]),
+  ]),
+  // Gaming desk, a full block high so a PC fits on top; RGB strip along the
+  // front edge and under the top. Materials: * desk, glow.
+  gaming_desk: geo("gaming_desk", [
+    bone("desk", [
+      box([-8, 15, -7], [8, 16, 7], "*"),
+      box([-8, 0, -7], [-7, 15, 7], "*"),
+      box([7, 0, -7], [8, 15, 7], "*"),
+      box([-7, 6, 6], [7, 15, 7], "*"),
+    ]),
+    bone("rgb", [
+      box([-8, 15, -7.1], [8, 16, -7], "*", { north: { mat: "glow", win: "full" } }),
+      box([-7, 14.5, -6.5], [7, 15, -6], "*", { down: { mat: "glow", win: "full" } }),
+    ]),
+  ]),
+  // Handheld game console on a little stand. Materials: * body, grip, screen, dock, buttons.
+  handheld_console: geo("handheld_console", [
+    bone("dock", [box([-2.5, 0, -0.5], [2.5, 1, 2.5], "dock")]),
+    bone("console", [
+      box([-3.5, 1, 0], [3.5, 5.5, 1.25], "*"),
+      box([-3, 1.5, -0.1], [3, 5, 0], "*", { north: { mat: "screen", win: "tablet" } }),
+      box([-6, 1, 0], [-3.5, 5.5, 1.5], "grip"),
+      box([3.5, 1, 0], [6, 5.5, 1.5], "grip"),
+      box([-5.25, 3, -0.25], [-4.25, 4, 0], "buttons"),
+      box([4.25, 3.5, -0.25], [4.75, 4, 0], "buttons"),
+      box([5, 2.75, -0.25], [5.5, 3.25, 0], "buttons"),
+    ]),
+  ]),
+  // Retro console with a cartridge and a wired controller. Materials: * body, cart, pad, led.
+  retro_console: geo("retro_console", [
+    bone("console", [box([-5, 0, -3], [5, 2.5, 4], "*"), box([-4, 0.75, -3.1], [-3, 1.5, -3], "led"), box([-3, 2.5, 0.5], [3, 6, 1.5], "cart")]),
+    bone("pad", [box([-3, 0, -7.5], [2, 0.75, -5], "*", { up: { mat: "pad", win: "full" } }), box([-0.75, 0, -5], [-0.25, 0.25, -3], "pad")]),
+  ]),
+  // Arcade machine, 1 wide x 2 high (multi-block like the fridge, furn:cell
+  // 0 bottom). Materials: * cabinet, panel, stick, ball, screen, glow.
+  arcade_machine_bottom: geo("arcade_machine_bottom", [
+    bone("cabinet", [box([-6, 0, -4], [6, 12, 7], "*"), box([-6, 12, -3], [6, 16, 7], "*")]),
+    bone("panel", [
+      box([-6, 11, -8], [6, 13, -4], "*", { up: { mat: "panel", win: "full" } }),
+      box([-3.25, 13, -6.75], [-2.75, 14.5, -6.25], "stick"),
+      box([-3.75, 14.5, -7.25], [-2.25, 15.5, -5.75], "ball"),
+    ]),
+  ]),
+  arcade_machine_top: geo("arcade_machine_top", [
+    bone("cabinet", [box([-6, 0, -3], [6, 10, 7], "*"), box([-6, 10, -5], [6, 14, 7], "*")]),
+    bone("screen", [box([-5, 1, -3.1], [5, 9, -3], "*", { north: { mat: "screen", win: "pc" } })]),
+    bone("marquee", [box([-5, 10.5, -5.1], [5, 13.5, -5], "*", { north: { mat: "glow", win: "full" } })]),
+  ]),
+  // Racing-style gaming chair on wheels. Materials: * fabric, trim, metal.
+  gaming_chair: geo("gaming_chair", [
+    bone("base", [
+      box([-6, 0.5, -0.75], [6, 1.5, 0.75], "metal"),
+      box([-0.75, 0.5, -6], [0.75, 1.5, 6], "metal"),
+      ...[[-6, 0], [6, 0], [0, -6], [0, 6]].map(([x, z]) => box([x - 0.75, 0, z - 0.75], [x + 0.75, 0.5, z + 0.75], "trim")),
+      box([-0.75, 1.5, -0.75], [0.75, 6, 0.75], "metal"),
+    ]),
+    bone("seat", [box([-5, 6, -5], [5, 8, 4], "*"), box([-5.5, 8, -5], [-4, 9, 3.5], "trim"), box([4, 8, -5], [5.5, 9, 3.5], "trim")]),
+    bone("arms", [
+      box([-6, 7, -2], [-5, 10, 0], "trim"), box([-6.5, 10, -3], [-4.5, 10.75, 1], "trim"),
+      box([5, 7, -2], [6, 10, 0], "trim"), box([4.5, 10, -3], [6.5, 10.75, 1], "trim"),
+    ]),
+    bone("back", [
+      box([-5, 8, 4], [5, 19, 6], "*"),
+      box([-5.5, 10, 3.5], [-4.5, 17, 6], "trim"),
+      box([4.5, 10, 3.5], [5.5, 17, 6], "trim"),
+      box([-1, 9, 3.9], [1, 15, 4], "trim"),
+      box([-2.5, 16.5, 3.25], [2.5, 18.5, 4], "trim"),
+    ]),
+  ]),
+  // Headset on a stand. Materials: * headset, cup, stand.
+  gaming_headset: geo("gaming_headset", [
+    bone("stand", [box([-2.5, 0, -2.5], [2.5, 0.5, 2.5], "stand"), box([-0.5, 0.5, -0.5], [0.5, 9, 0.5], "stand")]),
+    bone("headset", [
+      box([-2.5, 9, -1], [2.5, 9.75, 1], "*"),
+      box([-3.5, 5, -1], [-2.5, 9.75, 1], "*"),
+      box([2.5, 5, -1], [3.5, 9.75, 1], "*"),
+      box([-4.75, 4, -2], [-3.5, 7.5, 2], "cup"),
+      box([3.5, 4, -2], [4.75, 7.5, 2], "cup"),
+      box([-5, 4.5, -4.5], [-4.5, 5, -2], "cup"),
+    ]),
+  ]),
+  // Game controller lying on a table. Materials: * body, black, red, blue, green, yellow.
+  controller: geo("controller", [
+    bone("body", [box([-3, 0, -1.5], [3, 1.25, 1], "*"), box([-4.25, 0, -1], [-2.5, 1, 2.5], "*"), box([2.5, 0, -1], [4.25, 1, 2.5], "*")]),
+    bone("buttons", [
+      box([-2.5, 1.25, -1], [-1.5, 1.75, 0], "black"),
+      box([0.25, 1.25, 0], [1, 1.5, 0.75], "black"),
+      box([2.5, 1.25, -1], [3, 1.5, -0.5], "green"),
+      box([3, 1.25, -0.5], [3.5, 1.5, 0], "red"),
+      box([2, 1.25, -0.5], [2.5, 1.5, 0], "blue"),
+      box([2.5, 1.25, 0], [3, 1.5, 0.5], "yellow"),
     ]),
   ]),
 });

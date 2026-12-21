@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:tablet_pink",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:phones_tablets"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_tablet_pink"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:tablet_pink.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:tablet_pink",
+        "replace_block_item": true
+      }
+    }
+  }
+}

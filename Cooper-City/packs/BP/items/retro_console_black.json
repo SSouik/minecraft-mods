@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:retro_console_black",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:consoles"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_retro_console_black"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:retro_console_black.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:retro_console_black",
+        "replace_block_item": true
+      }
+    }
+  }
+}

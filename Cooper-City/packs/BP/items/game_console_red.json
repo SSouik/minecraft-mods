@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:game_console_red",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:consoles"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_game_console_red"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:game_console_red.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:game_console_red",
+        "replace_block_item": true
+      }
+    }
+  }
+}
