@@ -10,7 +10,10 @@
             "Texture.eyes_wind",
             "Texture.eyes_poison",
             "Texture.eyes_lightning",
-            "Texture.eyes_water"
+            "Texture.eyes_water",
+            "Texture.eyes_earth",
+            "Texture.eyes_nature",
+            "Texture.eyes_light"
           ]
         }
       },

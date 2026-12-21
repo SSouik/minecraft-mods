@@ -1,16 +1,17 @@
 # Aura RNG
 
-- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20).
+- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20). Earth, Nature and Light (added 2026-12-21) work in game (2026-12-21).
 - New (2026-12-20): **six hooded capes**, one for each power, and now a whole **superhero suit** for every power: chestplate, pants and boots, plus **glowing eyes** in your power's colour.
 - New (2026-12-21): **block effects**. A grown-up can switch them on so the powers change the world: fire, snow, ice, slime puddles and more.
-- Goal: elemental super powers! Six powers: **fire, ice, wind, poison, lightning and water**
+- New (2026-12-21): **three more powers**: **Earth**, **Nature** and **Light**, each with its own cape, suit and eye colour.
+- Goal: elemental super powers! Nine powers: **fire, ice, wind, poison, lightning, water, earth, nature and light**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
 ![preview](aura_preview.png)
 
 ## How to use a power
 
-Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, bubbles, lightning bolt or water drop) and:
+Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, bubbles, lightning bolt, water drop, rock, sprout with a flower or little sun) and:
 
 | Do this | PC | iPad |
 |---|---|---|
@@ -23,7 +24,7 @@ Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, b
 - Every power leaves a trail behind you when you move and sparkles in your hands. Trails are just for looks.
 - Powers never hurt you, your friends or your pets, and they never break blocks or set the world on fire (unless a grown-up turns on block effects, see below).
 
-## The six powers
+## The nine powers
 
 | Power | Stream | Special | While you hold it |
 |---|---|---|---|
@@ -33,6 +34,9 @@ Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, b
 | **Poison** | A green toxic cloud that poisons mobs | Poison ball: a big green cloud, mobs get poisoned and dizzy | Poison can't hurt you |
 | **Lightning** | A crackling electric zap (short range, strong) | Lightning strike! It hits wherever you look, up to 40 blocks away | Sparks jump from your hands |
 | **Water** | A water jet that pushes mobs back and puts out fires (extra strong against blazes and magma cubes) | Water ball: a big splash | You can breathe under water |
+| **Earth** | A blast of pebbles and dust that pushes mobs back | Stone pillars! Three burst out of the ground where you look (up to 16 blocks away) and throw mobs into the air | Dust falls from your hands |
+| **Nature** | Leaves and vines that slow mobs down and pull them closer. Friends in it get healed | Seed ball: bursts into thorny vines, mobs get stuck in place for a few seconds | You slowly heal when you're hurt |
+| **Light** | A light beam, extra strong against zombies, skeletons and other undead (they catch fire). Friends in it get healed | Radiant flash: a burst of light all around you that blinds mobs and heals you and your friends | You can see in the dark |
 
 ## Craft them
 
@@ -46,15 +50,18 @@ In a crafting table. The first item goes on the top, left and right, the second 
 | Poison | Spider eye | Poisonous potato | Gold ingot |
 | Lightning | Copper ingot | Lightning rod | Glowstone dust |
 | Water | Kelp | Lapis lazuli | Gold ingot |
+| Earth | Flint | Cobblestone | Gold ingot |
+| Nature | Bone meal | Oak sapling | Gold ingot |
+| Light | Glowstone dust | Sunflower | Gold ingot |
 
 In Creative they're in the Equipment tab.
 
 ## Capes
 
-Every power has its own **hooded cape**: Fire Cape, Ice Cape, Wind Cape, Poison Cape, Lightning Cape and Water Cape. The hood goes over your head (your face still shows) and the cape hangs down your back and flaps behind you when you run, jump or fly.
+Every power has its own **hooded cape**: Fire Cape, Ice Cape, Wind Cape, Poison Cape, Lightning Cape, Water Cape, Earth Cape, Nature Cape and Light Cape. The hood goes over your head (your face still shows) and the cape hangs down your back and flaps behind you when you run, jump or fly.
 
 - **Wear it:** put it in the helmet slot of your inventory (the top one). It takes the place of a helmet, so you can wear a chestplate too.
-- **Looks:** Fire is red with flames, Ice is light blue with frost and a snowflake, Wind is white with grey gusts, Poison is green with bubbles and purple edges, Lightning is dark blue with a yellow bolt, Water is blue with waves.
+- **Looks:** Fire is red with flames, Ice is light blue with frost and a snowflake, Wind is white with grey gusts, Poison is green with bubbles and purple edges, Lightning is dark blue with a yellow bolt, Water is blue with waves, Earth is brown with grey rock layers, Nature is leafy green with a vine and pink flowers, Light is white with a golden sun.
 - **Bonus:** wear the cape that matches the power in your hand (Fire Cape + Fire Power) and you fly a little faster and leave a thicker trail.
 - It protects you a little (like a helmet) and lasts a very long time. Fix it on an anvil with its wool.
 
@@ -68,12 +75,15 @@ Craft a cape in a crafting table: wool in the top middle, the left and right of 
 | Poison | Green wool | Spider eye |
 | Lightning | Blue wool | Copper ingot |
 | Water | Cyan wool | Kelp |
+| Earth | Brown wool | Flint |
+| Nature | Lime wool | Wheat seeds |
+| Light | Yellow wool | Glowstone dust |
 
 In Creative they're in the Equipment tab, in their own **Capes** group.
 
 ## Superhero suits
 
-Every power also has a **chestplate**, **pants** and **boots** in its colours: Fire Chestplate, Fire Pants, Fire Boots, Ice Chestplate, and so on. The chestplate has a superhero badge on the front (a flame, snowflake, swirl, bubbles, lightning bolt or water drop), a belt and gloves. The pants have the same pattern as the cape (flames, frost, wind, bubbles, zig-zags or waves) and the boots have a shiny stripe.
+Every power also has a **chestplate**, **pants** and **boots** in its colours: Fire Chestplate, Fire Pants, Fire Boots, Ice Chestplate, and so on. The chestplate has a superhero badge on the front (a flame, snowflake, swirl, bubbles, lightning bolt, water drop, mountain, leaf or sun), a belt and gloves. The pants have the same pattern as the cape (flames, frost, wind, bubbles, zig-zags, waves, rock layers, vines or sun rays) and the boots have a shiny stripe.
 
 - **Wear them:** chestplate, pants and boots go in their normal armour slots, the cape in the helmet slot.
 - **Strong:** they protect you as much as iron armour, last a long time, and you fix them on an anvil with their wool.
@@ -96,7 +106,7 @@ In a world with cheats on, type in chat:
 /elem:suit fire
 ```
 
-You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Swap `fire` for `ice`, `wind`, `poison`, `lightning` or `water`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
+You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature` or `light`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
 
 ## Turn things on and off (grown-ups)
 
@@ -127,12 +137,15 @@ Then every power does something to the blocks it hits:
 | **Wind** | Blows away grass, flowers and snow (you get the flowers back as items), and blows out fires |
 | **Lightning** | Turns sand into glass and makes old green copper shiny again. The lightning strike starts a small fire |
 | **Water** | Puts out fires, turns lava into obsidian (or cobblestone) and makes farmland wet |
+| **Earth** | The stone pillars are real blocks you can stand on! They crumble away after about 6 seconds. The pebble blast turns sand into sandstone and mud into packed mud |
+| **Nature** | Like bone meal: crops grow, dirt turns into grass, and grass and flowers pop up on grass blocks |
+| **Light** | Leaves glowing **light spots** that light up the dark (you can't see the spot itself, just a little sparkle). They fade after about 20 seconds |
 
 Turn them off again with `/elem:settings blockeffects false`.
 
 ## Glowing eyes
 
-Wear any hooded cape and hold a power: your eyes glow in that power's colour! Orange for fire, light blue for ice, pale cyan for wind, green for poison, yellow for lightning and blue for water. Switch powers and your eyes change colour. Put the power away and the glow goes away. It's just four tiny glowing pixels on your face, so your face still shows.
+Wear any hooded cape and hold a power: your eyes glow in that power's colour! Orange for fire, light blue for ice, pale cyan for wind, green for poison, yellow for lightning, blue for water, amber for earth, bright green for nature and gold for light. Switch powers and your eyes change colour. Put the power away and the glow goes away. It's just four tiny glowing pixels on your face, so your face still shows.
 
 (Grown-ups: to turn the eyes off, see "Eyes" in `AGENTS.md`.)
 

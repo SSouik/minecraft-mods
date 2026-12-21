@@ -11,6 +11,9 @@ import { wind } from "./wind.js";
 import { poison } from "./poison.js";
 import { lightning } from "./lightning.js";
 import { water } from "./water.js";
+import { earth } from "./earth.js";
+import { nature } from "./nature.js";
+import { light } from "./light.js";
 
 export const ELEMENTS: Record<string, Element> = {
   fire,
@@ -19,4 +22,7 @@ export const ELEMENTS: Record<string, Element> = {
   poison,
   lightning,
   water,
+  earth,
+  nature,
+  light,
 };

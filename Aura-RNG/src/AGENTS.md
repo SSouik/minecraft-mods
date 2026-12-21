@@ -11,10 +11,10 @@
 | `core/types.ts` | `Element`, `ProjectileSpecial`, `InstantSpecial`, `BlockHit`, `isInstant` |
 | `core/helpers.ts` | Shared tunables `BALL_COOLDOWN_SECONDS`, `STREAM_BLOCK_RADIUS`; `TICKS`, `NS`, `NOT_TARGETS`, `safe`, vector maths, `FACE_STEP`, `hand`, `sideHands`, `canHurt`, `burn`, `playAt`, `hurt`, `effect`, `push`, `douse`, `areaEffect`, `ringBurst` |
 | `core/settings.ts` | World-setting defaults (`FLYING` ... `REAL_LIGHTNING`), `SETTING_DEFAULTS`, `SETTING_HELP`, `on(name)`, `setSetting`. No event subscriptions |
-| `core/blocks.ts` | Shared block-effect helpers: `SLIME_PUDDLE` id, `FIRES`, `LOOSE_PLANTS`, `REPLACEABLE_PLANTS`, `blocksNear`, `changeBlocks`, `groundUnder`, `lightFire`, `putOutFire`, `blockEffects` |
+| `core/blocks.ts` | Shared block-effect helpers: `SLIME_PUDDLE`, `EARTH_PILLAR`, `LIGHT_SPOT` ids (all in `NOT_GROUND`: nothing goes on top of them), `FIRES`, `LOOSE_PLANTS`, `REPLACEABLE_PLANTS`, `blocksNear`, `changeBlocks`, `groundUnder`, `lightFire`, `putOutFire`, `blockEffects` |
 | `elements/` | One file per element plus `index.ts`, the `ELEMENTS` registry (see `elements/AGENTS.md`) |
 
-Imports: `main.ts` -> `elements/index.ts` -> `elements/<id>.ts` -> `core/*`; `core` never imports `main` or an element, so there are no import cycles. Relative imports keep the `.js` extension (`"./core/helpers.js"`): tsc (`moduleResolution: bundler`) maps them to the `.ts` file and Bedrock needs them at runtime. No module except `main.ts` subscribes to events at import time; element startup work (poison's slime puddle block component) goes in the element's `onStartup`, called from `main.ts`'s startup subscription.
+Imports: `main.ts` -> `elements/index.ts` -> `elements/<id>.ts` -> `core/*`; `core` never imports `main` or an element, so there are no import cycles. Relative imports keep the `.js` extension (`"./core/helpers.js"`): tsc (`moduleResolution: bundler`) maps them to the `.ts` file and Bedrock needs them at runtime. No module except `main.ts` subscribes to events at import time; element startup work (the block components of poison's slime puddle, earth's stone pillar and light's light spot) goes in the element's `onStartup`, called from `main.ts`'s startup subscription.
 
 ## How it works
 

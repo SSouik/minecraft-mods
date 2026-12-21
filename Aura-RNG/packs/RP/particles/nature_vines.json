@@ -1,0 +1,67 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "elem:nature_vines",
+      "basic_render_parameters": {
+        "material": "particles_alpha",
+        "texture": "textures/particle/biome_tinted_leaves_atlas"
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": "Math.random(6, 9)"
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_shape_sphere": {
+        "radius": 0.5,
+        "direction": "outwards"
+      },
+      "minecraft:particle_initial_speed": "Math.random(0.5, 1.5)",
+      "minecraft:particle_initial_spin": {
+        "rotation": "Math.random(0, 360)",
+        "rotation_rate": "Math.random(-360, 360)"
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "Math.random(0.6, 1.0)"
+      },
+      "minecraft:particle_motion_dynamic": {
+        "linear_acceleration": [
+          "math.sin(variable.particle_age * 1100 + variable.particle_random_4 * 360) * 4",
+          -0.6,
+          "math.cos(variable.particle_age * 1100 + variable.particle_random_4 * 360) * 4"
+        ],
+        "linear_drag_coefficient": 1.5
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "0.12 + variable.particle_random_1 * 0.06",
+          "0.12 + variable.particle_random_1 * 0.06"
+        ],
+        "facing_camera_mode": "rotate_xyz",
+        "uv": {
+          "texture_width": 28,
+          "texture_height": 21,
+          "uv": [
+            "math.floor(variable.particle_random_1 * 4) * 7",
+            "math.floor(variable.particle_random_2 * 3) * 7"
+          ],
+          "uv_size": [
+            7,
+            7
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          "variable.particle_random_3 > 0.85 ? 1.0 : (variable.particle_random_3 > 0.75 ? 1.0 : 0.28 + variable.particle_random_4 * 0.2)",
+          "variable.particle_random_3 > 0.85 ? 0.55 : (variable.particle_random_3 > 0.75 ? 0.88 : 0.68 + variable.particle_random_4 * 0.25)",
+          "variable.particle_random_3 > 0.85 ? 0.78 : (variable.particle_random_3 > 0.75 ? 0.25 : 0.18)",
+          "1 - 0.6 * (variable.particle_age / variable.particle_lifetime)"
+        ]
+      }
+    }
+  }
+}

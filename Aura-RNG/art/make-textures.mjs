@@ -8,7 +8,11 @@ import { ARMOR_ICON_GRIDS, armorIcon, armorLayer1, armorLayer2, capeGeometry, ca
 
 // ===== ELEMENTS: one file per element in art/elements/<id>.mjs. Adding one = new file + its id at the end of this list. =====
 // The order is the order of the preview rows (keep it the same as src/elements/index.ts).
-const ELEMENT_IDS = ["fire", "ice", "wind", "poison", "lightning", "water"];
+const ELEMENT_IDS = ["fire", "ice", "wind", "poison", "lightning", "water", "earth", "nature", "light"];
+// For a helper building a new element before it is in the list: `node art/make-textures.mjs --try <id>` adds it at the end
+// for this run only and writes the preview to aura_preview_<id>.png (git-ignored scratch) instead of aura_preview.png.
+const TRY = process.argv.includes("--try") ? process.argv[process.argv.indexOf("--try") + 1] : undefined;
+if (TRY && !ELEMENT_IDS.includes(TRY)) ELEMENT_IDS.push(TRY);
 const ELEMENTS = await Promise.all(ELEMENT_IDS.map(async (id) => (await import(`./elements/${id}.mjs`)).default));
 for (const [i, el] of ELEMENTS.entries()) if (el.id !== ELEMENT_IDS[i]) throw new Error(`art/elements/${ELEMENT_IDS[i]}.mjs has id "${el.id}"`);
 const FIRE = ELEMENTS.find((el) => el.id === "fire").colours; // the pack icon and preview are fire
@@ -174,4 +178,4 @@ icons.forEach((ic, i) => {
     prev.blit(ic, x + 4, y + 4, 2);
   });
 });
-savePng(prev, path.join(ADDON, "aura_preview.png"));
+savePng(prev, path.join(ADDON, TRY ? `aura_preview_${TRY}.png` : "aura_preview.png"));

@@ -2,5 +2,11 @@
   "format_version": "1.21.40",
   "elem:slime_puddle": {
     "sound": "slime"
+  },
+  "elem:earth_pillar": {
+    "sound": "stone"
+  },
+  "elem:light_spot": {
+    "sound": "glass"
   }
 }

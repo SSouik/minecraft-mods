@@ -1,0 +1,42 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "elem:nature_pants",
+      "menu_category": {
+        "category": "equipment",
+        "group": "elem:pants"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.elem:nature_pants"
+      },
+      "minecraft:icon": "elem_nature_pants",
+      "minecraft:max_stack_size": 1,
+      "minecraft:rarity": "rare",
+      "minecraft:wearable": {
+        "slot": "slot.armor.legs",
+        "protection": 5
+      },
+      "minecraft:durability": {
+        "max_durability": 800
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "minecraft:lime_wool"
+            ],
+            "repair_amount": 200
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_armor"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "elem:light_spot",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.elem:light_spot.name",
+      "minecraft:geometry": "geometry.elem_light_spot",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "elem_light_spot",
+          "render_method": "alpha_test",
+          "ambient_occlusion": 0.0,
+          "face_dimming": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.0
+      },
+      "minecraft:loot": "loot_tables/blocks/light_spot.json",
+      "minecraft:replaceable": {},
+      "minecraft:liquid_detection": {
+        "detection_rules": [
+          {
+            "liquid_type": "water",
+            "can_contain_liquid": false,
+            "on_liquid_touches": "broken"
+          }
+        ]
+      },
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:light_emission": 13,
+      "minecraft:light_dampening": 0,
+      "minecraft:tick": {
+        "interval_range": [20, 20],
+        "looping": true
+      },
+      "elem:light_spot": {}
+    }
+  }
+}

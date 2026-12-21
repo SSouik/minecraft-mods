@@ -1,0 +1,49 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "elem:nature_cape",
+      "item": {
+        "elem:nature_cape": "query.is_item_name_any('slot.armor.head', 'elem:nature_cape')"
+      },
+      "materials": {
+        "default": "armor",
+        "enchanted": "armor_enchanted",
+        "eyes": "armor"
+      },
+      "textures": {
+        "default": "textures/models/armor/nature_cape",
+        "enchanted": "textures/misc/enchanted_actor_glint",
+        "eyes_fire": "textures/models/armor/elem_eyes_fire",
+        "eyes_ice": "textures/models/armor/elem_eyes_ice",
+        "eyes_wind": "textures/models/armor/elem_eyes_wind",
+        "eyes_poison": "textures/models/armor/elem_eyes_poison",
+        "eyes_lightning": "textures/models/armor/elem_eyes_lightning",
+        "eyes_water": "textures/models/armor/elem_eyes_water",
+        "eyes_earth": "textures/models/armor/elem_eyes_earth",
+        "eyes_nature": "textures/models/armor/elem_eyes_nature",
+        "eyes_light": "textures/models/armor/elem_eyes_light"
+      },
+      "geometry": {
+        "default": "geometry.elem_cape",
+        "eyes": "geometry.elem_eyes"
+      },
+      "animations": {
+        "swing": "animation.elem.cape.swing"
+      },
+      "scripts": {
+        "parent_setup": "variable.helmet_layer_visible = 0.0;",
+        "pre_animation": [
+          "variable.elem_eye = query.is_item_name_any('slot.weapon.mainhand', 'elem:fire_power') ? 1.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:ice_power') ? 2.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:wind_power') ? 3.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:poison_power') ? 4.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:lightning_power') ? 5.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:water_power') ? 6.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:earth_power') ? 7.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:nature_power') ? 8.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:light_power') ? 9.0 : 0.0))))))));"
+        ],
+        "animate": [
+          "swing"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.elem_cape",
+        "controller.render.elem_eyes"
+      ]
+    }
+  }
+}

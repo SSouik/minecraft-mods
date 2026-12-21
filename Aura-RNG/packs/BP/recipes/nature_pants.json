@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:nature_pants"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "WXW",
+      "W W",
+      "W W"
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:lime_wool"
+      },
+      "X": {
+        "item": "minecraft:wheat_seeds"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:lime_wool"
+      }
+    ],
+    "result": {
+      "item": "elem:nature_pants",
+      "count": 1
+    }
+  }
+}

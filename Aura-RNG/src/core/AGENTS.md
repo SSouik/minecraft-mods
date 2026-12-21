@@ -1,6 +1,6 @@
 # Aura-RNG/src/core
 
-**What:** Code shared by `../main.ts` and every element file: `types.ts` (the `Element` shape and its specials), `helpers.ts` (shared tunables `BALL_COOLDOWN_SECONDS` / `STREAM_BLOCK_RADIUS`, damage, effects, push, area effects, particles, `safe`, vectors), `settings.ts` (world settings, their default constants and `on(name)`), `blocks.ts` (block-effect helpers more than one element uses).
+**What:** Code shared by `../main.ts` and every element file: `types.ts` (the `Element` shape and its specials), `helpers.ts` (shared tunables `BALL_COOLDOWN_SECONDS` / `STREAM_BLOCK_RADIUS`, damage, effects, push, area effects, particles, `safe`, vectors), `settings.ts` (world settings, their default constants and `on(name)`), `blocks.ts` (block-effect helpers more than one element uses; also the ids of the temporary element blocks `SLIME_PUDDLE`, `EARTH_PILLAR`, `LIGHT_SPOT`, which `groundUnder` treats as not ground via `NOT_GROUND`, so nothing is put on top of them).
 **Why:** Split out of the old single `main.ts` on 2026-12-21 so elements can live in their own files without importing `main.ts` (which would be an import cycle).
 
 ## How to use

@@ -1,7 +1,7 @@
 # Aura-RNG/packs/BP/loot_tables/blocks
 
-**What:** Block loot tables. `slime_puddle.json`: empty, so `elem:slime_puddle` drops nothing.
+**What:** Block loot tables, all empty so the block drops nothing: `slime_puddle.json` (`elem:slime_puddle`), `earth_pillar.json` (`elem:earth_pillar`), `light_spot.json` (`elem:light_spot`).
 
 ## Related
 
-- `../../blocks/slime_puddle.json` — `"minecraft:loot": "loot_tables/blocks/slime_puddle.json"`
+- `../../blocks/` — each block's `"minecraft:loot": "loot_tables/blocks/<block>.json"`

@@ -1,6 +1,6 @@
 # Aura-RNG/packs/BP/entities
 
-**What:** The power projectiles (format 1.26.70), launched by script on sneak + use. Lightning has none (its special is instant).
+**What:** The power projectiles (format 1.26.70), launched by script on sneak + use. Lightning, earth and light have none (their specials are instant).
 
 | File | Id | Families | Gravity | On hit |
 |---|---|---|---|---|
@@ -9,11 +9,12 @@
 | `wind_ball.json` | `elem:wind_ball` | `projectile`, `elem_wind_ball` | 0 | `remove_on_hit` only; hit sound `wind_charge.burst` |
 | `poison_ball.json` | `elem:poison_ball` | `projectile`, `elem_poison_ball` | 0.02 | `remove_on_hit` only; hit sound `mob.slime.small` (slime, not glass: user asked 2026-12-20) |
 | `water_ball.json` | `elem:water_ball` | `projectile`, `elem_water_ball` | 0.02 | `remove_on_hit` only; hit sound `random.splash` |
+| `nature_ball.json` | `elem:nature_ball` (Seed Ball, 2026-12-21) | `projectile`, `elem_nature_ball` | 0.02 | `remove_on_hit` only; hit sound `dig.grass` |
 
 ## How it works
 
 - Modeled on vanilla `small_fireball.json`: `minecraft:projectile` with `inertia` 1 (no air drag), `uncertainty_base` 0, `power` 1.6 (the script's `shoot()` velocity is what really counts: `FIREBALL_SPEED`, `ICE_BALL_SPEED`...).
-- The four new balls have **no** `impact_damage` (like vanilla `ender_pearl.json`, which also hits entities with only `remove_on_hit`): every bit of their damage is scripted through `canHurt`, so `PVP` and `SPARE_PETS` always apply.
+- The other balls (ice, wind, poison, water, nature) have **no** `impact_damage` (like vanilla `ender_pearl.json`, which also hits entities with only `remove_on_hit`): every bit of their damage is scripted through `canHurt`, so `PVP` and `SPARE_PETS` always apply.
 - **No** `catch_fire` on_hit subcomponent anywhere, so blocks never catch fire from the JSON side.
 - The blasts (area damage, effects, pushes, particles, optional fireball explosion/fire) are scripted in each element's `special.impact` in `../../../src/elements/<element>.ts` (launch and hit events in `../../../src/main.ts`).
 - `is_summonable` true so `spawnEntity` can create them; `is_spawnable` false (no spawn eggs).

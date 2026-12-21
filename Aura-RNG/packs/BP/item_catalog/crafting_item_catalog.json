@@ -16,7 +16,10 @@
               "elem:wind_cape",
               "elem:poison_cape",
               "elem:lightning_cape",
-              "elem:water_cape"
+              "elem:water_cape",
+              "elem:earth_cape",
+              "elem:nature_cape",
+              "elem:light_cape"
             ]
           },
           {
@@ -30,7 +33,10 @@
               "elem:wind_chestplate",
               "elem:poison_chestplate",
               "elem:lightning_chestplate",
-              "elem:water_chestplate"
+              "elem:water_chestplate",
+              "elem:earth_chestplate",
+              "elem:nature_chestplate",
+              "elem:light_chestplate"
             ]
           },
           {
@@ -44,7 +50,10 @@
               "elem:wind_pants",
               "elem:poison_pants",
               "elem:lightning_pants",
-              "elem:water_pants"
+              "elem:water_pants",
+              "elem:earth_pants",
+              "elem:nature_pants",
+              "elem:light_pants"
             ]
           },
           {
@@ -58,7 +67,10 @@
               "elem:wind_boots",
               "elem:poison_boots",
               "elem:lightning_boots",
-              "elem:water_boots"
+              "elem:water_boots",
+              "elem:earth_boots",
+              "elem:nature_boots",
+              "elem:light_boots"
             ]
           }
         ]

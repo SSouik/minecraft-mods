@@ -1,0 +1,42 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "elem:earth_chestplate",
+      "menu_category": {
+        "category": "equipment",
+        "group": "elem:chestplates"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.elem:earth_chestplate"
+      },
+      "minecraft:icon": "elem_earth_chestplate",
+      "minecraft:max_stack_size": 1,
+      "minecraft:rarity": "rare",
+      "minecraft:wearable": {
+        "slot": "slot.armor.chest",
+        "protection": 6
+      },
+      "minecraft:durability": {
+        "max_durability": 800
+      },
+      "minecraft:repairable": {
+        "repair_items": [
+          {
+            "items": [
+              "minecraft:brown_wool"
+            ],
+            "repair_amount": 200
+          }
+        ]
+      },
+      "minecraft:tags": {
+        "tags": [
+          "minecraft:is_armor"
+        ]
+      }
+    }
+  }
+}

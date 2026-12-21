@@ -1,6 +1,6 @@
 # Aura-RNG/packs/RP/models/entity
 
-**What:** `elem_cape.geo.json`: `geometry.elem_cape` (format 1.12.0, texture 64x64), shared by all six cape attachables. **Generated** by `../../../../art/make-textures.mjs` (`CAPE_CUBES`, `capeGeometry` in `../../../../art/gear.mjs`) together with the textures, so the UVs always match; hand edits get overwritten. **Not tested in game yet.**
+**What:** `elem_cape.geo.json`: `geometry.elem_cape` (format 1.12.0, texture 64x64), shared by all nine cape attachables. **Generated** by `../../../../art/make-textures.mjs` (`CAPE_CUBES`, `capeGeometry` in `../../../../art/gear.mjs`) together with the textures, so the UVs always match; hand edits get overwritten. Works in game.
 
 ## Bones
 
@@ -13,7 +13,7 @@
 
 Our own bone names (`elem_cape`, `elem_hood`) on purpose: the player already has a bone called `cape` (vanilla capes); reusing it could pull in the vanilla cape animation.
 
-## Eyes: `elem_eyes.geo.json` (added 2026-12-20, not tested in game yet)
+## Eyes: `elem_eyes.geo.json` (added 2026-12-20, works in game)
 
 `geometry.elem_eyes` (format 1.12.0, texture 8x4), the second geometry of every cape attachable, **generated** (`EYE_CUBES`, `eyesGeometry`). Bones `body` > `head` > `elem_eyes` (pivots 0, 24, 0). Two zero-depth cubes, 2x1x0, at the usual skin eye row (y 27-28) and columns (x -3..-1 and 1..3), z -4.55 (in front of the face at -4 and the hat layer at -4.5). UV 0,0 and 0,2 (north face u 0-1, south face u 2-3).
 

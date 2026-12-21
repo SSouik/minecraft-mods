@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:light_power"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " X ",
+      "XMX",
+      " B "
+    ],
+    "key": {
+      "X": {
+        "item": "minecraft:glowstone_dust"
+      },
+      "M": {
+        "item": "minecraft:sunflower"
+      },
+      "B": {
+        "item": "minecraft:gold_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:glowstone_dust"
+      }
+    ],
+    "result": {
+      "item": "elem:light_power",
+      "count": 1
+    }
+  }
+}

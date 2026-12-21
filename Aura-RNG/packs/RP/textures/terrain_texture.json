@@ -4,6 +4,12 @@
   "texture_data": {
     "elem_slime_puddle": {
       "textures": "textures/blocks/slime_puddle"
+    },
+    "elem_earth_pillar": {
+      "textures": "textures/blocks/earth_pillar"
+    },
+    "elem_light_spot": {
+      "textures": "textures/blocks/light_spot"
     }
   }
 }

@@ -1,18 +1,18 @@
 # Aura-RNG/packs/RP/attachables
 
-**What:** How the six capes and the 18 armour pieces look when worn: `<element>_cape.json`, `<element>_chestplate.json`, `<element>_pants.json`, `<element>_boots.json` for fire, ice, wind, poison, lightning, water. Capes added 2026-12-20 (work in game in the chest slot); helmet-slot move, eyes and armour 2026-12-20: **built, not tested in game yet.**
+**What:** How the nine capes and the 27 armour pieces look when worn (36 files): `<element>_cape.json`, `<element>_chestplate.json`, `<element>_pants.json`, `<element>_boots.json` for fire, ice, wind, poison, lightning, water, earth, nature, light. Capes added 2026-12-20; helmet-slot move, eyes and armour 2026-12-20: **work in game (2026-12-21)**. Earth, nature, light added 2026-12-21, work in game.
 **Why:** An attachable is the client-side look of an item on an entity. Vanilla armor uses fixed armor shapes; a hood plus a hanging cape needs its own geometry, like the vanilla elytra.
 
 ## How the capes work
 
-- All six are the same except `identifier`, the `item` condition and `textures.default` (`textures/models/armor/<element>_cape`).
+- All nine are the same except `identifier`, the `item` condition and `textures.default` (`textures/models/armor/<element>_cape`).
 - Format 1.10.0 (needed for `animations` / `scripts.animate`, as vanilla `elytra.json`).
-- Geometry `geometry.elem_cape` (`../models/entity/`), one for all six.
+- Geometry `geometry.elem_cape` (`../models/entity/`), one for all nine.
 - Materials `armor` / `armor_enchanted`, glint texture `textures/misc/enchanted_actor_glint` (copied from vanilla armor; the capes can't be enchanted, so the glint never shows).
 - `parent_setup`: `variable.helmet_layer_visible = 0.0;` like vanilla helmets (the cape is worn in the helmet slot since 2026-12-20).
 - `animate`: `swing` = `animation.elem.cape.swing` (`../animations/`).
 - Render controllers: `controller.render.elem_cape` (hood and cape) and `controller.render.elem_eyes` (glowing eyes, `../render_controllers/`).
-- Eyes: second geometry `eyes` = `geometry.elem_eyes`, material `eyes` = `armor`, textures `eyes_<element>` (all six, `textures/models/armor/elem_eyes_<element>`), and `scripts.pre_animation` sets `variable.elem_eye` (0 = no power, 1-6 = fire, ice, wind, poison, lightning, water) from `query.is_item_name_any('slot.weapon.mainhand', 'elem:<element>_power')`.
+- Eyes: second geometry `eyes` = `geometry.elem_eyes`, material `eyes` = `armor`, textures `eyes_<element>` (all nine in every cape, `textures/models/armor/elem_eyes_<element>`), and `scripts.pre_animation` sets `variable.elem_eye` (0 = no power, 1-9 = fire, ice, wind, poison, lightning, water, earth, nature, light) from `query.is_item_name_any('slot.weapon.mainhand', 'elem:<element>_power')`.
 
 ## How the armour works
 

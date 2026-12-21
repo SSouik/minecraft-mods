@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:earth_pants"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "WXW",
+      "W W",
+      "W W"
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:brown_wool"
+      },
+      "X": {
+        "item": "minecraft:flint"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:brown_wool"
+      }
+    ],
+    "result": {
+      "item": "elem:earth_pants",
+      "count": 1
+    }
+  }
+}

@@ -52,7 +52,7 @@ export const SETTING_HELP: Record<string, string> = {
   pvp: "powers hurt other players",
   sparepets: "powers never hurt tamed pets",
   breakblocks: "fireballs break blocks",
-  blockeffects: "powers change blocks: fire (can spread!), snow, ice, slime, glass...",
+  blockeffects: "powers change blocks: fire (can spread!), snow, ice, slime, glass, stone pillars, flowers, light spots...",
   reallightning: "lightning strike is a real bolt (fires!)",
 };
 const settingCache = new Map<string, boolean>();

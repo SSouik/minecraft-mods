@@ -91,6 +91,51 @@
     },
     "elem_water_boots": {
       "textures": "textures/items/water_boots"
+    },
+    "elem_earth_power": {
+      "textures": "textures/items/earth_power"
+    },
+    "elem_earth_cape": {
+      "textures": "textures/items/earth_cape"
+    },
+    "elem_earth_chestplate": {
+      "textures": "textures/items/earth_chestplate"
+    },
+    "elem_earth_pants": {
+      "textures": "textures/items/earth_pants"
+    },
+    "elem_earth_boots": {
+      "textures": "textures/items/earth_boots"
+    },
+    "elem_nature_power": {
+      "textures": "textures/items/nature_power"
+    },
+    "elem_nature_cape": {
+      "textures": "textures/items/nature_cape"
+    },
+    "elem_nature_chestplate": {
+      "textures": "textures/items/nature_chestplate"
+    },
+    "elem_nature_pants": {
+      "textures": "textures/items/nature_pants"
+    },
+    "elem_nature_boots": {
+      "textures": "textures/items/nature_boots"
+    },
+    "elem_light_power": {
+      "textures": "textures/items/light_power"
+    },
+    "elem_light_cape": {
+      "textures": "textures/items/light_cape"
+    },
+    "elem_light_chestplate": {
+      "textures": "textures/items/light_chestplate"
+    },
+    "elem_light_pants": {
+      "textures": "textures/items/light_pants"
+    },
+    "elem_light_boots": {
+      "textures": "textures/items/light_boots"
     }
   }
 }
