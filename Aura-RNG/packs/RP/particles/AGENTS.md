@@ -5,11 +5,11 @@
 | Element | Stream (also the flying jet) | Extra, near the stream end | Hand | Trail | Ball trail | Blast |
 |---|---|---|---|---|---|---|
 | Fire | `elem:flame_stream` | `elem:flame_smoke` | `elem:hand_flame` | `elem:fire_trail` | `elem:fireball_trail` | `elem:fire_burst` (+ vanilla `minecraft:large_explosion`) |
-| Ice | `elem:frost_stream` (snowflakes, white -> light blue, sinking) | `elem:frost_mist` | `elem:hand_snow` (falling flakes) | `elem:frost_trail` (sparkles) | `elem:ice_ball_trail` | `elem:ice_burst` (flakes) + `elem:ice_shards` (crosses) |
+| Ice | `elem:frost_stream` (snowflakes, white -> light blue, sinking) | `elem:frost_mist` | `elem:hand_snow` (4-6 falling flakes); flying: `elem:fly_snow` (8-12 flakes around the body) | `elem:frost_trail` (sparkles) | `elem:ice_ball_trail` | `elem:ice_burst` (flakes) + `elem:ice_shards` (crosses) |
 | Wind | `elem:gust_stream` (spinning white swirls) | `elem:wind_puff` | `elem:hand_wind` | `elem:wind_trail` | `elem:wind_ball_trail` | `elem:wind_burst` (+ vanilla `minecraft:wind_explosion_emitter`) |
-| Poison | `elem:poison_stream` (green puffs fading to purple, rising) | `elem:poison_cloud` | `elem:hand_poison` (bubbles) | `elem:poison_trail` | `elem:poison_ball_trail` | `elem:poison_burst` (lingering cloud, 1.2-2 s) |
-| Lightning | `elem:spark_stream` (8 sparks, white -> yellow -> light blue) | `elem:spark_pop` (also on each mob hit) | `elem:hand_spark` | `elem:spark_trail` | none | `elem:lightning_segment` (the bolt), `elem:lightning_burst`, `elem:lightning_flash` |
-| Water | `elem:water_stream` (blue dots, falling in an arc) | `elem:water_spray` | `elem:hand_water` (drips) | `elem:water_trail` (splashes) | `elem:water_ball_trail` | `elem:water_burst` |
+| Poison | `elem:poison_stream` (green puffs fading to purple, rising) | `elem:poison_cloud` | `elem:hand_poison` (3-5 bubbles); flying: `elem:fly_bubbles` | `elem:poison_trail` | `elem:poison_ball_trail` | `elem:poison_burst` (lingering cloud, 1.2-2 s) |
+| Lightning | `elem:spark_stream` (8 sparks, white -> yellow -> light blue) | `elem:spark_pop` (also on each mob hit) | `elem:hand_spark` (4-7 sparks); flying: `elem:fly_sparks` | `elem:spark_trail` | none | `elem:lightning_segment` (the bolt), `elem:lightning_burst`, `elem:lightning_flash` |
+| Water | `elem:water_stream` (blue dots, falling in an arc) | `elem:water_spray` | `elem:hand_water` (a spinning ball: 16 bubble sprites on a sphere, `minecraft:particle_motion_parametric`, angle from the script's `variable.spin` so it turns smoothly) + `elem:hand_water_core` (see-through blue middle) | `elem:water_trail` (splashes) | `elem:water_ball_trail` | `elem:water_burst` |
 
 - `elem:lightning_segment`: texture `textures/particle/pixel` (1x1 white, used by vanilla `firefly_particle`), material `particles_blend`, `facing_camera_mode` `lookat_y`, size 0.07 x 0.32: a short upright bar. The script draws a zig-zag column of them every 0.5 block.
 - `elem:lightning_flash`: the big glow sprite, size 2.5 shrinking to 0 in 0.3 s, `particles_blend`.

@@ -3,7 +3,7 @@
 **What:** "Aura RNG" (namespace `elem`): elemental super powers held in the hand. Six elements: **fire**, **ice**, **wind**, **poison**, **lightning**, **water**. Each has a stream (hold use), a special (sneak + use), hand particles, a flying jet and a trail. A new element is one table entry in the script plus one power item, its particles, icon and recipe.
 **Why:** The user asked on 2026-12-20 for an elemental super powers pack for the kids, starting with "a consistent stream of fire from my hand" and "a fire ball as well".
 **Name:** renamed from "Elemental Powers" to **Aura RNG** on 2026-12-20, a special request from one of the kids. Only names changed (folder, pack names, docs); the namespace `elem:`, item ids and pack UUIDs stayed, so worlds keep their items.
-**Status:** active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water (added 2026-12-20, the user asked for "more auras (elements)"): **built, not tested in game yet**. Version follows the repo version (`package.json`).
+**Status:** active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water (added 2026-12-20, the user asked for "more auras (elements)"): **work in game** ("working well enough", 2026-12-20; looks still being tuned). Version follows the repo version (`package.json`).
 
 ## Items
 
@@ -62,6 +62,7 @@ Backup: if holding doesn't start a stream on some device, every tap gives a shor
 | `HAND_FLAMES` | true | Small flames flicker from your hands while you hold a power (added 2026-12-20) |
 | `HAND_FLAME_EVERY_TICKS` | 2 | How often a new puff of hand flames appears (lower = more) |
 | `HAND_FLAMES_BOTH_HANDS` | true | false = only the hand holding the power |
+| `HAND_BALL_SPIN` | 0.25 | Water ball spin (radians per tick); keep `particle_age * 5` in `hand_water.json` equal to it x 20 |
 | `FLYING` | true | Hold jump in the air to fly |
 | `FLY_SPEED` | 0.7 | Blocks per tick when flying forward (14 a second) |
 | `FLY_LIFT`, `FLY_FORWARD_LIFT` | 0.45, 0.1 | Rise speed with jump alone; extra lift flying forward |

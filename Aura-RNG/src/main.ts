@@ -60,6 +60,8 @@ const HAND_FLAMES = true;
 const HAND_FLAME_EVERY_TICKS = 2;
 /** true = flames on both hands; false = only the hand holding the power. */
 const HAND_FLAMES_BOTH_HANDS = true;
+/** How fast the water ball in your hands spins (turns per tick, in radians: 0.25 = about a turn a second). */
+const HAND_BALL_SPIN = 0.25; // keep packs/RP/particles/hand_water.json "particle_age * 5" equal to this * 20
 
 // --- Flying (hold jump in the air while holding a power) ---
 /** true = holding jump in the air flies: jump alone goes up, jump + forward flies where you look. */
@@ -363,6 +365,12 @@ interface Element {
   streamFriendly?(target: Entity, player: Player): void;
   /** Small particle puffed at the hands while the power is held (HAND_FLAMES). */
   handParticle?: string;
+  /** Extra particle at the hands, e.g. the see-through middle of the water ball. */
+  handCoreParticle?: string;
+  /** true = hand particles get variable.spin (turns with time), so a ball keeps spinning smoothly. */
+  handSpin?: boolean;
+  /** Cloud around the body while flying (snow, bubbles, sparks...). */
+  flyParticle?: string;
   /** Particle left on the ground (or in the air) behind a moving holder (FIRE_TRAIL). */
   trailParticle?: string;
   /** Sound of the jet while flying. */
@@ -437,6 +445,7 @@ const ELEMENTS: Record<string, Element> = {
     },
     streamFriendly: (target) => douse(target),
     handParticle: `${NS}:hand_snow`,
+    flyParticle: `${NS}:fly_snow`,
     trailParticle: `${NS}:frost_trail`,
     flySound: "step.powder_snow",
     special: {
@@ -508,6 +517,7 @@ const ELEMENTS: Record<string, Element> = {
       effect(target, "poison", POISON_STREAM_SECONDS, POISON_STREAM_LEVEL);
     },
     handParticle: `${NS}:hand_poison`,
+    flyParticle: `${NS}:fly_bubbles`,
     trailParticle: `${NS}:poison_trail`,
     flySound: "bubble.up",
     holderTick(player) {
@@ -547,6 +557,7 @@ const ELEMENTS: Record<string, Element> = {
       });
     },
     handParticle: `${NS}:hand_spark`,
+    flyParticle: `${NS}:fly_sparks`,
     trailParticle: `${NS}:spark_trail`,
     flySound: "block.copper_bulb.turn_off",
     special: {
@@ -568,6 +579,8 @@ const ELEMENTS: Record<string, Element> = {
     },
     streamFriendly: (target) => douse(target),
     handParticle: `${NS}:hand_water`,
+    handCoreParticle: `${NS}:hand_water_core`,
+    handSpin: true,
     trailParticle: `${NS}:water_trail`,
     flySound: "random.swim",
     holderEffect: HOLDER_WATER_BREATHING ? "water_breathing" : undefined,
@@ -982,6 +995,7 @@ function moveTick(player: Player, now: number): void {
     const vars = new MolangVariableMap();
     vars.setSpeedAndDirection("variable.stream", 3, { x: 0, y: -1, z: 0 });
     player.dimension.spawnParticle(element.streamParticle, add(here, { x: 0, y: 0.1, z: 0 }), vars);
+    if (element.flyParticle && now % 2 === 0) player.dimension.spawnParticle(element.flyParticle, add(here, { x: 0, y: 0.9, z: 0 }));
     if (element.flySound && now % FLY_SOUND_EVERY_TICKS === 0) playAt(player.dimension, element.flySound, here, 0.5, 1.3);
   }
 
@@ -995,11 +1009,16 @@ function moveTick(player: Player, now: number): void {
 function handFlamesTick(): void {
   for (const player of world.getAllPlayers()) {
     const elementId = heldElement(player);
-    const particle = elementId ? ELEMENTS[elementId]!.handParticle : undefined;
-    if (!particle) continue;
+    const element = elementId ? ELEMENTS[elementId] : undefined;
+    if (!element?.handParticle) continue;
     const { right, left } = sideHands(player);
-    player.dimension.spawnParticle(particle, right);
-    if (HAND_FLAMES_BOTH_HANDS) player.dimension.spawnParticle(particle, left);
+    const hands = HAND_FLAMES_BOTH_HANDS ? [right, left] : [right];
+    const vars = new MolangVariableMap();
+    if (element.handSpin) vars.setFloat("variable.spin", system.currentTick * HAND_BALL_SPIN);
+    for (const at of hands) {
+      player.dimension.spawnParticle(element.handParticle, at, vars);
+      if (element.handCoreParticle) player.dimension.spawnParticle(element.handCoreParticle, at, vars);
+    }
   }
 }
 

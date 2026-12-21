@@ -1,6 +1,6 @@
 # Aura RNG
 
-- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water are built, not tested in game yet.
+- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20).
 - Goal: elemental super powers! Six powers: **fire, ice, wind, poison, lightning and water**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
