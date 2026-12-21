@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "furn:cooktop_birch"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "furn:vanity_cabinet_birch"
+      },
+      {
+        "item": "minecraft:furnace"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:cooktop_birch",
+      "count": 1
+    }
+  }
+}

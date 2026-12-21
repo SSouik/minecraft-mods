@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:stove_blue",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:stoves"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_stove_blue"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:stove_blue.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:stove_blue",
+        "replace_block_item": true
+      }
+    }
+  }
+}

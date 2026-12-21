@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:cooktop_white",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:stoves"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_cooktop_white"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:cooktop_white.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:cooktop_white",
+        "replace_block_item": true
+      }
+    }
+  }
+}

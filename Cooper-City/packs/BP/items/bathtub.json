@@ -4,7 +4,8 @@
     "description": {
       "identifier": "furn:bathtub",
       "menu_category": {
-        "category": "items"
+        "category": "items",
+        "group": "furn:bathtubs"
       }
     },
     "components": {

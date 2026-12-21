@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:rain_shower_chrome",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:showers"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_rain_shower_chrome"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:rain_shower_chrome.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:rain_shower_chrome",
+        "replace_block_item": true
+      }
+    }
+  }
+}

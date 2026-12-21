@@ -250,6 +250,66 @@
     },
     "furn_tv_show_xl": {
       "textures": "textures/blocks/tv_show_xl"
+    },
+    "furn_metal_black": {
+      "textures": "textures/blocks/metal_black"
+    },
+    "furn_bulb_on": {
+      "textures": "textures/blocks/bulb_on"
+    },
+    "furn_bulb_off": {
+      "textures": "textures/blocks/bulb_off"
+    },
+    "furn_steel": {
+      "textures": "textures/blocks/steel"
+    },
+    "furn_food": {
+      "textures": "textures/blocks/food"
+    },
+    "furn_appliance_black": {
+      "textures": "textures/blocks/appliance_black"
+    },
+    "furn_appliance_grey": {
+      "textures": "textures/blocks/appliance_grey"
+    },
+    "furn_appliance_white": {
+      "textures": "textures/blocks/appliance_white"
+    },
+    "furn_appliance_sage": {
+      "textures": "textures/blocks/appliance_sage"
+    },
+    "furn_appliance_blue": {
+      "textures": "textures/blocks/appliance_blue"
+    },
+    "furn_appliance_charcoal": {
+      "textures": "textures/blocks/appliance_charcoal"
+    },
+    "furn_porcelain_black": {
+      "textures": "textures/blocks/porcelain_black"
+    },
+    "furn_porcelain_grey": {
+      "textures": "textures/blocks/porcelain_grey"
+    },
+    "furn_porcelain_gold": {
+      "textures": "textures/blocks/porcelain_gold"
+    },
+    "furn_porcelain_pink": {
+      "textures": "textures/blocks/porcelain_pink"
+    },
+    "furn_burner_off": {
+      "textures": "textures/blocks/burner_off"
+    },
+    "furn_burner_on": {
+      "textures": "textures/blocks/burner_on"
+    },
+    "furn_display": {
+      "textures": "textures/blocks/display"
+    },
+    "furn_plastic_green": {
+      "textures": "textures/blocks/plastic_green"
+    },
+    "furn_plastic_blue": {
+      "textures": "textures/blocks/plastic_blue"
     }
   }
 }

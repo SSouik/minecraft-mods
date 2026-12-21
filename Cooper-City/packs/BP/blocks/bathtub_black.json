@@ -1,0 +1,178 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:bathtub_black",
+      "states": {
+        "furn:join_left": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        "furn:join_right": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        "furn:water": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:bathtub_black.name",
+      "minecraft:geometry": {
+        "identifier": "geometry.furn_bathtub",
+        "bone_visibility": {
+          "end_left": "query.block_state('furn:join_left') == 0",
+          "end_right": "query.block_state('furn:join_right') == 0",
+          "tap": "query.block_state('furn:join_left') == 0",
+          "water": "query.block_state('furn:water') == 1",
+          "water_left": "query.block_state('furn:water') == 1 && query.block_state('furn:join_left') == 1",
+          "water_right": "query.block_state('furn:water') == 1 && query.block_state('furn:join_right') == 1"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_porcelain_black"
+        },
+        "metal": {
+          "texture": "furn_metal_silver"
+        },
+        "water": {
+          "texture": "furn_water"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -8,
+            0,
+            -7
+          ],
+          "size": [
+            16,
+            3,
+            14
+          ]
+        },
+        {
+          "origin": [
+            -8,
+            3,
+            -7
+          ],
+          "size": [
+            16,
+            7,
+            2
+          ]
+        },
+        {
+          "origin": [
+            -8,
+            3,
+            5
+          ],
+          "size": [
+            16,
+            7,
+            2
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -7
+        ],
+        "size": [
+          16,
+          10,
+          14
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.2
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#2a2b2e",
+      "minecraft:tick": {
+        "interval_range": [
+          10,
+          10
+        ],
+        "looping": true
+      },
+      "furn:join_shape": {},
+      "furn:bathtub": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

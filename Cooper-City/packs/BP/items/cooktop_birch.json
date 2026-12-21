@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:cooktop_birch",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:stoves"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_cooktop_birch"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:cooktop_birch.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:cooktop_birch",
+        "replace_block_item": true
+      }
+    }
+  }
+}

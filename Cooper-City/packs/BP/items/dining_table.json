@@ -4,7 +4,8 @@
     "description": {
       "identifier": "furn:dining_table",
       "menu_category": {
-        "category": "items"
+        "category": "items",
+        "group": "furn:dining"
       }
     },
     "components": {

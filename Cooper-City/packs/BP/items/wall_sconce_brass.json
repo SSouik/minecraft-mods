@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:wall_sconce_brass",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:lights"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_wall_sconce_brass"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:wall_sconce_brass.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:wall_sconce_brass",
+        "replace_block_item": true
+      }
+    }
+  }
+}

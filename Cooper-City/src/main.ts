@@ -1,14 +1,16 @@
-import { system, world, ItemStack, Player, type Block, type BlockPermutation, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
+import { system, world, Direction, ItemStack, Player, type Block, type BlockPermutation, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 const SEAT_ENTITY = "furn:seat";
 /** How high above the block's floor the invisible seat goes (in blocks): every couch and arm chair colour... */
 const SOFA_SEAT_HEIGHT = 0.25;
-/** ...and these blocks. */
+/** ...and these styles (every colour / finish of the style, see styleOf()). */
 const SEAT_HEIGHT: Record<string, number> = {
-  "furn:dining_chair": 0.4,
-  "furn:toilet": 0.35,
-  "furn:bathtub": 0.1,
+  dining_chair: 0.4,
+  toilet: 0.35,
+  modern_toilet: 0.35,
+  bathtub: 0.1,
+  clawfoot_bathtub: 0.2,
 };
 const DEFAULT_SEAT_HEIGHT = 0.3;
 /** How often empty or orphaned seats are cleaned up (20 ticks = 1 second). */
@@ -22,18 +24,31 @@ const DRAIN_SOUND = "bucket.fill_water";
 const RUNNING_WATER_SOUND = "liquid.water";
 /** Roughly how often running water makes its sound (in ticks). */
 const RUNNING_SOUND_TICKS = 40;
+/** Where the water comes out, per style: [towards the back, up] in blocks from the block's floor centre. */
+const SINK_SPOT: Record<string, [back: number, up: number]> = { sink: [2.2 / 16, 0.9], wall_sink: [2.2 / 16, 0.9], vessel_sink: [1.6 / 16, 1.12] };
+const SHOWER_SPOT: Record<string, [back: number, up: number]> = { shower_head: [1 / 16, 0.72], rain_shower: [0, 0.72], handheld_shower: [4.5 / 16, 0.68] };
+/** Fridge door sounds. */
+const FRIDGE_SOUNDS: [open: string, close: string] = ["open.iron_trapdoor", "close.iron_trapdoor"];
 /** Open / close sounds for cabinets and windows. */
 const OPEN_SOUNDS: Record<string, [open: string, close: string]> = {
   "furn:vanity_cabinet": ["open.wooden_door", "close.wooden_door"],
   "furn:mirror_cabinet": ["open.wooden_door", "close.wooden_door"],
   "furn:wall_cabinet": ["open.wooden_door", "close.wooden_door"],
   "furn:bathroom_window": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
+  "furn:stove": ["open.iron_trapdoor", "close.iron_trapdoor"],
+  "furn:cooktop": ["open.wooden_door", "close.wooden_door"],
+  "furn:dishwasher": ["open.iron_trapdoor", "close.iron_trapdoor"],
+  "furn:microwave": ["open.iron_trapdoor", "random.orb"],
+  "furn:garbage_can": ["open.iron_trapdoor", "close.iron_trapdoor"],
+  "furn:outdoor_garbage_can": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
 };
+/** Stove and cooktop burners: sounds when switched on / off. */
+const BURNER_SOUNDS: [on: string, off: string] = ["fire.ignite", "random.click"];
 /** The longest row of bathtubs that fills or drains together. */
 const MAX_TUB_ROW = 16;
 const CLICK_SOUND = "random.click";
-/** Chat message when a multi-block TV doesn't fit where it's placed. */
-const BIG_TV_NO_ROOM = "Not enough room for this TV.";
+/** Chat message when a multi-block TV or fridge doesn't fit where it's placed. */
+const NO_ROOM_MESSAGE = "Not enough room here.";
 const SIT_SOUND = "dig.cloth";
 /** What the iPad / iPhone says in chat for each screen (index = furn:screen state). */
 const DEVICE_MESSAGES = [
@@ -49,8 +64,15 @@ const POWER_STATE = "furn:on";
 const SCREEN_STATE = "furn:screen";
 const OPEN_STATE = "furn:open";
 const CELL_STATE = "furn:cell";
+const LAMP_OFF_STATE = "furn:off";
+
+/** Styles that come in several colours / finishes: furn:<style> or furn:<style>_<variant>. */
+const STYLES = ["dining_chair", "modern_toilet", "toilet", "clawfoot_bathtub", "bathtub", "vessel_sink", "wall_sink", "sink", "rain_shower", "handheld_shower", "shower_head"];
+function styleOf(typeId: string): string | undefined {
+  return STYLES.find((st) => typeId === `furn:${st}` || typeId.startsWith(`furn:${st}_`));
+}
 const WATER_STATE = "furn:water";
-const TICK_INTERVAL: Record<string, number> = { "furn:sink": 4, "furn:shower_head": 3, "furn:bathtub": 10 }; // = minecraft:tick in the block JSON
+const TICK_INTERVAL: Record<string, number> = { sink: 4, wall_sink: 4, vessel_sink: 4, shower_head: 3, rain_shower: 3, handheld_shower: 3, bathtub: 10, clawfoot_bathtub: 10 }; // = minecraft:tick in the block JSON
 const JOIN_LEFT = "furn:join_left";
 const JOIN_RIGHT = "furn:join_right";
 const CORNER = "furn:corner";
@@ -105,6 +127,7 @@ function safe(label: string, fn: () => void): void {
 const BIG_TV_SIZES: Record<string, [w: number, h: number]> = { medium: [2, 1], large: [3, 2], xl: [4, 3] };
 
 function bigTvShape(typeId: string): { w: number; h: number; ceiling: boolean } | undefined {
+  if (typeId.startsWith("furn:fridge_")) return { w: 1, h: 2, ceiling: false };
   const m = /^furn:(medium|large|xl)_(stand|wall|ceiling)_tv$/.exec(typeId);
   if (!m) return undefined;
   const [w, h] = BIG_TV_SIZES[m[1]];
@@ -182,6 +205,28 @@ function toggleBigTv(block: Block): void {
   block.dimension.playSound(CLICK_SOUND, block.center());
 }
 
+function toggleFridge(block: Block): void {
+  const open = getNum(block.permutation, OPEN_STATE) === 1 ? 0 : 1;
+  for (const b of bigTvBlocks(block.dimension, block.location, block.permutation)) b?.setPermutation(withNum(b.permutation, OPEN_STATE, open));
+  block.dimension.playSound(FRIDGE_SOUNDS[open ? 0 : 1], block.center());
+}
+
+/** Lights start on (furn:off 0); a tap switches them off and on. */
+function toggleLamp(block: Block): void {
+  const perm = block.permutation;
+  block.setPermutation(withNum(perm, LAMP_OFF_STATE, getNum(perm, LAMP_OFF_STATE) === 1 ? 0 : 1));
+  block.dimension.playSound(CLICK_SOUND, block.center());
+}
+
+/** Stoves and cooktops: tapping the top switches the burners (furn:on), any other side opens the oven / cupboard. */
+function useStove(block: Block, face: Direction): void {
+  if (face !== Direction.Up) return toggleOpen(block);
+  const perm = block.permutation;
+  const on = getNum(perm, POWER_STATE) === 1 ? 0 : 1;
+  block.setPermutation(withNum(perm, POWER_STATE, on));
+  block.dimension.playSound(BURNER_SOUNDS[on ? 0 : 1], block.center());
+}
+
 function togglePower(block: Block): void {
   const perm = block.permutation;
   block.setPermutation(withNum(perm, POWER_STATE, getNum(perm, POWER_STATE) === 1 ? 0 : 1));
@@ -201,7 +246,8 @@ function nextScreen(block: Block, player?: Player): void {
 /** Seat height for a block you can sit on, undefined for anything else. */
 function seatHeight(typeId: string): number | undefined {
   if (typeId.startsWith("furn:couch_") || typeId === "furn:armchair" || typeId.startsWith("furn:armchair_")) return SOFA_SEAT_HEIGHT;
-  return SEAT_HEIGHT[typeId];
+  const style = styleOf(typeId);
+  return style === undefined ? undefined : SEAT_HEIGHT[style];
 }
 function seatsAt(dimension: Dimension, block: Block): Entity[] {
   return dimension.getEntities({ type: SEAT_ENTITY, location: block.center(), maxDistance: 0.9 });
@@ -250,8 +296,9 @@ function cleanSeats(): void {
         if (riders.length === 0 || !onFurniture) {
           seat.remove();
           // Standing up from the toilet flushes it; getting out of the bath drains it.
-          if (riders.length === 0 && under?.typeId === "furn:toilet") flush(under);
-          if (riders.length === 0 && under?.typeId === "furn:bathtub") setTubWater(under, 0);
+          const style = under === undefined ? undefined : styleOf(under.typeId);
+          if (riders.length === 0 && under && (style === "toilet" || style === "modern_toilet")) flush(under);
+          if (riders.length === 0 && under && (style === "bathtub" || style === "clawfoot_bathtub")) setTubWater(under, 0);
         }
       }
     });
@@ -262,7 +309,9 @@ function cleanSeats(): void {
 /** Blocks that join with neighbours of the same group facing the same way. */
 function joinGroup(typeId: string): string | undefined {
   if (typeId.startsWith("furn:couch_")) return "couch";
-  if (typeId === "furn:bathtub") return "tub";
+  // Bathtubs join only the same style and colour (the models must line up).
+  const style = styleOf(typeId);
+  if (style === "bathtub" || style === "clawfoot_bathtub") return typeId;
   return undefined;
 }
 function sameRow(a: Block, b: Block | undefined): boolean {
@@ -329,7 +378,7 @@ function particle(block: Block, id: string, at: Vector3): void {
 }
 /** Running water sounds now and then, not every tick. */
 function maybeRunningSound(block: Block): void {
-  const interval = TICK_INTERVAL[block.typeId] ?? 4;
+  const interval = TICK_INTERVAL[styleOf(block.typeId) ?? ""] ?? 4;
   if (Math.random() < interval / RUNNING_SOUND_TICKS) block.dimension.playSound(RUNNING_WATER_SOUND, block.center(), { volume: 0.5 });
 }
 
@@ -369,13 +418,15 @@ function fillBucket(block: Block, player: Player): boolean {
 
 function sinkTick(block: Block): void {
   if (getNum(block.permutation, POWER_STATE) !== 1) return;
-  particle(block, "furn:tap_drops", inBlock(block, 2.2 / 16, 0.9));
+  const [back, up] = SINK_SPOT[styleOf(block.typeId) ?? "sink"] ?? SINK_SPOT.sink;
+  particle(block, "furn:tap_drops", inBlock(block, back, up));
   maybeRunningSound(block);
 }
 
 function showerTick(block: Block): void {
   if (getNum(block.permutation, POWER_STATE) !== 1) return;
-  particle(block, "furn:shower_drops", inBlock(block, 1 / 16, 0.72));
+  const [back, up] = SHOWER_SPOT[styleOf(block.typeId) ?? "shower_head"] ?? SHOWER_SPOT.shower_head;
+  particle(block, "furn:shower_drops", inBlock(block, back, up));
   maybeRunningSound(block);
 }
 
@@ -431,17 +482,26 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
   blockComponentRegistry.registerCustomComponent("furn:power", {
     onPlayerInteract: ({ block }) => safe("power", () => togglePower(block)),
   });
-  blockComponentRegistry.registerCustomComponent("furn:big_tv", {
-    beforeOnPlayerPlace: (e) =>
-      safe("big tv check", () => {
-        if (bigTvFits(e.block.dimension, e.block.location, e.permutationToPlace)) return;
-        e.cancel = true;
-        const player = e.player;
-        if (player) system.run(() => player.sendMessage(BIG_TV_NO_ROOM));
-      }),
-    onPlace: ({ block }) => safe("big tv place", () => placeBigTv(block)),
-    onBreak: ({ block, dimension, brokenBlockPermutation }) => safe("big tv break", () => breakBigTv(dimension, block.location, brokenBlockPermutation)),
-    onPlayerInteract: ({ block }) => safe("big tv power", () => toggleBigTv(block)),
+  // Multi-block TVs and fridges: room check, fill, break together; tap = power / doors.
+  for (const [name, interact] of [
+    ["furn:big_tv", toggleBigTv],
+    ["furn:fridge", toggleFridge],
+  ] as const) {
+    blockComponentRegistry.registerCustomComponent(name, {
+      beforeOnPlayerPlace: (e) =>
+        safe(`${name} check`, () => {
+          if (bigTvFits(e.block.dimension, e.block.location, e.permutationToPlace)) return;
+          e.cancel = true;
+          const player = e.player;
+          if (player) system.run(() => player.sendMessage(NO_ROOM_MESSAGE));
+        }),
+      onPlace: ({ block }) => safe(`${name} place`, () => placeBigTv(block)),
+      onBreak: ({ block, dimension, brokenBlockPermutation }) => safe(`${name} break`, () => breakBigTv(dimension, block.location, brokenBlockPermutation)),
+      onPlayerInteract: ({ block }) => safe(`${name} use`, () => interact(block)),
+    });
+  }
+  blockComponentRegistry.registerCustomComponent("furn:lamp", {
+    onPlayerInteract: ({ block }) => safe("lamp", () => toggleLamp(block)),
   });
   blockComponentRegistry.registerCustomComponent("furn:device", {
     onPlayerInteract: ({ block, player }) => safe("device", () => nextScreen(block, player)),
@@ -477,6 +537,9 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     onPlayerInteract: ({ block, player }) => safe("bathtub", () => useBathtub(block, player)),
     onTick: ({ block }) => safe("bathtub tick", () => bathtubTick(block)),
     onBreak: ({ block, dimension }) => safe("bathtub break", () => removeSeats(dimension, block)),
+  });
+  blockComponentRegistry.registerCustomComponent("furn:stove", {
+    onPlayerInteract: ({ block, face }) => safe("stove", () => useStove(block, face)),
   });
   blockComponentRegistry.registerCustomComponent("furn:open", {
     onPlayerInteract: ({ block }) => safe("open", () => toggleOpen(block)),

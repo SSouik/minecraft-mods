@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:outdoor_garbage_can_blue",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:garbage_cans"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_outdoor_garbage_can_blue"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:outdoor_garbage_can_blue.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:outdoor_garbage_can_blue",
+        "replace_block_item": true
+      }
+    }
+  }
+}

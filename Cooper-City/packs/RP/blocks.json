@@ -242,5 +242,326 @@
   },
   "furn:xl_ceiling_tv": {
     "sound": "metal"
+  },
+  "furn:dining_table_white": {
+    "sound": "wood"
+  },
+  "furn:dining_table_oak": {
+    "sound": "wood"
+  },
+  "furn:dining_table_walnut": {
+    "sound": "wood"
+  },
+  "furn:dining_table_birch": {
+    "sound": "wood"
+  },
+  "furn:dining_table_sage": {
+    "sound": "wood"
+  },
+  "furn:dining_table_blue": {
+    "sound": "wood"
+  },
+  "furn:dining_table_grey": {
+    "sound": "wood"
+  },
+  "furn:dining_table_charcoal": {
+    "sound": "wood"
+  },
+  "furn:dining_chair_white": {
+    "sound": "wood"
+  },
+  "furn:dining_chair_oak": {
+    "sound": "wood"
+  },
+  "furn:dining_chair_walnut": {
+    "sound": "wood"
+  },
+  "furn:dining_chair_birch": {
+    "sound": "wood"
+  },
+  "furn:dining_chair_sage": {
+    "sound": "wood"
+  },
+  "furn:dining_chair_blue": {
+    "sound": "wood"
+  },
+  "furn:dining_chair_grey": {
+    "sound": "wood"
+  },
+  "furn:dining_chair_charcoal": {
+    "sound": "wood"
+  },
+  "furn:pendant_light_chrome": {
+    "sound": "metal"
+  },
+  "furn:pendant_light_black": {
+    "sound": "metal"
+  },
+  "furn:pendant_light_brass": {
+    "sound": "metal"
+  },
+  "furn:ceiling_light_chrome": {
+    "sound": "metal"
+  },
+  "furn:ceiling_light_black": {
+    "sound": "metal"
+  },
+  "furn:ceiling_light_brass": {
+    "sound": "metal"
+  },
+  "furn:chandelier_chrome": {
+    "sound": "metal"
+  },
+  "furn:chandelier_black": {
+    "sound": "metal"
+  },
+  "furn:chandelier_brass": {
+    "sound": "metal"
+  },
+  "furn:wall_sconce_chrome": {
+    "sound": "metal"
+  },
+  "furn:wall_sconce_black": {
+    "sound": "metal"
+  },
+  "furn:wall_sconce_brass": {
+    "sound": "metal"
+  },
+  "furn:fridge_steel": {
+    "sound": "metal"
+  },
+  "furn:fridge_black": {
+    "sound": "metal"
+  },
+  "furn:fridge_grey": {
+    "sound": "metal"
+  },
+  "furn:fridge_white": {
+    "sound": "metal"
+  },
+  "furn:fridge_sage": {
+    "sound": "metal"
+  },
+  "furn:fridge_blue": {
+    "sound": "metal"
+  },
+  "furn:fridge_charcoal": {
+    "sound": "metal"
+  },
+  "furn:shower_head_black": {
+    "sound": "metal"
+  },
+  "furn:shower_head_brass": {
+    "sound": "metal"
+  },
+  "furn:rain_shower_chrome": {
+    "sound": "metal"
+  },
+  "furn:rain_shower_black": {
+    "sound": "metal"
+  },
+  "furn:rain_shower_brass": {
+    "sound": "metal"
+  },
+  "furn:handheld_shower_chrome": {
+    "sound": "metal"
+  },
+  "furn:handheld_shower_black": {
+    "sound": "metal"
+  },
+  "furn:handheld_shower_brass": {
+    "sound": "metal"
+  },
+  "furn:wall_sink_white": {
+    "sound": "stone"
+  },
+  "furn:sink_black": {
+    "sound": "stone"
+  },
+  "furn:wall_sink_black": {
+    "sound": "stone"
+  },
+  "furn:sink_grey": {
+    "sound": "stone"
+  },
+  "furn:wall_sink_grey": {
+    "sound": "stone"
+  },
+  "furn:vessel_sink_white": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_oak": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_walnut": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_birch": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_sage": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_blue": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_grey": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_charcoal": {
+    "sound": "wood"
+  },
+  "furn:toilet_black": {
+    "sound": "stone"
+  },
+  "furn:toilet_grey": {
+    "sound": "stone"
+  },
+  "furn:toilet_gold": {
+    "sound": "stone"
+  },
+  "furn:modern_toilet_white": {
+    "sound": "stone"
+  },
+  "furn:modern_toilet_black": {
+    "sound": "stone"
+  },
+  "furn:modern_toilet_grey": {
+    "sound": "stone"
+  },
+  "furn:bathtub_black": {
+    "sound": "stone"
+  },
+  "furn:bathtub_grey": {
+    "sound": "stone"
+  },
+  "furn:clawfoot_bathtub_white": {
+    "sound": "stone"
+  },
+  "furn:clawfoot_bathtub_black": {
+    "sound": "stone"
+  },
+  "furn:clawfoot_bathtub_pink": {
+    "sound": "stone"
+  },
+  "furn:stove_steel": {
+    "sound": "metal"
+  },
+  "furn:stove_black": {
+    "sound": "metal"
+  },
+  "furn:stove_grey": {
+    "sound": "metal"
+  },
+  "furn:stove_white": {
+    "sound": "metal"
+  },
+  "furn:stove_sage": {
+    "sound": "metal"
+  },
+  "furn:stove_blue": {
+    "sound": "metal"
+  },
+  "furn:stove_charcoal": {
+    "sound": "metal"
+  },
+  "furn:cooktop_white": {
+    "sound": "wood"
+  },
+  "furn:cooktop_oak": {
+    "sound": "wood"
+  },
+  "furn:cooktop_walnut": {
+    "sound": "wood"
+  },
+  "furn:cooktop_birch": {
+    "sound": "wood"
+  },
+  "furn:cooktop_sage": {
+    "sound": "wood"
+  },
+  "furn:cooktop_blue": {
+    "sound": "wood"
+  },
+  "furn:cooktop_grey": {
+    "sound": "wood"
+  },
+  "furn:cooktop_charcoal": {
+    "sound": "wood"
+  },
+  "furn:dishwasher_steel": {
+    "sound": "metal"
+  },
+  "furn:microwave_steel": {
+    "sound": "metal"
+  },
+  "furn:dishwasher_black": {
+    "sound": "metal"
+  },
+  "furn:microwave_black": {
+    "sound": "metal"
+  },
+  "furn:dishwasher_grey": {
+    "sound": "metal"
+  },
+  "furn:microwave_grey": {
+    "sound": "metal"
+  },
+  "furn:dishwasher_white": {
+    "sound": "metal"
+  },
+  "furn:microwave_white": {
+    "sound": "metal"
+  },
+  "furn:dishwasher_sage": {
+    "sound": "metal"
+  },
+  "furn:microwave_sage": {
+    "sound": "metal"
+  },
+  "furn:dishwasher_blue": {
+    "sound": "metal"
+  },
+  "furn:microwave_blue": {
+    "sound": "metal"
+  },
+  "furn:dishwasher_charcoal": {
+    "sound": "metal"
+  },
+  "furn:microwave_charcoal": {
+    "sound": "metal"
+  },
+  "furn:garbage_can_steel": {
+    "sound": "metal"
+  },
+  "furn:garbage_can_black": {
+    "sound": "metal"
+  },
+  "furn:garbage_can_grey": {
+    "sound": "metal"
+  },
+  "furn:garbage_can_white": {
+    "sound": "metal"
+  },
+  "furn:garbage_can_sage": {
+    "sound": "metal"
+  },
+  "furn:garbage_can_blue": {
+    "sound": "metal"
+  },
+  "furn:garbage_can_charcoal": {
+    "sound": "metal"
+  },
+  "furn:outdoor_garbage_can_grey": {
+    "sound": "stone"
+  },
+  "furn:outdoor_garbage_can_black": {
+    "sound": "stone"
+  },
+  "furn:outdoor_garbage_can_green": {
+    "sound": "stone"
+  },
+  "furn:outdoor_garbage_can_blue": {
+    "sound": "stone"
   }
 }

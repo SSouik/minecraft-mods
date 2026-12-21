@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:fridge_blue",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:fridges"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_fridge_blue"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:fridge_blue.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:fridge_blue",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:dining_chair_oak",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:dining"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_dining_chair_oak"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:dining_chair_oak.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:dining_chair_oak",
+        "replace_block_item": true
+      }
+    }
+  }
+}

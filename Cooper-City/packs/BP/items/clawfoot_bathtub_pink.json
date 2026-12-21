@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:clawfoot_bathtub_pink",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:bathtubs"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_clawfoot_bathtub_pink"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:clawfoot_bathtub_pink.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:clawfoot_bathtub_pink",
+        "replace_block_item": true
+      }
+    }
+  }
+}

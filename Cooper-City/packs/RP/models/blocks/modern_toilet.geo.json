@@ -1,0 +1,701 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.furn_modern_toilet",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "bowl",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.5,
+                4,
+                -6
+              ],
+              "size": [
+                9,
+                6,
+                14
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    3.5,
+                    6
+                  ],
+                  "uv_size": [
+                    9,
+                    6
+                  ],
+                  "material_instance": "*"
+                },
+                "south": {
+                  "uv": [
+                    3.5,
+                    6
+                  ],
+                  "uv_size": [
+                    9,
+                    6
+                  ],
+                  "material_instance": "*"
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    6
+                  ],
+                  "uv_size": [
+                    14,
+                    6
+                  ],
+                  "material_instance": "*"
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    6
+                  ],
+                  "uv_size": [
+                    14,
+                    6
+                  ],
+                  "material_instance": "*"
+                },
+                "up": {
+                  "uv": [
+                    3.5,
+                    2
+                  ],
+                  "uv_size": [
+                    9,
+                    14
+                  ],
+                  "material_instance": "*"
+                },
+                "down": {
+                  "uv": [
+                    3.5,
+                    2
+                  ],
+                  "uv_size": [
+                    9,
+                    14
+                  ],
+                  "material_instance": "*"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "water",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -3,
+                10,
+                -4.5
+              ],
+              "size": [
+                6,
+                0.05,
+                9.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    5.949999999999999
+                  ],
+                  "uv_size": [
+                    6,
+                    0.05
+                  ],
+                  "material_instance": "water"
+                },
+                "south": {
+                  "uv": [
+                    5,
+                    5.949999999999999
+                  ],
+                  "uv_size": [
+                    6,
+                    0.05
+                  ],
+                  "material_instance": "water"
+                },
+                "east": {
+                  "uv": [
+                    3.5,
+                    5.949999999999999
+                  ],
+                  "uv_size": [
+                    9.5,
+                    0.05
+                  ],
+                  "material_instance": "water"
+                },
+                "west": {
+                  "uv": [
+                    3.5,
+                    5.949999999999999
+                  ],
+                  "uv_size": [
+                    9.5,
+                    0.05
+                  ],
+                  "material_instance": "water"
+                },
+                "up": {
+                  "uv": [
+                    5,
+                    3.5
+                  ],
+                  "uv_size": [
+                    6,
+                    9.5
+                  ],
+                  "material_instance": "water"
+                },
+                "down": {
+                  "uv": [
+                    5,
+                    3.5
+                  ],
+                  "uv_size": [
+                    6,
+                    9.5
+                  ],
+                  "material_instance": "water"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "seat",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -4.5,
+                10,
+                -6
+              ],
+              "size": [
+                9,
+                0.75,
+                1.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    3.5,
+                    5.25
+                  ],
+                  "uv_size": [
+                    9,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "south": {
+                  "uv": [
+                    3.5,
+                    5.25
+                  ],
+                  "uv_size": [
+                    9,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "east": {
+                  "uv": [
+                    2,
+                    5.25
+                  ],
+                  "uv_size": [
+                    1.5,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "west": {
+                  "uv": [
+                    2,
+                    5.25
+                  ],
+                  "uv_size": [
+                    1.5,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "up": {
+                  "uv": [
+                    3.5,
+                    2
+                  ],
+                  "uv_size": [
+                    9,
+                    1.5
+                  ],
+                  "material_instance": "seat"
+                },
+                "down": {
+                  "uv": [
+                    3.5,
+                    2
+                  ],
+                  "uv_size": [
+                    9,
+                    1.5
+                  ],
+                  "material_instance": "seat"
+                }
+              }
+            },
+            {
+              "origin": [
+                -4.5,
+                10,
+                5
+              ],
+              "size": [
+                9,
+                0.75,
+                1.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    3.5,
+                    5.25
+                  ],
+                  "uv_size": [
+                    9,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "south": {
+                  "uv": [
+                    3.5,
+                    5.25
+                  ],
+                  "uv_size": [
+                    9,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "east": {
+                  "uv": [
+                    13,
+                    5.25
+                  ],
+                  "uv_size": [
+                    1.5,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "west": {
+                  "uv": [
+                    13,
+                    5.25
+                  ],
+                  "uv_size": [
+                    1.5,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "up": {
+                  "uv": [
+                    3.5,
+                    13
+                  ],
+                  "uv_size": [
+                    9,
+                    1.5
+                  ],
+                  "material_instance": "seat"
+                },
+                "down": {
+                  "uv": [
+                    3.5,
+                    13
+                  ],
+                  "uv_size": [
+                    9,
+                    1.5
+                  ],
+                  "material_instance": "seat"
+                }
+              }
+            },
+            {
+              "origin": [
+                3,
+                10,
+                -4.5
+              ],
+              "size": [
+                1.5,
+                0.75,
+                9.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    11,
+                    5.25
+                  ],
+                  "uv_size": [
+                    1.5,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "south": {
+                  "uv": [
+                    11,
+                    5.25
+                  ],
+                  "uv_size": [
+                    1.5,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "east": {
+                  "uv": [
+                    3.5,
+                    5.25
+                  ],
+                  "uv_size": [
+                    9.5,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "west": {
+                  "uv": [
+                    3.5,
+                    5.25
+                  ],
+                  "uv_size": [
+                    9.5,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "up": {
+                  "uv": [
+                    11,
+                    3.5
+                  ],
+                  "uv_size": [
+                    1.5,
+                    9.5
+                  ],
+                  "material_instance": "seat"
+                },
+                "down": {
+                  "uv": [
+                    11,
+                    3.5
+                  ],
+                  "uv_size": [
+                    1.5,
+                    9.5
+                  ],
+                  "material_instance": "seat"
+                }
+              }
+            },
+            {
+              "origin": [
+                -4.5,
+                10,
+                -4.5
+              ],
+              "size": [
+                1.5,
+                0.75,
+                9.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    3.5,
+                    5.25
+                  ],
+                  "uv_size": [
+                    1.5,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "south": {
+                  "uv": [
+                    3.5,
+                    5.25
+                  ],
+                  "uv_size": [
+                    1.5,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "east": {
+                  "uv": [
+                    3.5,
+                    5.25
+                  ],
+                  "uv_size": [
+                    9.5,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "west": {
+                  "uv": [
+                    3.5,
+                    5.25
+                  ],
+                  "uv_size": [
+                    9.5,
+                    0.75
+                  ],
+                  "material_instance": "seat"
+                },
+                "up": {
+                  "uv": [
+                    3.5,
+                    3.5
+                  ],
+                  "uv_size": [
+                    1.5,
+                    9.5
+                  ],
+                  "material_instance": "seat"
+                },
+                "down": {
+                  "uv": [
+                    3.5,
+                    3.5
+                  ],
+                  "uv_size": [
+                    1.5,
+                    9.5
+                  ],
+                  "material_instance": "seat"
+                }
+              }
+            },
+            {
+              "origin": [
+                -4.5,
+                10.75,
+                6.5
+              ],
+              "size": [
+                9,
+                5.25,
+                1
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    3.5,
+                    0
+                  ],
+                  "uv_size": [
+                    9,
+                    5.25
+                  ],
+                  "material_instance": "seat"
+                },
+                "south": {
+                  "uv": [
+                    3.5,
+                    0
+                  ],
+                  "uv_size": [
+                    9,
+                    5.25
+                  ],
+                  "material_instance": "seat"
+                },
+                "east": {
+                  "uv": [
+                    14.5,
+                    0
+                  ],
+                  "uv_size": [
+                    1,
+                    5.25
+                  ],
+                  "material_instance": "seat"
+                },
+                "west": {
+                  "uv": [
+                    14.5,
+                    0
+                  ],
+                  "uv_size": [
+                    1,
+                    5.25
+                  ],
+                  "material_instance": "seat"
+                },
+                "up": {
+                  "uv": [
+                    3.5,
+                    14.5
+                  ],
+                  "uv_size": [
+                    9,
+                    1
+                  ],
+                  "material_instance": "seat"
+                },
+                "down": {
+                  "uv": [
+                    3.5,
+                    14.5
+                  ],
+                  "uv_size": [
+                    9,
+                    1
+                  ],
+                  "material_instance": "seat"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "handle",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2,
+                12,
+                7.5
+              ],
+              "size": [
+                4,
+                3,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    6,
+                    1
+                  ],
+                  "uv_size": [
+                    4,
+                    3
+                  ],
+                  "material_instance": "metal"
+                },
+                "south": {
+                  "uv": [
+                    6,
+                    1
+                  ],
+                  "uv_size": [
+                    4,
+                    3
+                  ],
+                  "material_instance": "metal"
+                },
+                "east": {
+                  "uv": [
+                    15.5,
+                    1
+                  ],
+                  "uv_size": [
+                    0.5,
+                    3
+                  ],
+                  "material_instance": "metal"
+                },
+                "west": {
+                  "uv": [
+                    15.5,
+                    1
+                  ],
+                  "uv_size": [
+                    0.5,
+                    3
+                  ],
+                  "material_instance": "metal"
+                },
+                "up": {
+                  "uv": [
+                    6,
+                    15.5
+                  ],
+                  "uv_size": [
+                    4,
+                    0.5
+                  ],
+                  "material_instance": "metal"
+                },
+                "down": {
+                  "uv": [
+                    6,
+                    15.5
+                  ],
+                  "uv_size": [
+                    4,
+                    0.5
+                  ],
+                  "material_instance": "metal"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

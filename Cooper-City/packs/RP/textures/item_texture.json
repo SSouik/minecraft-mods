@@ -244,6 +244,327 @@
     },
     "furn_xl_ceiling_tv": {
       "textures": "textures/items/xl_ceiling_tv"
+    },
+    "furn_dining_table_white": {
+      "textures": "textures/items/dining_table_white"
+    },
+    "furn_dining_table_oak": {
+      "textures": "textures/items/dining_table_oak"
+    },
+    "furn_dining_table_walnut": {
+      "textures": "textures/items/dining_table_walnut"
+    },
+    "furn_dining_table_birch": {
+      "textures": "textures/items/dining_table_birch"
+    },
+    "furn_dining_table_sage": {
+      "textures": "textures/items/dining_table_sage"
+    },
+    "furn_dining_table_blue": {
+      "textures": "textures/items/dining_table_blue"
+    },
+    "furn_dining_table_grey": {
+      "textures": "textures/items/dining_table_grey"
+    },
+    "furn_dining_table_charcoal": {
+      "textures": "textures/items/dining_table_charcoal"
+    },
+    "furn_dining_chair_white": {
+      "textures": "textures/items/dining_chair_white"
+    },
+    "furn_dining_chair_oak": {
+      "textures": "textures/items/dining_chair_oak"
+    },
+    "furn_dining_chair_walnut": {
+      "textures": "textures/items/dining_chair_walnut"
+    },
+    "furn_dining_chair_birch": {
+      "textures": "textures/items/dining_chair_birch"
+    },
+    "furn_dining_chair_sage": {
+      "textures": "textures/items/dining_chair_sage"
+    },
+    "furn_dining_chair_blue": {
+      "textures": "textures/items/dining_chair_blue"
+    },
+    "furn_dining_chair_grey": {
+      "textures": "textures/items/dining_chair_grey"
+    },
+    "furn_dining_chair_charcoal": {
+      "textures": "textures/items/dining_chair_charcoal"
+    },
+    "furn_pendant_light_chrome": {
+      "textures": "textures/items/pendant_light_chrome"
+    },
+    "furn_pendant_light_black": {
+      "textures": "textures/items/pendant_light_black"
+    },
+    "furn_pendant_light_brass": {
+      "textures": "textures/items/pendant_light_brass"
+    },
+    "furn_ceiling_light_chrome": {
+      "textures": "textures/items/ceiling_light_chrome"
+    },
+    "furn_ceiling_light_black": {
+      "textures": "textures/items/ceiling_light_black"
+    },
+    "furn_ceiling_light_brass": {
+      "textures": "textures/items/ceiling_light_brass"
+    },
+    "furn_chandelier_chrome": {
+      "textures": "textures/items/chandelier_chrome"
+    },
+    "furn_chandelier_black": {
+      "textures": "textures/items/chandelier_black"
+    },
+    "furn_chandelier_brass": {
+      "textures": "textures/items/chandelier_brass"
+    },
+    "furn_wall_sconce_chrome": {
+      "textures": "textures/items/wall_sconce_chrome"
+    },
+    "furn_wall_sconce_black": {
+      "textures": "textures/items/wall_sconce_black"
+    },
+    "furn_wall_sconce_brass": {
+      "textures": "textures/items/wall_sconce_brass"
+    },
+    "furn_fridge_steel": {
+      "textures": "textures/items/fridge_steel"
+    },
+    "furn_fridge_black": {
+      "textures": "textures/items/fridge_black"
+    },
+    "furn_fridge_grey": {
+      "textures": "textures/items/fridge_grey"
+    },
+    "furn_fridge_white": {
+      "textures": "textures/items/fridge_white"
+    },
+    "furn_fridge_sage": {
+      "textures": "textures/items/fridge_sage"
+    },
+    "furn_fridge_blue": {
+      "textures": "textures/items/fridge_blue"
+    },
+    "furn_fridge_charcoal": {
+      "textures": "textures/items/fridge_charcoal"
+    },
+    "furn_shower_head_black": {
+      "textures": "textures/items/shower_head_black"
+    },
+    "furn_shower_head_brass": {
+      "textures": "textures/items/shower_head_brass"
+    },
+    "furn_rain_shower_chrome": {
+      "textures": "textures/items/rain_shower_chrome"
+    },
+    "furn_rain_shower_black": {
+      "textures": "textures/items/rain_shower_black"
+    },
+    "furn_rain_shower_brass": {
+      "textures": "textures/items/rain_shower_brass"
+    },
+    "furn_handheld_shower_chrome": {
+      "textures": "textures/items/handheld_shower_chrome"
+    },
+    "furn_handheld_shower_black": {
+      "textures": "textures/items/handheld_shower_black"
+    },
+    "furn_handheld_shower_brass": {
+      "textures": "textures/items/handheld_shower_brass"
+    },
+    "furn_wall_sink_white": {
+      "textures": "textures/items/wall_sink_white"
+    },
+    "furn_sink_black": {
+      "textures": "textures/items/sink_black"
+    },
+    "furn_wall_sink_black": {
+      "textures": "textures/items/wall_sink_black"
+    },
+    "furn_sink_grey": {
+      "textures": "textures/items/sink_grey"
+    },
+    "furn_wall_sink_grey": {
+      "textures": "textures/items/wall_sink_grey"
+    },
+    "furn_vessel_sink_white": {
+      "textures": "textures/items/vessel_sink_white"
+    },
+    "furn_vessel_sink_oak": {
+      "textures": "textures/items/vessel_sink_oak"
+    },
+    "furn_vessel_sink_walnut": {
+      "textures": "textures/items/vessel_sink_walnut"
+    },
+    "furn_vessel_sink_birch": {
+      "textures": "textures/items/vessel_sink_birch"
+    },
+    "furn_vessel_sink_sage": {
+      "textures": "textures/items/vessel_sink_sage"
+    },
+    "furn_vessel_sink_blue": {
+      "textures": "textures/items/vessel_sink_blue"
+    },
+    "furn_vessel_sink_grey": {
+      "textures": "textures/items/vessel_sink_grey"
+    },
+    "furn_vessel_sink_charcoal": {
+      "textures": "textures/items/vessel_sink_charcoal"
+    },
+    "furn_toilet_black": {
+      "textures": "textures/items/toilet_black"
+    },
+    "furn_toilet_grey": {
+      "textures": "textures/items/toilet_grey"
+    },
+    "furn_toilet_gold": {
+      "textures": "textures/items/toilet_gold"
+    },
+    "furn_modern_toilet_white": {
+      "textures": "textures/items/modern_toilet_white"
+    },
+    "furn_modern_toilet_black": {
+      "textures": "textures/items/modern_toilet_black"
+    },
+    "furn_modern_toilet_grey": {
+      "textures": "textures/items/modern_toilet_grey"
+    },
+    "furn_bathtub_black": {
+      "textures": "textures/items/bathtub_black"
+    },
+    "furn_bathtub_grey": {
+      "textures": "textures/items/bathtub_grey"
+    },
+    "furn_clawfoot_bathtub_white": {
+      "textures": "textures/items/clawfoot_bathtub_white"
+    },
+    "furn_clawfoot_bathtub_black": {
+      "textures": "textures/items/clawfoot_bathtub_black"
+    },
+    "furn_clawfoot_bathtub_pink": {
+      "textures": "textures/items/clawfoot_bathtub_pink"
+    },
+    "furn_stove_steel": {
+      "textures": "textures/items/stove_steel"
+    },
+    "furn_stove_black": {
+      "textures": "textures/items/stove_black"
+    },
+    "furn_stove_grey": {
+      "textures": "textures/items/stove_grey"
+    },
+    "furn_stove_white": {
+      "textures": "textures/items/stove_white"
+    },
+    "furn_stove_sage": {
+      "textures": "textures/items/stove_sage"
+    },
+    "furn_stove_blue": {
+      "textures": "textures/items/stove_blue"
+    },
+    "furn_stove_charcoal": {
+      "textures": "textures/items/stove_charcoal"
+    },
+    "furn_cooktop_white": {
+      "textures": "textures/items/cooktop_white"
+    },
+    "furn_cooktop_oak": {
+      "textures": "textures/items/cooktop_oak"
+    },
+    "furn_cooktop_walnut": {
+      "textures": "textures/items/cooktop_walnut"
+    },
+    "furn_cooktop_birch": {
+      "textures": "textures/items/cooktop_birch"
+    },
+    "furn_cooktop_sage": {
+      "textures": "textures/items/cooktop_sage"
+    },
+    "furn_cooktop_blue": {
+      "textures": "textures/items/cooktop_blue"
+    },
+    "furn_cooktop_grey": {
+      "textures": "textures/items/cooktop_grey"
+    },
+    "furn_cooktop_charcoal": {
+      "textures": "textures/items/cooktop_charcoal"
+    },
+    "furn_dishwasher_steel": {
+      "textures": "textures/items/dishwasher_steel"
+    },
+    "furn_microwave_steel": {
+      "textures": "textures/items/microwave_steel"
+    },
+    "furn_dishwasher_black": {
+      "textures": "textures/items/dishwasher_black"
+    },
+    "furn_microwave_black": {
+      "textures": "textures/items/microwave_black"
+    },
+    "furn_dishwasher_grey": {
+      "textures": "textures/items/dishwasher_grey"
+    },
+    "furn_microwave_grey": {
+      "textures": "textures/items/microwave_grey"
+    },
+    "furn_dishwasher_white": {
+      "textures": "textures/items/dishwasher_white"
+    },
+    "furn_microwave_white": {
+      "textures": "textures/items/microwave_white"
+    },
+    "furn_dishwasher_sage": {
+      "textures": "textures/items/dishwasher_sage"
+    },
+    "furn_microwave_sage": {
+      "textures": "textures/items/microwave_sage"
+    },
+    "furn_dishwasher_blue": {
+      "textures": "textures/items/dishwasher_blue"
+    },
+    "furn_microwave_blue": {
+      "textures": "textures/items/microwave_blue"
+    },
+    "furn_dishwasher_charcoal": {
+      "textures": "textures/items/dishwasher_charcoal"
+    },
+    "furn_microwave_charcoal": {
+      "textures": "textures/items/microwave_charcoal"
+    },
+    "furn_garbage_can_steel": {
+      "textures": "textures/items/garbage_can_steel"
+    },
+    "furn_garbage_can_black": {
+      "textures": "textures/items/garbage_can_black"
+    },
+    "furn_garbage_can_grey": {
+      "textures": "textures/items/garbage_can_grey"
+    },
+    "furn_garbage_can_white": {
+      "textures": "textures/items/garbage_can_white"
+    },
+    "furn_garbage_can_sage": {
+      "textures": "textures/items/garbage_can_sage"
+    },
+    "furn_garbage_can_blue": {
+      "textures": "textures/items/garbage_can_blue"
+    },
+    "furn_garbage_can_charcoal": {
+      "textures": "textures/items/garbage_can_charcoal"
+    },
+    "furn_outdoor_garbage_can_grey": {
+      "textures": "textures/items/outdoor_garbage_can_grey"
+    },
+    "furn_outdoor_garbage_can_black": {
+      "textures": "textures/items/outdoor_garbage_can_black"
+    },
+    "furn_outdoor_garbage_can_green": {
+      "textures": "textures/items/outdoor_garbage_can_green"
+    },
+    "furn_outdoor_garbage_can_blue": {
+      "textures": "textures/items/outdoor_garbage_can_blue"
     }
   }
 }

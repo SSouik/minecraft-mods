@@ -415,6 +415,326 @@ const models = {
   ]),
 };
 
+// ===== Variant styles (2026-12-21) =====
+// Lights: * metal finish, bulb (glows; swapped off by the furn:off state).
+// Ceiling lights hang from the block above; the sconce sits on the wall at
+// the back (+z) of the block.
+Object.assign(models, {
+  pendant_light: geo("pendant_light", [
+    bone("cord", [box([-0.5, 10, -0.5], [0.5, 16, 0.5], "*")]),
+    bone("shade", [box([-2, 8, -2], [2, 10, 2], "*"), box([-4, 6, -4], [4, 8, 4], "*")]),
+    bone("bulb", [box([-3.5, 5.9, -3.5], [3.5, 6, 3.5], "bulb"), box([-1, 5, -1], [1, 5.9, 1], "bulb")]),
+  ]),
+  ceiling_light: geo("ceiling_light", [
+    bone("rim", [box([-5, 15, -5], [5, 16, 5], "*")]),
+    bone("bulb", [box([-4, 13.5, -4], [4, 15, 4], "bulb")]),
+  ]),
+  chandelier: geo("chandelier", [
+    bone("stem", [box([-0.5, 8, -0.5], [0.5, 16, 0.5], "*"), box([-1.5, 6, -1.5], [1.5, 8, 1.5], "*")]),
+    bone("arms", [box([-6, 6.5, -0.5], [6, 7.5, 0.5], "*"), box([-0.5, 6.5, -6], [0.5, 7.5, 6], "*")]),
+    bone("cups", [[-5.5, 0], [5.5, 0], [0, -5.5], [0, 5.5]].map(([x, z]) => box([x - 1, 7.5, z - 1], [x + 1, 8, z + 1], "*"))),
+    bone("bulb", [[-5.5, 0], [5.5, 0], [0, -5.5], [0, 5.5]].map(([x, z]) => box([x - 0.5, 8, z - 0.5], [x + 0.5, 10, z + 0.5], "bulb"))),
+  ]),
+  wall_sconce: geo("wall_sconce", [
+    bone("plate", [box([-1.5, 5, 7], [1.5, 10, 8], "*")]),
+    bone("arm", [box([-0.5, 7, 4], [0.5, 8, 7], "*")]),
+    bone("cup", [box([-2.5, 8, 1.5], [2.5, 9, 6.5], "*")]),
+    bone("bulb", [box([-2, 9, 2], [2, 13, 6], "bulb")]),
+  ]),
+
+  // Fridge: 1 wide x 2 high (multi-block like the big TVs, furn:cell 0 =
+  // bottom). Doors hide when open (furn:open), the swung door shows at the
+  // hinge (viewer's left = -x) and the shelves inside show.
+  // Materials: * body, metal (handle), inside, food, bottle.
+  fridge_bottom: geo("fridge_bottom", [
+    bone("body", [
+      box([-7, 0, 6], [7, 16, 8], "*"),
+      box([-7, 0, -6], [-6, 16, 6], "*"),
+      box([6, 0, -6], [7, 16, 6], "*"),
+      box([-6, 0, -6], [6, 1, 6], "*"),
+    ]),
+    bone("inside", [
+      box([-6, 1, 5], [6, 16, 6], "inside"),
+      box([-6, 6, -5], [6, 6.5, 5], "inside"),
+      box([-6, 11, -5], [6, 11.5, 5], "inside"),
+      box([-5, 1, -3], [-1, 4, 1], "food"),
+      box([1, 1, -2], [3, 5, 0], "bottle"),
+      box([-4, 6.5, -2], [0, 9, 2], "food"),
+      box([2, 6.5, -3], [5, 8.5, 0], "food"),
+      box([-5, 11.5, -1], [-3, 15, 1], "bottle"),
+      box([0, 11.5, -3], [4, 13, 1], "food"),
+    ]),
+    bone("door", [box([-7, 0, -7], [7, 16, -6], "*"), box([4.5, 6, -8], [5.5, 15, -7], "metal")]),
+    bone("door_open", [box([-8, 0, -20], [-7, 16, -6], "*"), box([-7, 6, -18], [-6, 15, -17], "metal")]),
+  ]),
+  fridge_top: geo("fridge_top", [
+    bone("body", [
+      box([-7, 0, 6], [7, 14, 8], "*"),
+      box([-7, 0, -6], [-6, 14, 6], "*"),
+      box([6, 0, -6], [7, 14, 6], "*"),
+      box([-7, 13, -6], [7, 14, 6], "*"),
+      box([-6, 0, -6], [6, 1, 6], "*"),
+    ]),
+    bone("inside", [
+      box([-6, 1, 5], [6, 13, 6], "inside"),
+      box([-6, 7, -5], [6, 7.5, 5], "inside"),
+      box([-5, 1, -3], [-1, 3, 1], "food"),
+      box([1, 1, -2], [5, 4, 2], "food"),
+      box([-3, 7.5, -2], [1, 10, 2], "food"),
+    ]),
+    bone("door", [box([-7, 0.5, -7], [7, 14, -6], "*"), box([4.5, 1.5, -8], [5.5, 7, -7], "metal")]),
+    bone("door_open", [box([-8, 0.5, -20], [-7, 14, -6], "*"), box([-7, 1.5, -18], [-6, 7, -17], "metal")]),
+  ]),
+
+  // Rain shower: a square head on a pipe from the ceiling. Materials: * metal, nozzles.
+  rain_shower: geo("rain_shower", [
+    bone("pipe", [box([-0.5, 13, -0.5], [0.5, 16, 0.5], "*")]),
+    bone("head", [box([-4, 12, -4], [4, 13, 4], "*", { down: { mat: "nozzles", win: "full" } })]),
+  ]),
+  // Handheld shower: slide bar on the wall at the back, the head in its holder.
+  handheld_shower: geo("handheld_shower", [
+    bone("bar", [box([-0.5, 4, 7], [0.5, 15, 8], "*"), box([-1, 11, 6], [1, 12, 7], "*")]),
+    bone("head", [
+      box([-1.5, 11, 3], [1.5, 12, 6], "*", { down: { mat: "nozzles", win: "full" } }),
+      box([-0.5, 12, 5], [0.5, 15, 6], "*"),
+    ]),
+    bone("knob", [box([-1.5, 4, 7], [1.5, 7, 8], "*"), box([-0.5, 5, 6], [0.5, 6, 7], "*")]),
+  ]),
+
+  // Wall sink: the pedestal sink's basin and tap, hung on the wall with a pipe.
+  // Materials: * porcelain, metal, water. Bones water/stream like the sink.
+  wall_sink: geo("wall_sink", [
+    bone("pipe", [box([-1, 4, 3], [1, 10, 5], "metal"), box([-1, 4, 5], [1, 5, 8], "metal")]),
+    bone("basin", [
+      box([-7, 10, -6], [7, 11, 6], "*"),
+      box([-7, 11, -6], [7, 14, -5], "*"),
+      box([-7, 9, 5], [7, 15, 8], "*"),
+      box([5, 11, -5], [7, 14, 5], "*"),
+      box([-7, 11, -5], [-5, 14, 5], "*"),
+    ]),
+    bone("tap", [
+      box([-0.5, 15, 4], [0.5, 16, 6], "metal"),
+      box([-0.5, 15, 1.5], [0.5, 16, 4], "metal"),
+      box([2.5, 15, 5], [3.5, 16, 6], "metal"),
+      box([-3.5, 15, 5], [-2.5, 16, 6], "metal"),
+    ]),
+    bone("water", [box([-5, 11, -5], [5, 12, 5], "water")]),
+    bone("stream", [box([-0.4, 12, 1.8], [0.4, 15, 2.6], "water")]),
+  ]),
+  // Vessel sink: a bowl on a counter cabinet with a tall tap.
+  // Materials: * cabinet finish, top (marble), bowl (porcelain), metal, water.
+  vessel_sink: geo("vessel_sink", [
+    bone("cabinet", [
+      box([-8, 0, -7], [8, 11, 8], "*"),
+      box([-1.5, 5, -7.5], [-0.5, 8, -7], "metal"),
+      box([0.5, 5, -7.5], [1.5, 8, -7], "metal"),
+    ]),
+    bone("top", [box([-8, 11, -8], [8, 12, 8], "top")]),
+    bone("bowl", [
+      box([-5, 12, -5], [5, 13, 4], "bowl"),
+      box([-5, 13, -5], [5, 16, -4], "bowl"),
+      box([-5, 13, 3], [5, 16, 4], "bowl"),
+      box([-5, 13, -4], [-4, 16, 3], "bowl"),
+      box([4, 13, -4], [5, 16, 3], "bowl"),
+    ]),
+    bone("tap", [box([-0.5, 12, 5.5], [0.5, 19, 6.5], "metal"), box([-0.5, 18, 1], [0.5, 19, 5.5], "metal")]),
+    bone("water", [box([-4, 13, -4], [4, 14, 3], "water")]),
+    bone("stream", [box([-0.4, 14, 1.2], [0.4, 18, 2], "water")]),
+  ]),
+
+  // Modern toilet: wall-hung bowl, hidden tank, flush plate on the wall.
+  // Materials: * porcelain, seat, water, metal.
+  modern_toilet: geo("modern_toilet", [
+    bone("bowl", [box([-4.5, 4, -6], [4.5, 10, 8], "*")]),
+    bone("water", [box([-3, 10, -4.5], [3, 10.05, 5], "water")]),
+    bone("seat", [
+      box([-4.5, 10, -6], [4.5, 10.75, -4.5], "seat"),
+      box([-4.5, 10, 5], [4.5, 10.75, 6.5], "seat"),
+      box([3, 10, -4.5], [4.5, 10.75, 5], "seat"),
+      box([-4.5, 10, -4.5], [-3, 10.75, 5], "seat"),
+      box([-4.5, 10.75, 6.5], [4.5, 16, 7.5], "seat"),
+    ]),
+    bone("handle", [box([-2, 12, 7.5], [2, 15, 8], "metal")]),
+  ]),
+
+  // Clawfoot bathtub: raised on claw feet, rolled rim, tap on the rim. Same
+  // bones as the bathtub so rows join the same way.
+  clawfoot_bathtub: geo("clawfoot_bathtub", [
+    bone("feet", [...legs(6, 5, 3, "metal", 1.5), ...legs(6.5, 5.5, 1, "metal", 2)]),
+    bone("tub", [
+      box([-8, 3, -6], [8, 4, 6], "*"),
+      box([-8, 4, -7], [8, 11, -5], "*"),
+      box([-8, 4, 5], [8, 11, 7], "*"),
+      box([-8, 11, -7.5], [8, 12, -5], "*"),
+      box([-8, 11, 5], [8, 12, 7.5], "*"),
+    ]),
+    bone("end_left", [box([6, 4, -5], [8, 12, 5], "*")]),
+    bone("end_right", [box([-8, 4, -5], [-6, 12, 5], "*")]),
+    bone("tap", [box([4, 12, 5], [5, 15, 6], "metal"), box([4, 14, 2], [5, 15, 5], "metal")]),
+    bone("water", [box([-6, 4, -5], [6, 10, 5], "water")]),
+    bone("water_left", [box([6, 4, -5], [8, 10, 5], "water")]),
+    bone("water_right", [box([-8, 4, -5], [-6, 10, 5], "water")]),
+  ]),
+});
+
+// ===== Kitchen (2026-12-21): stove, cooktop, dishwasher, microwave, garbage cans =====
+// Doors / lids: bone "door" (or "lid") shows when furn:open is 0, "door_open"
+// ("lid_open") when 1. The cooking surface's up face uses material "burner",
+// which the block swaps for the glowing texture when furn:on is 1.
+const knobs = (y, z) => [-5.5, -3, 3, 5.5].map((x) => box([x - 0.5, y, z - 0.6], [x + 0.5, y + 1, z], "metal"));
+Object.assign(models, {
+  // Freestanding stove: oven below, 4 burners on top, knobs on the front.
+  // Materials: * body, metal, inside, food, window, display, burner.
+  stove: geo("stove", [
+    bone("body", [
+      box([-8, 1.5, -8], [-7, 15, 8], "*"),
+      box([7, 1.5, -8], [8, 15, 8], "*"),
+      box([-7, 1.5, 7], [7, 15, 8], "*"),
+      box([-7, 0, -7], [7, 1.5, 7], "metal"),
+      box([-8, 0, -6], [-7, 1.5, 8], "*"),
+      box([7, 0, -6], [8, 1.5, 8], "*"),
+      box([-7, 12, -8], [7, 15, 7], "*"),
+      box([-1, 13, -8.1], [1, 14, -8], "display"),
+      ...knobs(13, -8),
+    ]),
+    bone("oven", [
+      box([-7, 1.5, -7], [7, 2.5, 7], "inside"),
+      box([-7, 2.5, 6], [7, 12, 7], "inside"),
+      box([-7, 6, -6], [7, 6.3, 6], "metal"),
+      box([-3, 6.3, -2], [3, 8, 2], "food"),
+    ]),
+    bone("top", [box([-8, 15, -8], [8, 16, 6], "*", { up: { mat: "burner", win: "full" } }), box([-8, 15, 6], [8, 18, 8], "*")]),
+    bone("door", [
+      box([-7, 2.5, -8], [7, 12, -7], "*"),
+      box([-5, 4.5, -8.1], [5, 9.5, -8], "window"),
+      box([-6, 10.25, -9], [6, 11, -8], "metal"),
+    ]),
+    bone("door_open", [
+      box([-7, 1.5, -17.5], [7, 2.5, -8], "*"),
+      box([-5, 2.5, -15.5], [5, 2.6, -10.5], "window"),
+      box([-6, 2.5, -17.5], [6, 3.25, -16.5], "metal"),
+    ]),
+  ]),
+
+  // Cooktop: a base cabinet (cabinet finishes) with a stone counter and a
+  // glass cooktop. Doors open to show pots and pans.
+  // Materials: * finish, top, glass, burner, inside, metal, pan.
+  cooktop: geo("cooktop", [
+    bone("body", [
+      box([-8, 0, 7], [8, 14, 8], "*"),
+      box([-8, 0, -7], [-7, 14, 7], "*"),
+      box([7, 0, -7], [8, 14, 7], "*"),
+      box([-7, 0, -7], [7, 1, 7], "inside"),
+      box([-7, 6.5, -6], [7, 7.5, 7], "inside"),
+      box([-7, 11, -7], [7, 14, -6], "*"),
+      ...knobs(12, -7),
+    ]),
+    bone("top", [box([-8, 14, -8], [8, 16, 8], "top"), box([-6.5, 16, -6.5], [6.5, 16.25, 5.5], "glass", { up: { mat: "burner", win: "full" } })]),
+    bone("stuff", [
+      box([-6, 1, -3], [-1, 5, 2], "metal"),
+      box([1, 1, -3], [6, 2, 2], "pan"),
+      box([1, 2, -3], [6, 3, 2], "pan"),
+      box([-5, 7.5, -2], [0, 10, 3], "metal"),
+      box([2, 7.5, -2], [5, 9, 1], "pan"),
+    ]),
+    bone("door", [
+      box([0, 1, -7], [7, 11, -6], "*"),
+      box([-7, 1, -7], [0, 11, -6], "*"),
+      box([0.5, 7, -7.5], [1, 10, -7], "metal"),
+      box([-1, 7, -7.5], [-0.5, 10, -7], "metal"),
+    ]),
+  ]),
+
+  // Dishwasher: fits under the counter (stone top like the cabinets). The
+  // door folds down to show plates and cups in the racks.
+  // Materials: * body, top, inside, metal, plate, cup, display.
+  dishwasher: geo("dishwasher", [
+    bone("body", [
+      box([-8, 0, 7], [8, 14, 8], "*"),
+      box([-8, 0, -8], [-7, 14, 7], "*"),
+      box([7, 0, -8], [8, 14, 7], "*"),
+      box([-7, 0, -7.5], [7, 1, 7], "metal"),
+      box([-7, 1, -7], [7, 1.5, 7], "inside"),
+      box([-7, 1.5, 6], [7, 14, 7], "inside"),
+    ]),
+    bone("top", [box([-8, 14, -8], [8, 16, 8], "top")]),
+    bone("racks", [
+      box([-6.5, 2.5, -6], [6.5, 3, 6], "metal"),
+      ...[-5, -3, -1, 1, 3, 5].map((x) => box([x - 0.25, 3, -3.5], [x + 0.25, 8, 3.5], "plate")),
+      box([-6.5, 9, -6], [6.5, 9.5, 6], "metal"),
+      ...[[-4.5, -2], [-1, 1], [2.5, -2.5], [4.5, 2]].map(([x, z]) => box([x - 1, 9.5, z - 1], [x + 1, 12, z + 1], "cup")),
+    ]),
+    bone("door", [
+      box([-7, 1, -8], [7, 14, -7], "*"),
+      box([-7, 13, -8.1], [7, 14, -8], "metal"),
+      box([4, 13.25, -8.15], [5.5, 13.75, -8.1], "display"),
+      box([-5, 11.25, -9], [5, 12, -8], "metal"),
+    ]),
+    bone("door_open", [
+      box([-7, 0.5, -21], [7, 1.5, -8], "*"),
+      box([-6.5, 1.5, -20.5], [6.5, 1.6, -8.5], "inside"),
+      box([-5, 0.5, -20.5], [5, 1.5, -19.5], "metal"),
+    ]),
+  ]),
+
+  // Microwave: sits on a counter. The door hinges on the viewer's left.
+  // Materials: * body, inside, plate, food, window, panel, metal, display.
+  microwave: geo("microwave", [
+    bone("body", [
+      box([-6, 0, 4], [6, 7, 5], "*"),
+      box([-6, 0, -4], [-5, 7, 4], "*"),
+      box([2, 0, -4], [6, 7, 4], "*"),
+      box([-5, 6, -4], [2, 7, 4], "*"),
+      box([-5, 0, -4], [2, 1, 4], "inside"),
+      box([-5, 1, 3.5], [2, 6, 4], "inside"),
+      box([-4, 1, -3], [1, 1.25, 2], "plate"),
+      box([-2.5, 1.25, -1.5], [-0.5, 2.75, 0.5], "food"),
+      box([2, 0, -4.5], [6, 7, -4], "panel"),
+      box([3, 1.5, -4.75], [5, 4, -4.5], "metal"),
+      box([2.75, 5, -4.6], [5.25, 6, -4.5], "display"),
+    ]),
+    bone("door", [
+      box([-6, 0, -4.5], [2, 7, -4], "*"),
+      box([-5, 1.5, -4.6], [0.5, 5.5, -4.5], "window"),
+      box([1, 1.5, -5.25], [1.5, 5.5, -4.5], "metal"),
+    ]),
+    bone("door_open", [box([-6.5, 0, -12.5], [-6, 7, -4.5], "*"), box([-7.25, 1.5, -12], [-6.5, 5.5, -11.5], "metal")]),
+  ]),
+
+  // Kitchen garbage can with a foot pedal; the lid stands up at the back
+  // when open. Materials: * body, metal, bag.
+  garbage_can: geo("garbage_can", [
+    bone("body", [
+      box([-4, 0, -4], [4, 11, -3.5], "*"),
+      box([-4, 0, 3.5], [4, 11, 4], "*"),
+      box([-4, 0, -3.5], [-3.5, 11, 3.5], "*"),
+      box([3.5, 0, -3.5], [4, 11, 3.5], "*"),
+      box([-3.5, 0, -3.5], [3.5, 10, 3.5], "bag"),
+      box([-2, 0, -5.5], [2, 1, -4], "metal"),
+    ]),
+    bone("lid", [box([-4.25, 11, -4.25], [4.25, 12, 4.25], "*"), box([-1, 12, -4.25], [1, 12.5, -3], "metal")]),
+    bone("lid_open", [box([-4.25, 11, 4.25], [4.25, 19.5, 5.25], "*")]),
+  ]),
+
+  // Outdoor garbage can on two wheels, lid hinged at the back by the handle.
+  // Materials: * body, wheel, bag.
+  outdoor_garbage_can: geo("outdoor_garbage_can", [
+    bone("body", [
+      box([-6, 1, -5.5], [6, 2, 6], "*"),
+      box([-6, 2, -5.5], [6, 14, -4.75], "*"),
+      box([-6, 2, 5.25], [6, 14, 6], "*"),
+      box([-6, 2, -4.75], [-5.25, 14, 5.25], "*"),
+      box([5.25, 2, -4.75], [6, 14, 5.25], "*"),
+      box([-6.5, 13, -6], [6.5, 14, -5.5], "*"),
+      box([-5.25, 2, -4.75], [5.25, 13, 5.25], "bag"),
+      box([-5, 13, 6], [5, 14, 7.5], "*"),
+    ]),
+    bone("wheels", [box([-7.5, 0, 4], [-6, 3, 7], "wheel"), box([6, 0, 4], [7.5, 3, 7], "wheel"), box([-6, 1, 5], [6, 2, 6], "wheel")]),
+    bone("lid", [box([-6.5, 14, -6], [6.5, 15, 6.5], "*")]),
+    bone("lid_open", [box([-6.5, 14, 6.5], [6.5, 26.5, 7.5], "*")]),
+  ]),
+});
+
 // ===== Multi-block TVs =====
 // A W x H TV is W x H blocks of the same type; state furn:cell says which
 // slice a block is. The whole TV is described in "TV space" (x 0..16W to the

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:dishwasher_steel",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:kitchen"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_dishwasher_steel"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:dishwasher_steel.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:dishwasher_steel",
+        "replace_block_item": true
+      }
+    }
+  }
+}

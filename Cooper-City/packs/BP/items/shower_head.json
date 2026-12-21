@@ -4,7 +4,8 @@
     "description": {
       "identifier": "furn:shower_head",
       "menu_category": {
-        "category": "items"
+        "category": "items",
+        "group": "furn:showers"
       }
     },
     "components": {

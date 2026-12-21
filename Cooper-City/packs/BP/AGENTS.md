@@ -5,9 +5,9 @@
 | Path | What |
 |---|---|
 | `manifest.json` | Modules `data` + `script` (`scripts/main.js`); depends on `@minecraft/server` 2.12.0 and the RP |
-| `blocks/` | The custom blocks (16 couches, 16 arm chairs, 3 x 8 cabinets, the rest one each) |
+| `blocks/` | The custom blocks (colour, finish and style variants of most furniture; 148 in all on 2026-12-21) |
 | `items/` | One item per block (same id) for the inventory icon |
-| `recipes/` | One recipe per block: shaped, except the cabinet finishes (shapeless: white cabinet + planks or dye) |
+| `recipes/` | One recipe per block: shaped for base pieces; variants are shapeless (base piece + planks, a dye or a metal) |
 | `entities/` | `seat.json`: the invisible rideable seat |
 | `item_catalog/` | `crafting_item_catalog.json`: creative-inventory groups (Couches, Arm Chairs, Cabinets) |
 | `pack_icon.png` | 128x128, from `../../art/make-textures.mjs` |

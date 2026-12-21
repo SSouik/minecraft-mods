@@ -19,8 +19,15 @@ Every TV comes in four sizes: **Small** (1 block), **Medium** (2 wide, 1 high), 
 | **Arm Chairs** (16 colours) | A big comfy chair. Tap to sit. |
 
 Couches and arm chairs come in every wool colour: white, light grey, grey, black, brown, red, orange, yellow, lime, green, cyan, light blue, blue, purple, magenta and pink. In the creative inventory they're folded into two groups, **Couches** and **Arm Chairs**: tap a group to open it. Couches of different colours still join into one sofa.
-| **Dining Table** | For dinner, or for putting your phone and PC on. |
-| **Dining Chair** | Pull it up to the table and sit. |
+| **Dining Table** | For dinner, or for putting your phone and PC on. Classic wood, or one of the 8 cabinet finishes so it matches the kitchen and bathroom. |
+| **Dining Chair** | Pull it up to the table and sit. Same finishes as the tables. |
+| **Lights** | Pendant light, flat ceiling light and chandelier (put them under a ceiling block), and a wall sconce. Chrome, black or brass. They come on by themselves; tap to switch off and on. |
+| **Fridge** | Two blocks tall. Tap to open both doors and see the food inside. Steel, black, grey, white, sage, blue or charcoal. |
+| **Stove** | Tap the top to light the burners, tap the front to open the oven. Same 7 colours as the fridge. |
+| **Cooktop cabinet** | A kitchen cabinet with a glass cooktop. Top = burners, front = doors with pots and pans. 8 cabinet finishes. |
+| **Dishwasher** | Fits under the counter; the door folds down to show the plates. 7 colours. |
+| **Microwave** | Put it on a counter; tap to open, and it goes "ding" when you close it. 7 colours. |
+| **Garbage cans** | Kitchen can (7 colours) and outdoor wheelie can (grey, black, green, blue). Tap to open the lid. |
 | **Gaming PC** | Tap it: the game starts and the keyboard and case glow in rainbow colours. |
 | **Game Console** | Tap it: the blue light turns on. Comes with a controller. |
 | **iPad** and **iPhone** | Tap again and again: home screen, then a game, then funny pig videos, then off. They tell you in chat what's on. |
@@ -29,10 +36,10 @@ Couches and arm chairs come in every wool colour: white, light grey, grey, black
 
 | Furniture | What it does |
 |---|---|
-| **Toilet** | Tap to sit. When you stand up, it flushes! |
-| **Sink** | Tap to turn the tap on and off. Tap it holding an empty bucket to fill the bucket with water. |
-| **Bathtub** | Tap to fill it with water, tap again to get in. Steam comes off the hot water. Get out and it drains. Put bathtubs side by side for a long bath. |
-| **Shower** | Goes on the wall, one block above the floor. Tap to turn the water on. |
+| **Toilet** | Tap to sit. When you stand up, it flushes! White, black, grey or **gold**, or a modern one that hangs on the wall (white, black, grey). |
+| **Sink** | Tap to turn the tap on and off. Tap it holding an empty bucket to fill the bucket with water. Pedestal or wall sink in white, black or grey, or a bowl on a cabinet (vessel sink) in the 8 cabinet finishes. |
+| **Bathtub** | Tap to fill it with water, tap again to get in. Steam comes off the hot water. Get out and it drains. Put bathtubs side by side for a long bath (only the same kind and colour join). White, black or grey, or a clawfoot tub on feet in white, black or pink. |
+| **Shower** | Goes on the wall, one block above the floor. Tap to turn the water on. Also a rain shower (hangs from the ceiling) and a handheld shower on a bar. Chrome, black or brass. |
 | **Shower Tray** | The floor of your shower, with a drain. |
 | **Shower Glass** | See-through glass walls for the shower. |
 | **Bathroom Cabinet** | Tap to open the doors: towels, toilet paper and shampoo inside. Comes in 8 finishes (see below). |
@@ -48,15 +55,20 @@ To stand up from a seat: **sneak**. To put a block next to furniture: **sneak an
 
 - **TVs:** black concrete, a glass pane, redstone (+ an iron ingot for the stand). **Small Ceiling TV:** a small wall TV + an iron ingot. **Bigger TVs:** two smaller TVs of the same kind + redstone (Medium = Small + Small, Large = Medium + Small, XL = Large + Medium).
 
-In the creative inventory all TVs are in the **TVs** group.
+In the creative inventory everything with variants has its own group: TVs, Couches, Arm Chairs, Cabinets, Dining, Lights, Fridges, Showers, Sinks, Toilets, Bathtubs, Stoves and Cooktops, Dishwashers and Microwaves, Garbage Cans.
 - **Couches:** six wool of one colour and two planks, makes 2.
 - **Arm Chairs:** five wool of one colour and two planks.
-- **Table and chairs:** planks and sticks.
+- **Table and chairs:** planks and sticks. **Other finishes:** a classic table or chair + planks or dye (like the cabinets; white dye for white).
+- **Lights (chrome):** iron ingots and glowstone. **Black:** + black dye. **Brass:** + a gold nugget.
+- **Fridge (steel):** iron ingots around a block of ice. **Other colours:** steel fridge + a dye (charcoal: + charcoal).
+- **Stove (steel):** iron ingots around a furnace. **Dishwasher (steel):** iron around a bucket. **Microwave (steel):** `III / GRI / III` (glass pane, redstone). **Garbage can (steel):** iron in a ring with a gap in the middle. Other colours: the steel one + a dye.
+- **Cooktop cabinet:** a bathroom cabinet of the finish you want + a furnace. **Outdoor garbage can:** grey garbage can + minecart, then + dye.
 - **Gaming PC:** black concrete, glass pane, iron, redstone and glowstone dust.
 - **Game Console:** black concrete, redstone, stone buttons.
 - **iPad:** iron, glass pane, redstone. **iPhone:** black concrete, glass pane, redstone in a column.
 - **Toilet, sink, bathtub, shower tray:** white concrete, plus iron for the sink, bathtub and tray.
-- **Shower:** iron ingots. **Shower Glass:** iron and glass panes, makes 3.
+- **Shower:** iron ingots. **Rain shower:** shower + iron ingot. **Handheld:** shower + string. **Black / brass:** + black dye / gold nugget.
+- **Other sinks, toilets, bathtubs:** the white one + a dye (gold toilet: + gold ingot). **Wall sink / modern toilet:** white sink / toilet + iron ingot. **Clawfoot tub:** bathtub + gold nugget. **Vessel sink:** sink + a bathroom cabinet of that finish. **Shower Glass:** iron and glass panes, makes 3.
 - **Bathroom Cabinet:** white concrete on top, planks below. **Wall Cabinet:** five planks in a cup shape (three on top, one on each side below). **Mirror Cabinet:** planks around a glass pane.
 - **Other cabinet finishes:** put a white cabinet in the crafting grid with oak, dark oak (walnut) or birch planks, or with green (sage), blue, gray or black (charcoal) dye.
 - **Bathroom Window:** white concrete and glass panes, makes 2.

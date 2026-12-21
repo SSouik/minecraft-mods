@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:microwave_sage",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:kitchen"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_microwave_sage"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:microwave_sage.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:microwave_sage",
+        "replace_block_item": true
+      }
+    }
+  }
+}

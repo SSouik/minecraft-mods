@@ -1,0 +1,178 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:cooktop_grey",
+      "states": {
+        "furn:open": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        "furn:on": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:cooktop_grey.name",
+      "minecraft:geometry": {
+        "identifier": "geometry.furn_cooktop",
+        "bone_visibility": {
+          "door": "query.block_state('furn:open') == 0"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_cabinet_grey"
+        },
+        "top": {
+          "texture": "furn_marble"
+        },
+        "glass": {
+          "texture": "furn_glass_dark"
+        },
+        "inside": {
+          "texture": "furn_wood_light"
+        },
+        "metal": {
+          "texture": "furn_metal_silver"
+        },
+        "pan": {
+          "texture": "furn_metal_dark"
+        },
+        "burner": {
+          "texture": "furn_burner_off"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -8,
+            0,
+            -8
+          ],
+          "size": [
+            16,
+            16,
+            16
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          16,
+          16
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#8b9095",
+      "furn:stove": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:on') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_cabinet_grey"
+            },
+            "top": {
+              "texture": "furn_marble"
+            },
+            "glass": {
+              "texture": "furn_glass_dark"
+            },
+            "inside": {
+              "texture": "furn_wood_light"
+            },
+            "metal": {
+              "texture": "furn_metal_silver"
+            },
+            "pan": {
+              "texture": "furn_metal_dark"
+            },
+            "burner": {
+              "texture": "furn_burner_on",
+              "face_dimming": false,
+              "ambient_occlusion": 0
+            }
+          },
+          "minecraft:light_emission": 7
+        }
+      }
+    ]
+  }
+}

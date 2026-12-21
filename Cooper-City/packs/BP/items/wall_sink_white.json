@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:wall_sink_white",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:sinks"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_wall_sink_white"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:wall_sink_white.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:wall_sink_white",
+        "replace_block_item": true
+      }
+    }
+  }
+}

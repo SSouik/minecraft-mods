@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:cooktop_oak",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:stoves"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_cooktop_oak"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:cooktop_oak.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:cooktop_oak",
+        "replace_block_item": true
+      }
+    }
+  }
+}

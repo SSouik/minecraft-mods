@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:dishwasher_black",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:kitchen"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_dishwasher_black"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:dishwasher_black.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:dishwasher_black",
+        "replace_block_item": true
+      }
+    }
+  }
+}

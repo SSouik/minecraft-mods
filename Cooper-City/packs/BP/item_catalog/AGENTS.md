@@ -1,6 +1,6 @@
 # Cooper-City/packs/BP/item_catalog
 
-**What:** `crafting_item_catalog.json` (`minecraft:crafting_items_catalog`, `format_version` 1.26.50; schema `vendor/bedrock-samples/metadata/json_schemas/server/crafting_catalog/`). Adds collapsible groups to the creative inventory's Items tab: `furn:tvs` (12 TVs), `furn:couches` (16 couches), `furn:armchairs` (16 arm chairs) and `furn:cabinets` (8 bathroom + 8 wall + 8 mirror cabinets).
+**What:** `crafting_item_catalog.json` (`minecraft:crafting_items_catalog`, `format_version` 1.26.50; schema `vendor/bedrock-samples/metadata/json_schemas/server/crafting_catalog/`). Adds collapsible groups to the creative inventory's Items tab: `furn:tvs` (12 TVs), `furn:couches` (16 couches), `furn:armchairs` (16 arm chairs) `furn:cabinets` (8 bathroom + 8 wall + 8 mirror cabinets), `furn:dining` (18), `furn:lights` (12), `furn:fridges` (7), `furn:showers` (9), `furn:sinks` (14), `furn:toilets` (7), `furn:bathtubs` (6), `furn:stoves` (15), `furn:kitchen` (14), `furn:garbage_cans` (11).
 **Why:** 32 colour variants are too many loose icons; the groups fold them like vanilla wool.
 
 ## How to use

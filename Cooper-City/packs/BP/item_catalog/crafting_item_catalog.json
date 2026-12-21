@@ -104,6 +104,199 @@
               "furn:wall_cabinet_grey",
               "furn:wall_cabinet_charcoal"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:dining_table_oak",
+              "name": "furn:dining"
+            },
+            "items": [
+              "furn:dining_table",
+              "furn:dining_table_white",
+              "furn:dining_table_oak",
+              "furn:dining_table_walnut",
+              "furn:dining_table_birch",
+              "furn:dining_table_sage",
+              "furn:dining_table_blue",
+              "furn:dining_table_grey",
+              "furn:dining_table_charcoal",
+              "furn:dining_chair",
+              "furn:dining_chair_white",
+              "furn:dining_chair_oak",
+              "furn:dining_chair_walnut",
+              "furn:dining_chair_birch",
+              "furn:dining_chair_sage",
+              "furn:dining_chair_blue",
+              "furn:dining_chair_grey",
+              "furn:dining_chair_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:pendant_light_brass",
+              "name": "furn:lights"
+            },
+            "items": [
+              "furn:pendant_light_chrome",
+              "furn:pendant_light_black",
+              "furn:pendant_light_brass",
+              "furn:ceiling_light_chrome",
+              "furn:ceiling_light_black",
+              "furn:ceiling_light_brass",
+              "furn:chandelier_chrome",
+              "furn:chandelier_black",
+              "furn:chandelier_brass",
+              "furn:wall_sconce_chrome",
+              "furn:wall_sconce_black",
+              "furn:wall_sconce_brass"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:fridge_steel",
+              "name": "furn:fridges"
+            },
+            "items": [
+              "furn:fridge_steel",
+              "furn:fridge_black",
+              "furn:fridge_grey",
+              "furn:fridge_white",
+              "furn:fridge_sage",
+              "furn:fridge_blue",
+              "furn:fridge_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:rain_shower_chrome",
+              "name": "furn:showers"
+            },
+            "items": [
+              "furn:shower_head",
+              "furn:shower_head_black",
+              "furn:shower_head_brass",
+              "furn:rain_shower_chrome",
+              "furn:rain_shower_black",
+              "furn:rain_shower_brass",
+              "furn:handheld_shower_chrome",
+              "furn:handheld_shower_black",
+              "furn:handheld_shower_brass"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:vessel_sink_oak",
+              "name": "furn:sinks"
+            },
+            "items": [
+              "furn:sink",
+              "furn:wall_sink_white",
+              "furn:sink_black",
+              "furn:wall_sink_black",
+              "furn:sink_grey",
+              "furn:wall_sink_grey",
+              "furn:vessel_sink_white",
+              "furn:vessel_sink_oak",
+              "furn:vessel_sink_walnut",
+              "furn:vessel_sink_birch",
+              "furn:vessel_sink_sage",
+              "furn:vessel_sink_blue",
+              "furn:vessel_sink_grey",
+              "furn:vessel_sink_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:toilet_gold",
+              "name": "furn:toilets"
+            },
+            "items": [
+              "furn:toilet",
+              "furn:toilet_black",
+              "furn:toilet_grey",
+              "furn:toilet_gold",
+              "furn:modern_toilet_white",
+              "furn:modern_toilet_black",
+              "furn:modern_toilet_grey"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:clawfoot_bathtub_white",
+              "name": "furn:bathtubs"
+            },
+            "items": [
+              "furn:bathtub",
+              "furn:bathtub_black",
+              "furn:bathtub_grey",
+              "furn:clawfoot_bathtub_white",
+              "furn:clawfoot_bathtub_black",
+              "furn:clawfoot_bathtub_pink"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:stove_steel",
+              "name": "furn:stoves"
+            },
+            "items": [
+              "furn:stove_steel",
+              "furn:stove_black",
+              "furn:stove_grey",
+              "furn:stove_white",
+              "furn:stove_sage",
+              "furn:stove_blue",
+              "furn:stove_charcoal",
+              "furn:cooktop_white",
+              "furn:cooktop_oak",
+              "furn:cooktop_walnut",
+              "furn:cooktop_birch",
+              "furn:cooktop_sage",
+              "furn:cooktop_blue",
+              "furn:cooktop_grey",
+              "furn:cooktop_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:microwave_steel",
+              "name": "furn:kitchen"
+            },
+            "items": [
+              "furn:dishwasher_steel",
+              "furn:microwave_steel",
+              "furn:dishwasher_black",
+              "furn:microwave_black",
+              "furn:dishwasher_grey",
+              "furn:microwave_grey",
+              "furn:dishwasher_white",
+              "furn:microwave_white",
+              "furn:dishwasher_sage",
+              "furn:microwave_sage",
+              "furn:dishwasher_blue",
+              "furn:microwave_blue",
+              "furn:dishwasher_charcoal",
+              "furn:microwave_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:outdoor_garbage_can_green",
+              "name": "furn:garbage_cans"
+            },
+            "items": [
+              "furn:garbage_can_steel",
+              "furn:garbage_can_black",
+              "furn:garbage_can_grey",
+              "furn:garbage_can_white",
+              "furn:garbage_can_sage",
+              "furn:garbage_can_blue",
+              "furn:garbage_can_charcoal",
+              "furn:outdoor_garbage_can_grey",
+              "furn:outdoor_garbage_can_black",
+              "furn:outdoor_garbage_can_green",
+              "furn:outdoor_garbage_can_blue"
+            ]
           }
         ]
       }

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:sink_black",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:sinks"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_sink_black"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:sink_black.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:sink_black",
+        "replace_block_item": true
+      }
+    }
+  }
+}

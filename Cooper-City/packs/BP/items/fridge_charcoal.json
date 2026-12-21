@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:fridge_charcoal",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:fridges"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_fridge_charcoal"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:fridge_charcoal.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:fridge_charcoal",
+        "replace_block_item": true
+      }
+    }
+  }
+}

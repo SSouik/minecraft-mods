@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:garbage_can_charcoal",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:garbage_cans"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_garbage_can_charcoal"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:garbage_can_charcoal.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:garbage_can_charcoal",
+        "replace_block_item": true
+      }
+    }
+  }
+}

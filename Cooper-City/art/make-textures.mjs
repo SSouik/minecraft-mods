@@ -634,6 +634,254 @@ for (const c of Object.keys(UPHOLSTERY)) {
 }
 
 // ---------- write ----------
+// ===== Variants (2026-12-21): lights, fridges, bathroom styles, dining finishes =====
+// Kept at the end so earlier noise (and committed PNGs) stays the same.
+// Names and colours are shared with the one-off block generator through VARIANTS.
+export const VARIANTS = {
+  metals: { chrome: "#c3c7cc", black: "#2b2d31", brass: "#c9a24a" },
+  appliances: { steel: "#b9bec4", black: "#26282b", grey: "#8b9095", white: "#eeeeea", sage: "#9cae8a", blue: "#33506e", charcoal: "#3b3e42" },
+  porcelains: { white: C.porcelain, black: "#2a2b2e", grey: "#9a9ea3", gold: "#e0b53c", pink: "#f2a7c0" },
+};
+C.bulbOn = "#fff3c4"; C.bulbOff = "#cfcbbf"; C.food = ["#e0453a", "#6cbf3c", "#f2b23c", "#f7f3e8"];
+blocks.metal_black = brushed(VARIANTS.metals.black, shade(VARIANTS.metals.black, 0.25));
+blocks.bulb_on = speckle(C.bulbOn, "#fffbe8", 0.2);
+blocks.bulb_off = speckle(C.bulbOff, "#bdb9ad", 0.2);
+blocks.steel = brushed(VARIANTS.appliances.steel, "#e4e7ea");
+for (const [f, base] of Object.entries(VARIANTS.appliances)) {
+  if (f === "steel") continue;
+  const img = image(16, 16, base);
+  for (let y = 0; y < 16; y++) { px(img, 2, y, shade(base, 0.12)); px(img, 3, y, shade(base, 0.06)); }
+  for (let i = 0; i < 6; i++) px(img, Math.floor(rand() * 16), Math.floor(rand() * 16), shade(base, -0.05));
+  blocks[`appliance_${f}`] = img;
+}
+{
+  const img = image(16, 16, "#f7f3e8");
+  for (let y = 0; y < 16; y += 4) for (let x = 0; x < 16; x += 4) rect(img, x, y, 3, 3, C.food[(x + y * 3) / 4 % 4 | 0]);
+  blocks.food = img;
+}
+for (const [f, base] of Object.entries(VARIANTS.porcelains)) {
+  if (f === "white") continue;
+  blocks[`porcelain_${f}`] = f === "gold" ? brushed(base, "#fff0a0") : speckle(base, shade(base, f === "black" ? 0.1 : -0.08), 0.08);
+}
+
+// Variant icons
+const finishOrWood = (f) => (f === "classic" ? C.woodLight : finishColour(f));
+function tableIcon(col) {
+  return icon((g) => {
+    rect(g, 0, 4, 16, 2, col); rect(g, 0, 4, 16, 1, shade(col, 0.15));
+    rect(g, 1, 6, 14, 1, shade(col, -0.15));
+    rect(g, 1, 7, 2, 8, shade(col, -0.15)); rect(g, 13, 7, 2, 8, shade(col, -0.15));
+  });
+}
+function chairIcon(col) {
+  return icon((g) => {
+    const d = shade(col, -0.15);
+    rect(g, 4, 1, 1, 9, d); rect(g, 11, 1, 1, 9, d);
+    rect(g, 5, 2, 6, 3, col);
+    rect(g, 3, 9, 10, 2, col); rect(g, 4, 8, 8, 1, C.chairCushion);
+    rect(g, 4, 11, 1, 4, d); rect(g, 11, 11, 1, 4, d);
+  });
+}
+function lightIcon(style, m) {
+  return icon((g) => {
+    const d = shade(m, -0.2);
+    if (style === "pendant_light") {
+      rect(g, 7, 0, 2, 6, d); rect(g, 6, 5, 4, 2, m); rect(g, 3, 7, 10, 3, m); rect(g, 3, 9, 10, 1, d);
+      rect(g, 5, 10, 6, 2, C.bulbOn); rect(g, 7, 12, 2, 1, C.bulbOn);
+    } else if (style === "ceiling_light") {
+      rect(g, 1, 3, 14, 2, m); rect(g, 2, 5, 12, 4, C.bulbOn); rect(g, 2, 8, 12, 1, shade(C.bulbOn, -0.1)); rect(g, 4, 9, 8, 1, C.bulbOn);
+    } else if (style === "chandelier") {
+      rect(g, 7, 0, 2, 7, d); rect(g, 6, 7, 4, 3, m); rect(g, 1, 9, 14, 1, m);
+      for (const x of [1, 5, 10, 14]) { rect(g, x - 1, 8, 2, 1, m); rect(g, x - 0.5 | 0, 5, 1, 3, C.bulbOn); }
+    } else {
+      rect(g, 12, 3, 3, 9, m); rect(g, 8, 8, 4, 1, m); rect(g, 4, 9, 7, 2, m);
+      rect(g, 5, 3, 5, 6, C.bulbOn); rect(g, 5, 3, 5, 1, shade(C.bulbOn, 0.3));
+    }
+  });
+}
+function fridgeIcon(body, handle) {
+  return icon((g) => {
+    rect(g, 3, 0, 10, 16, body); rect(g, 4, 0, 1, 16, shade(body, 0.12));
+    rect(g, 3, 5, 10, 1, shade(body, -0.3));
+    rect(g, 11, 2, 1, 2, handle); rect(g, 11, 7, 1, 5, handle);
+  });
+}
+function showerIcon(style, m) {
+  return icon((g) => {
+    const d = shade(m, -0.3);
+    if (style === "rain_shower") {
+      rect(g, 7, 0, 2, 3, m); rect(g, 2, 3, 12, 2, m); rect(g, 2, 4, 12, 1, d);
+    } else if (style === "handheld_shower") {
+      rect(g, 13, 0, 2, 16, m); rect(g, 9, 3, 4, 1, m); rect(g, 7, 1, 2, 4, m); rect(g, 4, 4, 5, 2, m); rect(g, 4, 5, 5, 1, d);
+    } else {
+      rect(g, 13, 0, 3, 5, m); rect(g, 6, 2, 8, 1, m); rect(g, 2, 3, 7, 2, m); rect(g, 2, 4, 7, 1, d);
+    }
+    const x0 = style === "rain_shower" ? 3 : style === "handheld_shower" ? 4 : 2, n = style === "rain_shower" ? 10 : 5;
+    for (let i = 0; i < n; i++) for (let y = 6 + (i % 2) * 2; y < 16; y += 4) px(g, x0 + i, y, i % 2 ? C.waterLight : C.water);
+  });
+}
+function sinkIcon(style, p, cab) {
+  return icon((g) => {
+    const s = shade(p, -0.12);
+    if (style === "vessel_sink") {
+      rect(g, 0, 8, 16, 8, cab); rect(g, 0, 7, 16, 1, C.marble); rect(g, 7, 10, 1, 3, C.metalSilver); rect(g, 8, 10, 1, 3, C.metalSilver);
+      rect(g, 3, 3, 10, 4, p); rect(g, 4, 3, 8, 1, C.water); rect(g, 3, 6, 10, 1, s);
+      rect(g, 12, 0, 1, 3, C.metalSilver); rect(g, 9, 0, 3, 1, C.metalSilver);
+      return;
+    }
+    rect(g, 7, 0, 2, 3, C.metalSilver); rect(g, 4, 0, 4, 1, C.metalSilver);
+    px(g, 4, 1, C.waterLight); px(g, 4, 2, C.water); px(g, 4, 3, C.waterLight);
+    rect(g, 0, 4, 16, 4, p); rect(g, 1, 4, 14, 1, C.water); rect(g, 0, 7, 16, 1, s);
+    if (style === "wall_sink") { rect(g, 7, 8, 2, 4, C.metalSilver); rect(g, 7, 11, 6, 1, C.metalSilver); }
+    else { rect(g, 6, 8, 4, 8, p); rect(g, 9, 8, 1, 8, s); }
+  });
+}
+function toiletIcon(style, p, seat) {
+  return icon((g) => {
+    const s = shade(p, -0.12);
+    if (style === "modern_toilet") {
+      rect(g, 6, 0, 4, 3, C.metalSilver);
+      rect(g, 2, 4, 12, 7, seat); rect(g, 2, 6, 12, 2, seat); rect(g, 1, 8, 14, 2, seat); rect(g, 1, 9, 14, 1, shade(seat, -0.12));
+      rect(g, 2, 10, 12, 3, p); rect(g, 4, 10, 8, 1, C.water); rect(g, 3, 13, 10, 1, s);
+      return;
+    }
+    rect(g, 3, 0, 10, 6, p); rect(g, 3, 5, 10, 1, s); rect(g, 2, 0, 12, 1, s);
+    rect(g, 10, 2, 2, 1, C.metalSilver);
+    rect(g, 1, 7, 14, 2, seat); rect(g, 1, 8, 14, 1, shade(seat, -0.12));
+    rect(g, 2, 9, 12, 3, p); rect(g, 4, 9, 8, 1, C.water);
+    rect(g, 5, 12, 6, 4, p); rect(g, 5, 15, 6, 1, s);
+  });
+}
+function tubIcon(style, p, feet) {
+  return icon((g) => {
+    const s = shade(p, -0.12);
+    const y = style === "clawfoot_bathtub" ? 3 : 5;
+    rect(g, 12, y - 4, 1, 4, C.metalSilver); rect(g, 9, y - 4, 3, 1, C.metalSilver);
+    rect(g, 0, y, 16, 7, p); rect(g, 1, y + 1, 14, 2, C.water); rect(g, 1, y + 1, 14, 1, C.waterLight);
+    rect(g, 0, y + 6, 16, 1, s);
+    if (style === "clawfoot_bathtub") { rect(g, 0, y, 16, 1, shade(p, 0.1)); rect(g, 1, 10, 2, 5, feet); rect(g, 13, 10, 2, 5, feet); rect(g, 0, 14, 4, 1, feet); rect(g, 12, 14, 4, 1, feet); }
+    else { rect(g, 1, 12, 2, 3, feet); rect(g, 13, 12, 2, 3, feet); }
+  });
+}
+export const VARIANT_ICONS = {};
+const vi = (id, img) => { icons[id] = img; VARIANT_ICONS[id] = true; };
+for (const f of Object.keys(CABINET_FINISHES).concat("white")) {
+  vi(`dining_table_${f}`, tableIcon(finishColour(f)));
+  vi(`dining_chair_${f}`, chairIcon(finishColour(f)));
+}
+for (const style of ["pendant_light", "ceiling_light", "chandelier", "wall_sconce"])
+  for (const [m, col] of Object.entries(VARIANTS.metals)) vi(`${style}_${m}`, lightIcon(style, col));
+for (const [f, col] of Object.entries(VARIANTS.appliances)) vi(`fridge_${f}`, fridgeIcon(col, f === "steel" || f === "white" ? C.metalDark : C.metalSilver));
+for (const [m, col] of Object.entries(VARIANTS.metals)) {
+  if (m !== "chrome") vi(`shower_head_${m}`, showerIcon("shower_head", col));
+  vi(`rain_shower_${m}`, showerIcon("rain_shower", col));
+  vi(`handheld_shower_${m}`, showerIcon("handheld_shower", col));
+}
+for (const c of ["white", "black", "grey"]) {
+  if (c !== "white") vi(`sink_${c}`, sinkIcon("sink", VARIANTS.porcelains[c]));
+  vi(`wall_sink_${c}`, sinkIcon("wall_sink", VARIANTS.porcelains[c]));
+}
+for (const f of ["white", ...Object.keys(CABINET_FINISHES)]) vi(`vessel_sink_${f}`, sinkIcon("vessel_sink", C.porcelain, finishColour(f)));
+for (const c of ["black", "grey", "gold"]) vi(`toilet_${c}`, toiletIcon("toilet", VARIANTS.porcelains[c], VARIANTS.porcelains[c]));
+for (const c of ["white", "black", "grey"]) vi(`modern_toilet_${c}`, toiletIcon("modern_toilet", VARIANTS.porcelains[c], c === "white" ? C.toiletSeat : VARIANTS.porcelains[c]));
+for (const c of ["black", "grey"]) vi(`bathtub_${c}`, tubIcon("bathtub", VARIANTS.porcelains[c], C.metalSilver));
+for (const c of ["white", "black", "pink"]) vi(`clawfoot_bathtub_${c}`, tubIcon("clawfoot_bathtub", VARIANTS.porcelains[c], c === "black" ? C.metalSilver : C.brass));
+
+// ===== Kitchen (2026-12-21): stove, cooktop, dishwasher, microwave, garbage cans =====
+// No rand() here, so nothing above changes. Outdoor can colours are shared
+// with the block generator.
+export const OUTDOOR_CANS = { black: VARIANTS.appliances.black, grey: VARIANTS.appliances.grey, green: "#2f7d3a", blue: "#2d5fa8" };
+C.burnerOn = "#ff5a1f"; C.burnerGlow = "#ffb347"; C.display = "#3dff7a";
+function burners(on) {
+  const img = image(16, 16, "#14141b");
+  for (const [cx, cy, rad] of [[4, 4, 3], [12, 4, 2.5], [4, 12, 2.5], [12, 12, 3]])
+    for (let y = 0; y < 16; y++)
+      for (let x = 0; x < 16; x++) {
+        const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+        if (Math.abs(d - rad) < 0.6) px(img, x, y, on ? C.burnerGlow : "#4a4a55");
+        else if (on && d < rad - 0.6) px(img, x, y, (x + y) % 2 ? C.burnerOn : "#d93a1a");
+      }
+  return img;
+}
+blocks.burner_off = burners(false);
+blocks.burner_on = burners(true);
+{
+  const img = image(16, 16, "#0c120e");
+  for (let y = 0; y < 16; y += 2) for (let x = (y / 2) % 2; x < 16; x += 2) px(img, x, y, C.display);
+  blocks.display = img;
+}
+{
+  const base = OUTDOOR_CANS.green;
+  const img = image(16, 16, base);
+  for (let y = 0; y < 16; y++) { px(img, 2, y, shade(base, 0.12)); px(img, 3, y, shade(base, 0.06)); }
+  blocks.plastic_green = img;
+}
+{
+  const base = OUTDOOR_CANS.blue;
+  const img = image(16, 16, base);
+  for (let y = 0; y < 16; y++) { px(img, 2, y, shade(base, 0.12)); px(img, 3, y, shade(base, 0.06)); }
+  blocks.plastic_blue = img;
+}
+function stoveIcon(body) {
+  return icon((g) => {
+    const d = shade(body, -0.25);
+    rect(g, 1, 1, 14, 2, body); rect(g, 1, 3, 14, 1, "#14141b"); rect(g, 3, 3, 3, 1, C.burnerOn); rect(g, 10, 3, 3, 1, C.burnerOn);
+    rect(g, 1, 4, 14, 12, body); rect(g, 1, 4, 14, 3, d);
+    for (const x of [3, 5, 10, 12]) px(g, x, 5, C.metalSilver);
+    rect(g, 3, 8, 10, 1, C.metalSilver); rect(g, 3, 10, 10, 4, "#14141b"); rect(g, 4, 11, 8, 2, "#2a2a33");
+    rect(g, 1, 15, 14, 1, C.metalDark);
+  });
+}
+function cooktopIcon(fin) {
+  return icon((g) => {
+    rect(g, 1, 2, 14, 2, "#14141b"); rect(g, 3, 2, 3, 1, C.burnerOn); rect(g, 10, 2, 3, 1, C.burnerOn);
+    rect(g, 0, 4, 16, 2, C.marble); rect(g, 0, 5, 16, 1, C.marbleVein);
+    rect(g, 1, 6, 14, 10, fin); rect(g, 1, 6, 14, 2, shade(fin, -0.1));
+    for (const x of [3, 6, 9, 12]) px(g, x, 7, C.metalSilver);
+    rect(g, 8, 8, 1, 8, shade(fin, -0.25)); rect(g, 6, 10, 1, 3, C.metalSilver); rect(g, 9, 10, 1, 3, C.metalSilver);
+  });
+}
+function dishwasherIcon(body) {
+  return icon((g) => {
+    rect(g, 0, 1, 16, 2, C.marble); rect(g, 0, 2, 16, 1, C.marbleVein);
+    rect(g, 1, 3, 14, 13, body); rect(g, 2, 3, 1, 13, shade(body, 0.12));
+    rect(g, 1, 3, 14, 2, C.metalDark); px(g, 12, 4, C.display);
+    rect(g, 3, 6, 10, 1, C.metalSilver); rect(g, 1, 15, 14, 1, shade(body, -0.3));
+  });
+}
+function microwaveIcon(body) {
+  return icon((g) => {
+    rect(g, 0, 4, 16, 9, body); rect(g, 0, 4, 16, 1, shade(body, 0.12));
+    rect(g, 1, 5, 10, 7, "#14141b"); rect(g, 2, 6, 3, 2, "#2a2a33");
+    rect(g, 11, 5, 4, 7, C.metalDark); rect(g, 12, 6, 2, 1, C.display);
+    for (const y of [8, 10]) { px(g, 12, y, C.metalSilver); px(g, 13, y, C.metalSilver); }
+    rect(g, 0, 12, 16, 1, shade(body, -0.3));
+  });
+}
+function garbageIcon(body, pedal) {
+  return icon((g) => {
+    rect(g, 3, 2, 10, 2, body); rect(g, 3, 3, 10, 1, shade(body, -0.25)); rect(g, 7, 1, 2, 1, pedal);
+    rect(g, 4, 4, 8, 11, body); rect(g, 5, 4, 1, 11, shade(body, 0.15)); rect(g, 11, 4, 1, 11, shade(body, -0.15));
+    rect(g, 6, 14, 4, 2, pedal);
+  });
+}
+function outdoorIcon(body) {
+  return icon((g) => {
+    const d = shade(body, -0.25);
+    rect(g, 2, 1, 12, 2, body); rect(g, 2, 2, 12, 1, d); rect(g, 12, 0, 3, 2, d);
+    rect(g, 3, 3, 10, 11, body); rect(g, 4, 3, 1, 11, shade(body, 0.12)); rect(g, 3, 5, 10, 1, d);
+    rect(g, 10, 12, 4, 4, C.plasticBlack); rect(g, 11, 13, 2, 2, C.metalDark);
+  });
+}
+for (const [f, col] of Object.entries(VARIANTS.appliances)) {
+  vi(`stove_${f}`, stoveIcon(col));
+  vi(`dishwasher_${f}`, dishwasherIcon(col));
+  vi(`microwave_${f}`, microwaveIcon(col));
+  vi(`garbage_can_${f}`, garbageIcon(col, f === "steel" || f === "white" ? C.metalDark : C.metalSilver));
+}
+for (const f of ["white", ...Object.keys(CABINET_FINISHES)]) vi(`cooktop_${f}`, cooktopIcon(finishColour(f)));
+for (const [c, col] of Object.entries(OUTDOOR_CANS)) vi(`outdoor_garbage_can_${c}`, outdoorIcon(col));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));
@@ -675,7 +923,11 @@ function preview() {
   rect(img, 0, 8 + row * cell - 6, img.w, 2, "#555a66");
   blockList.forEach((t, i) => {
     const x = 8 + (i % perRow) * cell, y = 8 + (row + Math.floor(i / perRow)) * cell;
-    blit(img, t, x, y, scale);
+    // big TV screens: shrink to fit one tile
+    const k = Math.max(1, Math.ceil(Math.max(t.w, t.h) / 16));
+    const small = k === 1 ? t : image(Math.ceil(t.w / k), Math.ceil(t.h / k));
+    if (k > 1) for (let yy = 0; yy < small.h; yy++) for (let xx = 0; xx < small.w; xx++) px(small, xx, yy, get(t, xx * k, yy * k));
+    blit(img, small, x, y, scale);
   });
   return img;
 }
