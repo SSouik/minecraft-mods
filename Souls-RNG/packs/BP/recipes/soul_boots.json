@@ -1,0 +1,32 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:soul_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "W W",
+      "X X"
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:light_blue_wool"
+      },
+      "X": {
+        "item": "minecraft:soul_torch"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:light_blue_wool"
+      }
+    ],
+    "result": {
+      "item": "elem:soul_boots",
+      "count": 1
+    }
+  }
+}

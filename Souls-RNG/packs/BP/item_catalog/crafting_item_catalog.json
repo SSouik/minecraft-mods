@@ -22,7 +22,7 @@
               "elem:light_cape",
               "elem:shadow_cape",
               "elem:lava_cape",
-              "elem:crystal_cape", "elem:void_cape"
+              "elem:crystal_cape", "elem:void_cape", "elem:soul_cape"
             ]
           },
           {
@@ -42,7 +42,7 @@
               "elem:light_chestplate",
               "elem:shadow_chestplate",
               "elem:lava_chestplate",
-              "elem:crystal_chestplate", "elem:void_chestplate"
+              "elem:crystal_chestplate", "elem:void_chestplate", "elem:soul_chestplate"
             ]
           },
           {
@@ -62,7 +62,7 @@
               "elem:light_pants",
               "elem:shadow_pants",
               "elem:lava_pants",
-              "elem:crystal_pants", "elem:void_pants"
+              "elem:crystal_pants", "elem:void_pants", "elem:soul_pants"
             ]
           },
           {
@@ -82,7 +82,7 @@
               "elem:light_boots",
               "elem:shadow_boots",
               "elem:lava_boots",
-              "elem:crystal_boots", "elem:void_boots"
+              "elem:crystal_boots", "elem:void_boots", "elem:soul_boots"
             ]
           }
         ]

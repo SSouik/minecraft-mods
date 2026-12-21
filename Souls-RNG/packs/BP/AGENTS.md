@@ -4,12 +4,12 @@
 
 | Folder | Holds |
 |---|---|
-| `items/` | 65 items: thirteen power items (`elem:<element>_power`: fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal, void), thirteen capes (`elem:<element>_cape`, helmet slot) and thirteen each of `elem:<element>_chestplate`, `_pants`, `_boots` (armour added 2026-12-20; earth, nature, light, shadow, lava, crystal, void 2026-12-21) |
-| `entities/` | Power projectiles (`elem:fireball`, `ice_ball`, `wind_ball`, `poison_ball`, `water_ball`, `nature_ball`, `shadow_orb`, `crystal_ball`; lightning, earth, light, lava and void have none) |
+| `items/` | 70 items: fourteen power items (`elem:<element>_power`: fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal, void, soul), fourteen capes (`elem:<element>_cape`, helmet slot) and fourteen each of `elem:<element>_chestplate`, `_pants`, `_boots` (armour added 2026-12-20; earth, nature, light, shadow, lava, crystal, void, soul 2026-12-21) |
+| `entities/` | Power projectiles (`elem:fireball`, `ice_ball`, `wind_ball`, `poison_ball`, `water_ball`, `nature_ball`, `shadow_orb`, `crystal_ball`; lightning, earth, light, lava, void and soul have none) |
 | `item_catalog/` | Creative inventory groups **Capes** (`elem:capes`), **Souls Chestplates**, **Souls Pants**, **Souls Boots** |
 | `blocks/` | Temporary blocks of the world setting `blockeffects` (2026-12-21): `elem:slime_puddle` (Poison), `elem:earth_pillar` (Earth), `elem:light_spot` (Light, invisible, gives light), `elem:magma_pool` (Lava), `elem:crystal_cage` (Crystal), `elem:warp_pad` (Void) |
 | `loot_tables/` | `blocks/slime_puddle.json`, `earth_pillar.json`, `light_spot.json`, `magma_pool.json`, `crystal_cage.json`, `warp_pad.json`: empty, so they drop nothing |
-| `recipes/` | 65 crafting recipes (thirteen powers, thirteen capes, thirteen each of chestplate, pants, boots) |
+| `recipes/` | 70 crafting recipes (fourteen powers, fourteen capes, fourteen each of chestplate, pants, boots) |
 
 `scripts/main.js` is added by deploy from `../../build/`.
 

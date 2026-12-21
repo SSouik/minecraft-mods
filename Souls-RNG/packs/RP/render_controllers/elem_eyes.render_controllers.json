@@ -16,7 +16,9 @@
             "Texture.eyes_light",
             "Texture.eyes_shadow",
             "Texture.eyes_lava",
-            "Texture.eyes_crystal", "Texture.eyes_void"
+            "Texture.eyes_crystal",
+            "Texture.eyes_void",
+            "Texture.eyes_soul"
           ]
         }
       },

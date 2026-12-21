@@ -18,6 +18,7 @@ import { shadow } from "./shadow.js";
 import { lava } from "./lava.js";
 import { crystal } from "./crystal.js";
 import { voidElement } from "./void.js";
+import { soul } from "./soul.js";
 
 export const ELEMENTS: Record<string, Element> = {
   fire,
@@ -33,4 +34,5 @@ export const ELEMENTS: Record<string, Element> = {
   lava,
   crystal,
   void: voidElement,
+  soul,
 };

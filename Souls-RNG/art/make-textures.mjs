@@ -8,7 +8,7 @@ import { ARMOR_ICON_GRIDS, armorIcon, armorLayer1, armorLayer2, capeGeometry, ca
 
 // ===== ELEMENTS: one file per element in art/elements/<id>.mjs. Adding one = new file + its id at the end of this list. =====
 // The order is the order of the preview rows (keep it the same as src/elements/index.ts).
-const ELEMENT_IDS = ["fire", "ice", "wind", "poison", "lightning", "water", "earth", "nature", "light", "shadow", "lava", "crystal", "void"];
+const ELEMENT_IDS = ["fire", "ice", "wind", "poison", "lightning", "water", "earth", "nature", "light", "shadow", "lava", "crystal", "void", "soul"];
 // For a helper building a new element before it is in the list: `node art/make-textures.mjs --try <id>` adds it at the end
 // for this run only and writes the preview to souls_preview_<id>.png (git-ignored scratch) instead of souls_preview.png.
 const TRY = process.argv.includes("--try") ? process.argv[process.argv.indexOf("--try") + 1] : undefined;

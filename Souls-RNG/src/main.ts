@@ -538,6 +538,7 @@ const LANDING_SOUNDS: Record<string, [string, number]> = {
   lava: ["mob.magmacube.big", 0.8],
   crystal: ["break.amethyst_cluster", 1.2],
   void: ["mob.shulker.teleport", 1],
+  soul: ["dig.soul_sand", 0.8],
 };
 /** Extra splash particles for some elements, on top of `elem:land_<id>`. */
 const LANDING_EXTRA_PARTICLES: Record<string, string> = {

@@ -159,3 +159,10 @@ splash("land_void", {
   uv: PARTICLES(flip(56, 88, -8)),
   tint: grad({ "0.0": [0.8, 1, 0.98, 1], "0.4": [0.2, 1, 0.9, 1], "1.0": [0, 0.55, 0.6, 0] }),
 });
+// Soul: a ring of soul flames (vanilla soul fire sprite [16, 24]) rolling out low, some drifting up like escaping souls.
+splash("land_soul", {
+  count: 40, life: [0.5, 0.9], radius: 2, arc: `${R4} < 0.7 ? 0.2 : 0.5`, swirl: 60, rise: `${R4} < 0.7 ? 0.3 : 1.4`,
+  size: `(${R4} < 0.7 ? 0.22 + 0.25 * (${AGE}) : 0.12 + 0.12 * (${AGE})) * (0.8 + 0.2 * variable.land_size)`,
+  uv: PARTICLES({ uv: [16, 24], uv_size: [8, 8] }),
+  tint: grad({ "0.0": [1, 1, 1, 1], "0.5": [0.75, 0.95, 1, 0.95], "1.0": [0.3, 0.6, 0.85, 0] }),
+});

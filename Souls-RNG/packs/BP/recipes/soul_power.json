@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:soul_power"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " X ",
+      "XMX",
+      " B "
+    ],
+    "key": {
+      "X": {
+        "item": "minecraft:soul_sand"
+      },
+      "M": {
+        "item": "minecraft:soul_lantern"
+      },
+      "B": {
+        "item": "minecraft:gold_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:soul_sand"
+      }
+    ],
+    "result": {
+      "item": "elem:soul_power",
+      "count": 1
+    }
+  }
+}

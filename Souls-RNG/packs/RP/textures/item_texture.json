@@ -196,6 +196,21 @@
     },
     "elem_void_boots": {
       "textures": "textures/items/void_boots"
+    },
+    "elem_soul_power": {
+      "textures": "textures/items/soul_power"
+    },
+    "elem_soul_cape": {
+      "textures": "textures/items/soul_cape"
+    },
+    "elem_soul_chestplate": {
+      "textures": "textures/items/soul_chestplate"
+    },
+    "elem_soul_pants": {
+      "textures": "textures/items/soul_pants"
+    },
+    "elem_soul_boots": {
+      "textures": "textures/items/soul_boots"
     }
   }
 }

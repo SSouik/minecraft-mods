@@ -5,8 +5,8 @@
 | Folder | Holds |
 |---|---|
 | `entity/` | Client look of the eight projectiles |
-| `particles/` | Streams, hand particles, trails, ball trails, blasts, the lightning bolt, the earth pillars, light spot motes, the black hole, the eruption, crystal cages, Void's warp swirls and warp pad motes (thirteen elements, 105 files) |
-| `attachables/` | How the thirteen capes and the 39 armour pieces look when worn (52 files, added 2026-12-20) |
+| `particles/` | Streams, hand particles, trails, ball trails, blasts, the lightning bolt, the earth pillars, light spot motes, the black hole, the eruption, crystal cages, Void's warp swirls and warp pad motes, Soul's spirit wolves (fourteen elements, 134 files) |
+| `attachables/` | How the fourteen capes and the 42 armour pieces look when worn (56 files, added 2026-12-20) |
 | `models/` | `geometry.elem_cape` (hood + cape) and `geometry.elem_eyes` (glowing eyes), bound to the player's head and body; `blocks/`: `geometry.elem_slime_puddle`, `geometry.elem_light_spot`, `geometry.elem_magma_pool` |
 | `animations/` | Cape swing |
 | `render_controllers/` | Cape render controller and the eyes render controller (colour from the held power) |

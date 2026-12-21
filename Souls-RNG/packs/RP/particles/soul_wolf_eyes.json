@@ -1,0 +1,58 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "elem:soul_wolf_eyes",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "textures/particle/particles"
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 2
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_shape_point": {},
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": 0.1
+      },
+      "minecraft:particle_motion_parametric": {
+        "relative_position": [
+          "variable.s = variable.particle_random_1 < 0.5 ? -0.08 : 0.08; return 0.66 * variable.wolf_dx - variable.s * variable.wolf_dz;",
+          "0.74 + Math.sin(variable.wolf_step * 2) * 0.03",
+          "variable.s = variable.particle_random_1 < 0.5 ? -0.08 : 0.08; return 0.66 * variable.wolf_dz + variable.s * variable.wolf_dx;"
+        ]
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "0.07 * variable.wolf_fade",
+          "0.07 * variable.wolf_fade"
+        ],
+        "facing_camera_mode": "rotate_xyz",
+        "uv": {
+          "texture_width": 128,
+          "texture_height": 128,
+          "uv": [
+            32,
+            88
+          ],
+          "uv_size": [
+            8,
+            8
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          0.9,
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  }
+}

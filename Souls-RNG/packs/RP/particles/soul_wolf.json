@@ -1,0 +1,69 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "elem:soul_wolf",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "textures/particle/particles"
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 22
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_shape_point": {},
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "Math.random(0.1, 0.16)"
+      },
+      "minecraft:particle_motion_parametric": {
+        "relative_position": [
+          "variable.p = variable.particle_random_1;variable.f = variable.p < 0.45 ? -0.35 + variable.particle_random_2 * 0.7 : (variable.p < 0.62 ? 0.48 + variable.particle_random_2 * 0.12 : (variable.p < 0.70 ? 0.7 + variable.particle_random_2 * 0.1 : (variable.p < 0.76 ? 0.5 : (variable.p < 0.84 ? -0.45 - variable.particle_random_2 * 0.25 : (variable.particle_random_4 < 0.5 ? 0.27 : -0.27) + Math.sin(variable.wolf_step + (variable.particle_random_4 < 0.5 ? 0 : 180) + (variable.particle_random_4 < 0.25 || (variable.particle_random_4 >= 0.5 && variable.particle_random_4 < 0.75) ? 0 : 180)) * 0.1))));variable.u = variable.p < 0.45 ? 0.42 + (variable.particle_random_3 - 0.5) * 0.16 : (variable.p < 0.62 ? 0.66 + (variable.particle_random_3 - 0.5) * 0.12 : (variable.p < 0.70 ? 0.6 : (variable.p < 0.76 ? 0.86 + variable.particle_random_2 * 0.08 : (variable.p < 0.84 ? 0.5 + variable.particle_random_2 * 0.3 : variable.particle_random_2 * 0.34))));variable.s = variable.p < 0.45 ? (variable.particle_random_4 - 0.5) * 0.2 : (variable.p < 0.62 ? (variable.particle_random_4 - 0.5) * 0.14 : (variable.p < 0.70 ? 0 : (variable.p < 0.76 ? (variable.particle_random_4 < 0.5 ? -0.08 : 0.08) : (variable.p < 0.84 ? 0 : (variable.particle_random_4 < 0.25 || (variable.particle_random_4 >= 0.5 && variable.particle_random_4 < 0.75) ? -0.11 : 0.11)))));variable.u = variable.u + variable.particle_age * 0.8 + Math.sin(variable.wolf_step * 2) * 0.03; return variable.f * variable.wolf_dx - variable.s * variable.wolf_dz;",
+          "variable.p = variable.particle_random_1;variable.f = variable.p < 0.45 ? -0.35 + variable.particle_random_2 * 0.7 : (variable.p < 0.62 ? 0.48 + variable.particle_random_2 * 0.12 : (variable.p < 0.70 ? 0.7 + variable.particle_random_2 * 0.1 : (variable.p < 0.76 ? 0.5 : (variable.p < 0.84 ? -0.45 - variable.particle_random_2 * 0.25 : (variable.particle_random_4 < 0.5 ? 0.27 : -0.27) + Math.sin(variable.wolf_step + (variable.particle_random_4 < 0.5 ? 0 : 180) + (variable.particle_random_4 < 0.25 || (variable.particle_random_4 >= 0.5 && variable.particle_random_4 < 0.75) ? 0 : 180)) * 0.1))));variable.u = variable.p < 0.45 ? 0.42 + (variable.particle_random_3 - 0.5) * 0.16 : (variable.p < 0.62 ? 0.66 + (variable.particle_random_3 - 0.5) * 0.12 : (variable.p < 0.70 ? 0.6 : (variable.p < 0.76 ? 0.86 + variable.particle_random_2 * 0.08 : (variable.p < 0.84 ? 0.5 + variable.particle_random_2 * 0.3 : variable.particle_random_2 * 0.34))));variable.s = variable.p < 0.45 ? (variable.particle_random_4 - 0.5) * 0.2 : (variable.p < 0.62 ? (variable.particle_random_4 - 0.5) * 0.14 : (variable.p < 0.70 ? 0 : (variable.p < 0.76 ? (variable.particle_random_4 < 0.5 ? -0.08 : 0.08) : (variable.p < 0.84 ? 0 : (variable.particle_random_4 < 0.25 || (variable.particle_random_4 >= 0.5 && variable.particle_random_4 < 0.75) ? -0.11 : 0.11)))));variable.u = variable.u + variable.particle_age * 0.8 + Math.sin(variable.wolf_step * 2) * 0.03; return variable.u;",
+          "variable.p = variable.particle_random_1;variable.f = variable.p < 0.45 ? -0.35 + variable.particle_random_2 * 0.7 : (variable.p < 0.62 ? 0.48 + variable.particle_random_2 * 0.12 : (variable.p < 0.70 ? 0.7 + variable.particle_random_2 * 0.1 : (variable.p < 0.76 ? 0.5 : (variable.p < 0.84 ? -0.45 - variable.particle_random_2 * 0.25 : (variable.particle_random_4 < 0.5 ? 0.27 : -0.27) + Math.sin(variable.wolf_step + (variable.particle_random_4 < 0.5 ? 0 : 180) + (variable.particle_random_4 < 0.25 || (variable.particle_random_4 >= 0.5 && variable.particle_random_4 < 0.75) ? 0 : 180)) * 0.1))));variable.u = variable.p < 0.45 ? 0.42 + (variable.particle_random_3 - 0.5) * 0.16 : (variable.p < 0.62 ? 0.66 + (variable.particle_random_3 - 0.5) * 0.12 : (variable.p < 0.70 ? 0.6 : (variable.p < 0.76 ? 0.86 + variable.particle_random_2 * 0.08 : (variable.p < 0.84 ? 0.5 + variable.particle_random_2 * 0.3 : variable.particle_random_2 * 0.34))));variable.s = variable.p < 0.45 ? (variable.particle_random_4 - 0.5) * 0.2 : (variable.p < 0.62 ? (variable.particle_random_4 - 0.5) * 0.14 : (variable.p < 0.70 ? 0 : (variable.p < 0.76 ? (variable.particle_random_4 < 0.5 ? -0.08 : 0.08) : (variable.p < 0.84 ? 0 : (variable.particle_random_4 < 0.25 || (variable.particle_random_4 >= 0.5 && variable.particle_random_4 < 0.75) ? -0.11 : 0.11)))));variable.u = variable.u + variable.particle_age * 0.8 + Math.sin(variable.wolf_step * 2) * 0.03; return variable.f * variable.wolf_dz + variable.s * variable.wolf_dx;"
+        ]
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "variable.wolf_fade * (variable.particle_random_1 < 0.45 ? 0.26 + variable.particle_random_3 * 0.08 : (variable.particle_random_1 < 0.62 ? 0.24 : (variable.particle_random_1 < 0.70 ? 0.13 : (variable.particle_random_1 < 0.76 ? 0.09 : (variable.particle_random_1 < 0.84 ? 0.13 : 0.11)))))",
+          "variable.wolf_fade * (variable.particle_random_1 < 0.45 ? 0.26 + variable.particle_random_3 * 0.08 : (variable.particle_random_1 < 0.62 ? 0.24 : (variable.particle_random_1 < 0.70 ? 0.13 : (variable.particle_random_1 < 0.76 ? 0.09 : (variable.particle_random_1 < 0.84 ? 0.13 : 0.11)))))"
+        ],
+        "facing_camera_mode": "rotate_xyz",
+        "uv": {
+          "texture_width": 128,
+          "texture_height": 128,
+          "uv": [
+            16,
+            24
+          ],
+          "uv_size": [
+            8,
+            8
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": {
+          "gradient": {
+            "0.0": [
+              0.75,
+              0.95,
+              1,
+              0.85
+            ],
+            "1.0": [
+              0.35,
+              0.7,
+              1,
+              0.6
+            ]
+          },
+          "interpolant": "variable.particle_age / variable.particle_lifetime"
+        }
+      }
+    }
+  }
+}

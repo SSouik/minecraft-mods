@@ -1,19 +1,20 @@
 # Souls RNG
 
-- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20). Earth, Nature and Light (added 2026-12-21) work in game (2026-12-21). Shadow, Lava and Crystal (added 2026-12-21) work in game (2026-12-21). Void (added 2026-12-21) works in game (2026-12-21). Wind's tornado (2026-12-21) not yet tested in game.
+- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20). Earth, Nature and Light (added 2026-12-21) work in game (2026-12-21). Shadow, Lava and Crystal (added 2026-12-21) work in game (2026-12-21). Void (added 2026-12-21) works in game (2026-12-21). Wind's tornado (2026-12-21) works in game (2026-12-21). Soul (added 2026-12-21) works in game (2026-12-21).
 - New (2026-12-20): **six hooded capes**, one for each power, and now a whole **superhero suit** for every power: chestplate, pants and boots, plus **glowing eyes** in your power's colour.
 - New (2026-12-21): **block effects**. A grown-up can switch them on so the powers change the world: fire, snow, ice, slime puddles and more.
 - New (2026-12-21): **three more powers**: **Earth**, **Nature** and **Light**, each with its own cape, suit and eye colour.
 - New (2026-12-21): **three more powers again**: **Shadow** (with a **black hole**!), **Lava** and **Crystal**, each with its own cape, suit and eye colour.
 - New (2026-12-21): **Void**, the teleport power: blink where you look, swap places with a mob, and leave **warp pads**. With its own cape, suit and eye colour.
-- Goal: elemental super powers! Thirteen powers: **fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal and void**
+- New (2026-12-21): **Soul**, the power this pack is named after: ghostly blue soul fire that heals you when it hits, and a pack of **spirit wolves** that hunt mobs for you. With its own cape, suit and eye colour.
+- Goal: elemental super powers! Fourteen powers: **fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal, void and soul**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
 ![preview](souls_preview.png)
 
 ## How to use a power
 
-Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, bubbles, lightning bolt, water drop, rock, sprout with a flower, little sun, tiny black hole, magma drop, crystal or starry teal rift) and:
+Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, bubbles, lightning bolt, water drop, rock, sprout with a flower, little sun, tiny black hole, magma drop, crystal, starry teal rift or blue soul flame) and:
 
 | Do this | PC | iPad |
 |---|---|---|
@@ -23,11 +24,11 @@ Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, b
 
 - Let go of jump to float down gently: no fall damage. (With Void Power you never take fall damage at all.)
 - Streams get hot! After 6 seconds your hand overheats and needs 2 seconds to cool down. Watch the bar above your hotbar.
-- Land after flying and you make a **landing splash** in your power's style: flames, snow, swirls, slime, sparks, water, dust, leaves, light, shadow smoke, lava, crystal shards or a void warp. The higher you fall from, the bigger the splash.
+- Land after flying and you make a **landing splash** in your power's style: flames, snow, swirls, slime, sparks, water, dust, leaves, light, shadow smoke, lava, crystal shards, a void warp or soul flames. The higher you fall from, the bigger the splash.
 - Every power leaves a trail behind you when you move and sparkles in your hands. Trails are just for looks.
 - Powers never hurt you, your friends or your pets, and they never break blocks or set the world on fire (unless a grown-up turns on block effects, see below).
 
-## The thirteen powers
+## The fourteen powers
 
 | Power | Stream | Special | While you hold it |
 |---|---|---|---|
@@ -44,6 +45,7 @@ Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, b
 | **Lava** | Heavy blobs of lava (short range, strong) that set mobs on fire | Eruption! Lava bursts out of the ground where you look (up to 16 blocks away), burning mobs and throwing them up | You can't get burned |
 | **Crystal** | A spray of sharp crystal shards that reaches far and goes chime! | Crystal ball: shatters into crystals, mobs get trapped in place for a few seconds | Glowing pink wisps swirl around your hands |
 | **Void** | A rift beam that hurts mobs a little, and sometimes makes them vanish and pop up a few blocks away | Teleport! Look at a mob (up to 16 blocks) and you **swap places** with it. Look anywhere else and you **blink** there (up to 16 blocks). It never puts you inside a wall or in water; if there's no room, it fizzles | You never take fall damage (also for a few seconds after a teleport). Teal sparkles at your hands |
+| **Soul** | Ghostly blue soul fire. Every hit **drains** a little health from the mob back to you (up to half a heart a second) | Spirit wolves! Three ghost wolves made of soul fire appear around you with a howl. They run along the ground to the nearest mobs (up to 16 blocks away) and bite them (each bite heals you half a heart). Each wolf bites 3 times or lasts 8 seconds, then fades away. With no mobs around they run in circles around you | Soul flames flicker up from your hands |
 
 ## Craft them
 
@@ -64,15 +66,16 @@ In a crafting table. The first item goes on the top, left and right, the second 
 | Lava | Magma cream | Magma block | Gold ingot |
 | Crystal | Amethyst shard | Block of amethyst | Gold ingot |
 | Void | Eye of ender | Diamond | Gold ingot |
+| Soul | Soul sand | Soul lantern | Gold ingot |
 
 In Creative they're in the Equipment tab.
 
 ## Capes
 
-Every power has its own **hooded cape**: Fire Cape, Ice Cape, Wind Cape, Poison Cape, Lightning Cape, Water Cape, Earth Cape, Nature Cape, Light Cape, Shadow Cape, Lava Cape, Crystal Cape and Void Cape. The hood goes over your head (your face still shows) and the cape hangs down your back and flaps behind you when you run, jump or fly.
+Every power has its own **hooded cape**: Fire Cape, Ice Cape, Wind Cape, Poison Cape, Lightning Cape, Water Cape, Earth Cape, Nature Cape, Light Cape, Shadow Cape, Lava Cape, Crystal Cape, Void Cape and Soul Cape. The hood goes over your head (your face still shows) and the cape hangs down your back and flaps behind you when you run, jump or fly.
 
 - **Wear it:** put it in the helmet slot of your inventory (the top one). It takes the place of a helmet, so you can wear a chestplate too.
-- **Looks:** Fire is red with flames, Ice is light blue with frost and a snowflake, Wind is white with grey gusts, Poison is green with bubbles and purple edges, Lightning is dark blue with a yellow bolt, Water is blue with waves, Earth is brown with grey rock layers, Nature is leafy green with a vine and pink flowers, Light is white with a golden sun, Shadow is black with a purple galaxy and stars, Lava is dark with glowing orange cracks and dripping lava, Crystal is pink with shiny crystals, Void is black with teal stars and a swirling teal edge.
+- **Looks:** Fire is red with flames, Ice is light blue with frost and a snowflake, Wind is white with grey gusts, Poison is green with bubbles and purple edges, Lightning is dark blue with a yellow bolt, Water is blue with waves, Earth is brown with grey rock layers, Nature is leafy green with a vine and pink flowers, Light is white with a golden sun, Shadow is black with a purple galaxy and stars, Lava is dark with glowing orange cracks and dripping lava, Crystal is pink with shiny crystals, Void is black with teal stars and a swirling teal edge, Soul is dark blue with pale soul flames and two little ghosts.
 - **Bonus:** wear the cape that matches the power in your hand (Fire Cape + Fire Power) and you fly a little faster and leave a thicker trail.
 - It protects you a little (like a helmet) and lasts a very long time. Fix it on an anvil with its wool.
 
@@ -93,12 +96,13 @@ Craft a cape in a crafting table: wool in the top middle, the left and right of 
 | Lava | Orange wool | Magma cream |
 | Crystal | Magenta wool | Amethyst shard |
 | Void | Cyan wool | Eye of ender |
+| Soul | Light blue wool | Soul torch |
 
 In Creative they're in the Equipment tab, in their own **Capes** group.
 
 ## Superhero suits
 
-Every power also has a **chestplate**, **pants** and **boots** in its colours: Fire Chestplate, Fire Pants, Fire Boots, Ice Chestplate, and so on. The chestplate has a superhero badge on the front (a flame, snowflake, swirl, bubbles, lightning bolt, water drop, mountain, leaf, sun, moon, volcano, gem or portal ring), a belt and gloves. The pants have the same pattern as the cape (flames, frost, wind, bubbles, zig-zags, waves, rock layers, vines, sun rays, a galaxy, glowing cracks, crystals or teal stars) and the boots have a shiny stripe.
+Every power also has a **chestplate**, **pants** and **boots** in its colours: Fire Chestplate, Fire Pants, Fire Boots, Ice Chestplate, and so on. The chestplate has a superhero badge on the front (a flame, snowflake, swirl, bubbles, lightning bolt, water drop, mountain, leaf, sun, moon, volcano, gem, portal ring or a little ghost), a belt and gloves. The pants have the same pattern as the cape (flames, frost, wind, bubbles, zig-zags, waves, rock layers, vines, sun rays, a galaxy, glowing cracks, crystals, teal stars or soul flames) and the boots have a shiny stripe.
 
 - **Wear them:** chestplate, pants and boots go in their normal armour slots, the cape in the helmet slot.
 - **Strong:** they protect you as much as iron armour, last a long time, and you fix them on an anvil with their wool.
@@ -121,7 +125,7 @@ In a world with cheats on, type in chat:
 /elem:suit fire
 ```
 
-You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal` or `void`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
+You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
 
 ## Turn things on and off (grown-ups)
 
@@ -159,12 +163,13 @@ Then every power does something to the blocks it hits:
 | **Lava** | Leaves glowing **magma pools** (not real lava: they don't flow or start fires). Mobs that step in one burn. They cool down after about 10 seconds. Also melts snow and ice |
 | **Crystal** | The crystal ball builds a see-through **crystal cage** around every trapped mob; it shatters after about 6 seconds. The shard spray grows amethyst crystals on stone (those stay, like real amethyst) |
 | **Void** | Every blink leaves two glowing teal **warp pads**: one where you left and one where you landed. Step on one and you (or your pet) come out at the other! They fade after about 20 seconds, and each player has at most 3 pairs |
+| **Soul** | Turns sand into **soul sand**, and lights blue **soul fire** on top of soul sand and soul soil. Soul fire doesn't spread, but it may keep burning until you put it out (water or ice does it) |
 
 Turn them off again with `/elem:settings blockeffects false`.
 
 ## Glowing eyes
 
-Wear any hooded cape and hold a power: your eyes glow in that power's colour! Orange for fire, light blue for ice, pale cyan for wind, green for poison, yellow for lightning, blue for water, amber for earth, bright green for nature, gold for light, purple for shadow, red-orange for lava, pink for crystal and teal for void. Switch powers and your eyes change colour. Put the power away and the glow goes away. It's just four tiny glowing pixels on your face, so your face still shows.
+Wear any hooded cape and hold a power: your eyes glow in that power's colour! Orange for fire, light blue for ice, pale cyan for wind, green for poison, yellow for lightning, blue for water, amber for earth, bright green for nature, gold for light, purple for shadow, red-orange for lava, pink for crystal, teal for void and pale blue for soul. Switch powers and your eyes change colour. Put the power away and the glow goes away. It's just four tiny glowing pixels on your face, so your face still shows.
 
 (Grown-ups: to turn the eyes off, see "Eyes" in `AGENTS.md`.)
 

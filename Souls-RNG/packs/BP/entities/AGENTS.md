@@ -1,6 +1,6 @@
 # Souls-RNG/packs/BP/entities
 
-**What:** The power projectiles (format 1.26.70), launched by script on sneak + use. Lightning, earth, light, lava and void have none (their specials are instant).
+**What:** The power projectiles (format 1.26.70), launched by script on sneak + use. Lightning, earth, light, lava, void and soul have none (their specials are instant).
 
 | File | Id | Families | Gravity | On hit |
 |---|---|---|---|---|
