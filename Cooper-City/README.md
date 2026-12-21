@@ -32,8 +32,11 @@ Couches and arm chairs come in every wool colour: white, light grey, grey, black
 | **Shower** | Goes on the wall, one block above the floor. Tap to turn the water on. |
 | **Shower Tray** | The floor of your shower, with a drain. |
 | **Shower Glass** | See-through glass walls for the shower. |
-| **Bathroom Cabinet** | Tap to open the doors: towels, toilet paper and shampoo inside. |
-| **Mirror Cabinet** | Goes on the wall. Tap to open: toothbrushes and bottles inside. |
+| **Bathroom Cabinet** | Tap to open the doors: towels, toilet paper and shampoo inside. Comes in 8 finishes (see below). |
+| **Wall Cabinet** | A cabinet that hangs on the wall above your floor cabinets. Tap to open the doors: two shelves of towels, bottles and toilet paper. Same 8 finishes, so they match. |
+| **Mirror Cabinet** | Goes on the wall. Tap to open: toothbrushes and bottles inside. Same 8 finishes, so they match. |
+
+Cabinet finishes: **white**, wood (**oak**, **walnut**, **birch**) and painted (**sage**, **blue**, **grey**, **charcoal**). Each cabinet comes in every finish, so a whole bathroom can match. In the creative inventory they're all in the **Cabinets** group.
 | **Bathroom Window** | Frosted glass, so nobody can see in. Tap to open it. |
 
 To stand up from a seat: **sneak**. To put a block next to furniture: **sneak and tap**.
@@ -49,7 +52,8 @@ To stand up from a seat: **sneak**. To put a block next to furniture: **sneak an
 - **iPad:** iron, glass pane, redstone. **iPhone:** black concrete, glass pane, redstone in a column.
 - **Toilet, sink, bathtub, shower tray:** white concrete, plus iron for the sink, bathtub and tray.
 - **Shower:** iron ingots. **Shower Glass:** iron and glass panes, makes 3.
-- **Bathroom Cabinet:** white concrete on top, planks below. **Mirror Cabinet:** planks around a glass pane.
+- **Bathroom Cabinet:** white concrete on top, planks below. **Wall Cabinet:** five planks in a cup shape (three on top, one on each side below). **Mirror Cabinet:** planks around a glass pane.
+- **Other cabinet finishes:** put a white cabinet in the crafting grid with oak, dark oak (walnut) or birch planks, or with green (sage), blue, gray or black (charcoal) dye.
 - **Bathroom Window:** white concrete and glass panes, makes 2.
 
 The full recipes are in `AGENTS.md`. Or find them all in the creative inventory (Items tab).

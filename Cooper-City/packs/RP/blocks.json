@@ -146,5 +146,71 @@
   },
   "furn:armchair_pink": {
     "sound": "cloth"
+  },
+  "furn:vanity_cabinet_oak": {
+    "sound": "wood"
+  },
+  "furn:vanity_cabinet_walnut": {
+    "sound": "wood"
+  },
+  "furn:vanity_cabinet_birch": {
+    "sound": "wood"
+  },
+  "furn:vanity_cabinet_sage": {
+    "sound": "wood"
+  },
+  "furn:vanity_cabinet_blue": {
+    "sound": "wood"
+  },
+  "furn:vanity_cabinet_grey": {
+    "sound": "wood"
+  },
+  "furn:vanity_cabinet_charcoal": {
+    "sound": "wood"
+  },
+  "furn:mirror_cabinet_oak": {
+    "sound": "glass"
+  },
+  "furn:mirror_cabinet_walnut": {
+    "sound": "glass"
+  },
+  "furn:mirror_cabinet_birch": {
+    "sound": "glass"
+  },
+  "furn:mirror_cabinet_sage": {
+    "sound": "glass"
+  },
+  "furn:mirror_cabinet_blue": {
+    "sound": "glass"
+  },
+  "furn:mirror_cabinet_grey": {
+    "sound": "glass"
+  },
+  "furn:mirror_cabinet_charcoal": {
+    "sound": "glass"
+  },
+  "furn:wall_cabinet_oak": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet_walnut": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet_birch": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet_sage": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet_blue": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet_grey": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet_charcoal": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet": {
+    "sound": "wood"
   }
 }

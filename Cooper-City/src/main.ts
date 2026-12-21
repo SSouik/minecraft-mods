@@ -26,6 +26,7 @@ const RUNNING_SOUND_TICKS = 40;
 const OPEN_SOUNDS: Record<string, [open: string, close: string]> = {
   "furn:vanity_cabinet": ["open.wooden_door", "close.wooden_door"],
   "furn:mirror_cabinet": ["open.wooden_door", "close.wooden_door"],
+  "furn:wall_cabinet": ["open.wooden_door", "close.wooden_door"],
   "furn:bathroom_window": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
 };
 /** The longest row of bathtubs that fills or drains together. */
@@ -333,7 +334,8 @@ function toggleOpen(block: Block): void {
   const perm = block.permutation;
   const open = getNum(perm, OPEN_STATE) === 1 ? 0 : 1;
   block.setPermutation(withNum(perm, OPEN_STATE, open));
-  const sounds = OPEN_SOUNDS[block.typeId];
+  // Finishes (e.g. furn:vanity_cabinet_sage) share the sounds of their base block.
+  const sounds = Object.entries(OPEN_SOUNDS).find(([id]) => block.typeId.startsWith(id))?.[1];
   block.dimension.playSound(sounds ? sounds[open ? 0 : 1] : CLICK_SOUND, block.center());
 }
 

@@ -337,6 +337,35 @@ const models = {
     ]),
   ]),
 
+  // Wall (overhead) cabinet: hangs against the wall at the back (+z) of the
+  // block, half a block deep, matching the vanity cabinet's finishes. Doors
+  // hide when open, showing two shelves of towels, bottles and paper.
+  // Materials: * finish, inside, metal, towel, paper, bottle, cup.
+  wall_cabinet: geo("wall_cabinet", [
+    bone("body", [
+      box([-8, 2, 7], [8, 16, 8], "inside"),
+      box([-8, 2, 0], [-7, 16, 7], "*"),
+      box([7, 2, 0], [8, 16, 7], "*"),
+      box([-7, 15, 0], [7, 16, 7], "*"),
+      box([-7, 2, 0], [7, 3, 7], "*"),
+      box([-7, 8.5, 0.5], [7, 9.5, 7], "inside"),
+    ]),
+    bone("stuff", [
+      box([-6, 3, 2], [-1, 6, 6], "towel"),
+      box([1, 3, 3], [3, 7, 5], "bottle"),
+      box([4, 3, 3], [6, 6, 5], "cup"),
+      box([-6, 9.5, 2], [-3, 12.5, 5], "paper"),
+      box([-2, 9.5, 3], [0, 12, 5], "bottle"),
+      box([2, 9.5, 2], [6, 11, 6], "towel"),
+    ]),
+    bone("doors", [
+      box([0, 2, -1], [8, 16, 0], "*"),
+      box([-8, 2, -1], [0, 16, 0], "*"),
+      box([0.5, 3, -1.5], [1, 6, -1], "metal"),
+      box([-1, 3, -1.5], [-0.5, 6, -1], "metal"),
+    ]),
+  ]),
+
   // Mirror cabinet on the wall at the back (+z) of the block. The mirror door
   // hides when open, showing a cup with toothbrushes and bottles.
   // Materials: * painted wood, mirror, inside, cup, brush, bottle.

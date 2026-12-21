@@ -52,6 +52,38 @@
               "furn:armchair_magenta",
               "furn:armchair_pink"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:vanity_cabinet_sage",
+              "name": "furn:cabinets"
+            },
+            "items": [
+              "furn:vanity_cabinet",
+              "furn:vanity_cabinet_oak",
+              "furn:vanity_cabinet_walnut",
+              "furn:vanity_cabinet_birch",
+              "furn:vanity_cabinet_sage",
+              "furn:vanity_cabinet_blue",
+              "furn:vanity_cabinet_grey",
+              "furn:vanity_cabinet_charcoal",
+              "furn:mirror_cabinet",
+              "furn:mirror_cabinet_oak",
+              "furn:mirror_cabinet_walnut",
+              "furn:mirror_cabinet_birch",
+              "furn:mirror_cabinet_sage",
+              "furn:mirror_cabinet_blue",
+              "furn:mirror_cabinet_grey",
+              "furn:mirror_cabinet_charcoal",
+              "furn:wall_cabinet",
+              "furn:wall_cabinet_oak",
+              "furn:wall_cabinet_walnut",
+              "furn:wall_cabinet_birch",
+              "furn:wall_cabinet_sage",
+              "furn:wall_cabinet_blue",
+              "furn:wall_cabinet_grey",
+              "furn:wall_cabinet_charcoal"
+            ]
           }
         ]
       }

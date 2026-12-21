@@ -208,6 +208,30 @@
     },
     "furn_cushion_pink": {
       "textures": "textures/blocks/cushion_pink"
+    },
+    "furn_brass": {
+      "textures": "textures/blocks/brass"
+    },
+    "furn_cabinet_oak": {
+      "textures": "textures/blocks/cabinet_oak"
+    },
+    "furn_cabinet_walnut": {
+      "textures": "textures/blocks/cabinet_walnut"
+    },
+    "furn_cabinet_birch": {
+      "textures": "textures/blocks/cabinet_birch"
+    },
+    "furn_cabinet_sage": {
+      "textures": "textures/blocks/cabinet_sage"
+    },
+    "furn_cabinet_blue": {
+      "textures": "textures/blocks/cabinet_blue"
+    },
+    "furn_cabinet_grey": {
+      "textures": "textures/blocks/cabinet_grey"
+    },
+    "furn_cabinet_charcoal": {
+      "textures": "textures/blocks/cabinet_charcoal"
     }
   }
 }

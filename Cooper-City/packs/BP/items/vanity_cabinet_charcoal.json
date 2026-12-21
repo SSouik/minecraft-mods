@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:vanity_cabinet_charcoal",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:cabinets"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_vanity_cabinet_charcoal"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:vanity_cabinet_charcoal.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:vanity_cabinet_charcoal",
+        "replace_block_item": true
+      }
+    }
+  }
+}

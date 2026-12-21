@@ -1,0 +1,138 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:mirror_cabinet_walnut",
+      "states": {
+        "furn:open": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:mirror_cabinet_walnut.name",
+      "minecraft:geometry": {
+        "identifier": "geometry.furn_mirror_cabinet",
+        "bone_visibility": {
+          "door": "query.block_state('furn:open') == 0"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_cabinet_walnut"
+        },
+        "mirror": {
+          "texture": "furn_mirror"
+        },
+        "inside": {
+          "texture": "furn_wood_light"
+        },
+        "cup": {
+          "texture": "furn_cup"
+        },
+        "brush": {
+          "texture": "furn_brush"
+        },
+        "bottle": {
+          "texture": "furn_bottle"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -6,
+            2,
+            3.5
+          ],
+          "size": [
+            12,
+            12,
+            4.5
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -6,
+          2,
+          3.5
+        ],
+        "size": [
+          12,
+          12,
+          4.5
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.8
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#5e3b24",
+      "furn:open": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

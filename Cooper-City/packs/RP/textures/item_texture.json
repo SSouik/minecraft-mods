@@ -148,6 +148,72 @@
     },
     "furn_armchair_pink": {
       "textures": "textures/items/armchair_pink"
+    },
+    "furn_vanity_cabinet_oak": {
+      "textures": "textures/items/vanity_cabinet_oak"
+    },
+    "furn_vanity_cabinet_walnut": {
+      "textures": "textures/items/vanity_cabinet_walnut"
+    },
+    "furn_vanity_cabinet_birch": {
+      "textures": "textures/items/vanity_cabinet_birch"
+    },
+    "furn_vanity_cabinet_sage": {
+      "textures": "textures/items/vanity_cabinet_sage"
+    },
+    "furn_vanity_cabinet_blue": {
+      "textures": "textures/items/vanity_cabinet_blue"
+    },
+    "furn_vanity_cabinet_grey": {
+      "textures": "textures/items/vanity_cabinet_grey"
+    },
+    "furn_vanity_cabinet_charcoal": {
+      "textures": "textures/items/vanity_cabinet_charcoal"
+    },
+    "furn_mirror_cabinet_oak": {
+      "textures": "textures/items/mirror_cabinet_oak"
+    },
+    "furn_mirror_cabinet_walnut": {
+      "textures": "textures/items/mirror_cabinet_walnut"
+    },
+    "furn_mirror_cabinet_birch": {
+      "textures": "textures/items/mirror_cabinet_birch"
+    },
+    "furn_mirror_cabinet_sage": {
+      "textures": "textures/items/mirror_cabinet_sage"
+    },
+    "furn_mirror_cabinet_blue": {
+      "textures": "textures/items/mirror_cabinet_blue"
+    },
+    "furn_mirror_cabinet_grey": {
+      "textures": "textures/items/mirror_cabinet_grey"
+    },
+    "furn_mirror_cabinet_charcoal": {
+      "textures": "textures/items/mirror_cabinet_charcoal"
+    },
+    "furn_wall_cabinet": {
+      "textures": "textures/items/wall_cabinet"
+    },
+    "furn_wall_cabinet_oak": {
+      "textures": "textures/items/wall_cabinet_oak"
+    },
+    "furn_wall_cabinet_walnut": {
+      "textures": "textures/items/wall_cabinet_walnut"
+    },
+    "furn_wall_cabinet_birch": {
+      "textures": "textures/items/wall_cabinet_birch"
+    },
+    "furn_wall_cabinet_sage": {
+      "textures": "textures/items/wall_cabinet_sage"
+    },
+    "furn_wall_cabinet_blue": {
+      "textures": "textures/items/wall_cabinet_blue"
+    },
+    "furn_wall_cabinet_grey": {
+      "textures": "textures/items/wall_cabinet_grey"
+    },
+    "furn_wall_cabinet_charcoal": {
+      "textures": "textures/items/wall_cabinet_charcoal"
     }
   }
 }

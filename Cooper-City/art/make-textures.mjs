@@ -51,6 +51,19 @@ export const UPHOLSTERY = {
   blue: "#2f5d9e", purple: "#7a2fab", magenta: "#b5409f", pink: "#e98aaa",
 };
 const OLD_FABRIC = { grey: [C.greyFabric, C.greyCushion], red: [C.redFabric, C.redCushion], blue: [C.blueFabric, C.blueCushion] };
+// ===== CABINET FINISHES: bathroom and mirror cabinets in each =====
+// "white" is the original (paint_white). Woods get grain, paints get panel lines.
+export const CABINET_FINISHES = {
+  oak: { kind: "wood", base: "#b8874f" },
+  walnut: { kind: "wood", base: "#5e3b24" },
+  birch: { kind: "wood", base: "#d9c391" },
+  sage: { kind: "paint", base: "#9cae8a" },
+  blue: { kind: "paint", base: "#33506e" },
+  grey: { kind: "paint", base: "#8b9095" },
+  charcoal: { kind: "paint", base: "#3b3e42" },
+};
+C.brass = "#c9a24a";
+const finishColour = (f) => (f === "white" ? C.paintWhite : CABINET_FINISHES[f].base);
 const upholstery = (c) => OLD_FABRIC[c] ?? [UPHOLSTERY[c], shade(UPHOLSTERY[c], c === "white" ? 0.5 : 0.18)];
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -261,9 +274,9 @@ function porcelain() {
   for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (rand() < 0.08) px(img, x, y, C.porcelainShade);
   return img;
 }
-function paintedWood() {
-  const img = image(16, 16, C.paintWhite);
-  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (x % 8 === 0 || rand() < 0.04) px(img, x, y, C.paintLine);
+function paintedWood(base = C.paintWhite, line = C.paintLine) {
+  const img = image(16, 16, base);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (x % 8 === 0 || rand() < 0.04) px(img, x, y, line);
   return img;
 }
 function marble() {
@@ -392,6 +405,11 @@ for (const c of Object.keys(UPHOLSTERY)) {
   blocks[`fabric_${c}`] = fabric(f);
   blocks[`cushion_${c}`] = fabric(k);
 }
+// Cabinet finishes (after the fabrics so their noise stays the same).
+for (const [f, { kind, base }] of Object.entries(CABINET_FINISHES)) {
+  blocks[`cabinet_${f}`] = kind === "wood" ? wood(base, shade(base, -0.15), shade(base, 0.12)) : paintedWood(base, shade(base, -0.1));
+}
+blocks.brass = brushed(C.brass, shade(C.brass, 0.35));
 
 // ---------- inventory icons (transparent background) ----------
 function icon(draw) {
@@ -535,6 +553,39 @@ const icons = {
     px(g, 5, 5, C.white); px(g, 6, 4, C.white); px(g, 5, 12, C.white); px(g, 6, 11, C.white);
   }),
 };
+
+// Cabinet icons, one per finish (white = the original icons above).
+function vanityIcon(body, handle) {
+  return icon((g) => {
+    rect(g, 0, 1, 16, 3, C.marble); rect(g, 0, 3, 16, 1, C.marbleVein);
+    rect(g, 1, 4, 14, 12, body); rect(g, 7, 5, 1, 10, shade(body, -0.15)); rect(g, 8, 5, 1, 10, shade(body, -0.15));
+    rect(g, 6, 9, 1, 3, handle); rect(g, 9, 9, 1, 3, handle);
+  });
+}
+function mirrorIcon(body, handle) {
+  return icon((g) => {
+    rect(g, 2, 1, 12, 14, body);
+    rect(g, 3, 2, 10, 12, C.mirror);
+    for (let i = 0; i < 9; i++) px(g, 4 + i, 12 - i, C.mirrorGlare);
+    rect(g, 11, 7, 1, 2, handle);
+  });
+}
+// Wall (overhead) cabinet: two tall doors, handles low (you reach up to it).
+function wallCabinetIcon(body, handle) {
+  return icon((g) => {
+    rect(g, 1, 0, 14, 13, body);
+    rect(g, 1, 12, 14, 1, shade(body, -0.25));
+    rect(g, 7, 1, 1, 11, shade(body, -0.15)); rect(g, 8, 1, 1, 11, shade(body, -0.15));
+    rect(g, 6, 8, 1, 3, handle); rect(g, 9, 8, 1, 3, handle);
+  });
+}
+icons.wall_cabinet = wallCabinetIcon(C.paintWhite, C.metalSilver);
+for (const f of Object.keys(CABINET_FINISHES)) {
+  const handle = f === "sage" || f === "blue" ? C.brass : C.metalSilver;
+  icons[`wall_cabinet_${f}`] = wallCabinetIcon(finishColour(f), handle);
+  icons[`vanity_cabinet_${f}`] = vanityIcon(finishColour(f), handle);
+  icons[`mirror_cabinet_${f}`] = mirrorIcon(finishColour(f), handle);
+}
 
 // Colour icons: couch_<c> (grey and red exist above) and armchair_<c> (blue = "armchair" above).
 for (const c of Object.keys(UPHOLSTERY)) {
