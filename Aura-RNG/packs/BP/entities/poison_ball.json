@@ -40,7 +40,7 @@
         "liquid_inertia": 0.6,
         "uncertainty_base": 0,
         "uncertainty_multiplier": 0,
-        "hit_sound": "entity.splash_potion.break",
+        "hit_sound": "mob.slime.small",
         "isolated_physics": false,
         "on_hit": {
           "remove_on_hit": {}

@@ -7,7 +7,7 @@
 | `fireball.json` | `elem:fireball` | `projectile`, `elem_fireball` | 0.005 | `impact_damage` 2 with `catch_fire` (burns `on_fire_time` 5 s), knockback; `remove_on_hit` |
 | `ice_ball.json` | `elem:ice_ball` | `projectile`, `elem_ice_ball` | 0.01 | `remove_on_hit` only; hit sound `random.glass` |
 | `wind_ball.json` | `elem:wind_ball` | `projectile`, `elem_wind_ball` | 0 | `remove_on_hit` only; hit sound `wind_charge.burst` |
-| `poison_ball.json` | `elem:poison_ball` | `projectile`, `elem_poison_ball` | 0.02 | `remove_on_hit` only; hit sound `entity.splash_potion.break` |
+| `poison_ball.json` | `elem:poison_ball` | `projectile`, `elem_poison_ball` | 0.02 | `remove_on_hit` only; hit sound `mob.slime.small` (slime, not glass: user asked 2026-12-20) |
 | `water_ball.json` | `elem:water_ball` | `projectile`, `elem_water_ball` | 0.02 | `remove_on_hit` only; hit sound `random.splash` |
 
 ## How it works

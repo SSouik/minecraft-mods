@@ -526,13 +526,13 @@ const ELEMENTS: Record<string, Element> = {
     special: {
       projectile: `${NS}:poison_ball`,
       projectileTrail: `${NS}:poison_ball_trail`,
-      launchSound: "mob.witch.throw",
+      launchSound: "mob.slime.jump",
       speed: POISON_BALL_SPEED,
       cooldownSeconds: BALL_COOLDOWN_SECONDS,
       impact(dimension, at, source) {
         ringBurst(dimension, at, POISON_BALL_RADIUS, [`${NS}:poison_burst`]);
-        playAt(dimension, "entity.splash_potion.break", at, 1, 0.8);
         playAt(dimension, "mob.slime.big", at, 1, 0.8);
+        playAt(dimension, "mob.slime.squish", at, 1, 0.7);
         areaEffect(dimension, at, POISON_BALL_RADIUS, source, (target) => {
           hurt(target, source, POISON_BALL_DAMAGE, EntityDamageCause.magic);
           effect(target, "poison", POISON_BALL_SECONDS, POISON_BALL_LEVEL);
