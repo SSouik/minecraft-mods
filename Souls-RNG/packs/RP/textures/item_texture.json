@@ -214,6 +214,9 @@
     },
     "elem_fire_sword": {
       "textures": "textures/items/fire_sword"
+    },
+    "elem_ice_spear": {
+      "textures": "textures/items/ice_spear"
     }
   }
 }

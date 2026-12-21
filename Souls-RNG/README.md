@@ -1,6 +1,6 @@
 # Souls RNG
 
-- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20). Earth, Nature and Light (added 2026-12-21) work in game (2026-12-21). Shadow, Lava and Crystal (added 2026-12-21) work in game (2026-12-21). Void (added 2026-12-21) works in game (2026-12-21). Wind's tornado (2026-12-21) works in game (2026-12-21). Soul (added 2026-12-21) works in game (2026-12-21). The Fire Sword (added 2026-12-21) works in game (2026-12-21). Ice was reworked to be about ice instead of snow (2026-12-21): works in game (2026-12-21).
+- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20). Earth, Nature and Light (added 2026-12-21) work in game (2026-12-21). Shadow, Lava and Crystal (added 2026-12-21) work in game (2026-12-21). Void (added 2026-12-21) works in game (2026-12-21). Wind's tornado (2026-12-21) works in game (2026-12-21). Soul (added 2026-12-21) works in game (2026-12-21). The Fire Sword (added 2026-12-21) works in game (2026-12-21). Ice was reworked to be about ice instead of snow (2026-12-21): works in game (2026-12-21). Icicle Spear (added 2026-12-21): works in game (2026-12-21).
 - New (2026-12-20): **six hooded capes**, one for each power, and now a whole **superhero suit** for every power: chestplate, pants and boots, plus **glowing eyes** in your power's colour.
 - New (2026-12-21): **block effects**. A grown-up can switch them on so the powers change the world: fire, ice, slime puddles and more.
 - New (2026-12-21): **three more powers**: **Earth**, **Nature** and **Light**, each with its own cape, suit and eye colour.
@@ -8,6 +8,7 @@
 - New (2026-12-21): **Void**, the teleport power: blink where you look, swap places with a mob, and leave **warp pads**. With its own cape, suit and eye colour.
 - New (2026-12-21): **Soul**, the power this pack is named after: ghostly blue soul fire that heals you when it hits, and a pack of **spirit wolves** that hunt mobs for you. With its own cape, suit and eye colour.
 - New (2026-12-21): the **Fire Sword**, the first power weapon. Fight with it like a sword and still use every Fire power.
+- New (2026-12-21): the **Icicle Spear**, a spear made of ice for the Ice power.
 - Goal: elemental super powers! Fourteen powers: **fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal, void and soul**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
@@ -73,15 +74,20 @@ In Creative they're in the Equipment tab.
 
 ## Power weapons
 
-The **Fire Sword** is a short, glowing gladius (a Roman gladiator's sword). It's a real sword: hit mobs with it (6 damage, like an iron sword), it **never breaks**, and you can enchant it like any sword (Sharpness, Fire Aspect...). And it **is** your Fire Power too: hold it and you get everything Fire Power gives you, the flame stream, the fireball, flying, the fire trail, glowing eyes and the suit bonus. So you can fight with the sword, or hold just the Fire Power. More power weapons may come later.
+The **Fire Sword** is a short, glowing gladius (a Roman gladiator's sword). It's a real sword: hit mobs with it (6 damage, like an iron sword), it **never breaks**, and you can enchant it like any sword (Sharpness, Fire Aspect...). And it **is** your Fire Power too: hold it and you get everything Fire Power gives you, the flame stream, the fireball, flying, the fire trail, glowing eyes and the suit bonus. So you can fight with the sword, or hold just the Fire Power.
 
-Craft it on a crafting table, all in the middle column:
+The **Icicle Spear** is a long spear made of ice from end to end: a sharp icicle point, a little frozen crossbar and a shaft of clear blue ice with frosty white bands. It hits like a sword (6 damage), **never breaks** and can be enchanted like a sword. And it **is** your Ice Power too: the ice shard stream, the icicle you throw, flying, the frost trail, glowing ice-blue eyes and the suit bonus.
 
-| Top | Middle | Bottom |
-|---|---|---|
-| Fire Power | Diamond | Stick |
+More power weapons may come later.
 
-In Creative it's in the Equipment tab, in the **Souls Weapons** group.
+Craft them on a crafting table, all in the middle column:
+
+| Weapon | Top | Middle | Bottom |
+|---|---|---|---|
+| Fire Sword | Fire Power | Diamond | Stick |
+| Icicle Spear | Ice Power | Diamond | Stick |
+
+In Creative they're in the Equipment tab, in the **Souls Weapons** group.
 
 ## Capes
 
@@ -138,7 +144,7 @@ In a world with cheats on, type in chat:
 /elem:suit fire
 ```
 
-You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
+You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
 
 ## Turn things on and off (grown-ups)
 

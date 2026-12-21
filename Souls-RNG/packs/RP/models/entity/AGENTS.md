@@ -21,6 +21,10 @@ Our own bone names (`elem_cape`, `elem_hood`) on purpose: the player already has
 
 `geometry.elem_icicle` (format 1.12.0, texture 32x32 `textures/items/ice_icicle`), Ice's projectile (`../../entity/ice_ball.entity.json`). **Generated** by `art/elements/ice.mjs` (`ICICLE_CUBES`, `icicleGeometry`). One bone `icicle` (pivot 0, 3, 0) with four box-UV cubes getting thinner toward -z: 4x4x4, 3x3x4, 2x2x4, 1x1x3, 13 px long, point at z -9.
 
+## Icicle Spear held model: `elem_ice_spear.geo.json` (2026-12-21, not yet tested in game)
+
+`geometry.elem_ice_spear` (format 1.16.0, texture 64x32 `textures/models/elem_ice_spear`), used by `../../attachables/ice_spear.json`. **Generated** by `art/elements/ice.mjs` (`SPEAR_MODEL_CUBES`, `SPEAR_CROSSBAR`, `spearModelLayout`, `spearModelGeometry`). One bone `weapon` in vanilla `geometry.trident`'s frame: pivot 0, 24, 0, `binding` `q.item_slot_to_bone_name(c.item_slot)` (follows the holding hand), shaft along +y. Per-face UV cubes (all centred on x = z = 0): butt tip 0.5 px y -7..-6, butt 1 px y -6..-4, butt cap 1.5 px y -4..-2, shaft 1x24x1 y -2..22, grip 1.5 px y 2..10 (where the hand holds, as on the trident), crossbar 4x1x1.5 and 1.5x1x4 at y 21, head 2.5 / 2 / 1.5 / 1 / 0.5 px, 2 px each, y 22..32. 39 px long (~2.4 blocks). The bone name `weapon` is what the shared hold animations (`../../animations/elem_weapon.animation.json`) move: keep it for every long weapon.
+
 ## Related
 
 - `../../textures/models/armor/` — the textures (UV map there)

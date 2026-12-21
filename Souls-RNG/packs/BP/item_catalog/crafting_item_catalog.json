@@ -91,7 +91,8 @@
               "name": "elem:weapons"
             },
             "items": [
-              "elem:fire_sword"
+              "elem:fire_sword",
+              "elem:ice_spear"
             ]
           }
         ]

@@ -85,6 +85,8 @@ export const ice: Element = {
   flyParticle: `${NS}:fly_ice`,
   trailParticle: `${NS}:frost_trail`,
   flySound: "block.ice.step",
+  // The Icicle Spear (packs/BP/items/ice_spear.json): a real spear made of ice that also gives every Ice power.
+  weapon: `${NS}:ice_spear`,
   special: {
     // The entity id stays elem:ice_ball (worlds may have one); it looks like an icicle (packs/RP/entity/ice_ball.entity.json).
     projectile: `${NS}:ice_ball`,

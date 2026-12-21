@@ -1,7 +1,7 @@
 // Ice: colours and looks for art/make-textures.mjs, plus the icicle projectile and the ice shard particle sprites. Fields: see AGENTS.md in this folder.
 // Ice, not snow (reworked 2026-12-21): icicles, glassy shards and frost crystals.
 import path from "node:path";
-import { Img, RP, saveJson, savePng, smallIcon, speck } from "../lib.mjs";
+import { fromGrid, Img, RP, saveJson, savePng, smallIcon, speck } from "../lib.mjs";
 
 // [outline, outer, middle, inner, core]
 const COLOURS = ["#1d4f80", "#4a9ae0", "#8fd0ff", "#d2f0ff", "#ffffff"];
@@ -28,6 +28,165 @@ const CAPE_ICICLES = [3, 1, 5, 2, 0, 4, 1, 6, 2, 3];
 // An ice crystal (hexagonal prism with points) in the middle: l = lit face, m = middle, d = shaded face.
 const CAPE_CRYSTAL = ["..l..", ".lmd.", ".lmd.", ".lmd.", ".lmd.", ".lmd.", "..d.."];
 const CRYSTAL_AT = [3, 7];
+
+// Weapon icon (16x16): the Icicle Spear, a long thin spear made of ice from end to end, held diagonally like vanilla
+// tools (butt bottom-left, tip top-right). A long tapering icicle head (white lit edge, pale and cyan body, deep blue
+// shaded edge, glints), a small frozen crossbar where head meets shaft, a slim shaft of clear blue ice with frosty white
+// bands round the grip, and a pointed icy butt.
+// o outline, W white, C pale ice, M mid ice, B deep blue, Y cyan, F frost, G glassy; shaft: L light, S dark
+const SPEAR = [
+  ".............ooW",
+  "............oWCo",
+  "..........ooWCBo",
+  ".........oWWMBo.",
+  ".....oo.oWCYBo..",
+  "....oYFoWYMBo...",
+  ".....oFGCBoo....",
+  "......oYGo......",
+  ".....oLSFYo.....",
+  "....oLSooo......",
+  "...oWFo.........",
+  "..oLSo..........",
+  ".oWFo...........",
+  "oLSo............",
+  "WCo.............",
+  "Co..............",
+];
+const SPEAR_COLOURS = {
+  o: "#163f6b", W: "#ffffff", C: "#d2f0ff", M: "#8fd0ff", B: "#4a9ae0", Y: "#5fe0ff", F: "#e8f8ff", G: "#b4e2ff",
+  L: "#8fd0ff", S: "#4a9ae0",
+};
+
+// ===== Icicle Spear held model (packs/RP/attachables/ice_spear.json): the spear in 3D, in the hand =====
+// Held, Bedrock draws a 16x16 icon extruded like a short sword; this model makes it a long spear held like the trident.
+// Same frame as vanilla geometry.trident (pivot 0, 24, 0; shaft along +y, head at the top, bone bound to the hand
+// with q.item_slot_to_bone_name) so the trident's hold transforms (animations/elem_weapon.animation.json) fit it.
+// The bone is called "weapon" so every long weapon can share those animations.
+// Each cube: [part, bottom y, height, thickness (x = z), shade]. Point at y 32, butt at y -7: 39 px = about 2.4 blocks
+// (the trident is 31 px, -3..28). The hand holds the frosty grip (y 2..10), where the trident is held.
+const SPEAR_MODEL_CUBES = [
+  ["butt_tip", -7, 1, 0.5, "white"],
+  ["butt", -6, 2, 1, "ice"],
+  ["butt_cap", -4, 2, 1.5, "frost"],
+  ["shaft", -2, 24, 1, "shaft"],
+  ["grip", 2, 8, 1.5, "grip"],
+  ["head_1", 22, 2, 2.5, "head1"],
+  ["head_2", 24, 2, 2, "head2"],
+  ["head_3", 26, 2, 1.5, "head3"],
+  ["head_4", 28, 2, 1, "head4"],
+  ["head_5", 30, 2, 0.5, "white"],
+];
+// The frozen crossbar where head meets shaft: two flat bars in a cross, [bottom y, size x, size z].
+const SPEAR_CROSSBAR = [
+  [21, 4, 1.5],
+  [21, 1.5, 4],
+];
+// Per face: [north, east, south, west] = lit, pale, cyan, deep shadow; [up, down].
+const SPEAR_SHADES = {
+  white: [["#ffffff", "#e8f8ff", "#d2f0ff", "#b4e2ff"], ["#ffffff", "#d2f0ff"]],
+  frost: [["#ffffff", "#e8f8ff", "#d2f0ff", "#8fd0ff"], ["#ffffff", "#8fd0ff"]],
+  ice: [["#b4e2ff", "#8fd0ff", "#5fe0ff", "#4a9ae0"], ["#d2f0ff", "#4a9ae0"]],
+  shaft: [["#8fd0ff", "#6cb8ee", "#4a9ae0", "#2f74b8"], ["#b4e2ff", "#2f74b8"]],
+  grip: [["#ffffff", "#e8f8ff", "#d2f0ff", "#b4e2ff"], ["#ffffff", "#8fd0ff"]],
+  head1: [["#b4e2ff", "#8fd0ff", "#5fe0ff", "#2f74b8"], ["#d2f0ff", "#2f74b8"]],
+  head2: [["#d2f0ff", "#8fd0ff", "#5fe0ff", "#4a9ae0"], ["#e8f8ff", "#4a9ae0"]],
+  head3: [["#e8f8ff", "#b4e2ff", "#8fd0ff", "#4a9ae0"], ["#ffffff", "#4a9ae0"]],
+  head4: [["#ffffff", "#d2f0ff", "#b4e2ff", "#6cb8ee"], ["#ffffff", "#6cb8ee"]],
+};
+const SPEAR_TEX_W = 64, SPEAR_TEX_H = 32; // texture size
+// Lays every cube's six faces out on the texture: four side strips side by side (each round(thickness) px wide,
+// height px tall), then the top and bottom squares. Returns [{ cube, faces: { north: [u, v, w, h], ... } }].
+function spearModelLayout() {
+  const cubes = [
+    ...SPEAR_MODEL_CUBES.map(([name, y, h, s, shade]) => ({ name, origin: [-s / 2, y, -s / 2], size: [s, h, s], shade })),
+    ...SPEAR_CROSSBAR.map(([y, sx, sz], i) => ({ name: `crossbar_${i}`, origin: [-sx / 2, y, -sz / 2], size: [sx, 1, sz], shade: "frost" })),
+  ];
+  let u = 0, v = 0, rowH = 0;
+  return cubes.map((cube) => {
+    const [sx, h, sz] = cube.size;
+    const wx = Math.max(1, Math.round(sx)), wz = Math.max(1, Math.round(sz));
+    const width = 2 * (wx + wz) + wx * 2;
+    if (u + width > SPEAR_TEX_W) (u = 0), (v += rowH), (rowH = 0);
+    const faces = {
+      north: [u, v, wx, h],
+      east: [u + wx, v, wz, h],
+      south: [u + wx + wz, v, wx, h],
+      west: [u + 2 * wx + wz, v, wz, h],
+      up: [u + 2 * (wx + wz), v, wx, wz],
+      down: [u + 2 * (wx + wz) + wx, v, wx, wz],
+    };
+    u += width;
+    rowH = Math.max(rowH, h, wz);
+    if (v + Math.max(h, wz) > SPEAR_TEX_H) throw new Error("spear model texture too small");
+    return { cube, faces };
+  });
+}
+function spearModelGeometry() {
+  return {
+    format_version: "1.16.0",
+    "minecraft:geometry": [
+      {
+        description: { identifier: "geometry.elem_ice_spear", texture_width: SPEAR_TEX_W, texture_height: SPEAR_TEX_H },
+        bones: [
+          {
+            name: "weapon",
+            binding: "q.item_slot_to_bone_name(c.item_slot)",
+            pivot: [0, 24, 0],
+            cubes: spearModelLayout().map(({ cube, faces }) => ({
+              origin: cube.origin,
+              size: cube.size,
+              uv: Object.fromEntries(Object.entries(faces).map(([f, [u, v, w, h]]) => [f, { uv: [u, v], uv_size: [w, h] }])),
+            })),
+          },
+        ],
+      },
+    ],
+  };
+}
+// Glassy ice: each face in its shade, glints and cyan flecks; the grip gets frosty white bands (2 white, 1 blue);
+// the shaft a pale streak along the lit face.
+function spearModelTexture() {
+  const img = new Img(SPEAR_TEX_W, SPEAR_TEX_H);
+  spearModelLayout().forEach(({ cube, faces }, i) => {
+    const [sides, [up, down]] = SPEAR_SHADES[cube.shade];
+    ["north", "east", "south", "west", "up", "down"].forEach((f, k) => {
+      const [u, v, w, h] = faces[f];
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          let c = k < 4 ? sides[k] : k === 4 ? up : down;
+          const n = speck(u + x, v + y, 9 + i);
+          if (k < 4) {
+            if (cube.shade === "grip" && y % 3 === 2) c = k < 2 ? "#8fd0ff" : "#4a9ae0";
+            else if (cube.shade === "shaft" && n % 9 === 0) c = "#d2f0ff";
+            else if (cube.shade.startsWith("head") && n % 7 === 0) c = k < 2 ? "#ffffff" : "#5fe0ff";
+          }
+          img.set(u + x, v + y, c);
+        }
+    });
+  });
+  return img;
+}
+// For checking the art: the texture and a flat front view of the model (north faces), for any scale.
+export function spearModelPreview(scale = 8) {
+  const tex = spearModelTexture();
+  const layout = spearModelLayout();
+  const view = new Img(12 * scale, 42 * scale);
+  // y 32 at the top, -8 at the bottom; x -6..6
+  const order = [...layout].sort((a, b) => a.cube.size[2] - b.cube.size[2]); // thicker in front
+  for (const { cube, faces } of order) {
+    const [u, v, w, h] = faces.north;
+    const [ox, oy] = cube.origin;
+    const [sx, sy] = cube.size;
+    for (let py = 0; py < sy * scale; py++)
+      for (let px = 0; px < sx * scale; px++) {
+        const c = tex.get(u + Math.min(w - 1, Math.floor((px / (sx * scale)) * w)), v + Math.min(h - 1, Math.floor(((sy * scale - 1 - py) / (sy * scale)) * h)));
+        view.set(Math.round((ox + 6) * scale + px), Math.round((33 - oy - sy) * scale + py), c);
+      }
+  }
+  const big = new Img(tex.w * scale, tex.h * scale);
+  big.blit(tex, 0, 0, scale);
+  return { texture: big, front: view };
+}
 
 // ===== icicle projectile (packs/RP/entity/ice_ball.entity.json): a 3D icicle that flies point first =====
 // Four boxes getting thinner toward the tip. Forward is -z (north) in Bedrock entity models; the client entity
@@ -108,6 +267,9 @@ export default {
   id: "ice",
   colours: COLOURS,
   powerIcon: () => smallIcon(ICON, COLOURS),
+  // Weapon: item elem:ice_spear ("<id>_<weapon>"), icon textures/items/ice_spear.png.
+  weapon: "spear",
+  weaponIcon: () => fromGrid(SPEAR, SPEAR_COLOURS),
   cape: CAPE,
   // icicles hanging from a frosty top edge, an ice crystal in the middle, a jagged ice hem with a sparkle or two
   capePattern(x, y, c) {
@@ -132,5 +294,8 @@ export default {
     savePng(icicleTexture(), path.join(RP, "textures", "items", "ice_icicle.png"));
     saveJson(icicleGeometry(), path.join(RP, "models", "entity", "elem_icicle.geo.json"));
     savePng(shardSprites(), path.join(RP, "textures", "particle", "elem_ice_shards.png"));
+    // the Icicle Spear's held model (attachable elem:ice_spear)
+    savePng(spearModelTexture(), path.join(RP, "textures", "models", "elem_ice_spear.png"));
+    saveJson(spearModelGeometry(), path.join(RP, "models", "entity", "elem_ice_spear.geo.json"));
   },
 };

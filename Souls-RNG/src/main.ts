@@ -12,6 +12,7 @@ import {
   world,
   type Dimension,
   type Entity,
+  type RawMessage,
   type Vector3,
 } from "@minecraft/server";
 import { add, canHurt, dot, hand, length, NOT_TARGETS, NS, playAt, safe, scale, sideHands, sub, TICKS } from "./core/helpers.js";
@@ -379,9 +380,10 @@ function equipSuit(player: Player, elementId: string): void {
   // The element's weapon (e.g. the Fire Sword) goes into the inventory too (dropped at the feet if it is full).
   const weapon = ELEMENTS[elementId]?.weapon;
   if (weapon) {
-    const name = `${ELEMENTS[elementId].label} ${weapon.split(":")[1].split("_").slice(1).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ")}`;
+    // The weapon's own name from en_US.lang (e.g. "Icicle Spear", not "Ice Spear"), in the element's label colour.
+    const name: RawMessage = { rawtext: [{ text: ELEMENTS[elementId].label.slice(0, 2) }, { translate: `item.${weapon}` }] };
     const dropped = giveOrDrop(player, new ItemStack(weapon));
-    player.sendMessage(dropped ? `§7Your inventory is full: the ${name}§7 is at your feet.` : `§7The ${name}§7 is in your inventory.`);
+    player.sendMessage(dropped ? ["§7Your inventory is full: the ", name, "§7 is at your feet."] : ["§7The ", name, "§7 is in your inventory."]);
   }
   playAt(player.dimension, "random.levelup", player.location, 0.6, 1.4);
 }
