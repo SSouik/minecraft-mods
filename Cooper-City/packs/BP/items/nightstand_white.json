@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:nightstand_white",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:bedroom"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_nightstand_white"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:nightstand_white.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:nightstand_white",
+        "replace_block_item": true
+      }
+    }
+  }
+}

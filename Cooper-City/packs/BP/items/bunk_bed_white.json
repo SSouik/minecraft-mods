@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:bunk_bed_white",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:beds"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_bunk_bed_white"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:bunk_bed_white.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:bunk_bed_white",
+        "replace_block_item": true
+      }
+    }
+  }
+}

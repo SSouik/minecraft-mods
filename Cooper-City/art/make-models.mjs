@@ -1425,6 +1425,121 @@ for (const id of [...LOW_MODELS.map((m) => `${m}_low`), "blanket_draped"]) {
   if (top <= 0) d.bones.push(bone("anchor", [box([-0.025, 0, 6], [0.025, 0.05, 6.05], "*")]));
   if (id === "blanket_draped") d.description.visible_bounds_offset = [0, 0.25, 0];
 }
+// ===== Bedroom (2026-12-21): beds, nightstands, dressers, wardrobes, clothes racks =====
+// Beds are multi-blocks lying down: cell k = 0 is the foot (where the player
+// placed it), k = 1 the head, further from the player (+z in the model).
+// Double beds are 2 wide: column 0 is on the viewer's left (-x side outside).
+// Materials: * frame, mattress, bedding, sheet, pillow.
+function bedCell(part, sides = "both", y0 = 0, posts = 0) {
+  const L = sides !== "right", R = sides !== "left";
+  const x0 = L ? -7.5 : -8, x1 = R ? 7.5 : 8;
+  const foot = part === "foot";
+  const cubes = { frame: [], mattress: [], bedding: [], pillow: [] };
+  const y = (v) => v + y0;
+  // frame rails and legs
+  cubes.frame.push(box([x0 - (L ? 0.5 : 0), y(2), foot ? -8 : -8], [x1 + (R ? 0.5 : 0), y(5), foot ? 8 : 7], "*"));
+  for (const [x, on] of [[-8, L], [7, R]]) if (on) {
+    const z = foot ? -8 : 7;
+    cubes.frame.push(box([x, y(0), z], [x + 1, y(posts || (foot ? 9 : 16)), z + 1], "*"));
+  }
+  if (foot) cubes.frame.push(box([x0, y(5), -8], [x1, y(8), -7.5], "*"));
+  else cubes.frame.push(box([x0, y(5), 7], [x1, y(15), 8], "*"));
+  // mattress and bedding
+  cubes.mattress.push(box([x0, y(5), foot ? -7.5 : -8], [x1, y(8), foot ? 8 : 7], "mattress"));
+  if (foot) {
+    cubes.bedding.push(box([x0 - (L ? 0.25 : 0), y(8), -7.5], [x1 + (R ? 0.25 : 0), y(9), 8], "bedding"));
+    if (L) cubes.bedding.push(box([-7.75, y(5), -7.5], [-7.5, y(8), 8], "bedding"));
+    if (R) cubes.bedding.push(box([7.5, y(5), -7.5], [7.75, y(8), 8], "bedding"));
+  } else {
+    cubes.bedding.push(box([x0 - (L ? 0.25 : 0), y(8), -8], [x1 + (R ? 0.25 : 0), y(9), -1], "bedding"));
+    cubes.bedding.push(box([x0 - (L ? 0.25 : 0), y(9), -2], [x1 + (R ? 0.25 : 0), y(9.5), -0.5], "sheet"));
+    if (L) cubes.bedding.push(box([-7.75, y(5), -8], [-7.5, y(8), -1], "bedding"));
+    if (R) cubes.bedding.push(box([7.5, y(5), -8], [7.75, y(8), -1], "bedding"));
+    const px0 = L && R ? -5 : L ? -5 : -3, px1 = L && R ? 5 : L ? 3 : 5;
+    cubes.pillow.push(box([px0, y(8), 1.5], [px1, y(10.5), 6], "pillow"));
+  }
+  return Object.entries(cubes).filter(([, c]) => c.length).map(([n, c]) => bone(n, c));
+}
+// Bunk bed top bunk: on posts that come up from the bed below; a rail on the
+// right, a ladder at the front left of the foot.
+function bunkTop(part) {
+  const bones = bedCell(part, "both", 0, 12).map((b) => ({ ...b, cubes: b.cubes.map((c) => ({ ...c, origin: [c.origin[0], r(c.origin[1] - 2), c.origin[2]] })) }));
+  const foot = part === "foot";
+  bones.push(bone("rail", [box([7, 7, foot ? -7 : -8], [7.75, 8, foot ? 8 : 7], "*"), box([7, 3, foot ? 0 : -1], [7.75, 7, foot ? 1 : 0], "*")]));
+  if (foot) bones.push(bone("ladder", [box([-6.5, 0, -8.75], [-5.5, 7, -8], "*"), box([-2.5, 0, -8.75], [-1.5, 7, -8], "*"), ...[1.5, 4.5].map((yy) => box([-5.5, yy, -8.75], [-2.5, yy + 0.75, -8.25], "*"))]));
+  return bones;
+}
+function bunkBottom(part) {
+  const bones = bedCell(part, "both", 0, 16);
+  if (part === "foot") bones.push(bone("ladder", [box([-6.5, 0, -8.75], [-5.5, 16, -8], "*"), box([-2.5, 0, -8.75], [-1.5, 16, -8], "*"), ...[3, 7, 11, 15].map((yy) => box([-5.5, yy, -8.75], [-2.5, yy + 0.75, -8.25], "*"))]));
+  return bones;
+}
+// Garments hang from a rail running left-right (x), each one thin in x.
+// sets: [[x, top, length, width, material], ...]
+const garments = (rail, list) => list.map(([x, len, w, m]) => box([x - 0.4, rail - len, -w / 2], [x + 0.4, rail - 0.5, w / 2], m));
+const hangers = (rail, xs) => xs.map((x) => box([x - 0.15, rail - 1, -1.5], [x + 0.15, rail - 0.5, 1.5], "metal"));
+Object.assign(models, {
+  single_bed_foot: geo("single_bed_foot", bedCell("foot")),
+  single_bed_head: geo("single_bed_head", bedCell("head")),
+  double_bed_foot_left: geo("double_bed_foot_left", bedCell("foot", "left")),
+  double_bed_foot_right: geo("double_bed_foot_right", bedCell("foot", "right")),
+  double_bed_head_left: geo("double_bed_head_left", bedCell("head", "left")),
+  double_bed_head_right: geo("double_bed_head_right", bedCell("head", "right")),
+  bunk_bed_bottom_foot: geo("bunk_bed_bottom_foot", bunkBottom("foot")),
+  bunk_bed_bottom_head: geo("bunk_bed_bottom_head", bunkBottom("head")),
+  bunk_bed_top_foot: geo("bunk_bed_top_foot", bunkTop("foot")),
+  bunk_bed_top_head: geo("bunk_bed_top_head", bunkTop("head")),
+
+  // Nightstand: drawer on top, open shelf below. The drawer slides out when
+  // open (furn:open). Materials: * wood, inside, metal (knob).
+  nightstand: geo("nightstand", [
+    bone("body", [box([-7, 1, 6], [7, 15, 7], "*"), box([-7, 1, -7], [-6, 15, 6], "*"), box([6, 1, -7], [7, 15, 6], "*"), box([-6, 1, -6], [6, 2, 6], "inside"), box([-6, 9, -6], [6, 9.5, 6], "inside"), box([-7.5, 15, -7.5], [7.5, 16, 7.5], "*")]),
+    bone("legs", legs(6, 6, 1, "*", 1)),
+    bone("drawer", [box([-6, 10, -7], [6, 14.5, -6], "*"), box([-1, 11.75, -7.75], [1, 12.75, -7], "metal")]),
+    bone("drawer_open", [box([-6, 10, -13], [6, 14.5, -12], "*"), box([-1, 11.75, -13.75], [1, 12.75, -13], "metal"), box([-6, 10, -12], [-5.5, 13.5, -1], "inside"), box([5.5, 10, -12], [6, 13.5, -1], "inside"), box([-5.5, 10, -12], [5.5, 10.5, -1], "inside")]),
+  ]),
+  // Dresser: three drawers; the top one slides out (furn:open).
+  dresser: geo("dresser", [
+    bone("body", [box([-8, 1, -7], [8, 15, 8], "*"), box([-8, 15, -7.5], [8, 16, 8], "*")]),
+    bone("legs", legs(6.5, 6, 1, "*", 1.5)),
+    bone("drawers", [1.5, 6].map((y) => [box([-7.5, y, -7.5], [7.5, y + 4, -7], "*"), box([-5, y + 1.5, -8], [-3, y + 2.5, -7.5], "metal"), box([3, y + 1.5, -8], [5, y + 2.5, -7.5], "metal")]).flat()),
+    bone("drawer", [box([-7.5, 10.5, -7.5], [7.5, 14.5, -7], "*"), box([-5, 12, -8], [-3, 13, -7.5], "metal"), box([3, 12, -8], [5, 13, -7.5], "metal")]),
+    bone("drawer_open", [
+      box([-7.5, 10.5, -13.5], [7.5, 14.5, -13], "*"), box([-5, 12, -14], [-3, 13, -13.5], "metal"), box([3, 12, -14], [5, 13, -13.5], "metal"),
+      box([-7, 10.5, -13], [-6.5, 14, -7], "inside"), box([6.5, 10.5, -13], [7, 14, -7], "inside"), box([-6.5, 10.5, -13], [6.5, 11, -7], "inside"),
+      box([-6, 11, -12], [-1, 12.5, -8], "clothes_a"), box([0, 11, -12], [5.5, 12, -8.5], "clothes_b"),
+    ]),
+  ]),
+  // Wardrobe: 1 wide x 2 high (furn:cell 0 bottom, like the fridge), two
+  // doors that swing open at the sides; clothes hang inside the top half
+  // down into the bottom half. Materials: * wood, inside, metal, clothes_a..c, shoes.
+  wardrobe_bottom: geo("wardrobe_bottom", [
+    bone("body", [box([-8, 0, 7], [8, 16, 8], "*"), box([-8, 0, -7], [-7, 16, 7], "*"), box([7, 0, -7], [8, 16, 7], "*"), box([-7, 0, -7], [7, 2, 7], "*")]),
+    bone("inside", [box([-7, 2, 6.9], [7, 16, 7], "inside"), box([-6, 2, -3], [-4, 3, 2], "shoes"), box([-3, 2, -3], [-1, 3, 2], "shoes"), box([2, 2, -2], [5, 6, 3], "clothes_c")]),
+    // The lower ends of the clothes hanging from the rail in the top half (rail at 27.5 here).
+    bone("clothes", garments(27.5, [[-5.5, 14, 7, "clothes_a"], [-3.5, 18, 6, "clothes_b"], [-1.5, 12.5, 7, "clothes_c"], [0.5, 16, 6, "clothes_a"], [2.5, 13, 7, "clothes_b"], [4.5, 19, 6, "clothes_c"]]).map((c) => ({ ...c, size: [c.size[0], r(16 - c.origin[1]), c.size[2]] }))),
+    bone("door", [box([-8, 0, -8], [0, 16, -7], "*"), box([0, 0, -8], [8, 16, -7], "*"), box([-1.5, 8, -8.75], [-0.5, 14, -8], "metal"), box([0.5, 8, -8.75], [1.5, 14, -8], "metal")]),
+    bone("door_open", [box([-9, 0, -16], [-8, 16, -8], "*"), box([8, 0, -16], [9, 16, -8], "*"), box([-9.75, 8, -15], [-9, 14, -14], "metal"), box([9, 8, -15], [9.75, 14, -14], "metal")]),
+  ]),
+  wardrobe_top: geo("wardrobe_top", [
+    bone("body", [box([-8, 0, 7], [8, 16, 8], "*"), box([-8, 0, -7], [-7, 16, 7], "*"), box([7, 0, -7], [8, 16, 7], "*"), box([-8, 15, -8], [8, 16, 8], "*")]),
+    bone("inside", [box([-7, 0, 6.9], [7, 15, 7], "inside"), box([-7, 11, -0.25], [7, 11.5, 0.25], "metal"), box([-6, 13, -5], [6, 13.5, 6], "inside"), box([-5, 13.5, -4], [0, 15, 5], "clothes_b")]),
+    bone("clothes", [...hangers(11.5, [-5.5, -3.5, -1.5, 0.5, 2.5, 4.5]), ...garments(8, [[-5.5, 6, 7, "clothes_a"], [-3.5, 6, 6, "clothes_b"], [-1.5, 6, 7, "clothes_c"], [0.5, 6, 6, "clothes_a"], [2.5, 6, 7, "clothes_b"], [4.5, 6, 6, "clothes_c"]]).map((c) => ({ ...c, origin: [c.origin[0], 0, c.origin[2]], size: [c.size[0], 11, c.size[2]] }))]),
+    bone("door", [box([-8, 0, -8], [0, 15, -7], "*"), box([0, 0, -8], [8, 15, -7], "*")]),
+    bone("door_open", [box([-9, 0, -16], [-8, 15, -8], "*"), box([8, 0, -16], [9, 15, -8], "*")]),
+  ]),
+  // Clothes rack: two uprights and a rail at 25 px; tap cycles what hangs on
+  // it (furn:clothes 0 shirts, 1 dresses, 2 jackets, 3 empty).
+  // Materials: * metal frame, metal, clothes_a..c.
+  clothes_rack: geo("clothes_rack", [
+    bone("frame", [box([-8, 0, -3], [-7, 1, 3], "*"), box([7, 0, -3], [8, 1, 3], "*"), box([-8, 1, -0.5], [-7, 25, 0.5], "*"), box([7, 1, -0.5], [8, 25, 0.5], "*"), box([-8, 25, -0.5], [8, 26, 0.5], "*")]),
+    bone("hangers", hangers(25, [-5.5, -3.5, -1.5, 0.5, 2.5, 4.5])),
+    bone("shirts", garments(24, [[-5.5, 8, 7, "clothes_a"], [-3.5, 8, 7, "clothes_b"], [-1.5, 8, 7, "clothes_c"], [0.5, 8, 7, "clothes_a"], [2.5, 8, 7, "clothes_b"], [4.5, 8, 7, "clothes_c"]])),
+    bone("dresses", garments(24, [[-5.5, 16, 6, "clothes_c"], [-3.5, 15, 7, "clothes_a"], [-1.5, 17, 6, "clothes_b"], [0.5, 15, 7, "clothes_c"], [2.5, 16, 6, "clothes_a"], [4.5, 17, 7, "clothes_b"]])),
+    bone("jackets", garments(24, [[-5.5, 11, 8, "clothes_b"], [-3.5, 12, 8, "clothes_c"], [-1.5, 11, 8, "clothes_a"], [0.5, 12, 8, "clothes_b"], [2.5, 11, 8, "clothes_c"], [4.5, 12, 8, "clothes_a"]])),
+  ]),
+});
+
 // ===== Multi-block TVs =====
 // A W x H TV is W x H blocks of the same type; state furn:cell says which
 // slice a block is. The whole TV is described in "TV space" (x 0..16W to the

@@ -1216,6 +1216,58 @@ for (const [n, [a, b]] of Object.entries(BLANKETS)) vi(`blanket_${n}`, icon((g) 
   rect(g, 1, 14, 14, 1, shade(a, -0.3));
 }));
 
+// ===== Bedroom (2026-12-21): no rand() here. =====
+// BEDDING colours become bedding_<c> (quilted squares); mattress is plain white with stitching.
+export const BEDDING = { white: "#eef0f2", grey: "#9a9ea3", blue: "#3f6fb0", light_blue: "#7fbfe8", pink: "#f2a6c0", purple: "#8a5fc8", green: "#5f9f4f", red: "#c0403a" };
+for (const [n, c] of Object.entries(BEDDING)) {
+  const img = image(16, 16, c);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    if (x % 8 === 0 || y % 8 === 0) px(img, x, y, shade(c, n === "white" ? -0.1 : -0.18));
+    else if ((x % 8 === 4 && y % 8 === 4)) px(img, x, y, shade(c, 0.25));
+  }
+  blocks[`bedding_${n}`] = img;
+}
+{
+  const img = image(16, 16, "#f4f2ec");
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x % 4 === 0 && y % 4 === 2) || (x % 4 === 2 && y % 4 === 0)) px(img, x, y, "#dcd8cc");
+  blocks.mattress = img;
+}
+const BED_FRAME = { oak: CABINET_FINISHES.oak.base, walnut: CABINET_FINISHES.walnut.base, white: C.paintWhite, charcoal: CABINET_FINISHES.charcoal.base };
+function bedIcon(frame, bed, wide) {
+  return icon((g) => {
+    const x0 = wide ? 0 : 2, w = wide ? 16 : 12;
+    rect(g, x0, 3, w, 6, frame); rect(g, x0 + 1, 4, w - 2, 4, shade(frame, 0.12)); // headboard
+    rect(g, x0 + 1, 8, w - 2, 2, C.porcelain); // pillows
+    if (wide) { px(g, 7, 8, C.porcelainShade); px(g, 8, 8, C.porcelainShade); }
+    rect(g, x0, 10, w, 4, bed); rect(g, x0, 10, w, 1, shade(bed, 0.15)); rect(g, x0, 13, w, 1, shade(bed, -0.2));
+    rect(g, x0, 14, 1, 2, frame); rect(g, x0 + w - 1, 14, 1, 2, frame);
+  });
+}
+function bunkIcon(frame, bed) {
+  return icon((g) => {
+    rect(g, 1, 0, 1, 16, frame); rect(g, 14, 0, 1, 16, frame);
+    for (const y of [3, 11]) { rect(g, 2, y, 12, 1, C.porcelain); rect(g, 2, y + 1, 12, 2, bed); rect(g, 2, y + 3, 12, 1, frame); }
+    rect(g, 2, 1, 12, 1, frame); rect(g, 4, 4, 1, 8, shade(frame, -0.15)); rect(g, 6, 4, 1, 8, shade(frame, -0.15)); rect(g, 4, 6, 3, 1, shade(frame, -0.15)); rect(g, 4, 9, 3, 1, shade(frame, -0.15));
+  });
+}
+function nightstandIcon(col) {
+  return icon((g) => { rect(g, 2, 3, 12, 1, shade(col, 0.15)); rect(g, 3, 4, 10, 10, col); rect(g, 4, 5, 8, 3, shade(col, 0.08)); px(g, 8, 6, C.metalSilver); rect(g, 4, 9, 8, 4, shade(col, -0.35)); rect(g, 3, 14, 1, 2, col); rect(g, 12, 14, 1, 2, col); });
+}
+function dresserIcon(col) {
+  return icon((g) => { rect(g, 0, 2, 16, 1, shade(col, 0.15)); rect(g, 1, 3, 14, 11, col); for (const y of [4, 8, 12]) { rect(g, 2, y, 12, 3, shade(col, 0.08)); px(g, 5, y + 1, C.metalSilver); px(g, 10, y + 1, C.metalSilver); } rect(g, 1, 14, 2, 2, col); rect(g, 13, 14, 2, 2, col); });
+}
+function wardrobeIcon(col) {
+  return icon((g) => { rect(g, 3, 0, 10, 16, col); rect(g, 3, 0, 10, 1, shade(col, 0.15)); rect(g, 8, 1, 1, 15, shade(col, -0.25)); px(g, 7, 7, C.metalSilver); px(g, 9, 7, C.metalSilver); px(g, 7, 8, C.metalSilver); px(g, 9, 8, C.metalSilver); });
+}
+function rackIcon(col) {
+  return icon((g) => { rect(g, 0, 1, 16, 1, col); rect(g, 0, 1, 1, 14, col); rect(g, 15, 1, 1, 14, col); rect(g, 0, 15, 3, 1, col); rect(g, 13, 15, 3, 1, col); for (const [x, c, h] of [[2, F.red, 7], [5, F.blue, 9], [8, F.yellow, 6], [11, F.green, 8]]) { px(g, x + 1, 2, C.metalSilver); rect(g, x, 3, 3, h, c); } });
+}
+for (const [c, col] of Object.entries(BEDDING)) { vi(`single_bed_${c}`, bedIcon(BED_FRAME.oak, col, false)); vi(`double_bed_${c}`, bedIcon(BED_FRAME.walnut, col, true)); }
+export const BUNK_BEDS = { oak: "blue", white: "pink", charcoal: "red" };
+for (const [f, c] of Object.entries(BUNK_BEDS)) vi(`bunk_bed_${f}`, bunkIcon(BED_FRAME[f], BEDDING[c]));
+for (const f of ["white", ...Object.keys(CABINET_FINISHES)]) { vi(`nightstand_${f}`, nightstandIcon(finishColour(f))); vi(`dresser_${f}`, dresserIcon(finishColour(f))); vi(`wardrobe_${f}`, wardrobeIcon(finishColour(f))); }
+for (const [m, col] of Object.entries({ chrome: C.metalSilver, black: VARIANTS.metals.black, oak: CABINET_FINISHES.oak.base })) vi(`clothes_rack_${m}`, rackIcon(col));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));

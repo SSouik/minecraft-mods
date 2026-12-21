@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:nightstand_oak",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:bedroom"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_nightstand_oak"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:nightstand_oak.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:nightstand_oak",
+        "replace_block_item": true
+      }
+    }
+  }
+}

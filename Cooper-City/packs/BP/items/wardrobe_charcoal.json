@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:wardrobe_charcoal",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:closets"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_wardrobe_charcoal"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:wardrobe_charcoal.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:wardrobe_charcoal",
+        "replace_block_item": true
+      }
+    }
+  }
+}

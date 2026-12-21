@@ -14,6 +14,9 @@ const SEAT_HEIGHT: Record<string, number> = {
   bar_stool: 0.55,
   metal_bar_stool: 0.6,
   gaming_chair: 0.45,
+  single_bed: 0.6,
+  double_bed: 0.6,
+  bunk_bed: 0.5,
 };
 const DEFAULT_SEAT_HEIGHT = 0.3;
 /** Pillows, blankets, table lamps, flowers and the bonsai placed on top of one of these sink onto its seat / top (furn:low). */
@@ -47,7 +50,19 @@ const OPEN_SOUNDS: Record<string, [open: string, close: string]> = {
   "furn:garbage_can": ["open.iron_trapdoor", "close.iron_trapdoor"],
   "furn:outdoor_garbage_can": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
   "furn:hamper": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
+  "furn:nightstand": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
+  "furn:dresser": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
+  "furn:wardrobe": ["open.wooden_door", "close.wooden_door"],
 };
+/** Beds: tapping one at night skips to morning (and sets your spawn there); in the day you sit on it. */
+const NIGHT_START = 12542;
+const NIGHT_END = 23459;
+const MORNING_TIME = 0;
+const GOOD_MORNING_MESSAGE = "Good morning! Your spawn point is set to this bed.";
+const NOT_NIGHT_MESSAGE = "You can only sleep at night. Spawn point set.";
+/** Clothes racks: tap to change what hangs on them (furn:clothes 0 shirts, 1 dresses, 2 jackets, 3 empty). */
+const CLOTHES_MESSAGES = ["Shirts", "Dresses", "Jackets", "Empty rack"];
+const CLOTHES_SOUND = "armor.equip_leather";
 /**
  * Coffee machine, toaster, blender (furn:step 0 ready -> 1 working -> 2 done).
  * Tap to start; after `ticks` it is done; tap again to drink / eat it.
@@ -97,7 +112,7 @@ const CELL_STATE = "furn:cell";
 const LAMP_OFF_STATE = "furn:off";
 
 /** Styles that come in several colours / finishes: furn:<style> or furn:<style>_<variant>. */
-const STYLES = ["gaming_chair", "metal_bar_stool", "bar_stool", "coffee_machine", "toaster", "blender", "dining_chair", "modern_toilet", "toilet", "clawfoot_bathtub", "bathtub", "vessel_sink", "wall_sink", "sink", "rain_shower", "handheld_shower", "shower_head"];
+const STYLES = ["single_bed", "double_bed", "bunk_bed", "gaming_chair", "metal_bar_stool", "bar_stool", "coffee_machine", "toaster", "blender", "dining_chair", "modern_toilet", "toilet", "clawfoot_bathtub", "bathtub", "vessel_sink", "wall_sink", "sink", "rain_shower", "handheld_shower", "shower_head"];
 function styleOf(typeId: string): string | undefined {
   return STYLES.find((st) => typeId === `furn:${st}` || typeId.startsWith(`furn:${st}_`));
 }
@@ -156,20 +171,31 @@ function safe(label: string, fn: () => void): void {
 // bigTvCells() in art/make-models.mjs.
 const BIG_TV_SIZES: Record<string, [w: number, h: number]> = { medium: [2, 1], large: [3, 2], xl: [4, 3] };
 
-function bigTvShape(typeId: string): { w: number; h: number; ceiling: boolean } | undefined {
-  if (typeId.startsWith("furn:fridge_") || typeId.startsWith("furn:arcade_machine_")) return { w: 1, h: 2, ceiling: false };
+/** w = blocks to the viewer's right, h = up, d = away from the viewer (beds lie 2 deep: foot, then head). */
+type Shape = { w: number; h: number; d: number; ceiling: boolean };
+const MULTI_BLOCKS: [prefix: string, w: number, h: number, d: number][] = [
+  ["furn:fridge_", 1, 2, 1],
+  ["furn:arcade_machine_", 1, 2, 1],
+  ["furn:wardrobe_", 1, 2, 1],
+  ["furn:single_bed_", 1, 1, 2],
+  ["furn:double_bed_", 2, 1, 2],
+  ["furn:bunk_bed_", 1, 2, 2],
+];
+function bigTvShape(typeId: string): Shape | undefined {
+  const mb = MULTI_BLOCKS.find(([p]) => typeId.startsWith(p));
+  if (mb) return { w: mb[1], h: mb[2], d: mb[3], ceiling: false };
   const m = /^furn:(medium|large|xl)_(stand|wall|ceiling)_tv$/.exec(typeId);
   if (!m) return undefined;
   const [w, h] = BIG_TV_SIZES[m[1]];
-  return { w, h, ceiling: m[2] === "ceiling" };
+  return { w, h, d: 1, ceiling: m[2] === "ceiling" };
 }
 
-/** Cell offsets [column, row] relative to the anchor, index = furn:cell. */
-function bigTvCells(w: number, h: number, ceiling: boolean): [number, number][] {
+/** Cell offsets [column, row, depth] relative to the anchor, index = furn:cell. Must match the block generators. */
+function bigTvCells(w: number, h: number, ceiling: boolean, d = 1): [number, number, number][] {
   const ac = Math.floor((w - 1) / 2);
   const ar = ceiling ? h - 1 : 0;
-  const cells: [number, number][] = [[0, 0]];
-  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (c !== ac || r !== ar) cells.push([c - ac, r - ar]);
+  const cells: [number, number, number][] = [[0, 0, 0]];
+  for (let k = 0; k < d; k++) for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (k !== 0 || c !== ac || r !== ar) cells.push([c - ac, r - ar, k]);
   return cells;
 }
 
@@ -187,10 +213,11 @@ function bigTvPositions(at: Vector3, perm: BlockPermutation): Vector3[] | undefi
   const f = FRONT[String(perm.getState("minecraft:cardinal_direction" as never))] ?? FRONT.north;
   // The viewer stands in front, looking back at the screen: their right hand.
   const right = { x: f.z, z: -f.x };
-  const cells = bigTvCells(shape.w, shape.h, shape.ceiling);
-  const [mc, mr] = cells[getNum(perm, CELL_STATE)] ?? [0, 0];
-  const anchor = { x: at.x - right.x * mc, y: at.y - mr, z: at.z - right.z * mc };
-  return cells.map(([c, r]) => ({ x: anchor.x + right.x * c, y: anchor.y + r, z: anchor.z + right.z * c }));
+  const cells = bigTvCells(shape.w, shape.h, shape.ceiling, shape.d);
+  const [mc, mr, mk] = cells[getNum(perm, CELL_STATE)] ?? [0, 0, 0];
+  // Depth goes away from the viewer: against the front.
+  const anchor = { x: at.x - right.x * mc + f.x * mk, y: at.y - mr, z: at.z - right.z * mc + f.z * mk };
+  return cells.map(([c, r, k]) => ({ x: anchor.x + right.x * c - f.x * k, y: anchor.y + r, z: anchor.z + right.z * c - f.z * k }));
 }
 
 /** Blocks of the same TV (same type, same direction, right cell), index = furn:cell. */
@@ -238,7 +265,31 @@ function toggleBigTv(block: Block): void {
 function toggleFridge(block: Block): void {
   const open = getNum(block.permutation, OPEN_STATE) === 1 ? 0 : 1;
   for (const b of bigTvBlocks(block.dimension, block.location, block.permutation)) b?.setPermutation(withNum(b.permutation, OPEN_STATE, open));
-  block.dimension.playSound(FRIDGE_SOUNDS[open ? 0 : 1], block.center());
+  const sounds = Object.entries(OPEN_SOUNDS).find(([id]) => block.typeId.startsWith(id))?.[1] ?? FRIDGE_SOUNDS;
+  block.dimension.playSound(sounds[open ? 0 : 1], block.center());
+}
+
+/** Beds: sleep through the night (and set the spawn point), or sit on it in the day. */
+function useBed(block: Block, player?: Player): void {
+  if (!player) return;
+  const { x, y, z } = block.location;
+  player.setSpawnPoint({ dimension: block.dimension, x, y, z });
+  const t = world.getTimeOfDay();
+  if (t >= NIGHT_START && t <= NIGHT_END) {
+    world.setTimeOfDay(MORNING_TIME);
+    player.sendMessage(GOOD_MORNING_MESSAGE);
+    return;
+  }
+  player.onScreenDisplay.setActionBar(NOT_NIGHT_MESSAGE);
+  sit(block, player);
+}
+
+const CLOTHES_STATE = "furn:clothes";
+function nextClothes(block: Block, player?: Player): void {
+  const next = (getNum(block.permutation, CLOTHES_STATE) + 1) % CLOTHES_MESSAGES.length;
+  block.setPermutation(withNum(block.permutation, CLOTHES_STATE, next));
+  block.dimension.playSound(CLOTHES_SOUND, block.center());
+  player?.onScreenDisplay.setActionBar(CLOTHES_MESSAGES[next]);
 }
 
 const LOW_STATE = "furn:low";
@@ -573,6 +624,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
   for (const [name, interact] of [
     ["furn:big_tv", toggleBigTv],
     ["furn:fridge", toggleFridge],
+    ["furn:bed", useBed],
   ] as const) {
     blockComponentRegistry.registerCustomComponent(name, {
       beforeOnPlayerPlace: (e) =>
@@ -584,9 +636,12 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
         }),
       onPlace: ({ block }) => safe(`${name} place`, () => placeBigTv(block)),
       onBreak: ({ block, dimension, brokenBlockPermutation }) => safe(`${name} break`, () => breakBigTv(dimension, block.location, brokenBlockPermutation)),
-      onPlayerInteract: ({ block }) => safe(`${name} use`, () => interact(block)),
+      onPlayerInteract: ({ block, player }) => safe(`${name} use`, () => interact(block, player)),
     });
   }
+  blockComponentRegistry.registerCustomComponent("furn:clothes", {
+    onPlayerInteract: ({ block, player }) => safe("clothes", () => nextClothes(block, player)),
+  });
   blockComponentRegistry.registerCustomComponent("furn:rest", {
     onPlace: ({ block }) => safe("rest", () => settle(block)),
   });

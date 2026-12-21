@@ -1,0 +1,137 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:clothes_rack_oak",
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "furn:clothes": {
+          "values": {
+            "min": 0,
+            "max": 3
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:clothes_rack_oak.name",
+      "minecraft:geometry": {
+        "identifier": "geometry.furn_clothes_rack",
+        "bone_visibility": {
+          "shirts": "query.block_state('furn:clothes') == 0",
+          "dresses": "query.block_state('furn:clothes') == 1",
+          "jackets": "query.block_state('furn:clothes') == 2"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_cabinet_oak"
+        },
+        "metal": {
+          "texture": "furn_metal_silver"
+        },
+        "clothes_a": {
+          "texture": "furn_colour_red"
+        },
+        "clothes_b": {
+          "texture": "furn_colour_blue"
+        },
+        "clothes_c": {
+          "texture": "furn_colour_yellow"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -8,
+            0,
+            -4
+          ],
+          "size": [
+            16,
+            16,
+            8
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -4
+        ],
+        "size": [
+          16,
+          16,
+          8
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.8
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#b8874f",
+      "furn:clothes": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

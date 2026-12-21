@@ -44,6 +44,9 @@ Couches and arm chairs come in every wool colour: white, light grey, grey, black
 | **Lamps** | Table lamps in 8 colours, desk lamps, tall floor lamps, arc lamps that bend over the couch, wooden tripod lamps. Tap to switch off and on. |
 | **Plants, trees and flowers** | Fiddle leaf fig, cactus, palm, olive, lemon and cherry blossom trees, a bonsai, roses, tulips, sunflowers, lavender, daisies, a bouquet... |
 | **Pillows and blankets** | Pillows in 16 colours plus stripes, checks, a heart and a star; cosy blankets. **Sneak and tap a couch** to put a pillow or blanket on it: the blanket gets thrown over the seat. Table lamps and flowers sit on coffee tables the same way. |
+| **Beds** | Single beds and double beds in 8 colours, and bunk beds (2 blocks tall, with a ladder). They are 2 blocks long. **Tap a bed at night** to sleep until morning (it also sets where you come back if you die); in the day you sit on it. |
+| **Nightstands and dressers** | In 8 wood and paint colours. Tap to pull the top drawer out. |
+| **Wardrobes and clothes racks** | Wardrobes are 2 blocks tall: tap to open both doors and see the clothes. Tap a clothes rack to change the clothes: shirts, dresses, jackets, or empty. |
 | **More gaming gear** | Gaming PCs in 6 colours, gaming laptops, gaming desks with a rainbow light strip (put the PC on top), game consoles in 5 colours, handheld consoles, retro consoles, arcade machines (2 blocks tall, tap to play), gaming chairs you can sit in (7 colours), headsets on stands and controllers. |
 
 ### Bathroom (new)
@@ -69,7 +72,7 @@ To stand up from a seat: **sneak**. To put a block next to furniture: **sneak an
 
 - **TVs:** black concrete, a glass pane, redstone (+ an iron ingot for the stand). **Small Ceiling TV:** a small wall TV + an iron ingot. **Bigger TVs:** two smaller TVs of the same kind + redstone (Medium = Small + Small, Large = Medium + Small, XL = Large + Medium).
 
-In the creative inventory everything with variants has its own group: TVs, Couches, Arm Chairs, Cabinets, Dining, Lights, Fridges, Showers, Sinks, Toilets, Bathtubs, Stoves and Cooktops, Dishwashers and Microwaves, Garbage Cans, Bar Stools, Small Appliances, Counter Decor, Kitchen Utensils, Bathroom Accessories, Towels and Mats, Plants, Spa, Gaming PCs, Game Consoles, Phones and Tablets, Gaming Accessories, Coffee Tables, Lamps, Indoor Trees, Flowers, Pillows and Blankets.
+In the creative inventory everything with variants has its own group: TVs, Couches, Arm Chairs, Cabinets, Dining, Lights, Fridges, Showers, Sinks, Toilets, Bathtubs, Stoves and Cooktops, Dishwashers and Microwaves, Garbage Cans, Bar Stools, Small Appliances, Counter Decor, Kitchen Utensils, Bathroom Accessories, Towels and Mats, Plants, Spa, Gaming PCs, Game Consoles, Phones and Tablets, Gaming Accessories, Coffee Tables, Lamps, Indoor Trees, Flowers, Pillows and Blankets, Beds, Nightstands and Dressers, Wardrobes and Clothes Racks.
 - **Couches:** six wool of one colour and two planks, makes 2.
 - **Arm Chairs:** five wool of one colour and two planks.
 - **Table and chairs:** planks and sticks. **Other finishes:** a classic table or chair + planks or dye (like the cabinets; white dye for white).
@@ -84,6 +87,7 @@ In the creative inventory everything with variants has its own group: TVs, Couch
 - **Game Console:** black concrete, redstone, stone buttons.
 - **Tablet:** iron, glass pane, redstone. **Phone:** black concrete, glass pane, redstone in a column.
 - **Living room:** coffee table = dining table + stick (round: coffee table + stick; glass: 2 glass panes + iron). Table lamp = wool + torch + clay ball. Floor lamp = white wool + torch + 2 iron. Plants and trees = a sapling or flower + flower pot. Roses = rose bush + glass bottle, tulips = red tulip + flower pot, then add a dye for other colours. Pillow = wool + feather. Blanket = 2 wool + string.
+- **Bedroom:** bed = 2 wool + 3 oak planks; double bed = 2 beds of a colour; bunk bed = 2 blue beds + a ladder. Nightstand = chest + oak slab, dresser = 2 chests + oak slab, wardrobe = 2 chests + 2 sticks; other colours: add planks or a dye. Clothes rack = 3 iron + string (wooden one: 4 sticks + string).
 - **Gaming gear colours:** the black (or first) one + a dye. **Laptop:** gaming PC + iron ingot. **Gaming desk:** dining table + redstone + black dye. **Handheld:** game console + glass pane. **Retro console:** game console + clay ball. **Arcade machine:** oak planks around a glass pane, stone buttons and redstone. **Gaming chair:** black wool and an iron ingot. **Headset:** iron, black wool, redstone. **Controller:** 2 stone buttons + redstone.
 - **Toilet, sink, bathtub, shower tray:** white concrete, plus iron for the sink, bathtub and tray.
 - **Shower:** iron ingots. **Rain shower:** shower + iron ingot. **Handheld:** shower + string. **Black / brass:** + black dye / gold nugget.

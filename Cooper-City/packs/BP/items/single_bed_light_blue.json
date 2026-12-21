@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:single_bed_light_blue",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:beds"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_single_bed_light_blue"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:single_bed_light_blue.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:single_bed_light_blue",
+        "replace_block_item": true
+      }
+    }
+  }
+}

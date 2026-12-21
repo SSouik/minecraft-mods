@@ -1265,5 +1265,143 @@
   },
   "furn:blanket_plaid_blue": {
     "sound": "cloth"
+  },
+  "furn:single_bed_white": {
+    "sound": "cloth"
+  },
+  "furn:double_bed_white": {
+    "sound": "cloth"
+  },
+  "furn:single_bed_grey": {
+    "sound": "cloth"
+  },
+  "furn:double_bed_grey": {
+    "sound": "cloth"
+  },
+  "furn:single_bed_blue": {
+    "sound": "cloth"
+  },
+  "furn:double_bed_blue": {
+    "sound": "cloth"
+  },
+  "furn:single_bed_light_blue": {
+    "sound": "cloth"
+  },
+  "furn:double_bed_light_blue": {
+    "sound": "cloth"
+  },
+  "furn:single_bed_pink": {
+    "sound": "cloth"
+  },
+  "furn:double_bed_pink": {
+    "sound": "cloth"
+  },
+  "furn:single_bed_purple": {
+    "sound": "cloth"
+  },
+  "furn:double_bed_purple": {
+    "sound": "cloth"
+  },
+  "furn:single_bed_green": {
+    "sound": "cloth"
+  },
+  "furn:double_bed_green": {
+    "sound": "cloth"
+  },
+  "furn:single_bed_red": {
+    "sound": "cloth"
+  },
+  "furn:double_bed_red": {
+    "sound": "cloth"
+  },
+  "furn:bunk_bed_oak": {
+    "sound": "wood"
+  },
+  "furn:bunk_bed_white": {
+    "sound": "wood"
+  },
+  "furn:bunk_bed_charcoal": {
+    "sound": "wood"
+  },
+  "furn:nightstand_white": {
+    "sound": "wood"
+  },
+  "furn:dresser_white": {
+    "sound": "wood"
+  },
+  "furn:nightstand_oak": {
+    "sound": "wood"
+  },
+  "furn:dresser_oak": {
+    "sound": "wood"
+  },
+  "furn:nightstand_walnut": {
+    "sound": "wood"
+  },
+  "furn:dresser_walnut": {
+    "sound": "wood"
+  },
+  "furn:nightstand_birch": {
+    "sound": "wood"
+  },
+  "furn:dresser_birch": {
+    "sound": "wood"
+  },
+  "furn:nightstand_sage": {
+    "sound": "wood"
+  },
+  "furn:dresser_sage": {
+    "sound": "wood"
+  },
+  "furn:nightstand_blue": {
+    "sound": "wood"
+  },
+  "furn:dresser_blue": {
+    "sound": "wood"
+  },
+  "furn:nightstand_grey": {
+    "sound": "wood"
+  },
+  "furn:dresser_grey": {
+    "sound": "wood"
+  },
+  "furn:nightstand_charcoal": {
+    "sound": "wood"
+  },
+  "furn:dresser_charcoal": {
+    "sound": "wood"
+  },
+  "furn:wardrobe_white": {
+    "sound": "wood"
+  },
+  "furn:wardrobe_oak": {
+    "sound": "wood"
+  },
+  "furn:wardrobe_walnut": {
+    "sound": "wood"
+  },
+  "furn:wardrobe_birch": {
+    "sound": "wood"
+  },
+  "furn:wardrobe_sage": {
+    "sound": "wood"
+  },
+  "furn:wardrobe_blue": {
+    "sound": "wood"
+  },
+  "furn:wardrobe_grey": {
+    "sound": "wood"
+  },
+  "furn:wardrobe_charcoal": {
+    "sound": "wood"
+  },
+  "furn:clothes_rack_chrome": {
+    "sound": "metal"
+  },
+  "furn:clothes_rack_black": {
+    "sound": "metal"
+  },
+  "furn:clothes_rack_oak": {
+    "sound": "wood"
   }
 }

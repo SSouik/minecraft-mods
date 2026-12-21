@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:wardrobe_white",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:closets"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_wardrobe_white"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:wardrobe_white.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:wardrobe_white",
+        "replace_block_item": true
+      }
+    }
+  }
+}

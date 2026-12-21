@@ -448,6 +448,33 @@
     },
     "furn_pillow_star": {
       "textures": "textures/blocks/pillow_star"
+    },
+    "furn_bedding_white": {
+      "textures": "textures/blocks/bedding_white"
+    },
+    "furn_bedding_grey": {
+      "textures": "textures/blocks/bedding_grey"
+    },
+    "furn_bedding_blue": {
+      "textures": "textures/blocks/bedding_blue"
+    },
+    "furn_bedding_light_blue": {
+      "textures": "textures/blocks/bedding_light_blue"
+    },
+    "furn_bedding_pink": {
+      "textures": "textures/blocks/bedding_pink"
+    },
+    "furn_bedding_purple": {
+      "textures": "textures/blocks/bedding_purple"
+    },
+    "furn_bedding_green": {
+      "textures": "textures/blocks/bedding_green"
+    },
+    "furn_bedding_red": {
+      "textures": "textures/blocks/bedding_red"
+    },
+    "furn_mattress": {
+      "textures": "textures/blocks/mattress"
     }
   }
 }

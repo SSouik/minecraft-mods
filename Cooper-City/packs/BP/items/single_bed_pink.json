@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:single_bed_pink",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:beds"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_single_bed_pink"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:single_bed_pink.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:single_bed_pink",
+        "replace_block_item": true
+      }
+    }
+  }
+}

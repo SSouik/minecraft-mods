@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:single_bed_green",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:beds"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_single_bed_green"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:single_bed_green.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:single_bed_green",
+        "replace_block_item": true
+      }
+    }
+  }
+}
