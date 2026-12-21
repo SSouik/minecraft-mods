@@ -1,4 +1,5 @@
-# Builds and packages every committed add-on on each push to main and each pull request.
+# Builds and packages every committed add-on on each push to main and each pull request (job "build"),
+# and runs the tool tests in tools/test/ (job "test").
 # Fails on TypeScript errors, broken JSON, references to things that don't exist (items, textures,
 # models, translations: tools/xref.mjs), or manifests that don't match package.json's version.
 name: CI
@@ -43,3 +44,21 @@ jobs:
           path: dist/*.mcaddon
           retention-days: 14
           if-no-files-found: error
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build (the package tests need build/)
+        run: npm run build
+
+      - name: Test the tools (npm test)
+        run: npm test

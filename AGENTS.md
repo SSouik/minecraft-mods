@@ -39,6 +39,7 @@ An add-on is any top-level folder containing `packs/BP/manifest.json`.
 | `npm run deploy` | Build, then copy every add-on to Minecraft's development folders as `<Addon>-BP` / `<Addon>-RP` |
 | `npm run deploy -- Starter-Addon` | Build all, deploy just one |
 | `npm run check` | Strict JSON parse of every `.json` under each add-on's `packs/`, then the cross-reference check (`tools/xref.mjs`: missing items, textures, models, translations). CI runs it on every PR |
+| `npm test` | Run the tool tests in `tools/test/` (run `npm run build` first). CI runs them on every PR |
 | `npm run package` | Build, check JSON and manifest versions, write `dist/<Addon>.mcaddon`, `dist/Family-Mods.mcaddon`, `dist/versions.json`, `dist/release-notes.md` |
 | `npm run package -- Ninja-Pack --out C:\temp\x` | Just some add-ons, other output folder |
 | `npm run package -- --check-against <url-or-file>` | Also fail unless the version is higher than that previous `versions.json` (what the release does) |
@@ -120,9 +121,10 @@ Workspace rule (see `../../AGENTS.md`): every piece of work gets its own **git w
 - **Where:** `.worktrees/<branch with / as ->` inside this repo (git-ignored), e.g. `git worktree add .worktrees/cooper-city-kitchen-islands -b cooper-city/kitchen-islands main`. Agent sessions started in their own worktree can use that one instead.
 - **New worktree setup:** `npm install` in it (node_modules isn't shared), then build and deploy from **that** worktree: `& 'C:\Program Files\nodejs\node.exe' '<worktree>\tools\deploy.mjs' <Addon>`. Every worktree deploys to the same `<Addon>-BP` / `-RP` dev folders, so only the last deployed copy of an add-on is in the game: say which branch is deployed when asking the user to test.
 - **Stacks:** changes that build on each other (e.g. a new block set, then its recipes, then a tweak to it) are a stack, one PR per layer, with `gh stack` (installed: `github/gh-stack`): `gh stack init`, commit, `gh stack add <next-branch>`, commit, ..., `gh stack submit` (creates the PRs), `gh stack sync` / `rebase` after the bottom merges, `gh stack merge`. `gh stack --help` for the rest. Independent changes get their own branch and PR, not a stack.
-- **PRs:** base `main` (or the branch below in a stack); CI (`ci.yml`) runs on every PR. Title like the commit ("Cooper City: kitchen islands"); body says what changed and that it was tested in game. Merge only after the user confirmed it in game and CI passed.
-- **Agents** push branches, open PRs and merge only when the user asks in chat (e.g. "Works, commit it" = commit on the branch; "Push it" = push the branch / submit the stack and open the PR(s); merge on request).
-- **After merge:** `git pull` in the main checkout, `git worktree remove .worktrees/<name>`, delete the merged branch.
+- **PRs:** base `main` (or the branch below in a stack); CI (`ci.yml`, jobs `build` and `test`) runs on every PR. Title like the commit ("Cooper City: kitchen islands"); body says what changed and that it was tested in game.
+- **Merging:** the repo allows **squash merges only** and **deletes the branch on GitHub after merge** (settings since 2026-12-21). Branch protection isn't available (private repo on the free plan), so nothing on GitHub enforces this: agents follow it.
+- **Agent flow (user decision 2026-12-21):** once a change is committed on its branch (add-on changes only after the user confirmed them in game), the agent pushes the branch, opens the PR, watches CI, and **squash-merges as soon as every check passes** (`gh pr checks <n> --watch`, then `gh pr merge <n> --squash`). CI fails: fix on the branch, push, wait again; never merge red. Stacks: merge bottom-up, `gh stack sync` between layers. Tags, releases and secrets still only when the user asks.
+- **After merge:** `git pull` in the main checkout (if it has no uncommitted work), `git worktree remove .worktrees/<name>`, `git branch -D <branch>` (GitHub already deleted the remote branch).
 - The root AGENTS.md Contents table is a shared file: change only your add-on's row on your branch; conflicts there are resolved by keeping every session's row.
 
 ### Build, test, commit

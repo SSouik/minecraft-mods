@@ -18,11 +18,12 @@ function* jsonFiles(dir) {
 }
 
 // Returns a list of "path: error" strings; empty means every file parsed.
-export function checkJson(addons) {
+// root: the folder holding the add-on folders (the repo; tests pass a fixture folder).
+export function checkJson(addons, root = repoRoot) {
   const problems = [];
   let count = 0;
   for (const addon of addons) {
-    const packs = join(repoRoot, addon, "packs");
+    const packs = join(root, addon, "packs");
     if (!existsSync(packs)) continue;
     for (const file of jsonFiles(packs)) {
       count++;
@@ -30,7 +31,7 @@ export function checkJson(addons) {
       try {
         JSON.parse(text);
       } catch (err) {
-        problems.push(`${relative(repoRoot, file).replaceAll("\\", "/")}: ${err.message}`);
+        problems.push(`${relative(root, file).replaceAll("\\", "/")}: ${err.message}`);
       }
     }
   }
