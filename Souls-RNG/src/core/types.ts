@@ -46,7 +46,7 @@ export interface Element {
   handCoreParticle?: string;
   /** true = hand particles get variable.spin (turns with time), so a ball keeps spinning smoothly. */
   handSpin?: boolean;
-  /** Cloud around the body while flying (snow, bubbles, sparks...). */
+  /** Cloud around the body while flying (ice shards, bubbles, sparks...). */
   flyParticle?: string;
   /** Particle left on the ground (or in the air) behind a moving holder (FIRE_TRAIL). */
   trailParticle?: string;

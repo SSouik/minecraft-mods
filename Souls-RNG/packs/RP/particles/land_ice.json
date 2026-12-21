@@ -4,13 +4,13 @@
     "description": {
       "identifier": "elem:land_ice",
       "basic_render_parameters": {
-        "material": "particles_alpha",
-        "texture": "textures/particle/particles"
+        "material": "particles_blend",
+        "texture": "textures/particle/elem_ice_shards"
       }
     },
     "components": {
       "minecraft:emitter_rate_instant": {
-        "num_particles": "Math.round(40 * variable.land_size)"
+        "num_particles": "Math.round(42 * variable.land_size)"
       },
       "minecraft:emitter_lifetime_once": {
         "active_time": 0.05
@@ -28,26 +28,26 @@
       "minecraft:particle_motion_parametric": {
         "relative_position": [
           "variable.t = variable.particle_age / variable.particle_lifetime; variable.e = variable.t * (2 - variable.t); return (variable.land_size * (0.3 + (2.1 * (0.7 + 0.4 * variable.particle_random_2) - 0.3) * variable.e)) * Math.cos(variable.particle_random_1 * 360 + variable.particle_age * 0);",
-          "variable.t = variable.particle_age / variable.particle_lifetime; variable.e = variable.t * (2 - variable.t); return 0.08 + variable.land_size * (variable.particle_random_4 < 0.6 ? 0.45 : 0.15) * 4 * variable.t * (1 - variable.t) * (0.5 + variable.particle_random_3) + (0) * variable.particle_age;",
+          "variable.t = variable.particle_age / variable.particle_lifetime; variable.e = variable.t * (2 - variable.t); return 0.08 + variable.land_size * (variable.particle_random_4 < 0.55 ? 0.6 : 0.12) * 4 * variable.t * (1 - variable.t) * (0.5 + variable.particle_random_3) + (0) * variable.particle_age;",
           "variable.t = variable.particle_age / variable.particle_lifetime; variable.e = variable.t * (2 - variable.t); return (variable.land_size * (0.3 + (2.1 * (0.7 + 0.4 * variable.particle_random_2) - 0.3) * variable.e)) * Math.sin(variable.particle_random_1 * 360 + variable.particle_age * 0);"
         ]
       },
       "minecraft:particle_initial_spin": {
         "rotation": "Math.random(0, 360)",
-        "rotation_rate": "Math.random(-180, 180)"
+        "rotation_rate": "Math.random(-360, 360)"
       },
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "(0.09 + variable.particle_random_3 * 0.07) * (0.8 + 0.2 * variable.land_size)",
-          "(0.09 + variable.particle_random_3 * 0.07) * (0.8 + 0.2 * variable.land_size)"
+          "(variable.particle_random_4 < 0.8 ? 0.1 + variable.particle_random_3 * 0.08 : 0.35 + 0.35 * (variable.particle_age / variable.particle_lifetime)) * (0.8 + 0.2 * variable.land_size)",
+          "(variable.particle_random_4 < 0.8 ? 0.1 + variable.particle_random_3 * 0.08 : 0.35 + 0.35 * (variable.particle_age / variable.particle_lifetime)) * (0.8 + 0.2 * variable.land_size)"
         ],
         "facing_camera_mode": "rotate_xyz",
         "uv": {
-          "texture_width": 128,
-          "texture_height": 128,
+          "texture_width": 48,
+          "texture_height": 8,
           "uv": [
-            "variable.particle_random_4 < 0.6 ? 40 : 8",
-            "variable.particle_random_4 < 0.6 ? 0 : 32"
+            "variable.particle_random_4 < 0.55 ? Math.floor(variable.particle_random_4 / 0.55 * 3) * 8 : (variable.particle_random_4 < 0.8 ? 24 : 40)",
+            0
           ],
           "uv_size": [
             8,
@@ -66,15 +66,15 @@
             ],
             "0.5": [
               0.78,
-              0.92,
+              0.94,
               1,
-              1
+              0.9
             ],
             "1.0": [
               0.55,
               0.8,
               1,
-              0.4
+              0
             ]
           },
           "interpolant": "variable.particle_age / variable.particle_lifetime"

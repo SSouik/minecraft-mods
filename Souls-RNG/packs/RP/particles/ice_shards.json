@@ -5,12 +5,12 @@
       "identifier": "elem:ice_shards",
       "basic_render_parameters": {
         "material": "particles_alpha",
-        "texture": "textures/particle/particles"
+        "texture": "textures/particle/elem_ice_shards"
       }
     },
     "components": {
       "minecraft:emitter_rate_instant": {
-        "num_particles": "Math.random(25, 35)"
+        "num_particles": "Math.random(14, 20)"
       },
       "minecraft:emitter_lifetime_once": {
         "active_time": 0.05
@@ -19,9 +19,13 @@
         "radius": 0.4,
         "direction": "outwards"
       },
-      "minecraft:particle_initial_speed": "Math.random(8, 14)",
+      "minecraft:particle_initial_speed": "Math.random(6, 12)",
+      "minecraft:particle_initial_spin": {
+        "rotation": "Math.random(0, 360)",
+        "rotation_rate": "Math.random(-720, 720)"
+      },
       "minecraft:particle_lifetime_expression": {
-        "max_lifetime": "Math.random(0.5, 0.8)"
+        "max_lifetime": "Math.random(0.5, 0.9)"
       },
       "minecraft:particle_motion_dynamic": {
         "linear_acceleration": [
@@ -29,7 +33,7 @@
           -9,
           0
         ],
-        "linear_drag_coefficient": 1
+        "linear_drag_coefficient": 1.5
       },
       "minecraft:particle_motion_collision": {
         "collision_radius": 0.1,
@@ -38,16 +42,16 @@
       },
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "0.1 + variable.particle_random_1 * 0.06",
-          "0.1 + variable.particle_random_1 * 0.06"
+          "0.12 + variable.particle_random_1 * 0.1",
+          "0.12 + variable.particle_random_1 * 0.1"
         ],
         "facing_camera_mode": "rotate_xyz",
         "uv": {
-          "texture_width": 128,
-          "texture_height": 128,
+          "texture_width": 48,
+          "texture_height": 8,
           "uv": [
-            8,
-            32
+            "math.floor(variable.particle_random_2 * 3) * 8",
+            0
           ],
           "uv_size": [
             8,
@@ -59,14 +63,20 @@
         "color": {
           "gradient": {
             "0.0": [
-              0.85,
+              1,
               1,
               1,
               1
             ],
+            "0.5": [
+              0.8,
+              0.95,
+              1,
+              1
+            ],
             "1.0": [
-              0.45,
-              0.75,
+              0.5,
+              0.78,
               1,
               0.8
             ]

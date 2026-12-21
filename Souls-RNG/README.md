@@ -1,8 +1,8 @@
 # Souls RNG
 
-- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20). Earth, Nature and Light (added 2026-12-21) work in game (2026-12-21). Shadow, Lava and Crystal (added 2026-12-21) work in game (2026-12-21). Void (added 2026-12-21) works in game (2026-12-21). Wind's tornado (2026-12-21) works in game (2026-12-21). Soul (added 2026-12-21) works in game (2026-12-21). The Fire Sword (added 2026-12-21) works in game (2026-12-21).
+- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20). Earth, Nature and Light (added 2026-12-21) work in game (2026-12-21). Shadow, Lava and Crystal (added 2026-12-21) work in game (2026-12-21). Void (added 2026-12-21) works in game (2026-12-21). Wind's tornado (2026-12-21) works in game (2026-12-21). Soul (added 2026-12-21) works in game (2026-12-21). The Fire Sword (added 2026-12-21) works in game (2026-12-21). Ice was reworked to be about ice instead of snow (2026-12-21): works in game (2026-12-21).
 - New (2026-12-20): **six hooded capes**, one for each power, and now a whole **superhero suit** for every power: chestplate, pants and boots, plus **glowing eyes** in your power's colour.
-- New (2026-12-21): **block effects**. A grown-up can switch them on so the powers change the world: fire, snow, ice, slime puddles and more.
+- New (2026-12-21): **block effects**. A grown-up can switch them on so the powers change the world: fire, ice, slime puddles and more.
 - New (2026-12-21): **three more powers**: **Earth**, **Nature** and **Light**, each with its own cape, suit and eye colour.
 - New (2026-12-21): **three more powers again**: **Shadow** (with a **black hole**!), **Lava** and **Crystal**, each with its own cape, suit and eye colour.
 - New (2026-12-21): **Void**, the teleport power: blink where you look, swap places with a mob, and leave **warp pads**. With its own cape, suit and eye colour.
@@ -15,7 +15,7 @@
 
 ## How to use a power
 
-Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, bubbles, lightning bolt, water drop, rock, sprout with a flower, little sun, tiny black hole, magma drop, crystal, starry teal rift or blue soul flame) and:
+Hold a power in your hand (it looks like a little flame, icicles, whirlwind, bubbles, lightning bolt, water drop, rock, sprout with a flower, little sun, tiny black hole, magma drop, crystal, starry teal rift or blue soul flame) and:
 
 | Do this | PC | iPad |
 |---|---|---|
@@ -25,7 +25,7 @@ Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, b
 
 - Let go of jump to float down gently: no fall damage. (With Void Power you never take fall damage at all.)
 - Streams get hot! After 6 seconds your hand overheats and needs 2 seconds to cool down. Watch the bar above your hotbar.
-- Land after flying and you make a **landing splash** in your power's style: flames, snow, swirls, slime, sparks, water, dust, leaves, light, shadow smoke, lava, crystal shards, a void warp or soul flames. The higher you fall from, the bigger the splash.
+- Land after flying and you make a **landing splash** in your power's style: flames, ice shards, swirls, slime, sparks, water, dust, leaves, light, shadow smoke, lava, crystal shards, a void warp or soul flames. The higher you fall from, the bigger the splash.
 - Every power leaves a trail behind you when you move and sparkles in your hands. Trails are just for looks.
 - Powers never hurt you, your friends or your pets, and they never break blocks or set the world on fire (unless a grown-up turns on block effects, see below).
 
@@ -34,7 +34,7 @@ Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, b
 | Power | Stream | Special | While you hold it |
 |---|---|---|---|
 | **Fire** | Flames that set mobs on fire | Fireball that bursts into flames | You can't get burned |
-| **Ice** | Frost breath that freezes mobs and makes them very slow (and puts out fires) | Ice ball: a frosty blast that makes mobs slow and weak | Snowflakes fall from your hands |
+| **Ice** | A blast of sharp ice shards that freezes mobs and makes them very slow (and puts out fires) | Throw an icicle! It shatters into ice shards, and the mobs it hits are frozen in ice: very slow and weak | Little ice crystals glint at your hands |
 | **Wind** | A gust that blows mobs away | Wind ball: where it lands, a little **tornado** touches down! It slowly moves along, sucks mobs in, spins them round, lifts them up and throws them out the top. Dropped items get whirled around too | Little swirls of wind |
 | **Poison** | A green toxic cloud that poisons mobs | Poison ball: a big green cloud, mobs get poisoned and dizzy | Poison can't hurt you |
 | **Lightning** | A crackling electric zap (short range, strong) | Lightning strike! It hits wherever you look, up to 40 blocks away | Sparks jump from your hands |
@@ -55,7 +55,7 @@ In a crafting table. The first item goes on the top, left and right, the second 
 | Power | Top, left, right | Middle | Bottom |
 |---|---|---|---|
 | Fire | Blaze powder | Fire charge | Gold ingot |
-| Ice | Snowball | Packed ice | Gold ingot |
+| Ice | Ice | Packed ice | Gold ingot |
 | Wind | Feather | Breeze rod | Gold ingot |
 | Poison | Spider eye | Poisonous potato | Gold ingot |
 | Lightning | Copper ingot | Lightning rod | Glowstone dust |
@@ -88,7 +88,7 @@ In Creative it's in the Equipment tab, in the **Souls Weapons** group.
 Every power has its own **hooded cape**: Fire Cape, Ice Cape, Wind Cape, Poison Cape, Lightning Cape, Water Cape, Earth Cape, Nature Cape, Light Cape, Shadow Cape, Lava Cape, Crystal Cape, Void Cape and Soul Cape. The hood goes over your head (your face still shows) and the cape hangs down your back and flaps behind you when you run, jump or fly.
 
 - **Wear it:** put it in the helmet slot of your inventory (the top one). It takes the place of a helmet, so you can wear a chestplate too.
-- **Looks:** Fire is red with flames, Ice is light blue with frost and a snowflake, Wind is white with grey gusts, Poison is green with bubbles and purple edges, Lightning is dark blue with a yellow bolt, Water is blue with waves, Earth is brown with grey rock layers, Nature is leafy green with a vine and pink flowers, Light is white with a golden sun, Shadow is black with a purple galaxy and stars, Lava is dark with glowing orange cracks and dripping lava, Crystal is pink with shiny crystals, Void is black with teal stars and a swirling teal edge, Soul is dark blue with pale soul flames and two little ghosts.
+- **Looks:** Fire is red with flames, Ice is light blue with icicles and an ice crystal, Wind is white with grey gusts, Poison is green with bubbles and purple edges, Lightning is dark blue with a yellow bolt, Water is blue with waves, Earth is brown with grey rock layers, Nature is leafy green with a vine and pink flowers, Light is white with a golden sun, Shadow is black with a purple galaxy and stars, Lava is dark with glowing orange cracks and dripping lava, Crystal is pink with shiny crystals, Void is black with teal stars and a swirling teal edge, Soul is dark blue with pale soul flames and two little ghosts.
 - **Bonus:** wear the cape that matches the power in your hand (Fire Cape + Fire Power) and you fly a little faster and leave a thicker trail.
 - It protects you a little (like a helmet) and lasts a very long time. Fix it on an anvil with its wool.
 
@@ -97,7 +97,7 @@ Craft a cape in a crafting table: wool in the top middle, the left and right of 
 | Cape | Wool | Ingredient |
 |---|---|---|
 | Fire | Red wool | Blaze powder |
-| Ice | Light blue wool | Snowball |
+| Ice | Light blue wool | Ice |
 | Wind | White wool | Feather |
 | Poison | Green wool | Spider eye |
 | Lightning | Blue wool | Copper ingot |
@@ -115,7 +115,7 @@ In Creative they're in the Equipment tab, in their own **Capes** group.
 
 ## Superhero suits
 
-Every power also has a **chestplate**, **pants** and **boots** in its colours: Fire Chestplate, Fire Pants, Fire Boots, Ice Chestplate, and so on. The chestplate has a superhero badge on the front (a flame, snowflake, swirl, bubbles, lightning bolt, water drop, mountain, leaf, sun, moon, volcano, gem, portal ring or a little ghost), a belt and gloves. The pants have the same pattern as the cape (flames, frost, wind, bubbles, zig-zags, waves, rock layers, vines, sun rays, a galaxy, glowing cracks, crystals, teal stars or soul flames) and the boots have a shiny stripe.
+Every power also has a **chestplate**, **pants** and **boots** in its colours: Fire Chestplate, Fire Pants, Fire Boots, Ice Chestplate, and so on. The chestplate has a superhero badge on the front (a flame, ice crystal, swirl, bubbles, lightning bolt, water drop, mountain, leaf, sun, moon, volcano, gem, portal ring or a little ghost), a belt and gloves. The pants have the same pattern as the cape (flames, frost, wind, bubbles, zig-zags, waves, rock layers, vines, sun rays, a galaxy, glowing cracks, crystals, teal stars or soul flames) and the boots have a shiny stripe.
 
 - **Wear them:** chestplate, pants and boots go in their normal armour slots, the cape in the helmet slot.
 - **Strong:** they protect you as much as iron armour, last a long time, and you fix them on an anvil with their wool.
@@ -164,7 +164,7 @@ Then every power does something to the blocks it hits:
 | Power | What happens |
 |---|---|
 | **Fire** | Sets things on fire and melts snow and ice. The fireball starts a few fires where it lands. Careful: fire spreads to wood! |
-| **Ice** | Freezes water into ice (it melts again later) and puts snow on the ground. Puts out fires |
+| **Ice** | Freezes water into ice (it melts again later). Puts out fires |
 | **Poison** | Leaves green **slime puddles**. Mobs that step in one get poisoned and slow. Puddles dry up after about 20 seconds |
 | **Wind** | Blows away grass, flowers and snow (you get the flowers back as items), and blows out fires. The tornado rips up grass and flowers along its path |
 | **Lightning** | Turns sand into glass and makes old green copper shiny again. The lightning strike starts a small fire |

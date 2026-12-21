@@ -22,7 +22,7 @@ export const PVP = false;
 export const SPARE_PETS = true;
 /** Kid-world safety. true = the fireball makes a real explosion that breaks blocks (it also lights fires if "blockeffects" is on). */
 export const BREAK_BLOCKS = false;
-/** Kid-world safety. true = powers change blocks: fire lights fires and melts snow, ice freezes water and makes snow,
+/** Kid-world safety. true = powers change blocks: fire lights fires and melts snow, ice freezes water into frosted ice,
  *  poison leaves slime puddles, wind blows plants and snow away, lightning makes glass, water puts out fires and cools lava. */
 export const BLOCK_EFFECTS = false;
 /** Kid-world safety. true = also a REAL lightning bolt (it lights fires and can hurt players and pets). */
@@ -45,14 +45,14 @@ export const SETTING_DEFAULTS: Record<string, boolean> = {
 export const SETTING_HELP: Record<string, string> = {
   flying: "hold jump in the air to fly",
   trail: "trail behind you while moving",
-  handeffects: "flames, snow, sparks... at your hands",
+  handeffects: "flames, ice crystals, sparks... at your hands",
   capebonus: "matching cape: faster flying, thicker trail",
   setbonus: "matching full suit: Resistance",
   fireresistance: "Fire and Lava Power keep you from burning",
   pvp: "powers hurt other players",
   sparepets: "powers never hurt tamed pets",
   breakblocks: "fireballs break blocks",
-  blockeffects: "powers change blocks: fire (can spread!), snow, ice, slime, glass, stone pillars, flowers, light spots, magma pools, crystal cages, amethyst, warp pads, soul sand and soul fire...",
+  blockeffects: "powers change blocks: fire (can spread!), frosted ice, slime, glass, stone pillars, flowers, light spots, magma pools, crystal cages, amethyst, warp pads, soul sand and soul fire...",
   reallightning: "lightning strike is a real bolt (fires!)",
 };
 const settingCache = new Map<string, boolean>();

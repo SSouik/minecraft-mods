@@ -5,12 +5,12 @@
       "identifier": "elem:frost_stream",
       "basic_render_parameters": {
         "material": "particles_alpha",
-        "texture": "textures/particle/particles"
+        "texture": "textures/particle/elem_ice_shards"
       }
     },
     "components": {
       "minecraft:emitter_rate_instant": {
-        "num_particles": 5
+        "num_particles": 6
       },
       "minecraft:emitter_lifetime_once": {
         "active_time": 0.05
@@ -24,13 +24,17 @@
         ]
       },
       "minecraft:particle_initial_speed": "variable.stream.speed * Math.random(0.8, 1.05)",
+      "minecraft:particle_initial_spin": {
+        "rotation": "Math.random(0, 360)",
+        "rotation_rate": "Math.random(-300, 300)"
+      },
       "minecraft:particle_lifetime_expression": {
         "max_lifetime": "Math.random(0.4, 0.55)"
       },
       "minecraft:particle_motion_dynamic": {
         "linear_acceleration": [
           0,
-          -1.5,
+          -0.6,
           0
         ],
         "linear_drag_coefficient": 0.6
@@ -43,15 +47,15 @@
       },
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "0.06 + 0.3 * (variable.particle_age / variable.particle_lifetime) + variable.particle_random_1 * 0.05",
-          "0.06 + 0.3 * (variable.particle_age / variable.particle_lifetime) + variable.particle_random_1 * 0.05"
+          "0.08 + 0.08 * (variable.particle_age / variable.particle_lifetime) + variable.particle_random_1 * 0.06",
+          "0.08 + 0.08 * (variable.particle_age / variable.particle_lifetime) + variable.particle_random_1 * 0.06"
         ],
         "facing_camera_mode": "rotate_xyz",
         "uv": {
-          "texture_width": 128,
-          "texture_height": 128,
+          "texture_width": 48,
+          "texture_height": 8,
           "uv": [
-            48,
+            "math.floor(variable.particle_random_2 * 4) * 8",
             0
           ],
           "uv_size": [
@@ -71,15 +75,15 @@
             ],
             "0.4": [
               0.8,
-              0.93,
+              0.96,
               1,
               1
             ],
             "1.0": [
-              0.55,
-              0.8,
+              0.5,
+              0.78,
               1,
-              0.55
+              0.75
             ]
           },
           "interpolant": "(variable.particle_age / variable.particle_lifetime)"

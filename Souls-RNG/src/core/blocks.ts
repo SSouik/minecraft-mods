@@ -24,7 +24,7 @@ export const LOOSE_PLANTS = new Set(
     "oxeye_daisy", "cornflower", "lily_of_the_valley", "torchflower", "pink_petals", "wildflowers", "open_eyeblossom", "closed_eyeblossom",
   ].map((id) => `minecraft:${id}`),
 );
-/** Short plants that fire, snow and slime may replace (burn / cover), like vanilla fire and snow do. Not the two-block-tall ones. */
+/** Short plants that fire and slime may replace (burn / cover), like vanilla fire and snow do. Not the two-block-tall ones. */
 export const REPLACEABLE_PLANTS = new Set([...LOOSE_PLANTS].filter((id) => id !== "minecraft:tall_grass" && id !== "minecraft:large_fern" && id !== "minecraft:tall_dry_grass"));
 /** Thin things that are not ground: nothing is put on top of them. */
 const NOT_GROUND = new Set([...FIRES, ...LOOSE_PLANTS, "minecraft:snow_layer", SLIME_PUDDLE, EARTH_PILLAR, LIGHT_SPOT, MAGMA_POOL, CRYSTAL_CAGE, WARP_PAD]);

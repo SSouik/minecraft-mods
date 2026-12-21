@@ -4,22 +4,21 @@
     "description": {
       "identifier": "elem:ice_ball",
       "materials": {
-        "default": "snowball"
+        "default": "arrow"
       },
       "textures": {
-        "default": "textures/items/snowball"
+        "default": "textures/items/ice_icicle"
       },
       "geometry": {
-        "default": "geometry.item_sprite"
+        "default": "geometry.elem_icicle"
       },
       "render_controllers": [
-        "controller.render.item_sprite"
+        "controller.render.arrow"
       ],
       "animations": {
-        "flying": "animation.actor.billboard"
+        "flying": "animation.elem.icicle.fly"
       },
       "scripts": {
-        "scale": "1.2",
         "animate": [
           "flying"
         ]

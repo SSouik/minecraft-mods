@@ -17,6 +17,10 @@ Our own bone names (`elem_cape`, `elem_hood`) on purpose: the player already has
 
 `geometry.elem_eyes` (format 1.12.0, texture 8x4), the second geometry of every cape attachable, **generated** (`EYE_CUBES`, `eyesGeometry`). Bones `body` > `head` > `elem_eyes` (pivots 0, 24, 0). Two zero-depth cubes, 2x1x0, at the usual skin eye row (y 27-28) and columns (x -3..-1 and 1..3), z -4.55 (in front of the face at -4 and the hat layer at -4.5). UV 0,0 and 0,2 (north face u 0-1, south face u 2-3).
 
+## Icicle: `elem_icicle.geo.json` (2026-12-21, not yet tested in game)
+
+`geometry.elem_icicle` (format 1.12.0, texture 32x32 `textures/items/ice_icicle`), Ice's projectile (`../../entity/ice_ball.entity.json`). **Generated** by `art/elements/ice.mjs` (`ICICLE_CUBES`, `icicleGeometry`). One bone `icicle` (pivot 0, 3, 0) with four box-UV cubes getting thinner toward -z: 4x4x4, 3x3x4, 2x2x4, 1x1x3, 13 px long, point at z -9.
+
 ## Related
 
 - `../../textures/models/armor/` — the textures (UV map there)

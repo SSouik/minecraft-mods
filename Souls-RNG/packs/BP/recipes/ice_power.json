@@ -14,7 +14,7 @@
     ],
     "key": {
       "X": {
-        "item": "minecraft:snowball"
+        "item": "minecraft:ice"
       },
       "M": {
         "item": "minecraft:packed_ice"
@@ -25,7 +25,7 @@
     },
     "unlock": [
       {
-        "item": "minecraft:snowball"
+        "item": "minecraft:ice"
       }
     ],
     "result": {

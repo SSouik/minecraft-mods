@@ -58,12 +58,14 @@ splash("land_fire", {
   uv: PARTICLES({ uv: [`${R4} < 0.65 ? 0 : 8`, 24], uv_size: [8, 8] }),
   tint: grad({ "0.0": [1, 1, 0.8, 1], "0.3": [1, 0.75, 0.25, 1], "0.7": [1, 0.35, 0.08, 0.9], "1.0": [0.4, 0.1, 0.05, 0.4] }),
 });
-// Ice: snowflakes and ice shards skate out over the ground.
+// Ice: the ground shatters, ice shards hop out in a ring, glints and a low frost mist skate along with them.
+// Sprites from Ice's own sheet (art/elements/ice.mjs): 0/8/16 shards and crystal, 24 glint, 40 mist puff.
 splash("land_ice", {
-  count: 40, life: [0.55, 0.9], radius: 2.1, arc: `${R4} < 0.6 ? 0.45 : 0.15`, spin: 180,
-  size: grow(0.09, 0.07),
-  uv: PARTICLES({ uv: [`${R4} < 0.6 ? 40 : 8`, `${R4} < 0.6 ? 0 : 32`], uv_size: [8, 8] }),
-  tint: grad({ "0.0": [1, 1, 1, 1], "0.5": [0.78, 0.92, 1, 1], "1.0": [0.55, 0.8, 1, 0.4] }),
+  material: "particles_blend", texture: "textures/particle/elem_ice_shards",
+  count: 42, life: [0.55, 0.9], radius: 2.1, arc: `${R4} < 0.55 ? 0.6 : 0.12`, spin: 360,
+  size: `(${R4} < 0.8 ? 0.1 + variable.particle_random_3 * 0.08 : 0.35 + 0.35 * (${AGE})) * (0.8 + 0.2 * variable.land_size)`,
+  uv: { texture_width: 48, texture_height: 8, uv: [`${R4} < 0.55 ? Math.floor(${R4} / 0.55 * 3) * 8 : (${R4} < 0.8 ? 24 : 40)`, 0], uv_size: [8, 8] },
+  tint: grad({ "0.0": [1, 1, 1, 1], "0.5": [0.78, 0.94, 1, 0.9], "1.0": [0.55, 0.8, 1, 0] }),
 });
 // Wind: white swirls spinning round as the gust ring blows out.
 splash("land_wind", {
