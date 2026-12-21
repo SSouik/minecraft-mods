@@ -77,10 +77,10 @@ function findKey(value, name, out = []) {
   return out;
 }
 
-function loadAddon(addon) {
-  const bp = join(repoRoot, addon, "packs", "BP");
-  const rp = join(repoRoot, addon, "packs", "RP");
-  const rel = (f) => relative(repoRoot, f).replaceAll("\\", "/");
+function loadAddon(root, addon) {
+  const bp = join(root, addon, "packs", "BP");
+  const rp = join(root, addon, "packs", "RP");
+  const rel = (f) => relative(root, f).replaceAll("\\", "/");
   const files = (pack, sub) =>
     [...walkFiles(join(pack, sub), ".json")].map((f) => ({ file: rel(f), json: readJson(f) })).filter((f) => f.json);
 
@@ -156,8 +156,9 @@ function imageExists(a, path) {
   return IMAGE_EXTENSIONS.some((ext) => existsSync(join(a.rp, path + ext)));
 }
 
-export function checkRefs(addonNames) {
-  const addons = addonNames.map(loadAddon);
+// root: the folder holding the add-on folders (the repo; tests pass a fixture folder).
+export function checkRefs(addonNames, root = repoRoot) {
+  const addons = addonNames.map((name) => loadAddon(root, name));
   const problems = [];
   let refs = 0;
   const report = (file, msg) => problems.push(`${file}: ${msg}`);
@@ -244,7 +245,7 @@ export function checkRefs(addonNames) {
     // RP/blocks.json: entries must be defined blocks, their textures in terrain_texture.json.
     const blocksJsonPath = join(a.rp, "blocks.json");
     const blocksJson = existsSync(blocksJsonPath) && readJson(blocksJsonPath);
-    const blocksFile = relative(repoRoot, blocksJsonPath).replaceAll("\\", "/");
+    const blocksFile = relative(root, blocksJsonPath).replaceAll("\\", "/");
     for (const [id, entry] of Object.entries(blocksJson || {})) {
       if (id === "format_version" || id.startsWith("minecraft:")) continue;
       refs++;
@@ -260,7 +261,7 @@ export function checkRefs(addonNames) {
       const p = join(a.rp, "textures", name);
       const json = existsSync(p) && readJson(p);
       if (!json) continue;
-      const file = relative(repoRoot, p).replaceAll("\\", "/");
+      const file = relative(root, p).replaceAll("\\", "/");
       for (const entry of Object.values(json.texture_data ?? {}))
         eachString(entry?.textures, (s, key) => {
           if (key === "overlay_color" || key === "tint_color") return;
