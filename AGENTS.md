@@ -68,14 +68,14 @@ Releases go to the **public** repo `SSouik/minecraft-mods-releases` as `.mcaddon
 
 ### Release steps
 
-1. `npm run version:set -- patch` (or `minor` / `major`, see above).
+1. In a worktree on branch `release/v0.0.2` (off an up-to-date `main`): `npm run version:set -- patch` (or `minor` / `major`, see above).
 2. `npm run build`, deploy, test in game (`npm run package` also runs the checks).
-3. Commit: `Release v0.0.2`.
-4. `git tag v0.0.2`
-5. `git push origin main --tags`
+3. Commit `Release v0.0.2`, push the branch, open a PR, wait for CI, merge it.
+4. Update `main` in the main checkout (`git pull`), then `git tag v0.0.2` on the merge commit.
+5. `git push origin v0.0.2`
 6. Watch: `gh run watch --repo SSouik/minecraft-mods` (or the Actions tab). The release appears at https://github.com/SSouik/minecraft-mods-releases/releases.
 
-CI only sees **committed** add-ons; anything untested and uncommitted is not released. A manual "Run workflow" of **Release** is a dry run: it builds and packages and attaches the files to the run, no release (it still fails if the version wasn't bumped since the last release).
+CI only sees add-ons **merged into `main`**; anything untested and uncommitted is not released. A manual "Run workflow" of **Release** is a dry run: it builds and packages and attaches the files to the run, no release (it still fails if the version wasn't bumped since the last release).
 
 Agents never create tags, releases, tokens or secrets, and never push, unless the user asks in chat for that step.
 
@@ -109,16 +109,29 @@ The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist
 2. New UUIDs for every header and module (`[guid]::NewGuid()`); the RP header uuid also goes in the BP `dependencies`.
 3. Pick a namespace (short, lowercase) and replace `starter:` everywhere.
 4. Update names/descriptions in both manifests, README, AGENTS.md and every sub-folder AGENTS.md.
-5. `npm run build`, deploy, test in game, commit (`Add <Addon> add-on`).
+5. `npm run build`, deploy, test in game, commit (`Add <Addon> add-on`) on its own branch and PR (see Branches, worktrees and PR stacks).
 6. Add a row to the Contents table above.
+
+### Branches, worktrees and PR stacks (since 2026-12-21)
+
+Workspace rule (see `../../AGENTS.md`): every piece of work gets its own **git worktree** and branch; nothing is committed straight to `main`. Several things often run at once (fixes, new features, feature changes, other agent sessions), and separate worktrees keep them from touching each other's files.
+
+- **Branch names:** `<addon>/<change>` in lowercase with dashes, e.g. `cooper-city/kitchen-islands`, `souls-rng/ice-spear-fix`; tooling and docs: `tools/<change>`, `docs/<change>`; releases: `release/vX.Y.Z`.
+- **Where:** `.worktrees/<branch with / as ->` inside this repo (git-ignored), e.g. `git worktree add .worktrees/cooper-city-kitchen-islands -b cooper-city/kitchen-islands main`. Agent sessions started in their own worktree can use that one instead.
+- **New worktree setup:** `npm install` in it (node_modules isn't shared), then build and deploy from **that** worktree: `& 'C:\Program Files\nodejs\node.exe' '<worktree>\tools\deploy.mjs' <Addon>`. Every worktree deploys to the same `<Addon>-BP` / `-RP` dev folders, so only the last deployed copy of an add-on is in the game: say which branch is deployed when asking the user to test.
+- **Stacks:** changes that build on each other (e.g. a new block set, then its recipes, then a tweak to it) are a stack, one PR per layer, with `gh stack` (installed: `github/gh-stack`): `gh stack init`, commit, `gh stack add <next-branch>`, commit, ..., `gh stack submit` (creates the PRs), `gh stack sync` / `rebase` after the bottom merges, `gh stack merge`. `gh stack --help` for the rest. Independent changes get their own branch and PR, not a stack.
+- **PRs:** base `main` (or the branch below in a stack); CI (`ci.yml`) runs on every PR. Title like the commit ("Cooper City: kitchen islands"); body says what changed and that it was tested in game. Merge only after the user confirmed it in game and CI passed.
+- **Agents** push branches, open PRs and merge only when the user asks in chat (e.g. "Works, commit it" = commit on the branch; "Push it" = push the branch / submit the stack and open the PR(s); merge on request).
+- **After merge:** `git pull` in the main checkout, `git worktree remove .worktrees/<name>`, delete the merged branch.
+- The root AGENTS.md Contents table is a shared file: change only your add-on's row on your branch; conflicts there are resolved by keeping every session's row.
 
 ### Build, test, commit
 
-1. Edit `<Addon>/src/` (TypeScript) or `<Addon>/packs/` (JSON, textures).
+1. In the change's worktree (above), edit `<Addon>/src/` (TypeScript) or `<Addon>/packs/` (JSON, textures).
 2. `npm run build`; fix type errors before deploying.
 3. Deploy (see Commands; agents use the user's terminal).
 4. In game: `/reload` for script changes; `/reload all` (or reopen the world) for JSON, model and texture changes. Still old? Restart Minecraft.
-5. User confirms it works -> commit. Message names the add-on and the gameplay change ("Fish Weapons: longer Swordfish dash").
+5. User confirms it works -> commit on the branch, then PR (see above). Message names the add-on and the gameplay change ("Fish Weapons: longer Swordfish dash").
 
 ### Rules
 
@@ -137,7 +150,7 @@ The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist
 - **2026-12-20:** standalone Ink Kunai archived to `../../99-Archive/02-Projects/Minecraft-Mods/Ink-Kunai/` (Ninja Pack has the same kunai); Furniture renamed Cooper City (folder `Cooper-City/`, same `furn:` namespace and UUIDs). Removing an add-on is a **major** bump at the next release. **2026-12-21:** `furn:ipad` / `furn:iphone` renamed `furn:tablet` / `furn:phone` (generic names); placed ones vanish from worlds, also part of that major bump. The iPad keeps the old Ink Kunai pack until it is deleted in Settings > Storage, The old `Furniture-BP`/`-RP` and `Ink-Kunai-BP`/`-RP` dev copies were moved to the Recycle Bin the same day (they shared UUIDs with the new folders). Cooper City retested in game after the rename.
 - VS Code Bedrock extensions (Blockception, Mojang debugger): suggested, not installed.
 - All 33 saved worlds (Bedrock, Preview, Java) were moved to the Recycle Bin on 2026-12-20 by the "fish-weapons-mod" session, at the user's request. Restorable only until the bin is emptied.
-- GitHub (since 2026-12-20, account `SSouik`): code in **private** `SSouik/minecraft-mods` (`origin`, push `main` after each commit); releases go to **public** `SSouik/minecraft-mods-releases` (first release v0.0.1). Never push code or docs to the public repo, only built `.mcaddon` files.
+- GitHub (since 2026-12-20, account `SSouik`): code in **private** `SSouik/minecraft-mods` (`origin`; work goes in through PRs from branches, no direct pushes to `main` since 2026-12-21); releases go to **public** `SSouik/minecraft-mods-releases` (first release v0.0.1). Never push code or docs to the public repo, only built `.mcaddon` files.
 
 ## Related
 
