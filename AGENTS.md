@@ -14,7 +14,7 @@ Claude acts as the **Minecraft manager** here: owns the add-ons, the workflow an
 | `Ink-Kunai/` | Throwing kunai with ink tips that splatter ink on hit (`inkk:`), made for the kids | Works in game (2026-12-20) |
 | `Ninja-Pack/` | Ninja outfit (hood, gi, pants, tabi; full set gives speed and jump) plus kunai and katanas in ink, poison, fire and ice (`ninja:`); textures from `art/make-textures.mjs` | Works in game (2026-12-20) |
 | `Furniture/` | Placeable furniture blocks (`furn:`): TVs, couches, arm chair, dining table and chair, gaming PC, game console, iPad, iPhone; sit on seats, switch screens on | Works in game (2026-12-20) |
-| `Elemental-Powers/` | Elemental super powers (`elem:`): Fire Power, hold for a flame stream, sneak + use for a fireball; more elements later | Built 2026-12-20; not yet tested in game |
+| `Elemental-Powers/` | Elemental super powers (`elem:`): Fire Power, hold for a flame stream, sneak + use for a fireball; more elements later | Works in game (2026-12-20) |
 | `tools/` | Shared `build.mjs`, `deploy.mjs`, `package.mjs`, `version.mjs`, `check.mjs` (find add-ons automatically) | |
 | `.github/workflows/` | CI (`ci.yml`) and the release to the public repo (`release.yml`) | Working: CI passes; v0.0.1 released 2026-12-20 |
 | `package.json` | Shared dev dependencies (`typescript`, `@minecraft/server` types), npm scripts, and **the one version of every add-on** | |

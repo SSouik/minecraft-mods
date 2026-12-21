@@ -1,0 +1,34 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Elemental Powers (Behavior)",
+    "description": "Elemental super powers. Fire: a flame stream from your hand and fireballs.",
+    "uuid": "727c4471-6f12-4392-917d-cd9971b99c71",
+    "version": [0, 0, 1],
+    "min_engine_version": [1, 26, 70]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "29df31b2-c12a-4b78-ac4e-76d22bc60698",
+      "version": [0, 0, 1]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "353d8d8b-924d-4513-ab39-dc6d5bf19a41",
+      "version": [0, 0, 1]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    },
+    {
+      "uuid": "b8b1c2c9-aada-4823-8e52-d7666a988fcc",
+      "version": [0, 0, 1]
+    }
+  ]
+}

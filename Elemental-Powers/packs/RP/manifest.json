@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Elemental Powers (Resources)",
+    "description": "Power icons, flame stream particles and the fireball look.",
+    "uuid": "b8b1c2c9-aada-4823-8e52-d7666a988fcc",
+    "version": [0, 0, 1],
+    "min_engine_version": [1, 26, 70]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "cc9f4c98-d093-4632-8711-656a6f6c03f9",
+      "version": [0, 0, 1]
+    }
+  ]
+}
