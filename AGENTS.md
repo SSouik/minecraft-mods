@@ -51,6 +51,8 @@ Copies made from the agent's own shell into `%APPDATA%` may be invisible to the 
 
 ## Package and release
 
+Consoles (Nintendo Switch 2, Xbox, PlayStation) can't import these files; they join a Realm or a hosted world instead: `../../04-Reference/Minecraft-Bedrock/switch-and-consoles.md`.
+
 Releases go to the **public** repo `SSouik/minecraft-mods-releases` as `.mcaddon` files; no code goes there. The iPad bookmarks
 **https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Family-Mods.mcaddon** (always the newest release).
 
