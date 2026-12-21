@@ -21,6 +21,7 @@
 - `elem:lightning_segment`: texture `textures/particle/pixel` (1x1 white, used by vanilla `firefly_particle`), material `particles_blend`, `facing_camera_mode` `lookat_y`, size 0.07 x 0.32: a short upright bar. The script draws a zig-zag column of them every 0.5 block.
 - `elem:lightning_flash`: the big glow sprite, size 2.5 shrinking to 0 in 0.3 s, `particles_blend`.
 - `elem:hand_crystal` (changed 2026-12-21, the user asked for "a glowing, wispy animation instead of images of a crystal"; it showed amethyst shard sprites before): 2-3 puffs per emit, material `particles_blend` (additive, so they glow), the vanilla smoke flipbook `[56, 0]` step -8 stretched to the lifetime (0.7-1.1 s), rising (`linear_acceleration` y 0.35) and swirling (sin/cos of the age), size swelling then shrinking (`math.sin(180 * age / lifetime)`), colour gradient pink -> lilac with alpha 0 -> 0.85 -> 0.6 -> 0 (fade in and out). Confirmed looking good by the user.
+- **Landing splashes** (added 2026-12-21, written by `../../../art/make-landing-particles.mjs`, don't hand-edit): `elem:land_<id>` for all thirteen elements (`land_fire` ... `land_void`) plus `elem:land_crystal_shards`. Each is an expanding ring on the ground (parametric motion), radius about 2 x `variable.land_size`, particle count scaled by `variable.land_size`, lifetime 0.35-1 s, sprites copied from the element's other particles. The script sets `variable.land_size` (0.6-1.5) from the fall height.
 - Swirls spin with `minecraft:particle_initial_spin` (as in vanilla `cherry_leaves_particle`).
 
 ## How to use

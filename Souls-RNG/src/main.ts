@@ -72,6 +72,17 @@ const FLY_MAX_DOWN = 0.7;
 const FLY_SAFE_LANDING = true;
 /** Roar of the flames while flying, every this many ticks. */
 const FLY_SOUND_EVERY_TICKS = 10;
+/** Landing splash: a ring of the element's particles (packs/RP/particles/land_<id>.json) and a sound when you land after flying. */
+const LANDING_SPLASH = true;
+/** Falls shorter than this (blocks, from the highest point since you took off) give the smallest splash... */
+const LANDING_SPLASH_MIN_HEIGHT = 1.5;
+/** ...and falls of this many blocks or more the biggest. */
+const LANDING_SPLASH_FULL_HEIGHT = 12;
+/** Splash size (variable.land_size in the particle files: radius and count) for the smallest and biggest landing. */
+const LANDING_SPLASH_SMALL = 0.6;
+const LANDING_SPLASH_BIG = 1.5;
+/** Landing sound volume for the biggest landing (smaller landings are quieter, down to 60% of it). */
+const LANDING_SOUND_VOLUME = 0.7;
 
 // --- Trail (while moving with a power; on/off: FIRE_TRAIL in core/settings.ts) ---
 /** A new bit of trail every this many ticks (lower = thicker trail). */
@@ -478,6 +489,8 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   lastStartUse.delete(playerId);
   lastPos.delete(playerId);
   airborne.delete(playerId);
+  flewWith.delete(playerId);
+  flyPeakY.delete(playerId);
 });
 
 // Every tick: streams, cooling, flying fireballs.
@@ -505,6 +518,46 @@ system.runInterval(() => {
 const lastPos = new Map<string, Vector3>();
 /** Players who flew and haven't landed yet (they drift down safely). */
 const airborne = new Set<string>();
+/** The element each airborne player last flew with (their landing splash), even if they switch item mid-air. */
+const flewWith = new Map<string, string>();
+/** Highest y each airborne player reached, to size the landing splash. */
+const flyPeakY = new Map<string, number>();
+
+/** Landing splash sound and pitch per element (vanilla ids, resource_pack/sounds/sound_definitions.json). */
+const LANDING_SOUNDS: Record<string, [string, number]> = {
+  fire: ["mob.blaze.shoot", 0.8],
+  ice: ["random.glass", 1.5],
+  wind: ["wind_charge.burst", 1.1],
+  poison: ["mob.slime.big", 0.9],
+  lightning: ["firework.twinkle", 1.3],
+  water: ["random.splash", 1],
+  earth: ["mace.smash_ground", 0.9],
+  nature: ["break.cherry_leaves", 0.9],
+  light: ["random.orb", 0.6],
+  shadow: ["charge.sculk", 0.7],
+  lava: ["mob.magmacube.big", 0.8],
+  crystal: ["break.amethyst_cluster", 1.2],
+  void: ["mob.shulker.teleport", 1],
+};
+/** Extra splash particles for some elements, on top of `elem:land_<id>`. */
+const LANDING_EXTRA_PARTICLES: Record<string, string> = {
+  crystal: `${NS}:land_crystal_shards`,
+};
+
+/** Splash of the element the player flew with, sized by how far they fell. */
+function landingSplash(player: Player, at: Vector3, fall: number): void {
+  const elementId = flewWith.get(player.id);
+  if (!LANDING_SPLASH || !on("flying") || !elementId || !ELEMENTS[elementId]) return;
+  const t = Math.max(0, Math.min(1, (fall - LANDING_SPLASH_MIN_HEIGHT) / (LANDING_SPLASH_FULL_HEIGHT - LANDING_SPLASH_MIN_HEIGHT)));
+  const vars = new MolangVariableMap();
+  vars.setFloat("variable.land_size", LANDING_SPLASH_SMALL + (LANDING_SPLASH_BIG - LANDING_SPLASH_SMALL) * t);
+  const ground = add(at, { x: 0, y: 0.05, z: 0 });
+  player.dimension.spawnParticle(`${NS}:land_${elementId}`, ground, vars);
+  const extra = LANDING_EXTRA_PARTICLES[elementId];
+  if (extra) player.dimension.spawnParticle(extra, ground, vars);
+  const sound = LANDING_SOUNDS[elementId];
+  if (sound) playAt(player.dimension, sound[0], at, LANDING_SOUND_VOLUME * (0.6 + 0.4 * t), sound[1]);
+}
 
 function moveTick(player: Player, now: number): void {
   const elementId = heldElement(player);
@@ -513,6 +566,17 @@ function moveTick(player: Player, now: number): void {
   lastPos.set(player.id, here);
 
   const grounded = player.isOnGround || player.isInWater || player.isFlying || player.isGliding;
+  if (airborne.has(player.id)) {
+    const peak = flyPeakY.get(player.id);
+    if (peak === undefined || here.y > peak) flyPeakY.set(player.id, here.y);
+    if (grounded) {
+      // Landed: splash on the ground only (water makes its own splash; creative flight and gliding are not landings).
+      const fall = (flyPeakY.get(player.id) ?? here.y) - here.y;
+      if (player.isOnGround && !player.isInWater) safe("landing splash", () => landingSplash(player, here, fall));
+      flewWith.delete(player.id);
+      flyPeakY.delete(player.id);
+    }
+  }
   if (grounded) airborne.delete(player.id);
   // Safe landing even if they switched away from the power mid-air.
   if (FLY_SAFE_LANDING && airborne.has(player.id) && !(elementId && player.isJumping) && now % 10 === 0) {
@@ -528,6 +592,7 @@ function moveTick(player: Player, now: number): void {
   if (on("flying") && !grounded && player.isJumping) {
     thrusting = true;
     airborne.add(player.id);
+    flewWith.set(player.id, elementId);
     const dir = player.getViewDirection();
     const flat = Math.hypot(dir.x, dir.z);
     const forward = player.inputInfo.getMovementVector().y > 0.1;

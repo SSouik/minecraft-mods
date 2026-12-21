@@ -23,6 +23,7 @@ Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, b
 
 - Let go of jump to float down gently: no fall damage. (With Void Power you never take fall damage at all.)
 - Streams get hot! After 6 seconds your hand overheats and needs 2 seconds to cool down. Watch the bar above your hotbar.
+- Land after flying and you make a **landing splash** in your power's style: flames, snow, swirls, slime, sparks, water, dust, leaves, light, shadow smoke, lava, crystal shards or a void warp. The higher you fall from, the bigger the splash.
 - Every power leaves a trail behind you when you move and sparkles in your hands. Trails are just for looks.
 - Powers never hurt you, your friends or your pets, and they never break blocks or set the world on fire (unless a grown-up turns on block effects, see below).
 
