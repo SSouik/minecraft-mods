@@ -15,7 +15,7 @@
 - Modeled on vanilla `small_fireball.json`: `minecraft:projectile` with `inertia` 1 (no air drag), `uncertainty_base` 0, `power` 1.6 (the script's `shoot()` velocity is what really counts: `FIREBALL_SPEED`, `ICE_BALL_SPEED`...).
 - The four new balls have **no** `impact_damage` (like vanilla `ender_pearl.json`, which also hits entities with only `remove_on_hit`): every bit of their damage is scripted through `canHurt`, so `PVP` and `SPARE_PETS` always apply.
 - **No** `catch_fire` on_hit subcomponent anywhere, so blocks never catch fire from the JSON side.
-- The blasts (area damage, effects, pushes, particles, optional fireball explosion/fire) are scripted in `../../../src/main.ts`.
+- The blasts (area damage, effects, pushes, particles, optional fireball explosion/fire) are scripted in each element's `special.impact` in `../../../src/elements/<element>.ts` (launch and hit events in `../../../src/main.ts`).
 - `is_summonable` true so `spawnEntity` can create them; `is_spawnable` false (no spawn eggs).
 
 ## Related

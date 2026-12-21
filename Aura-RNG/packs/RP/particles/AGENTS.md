@@ -22,4 +22,4 @@
 
 ## Related
 
-- `../../../src/main.ts` — `streamTick`, `moveTick`, `ELEMENTS`, `lightningStrike`
+- `../../../src/main.ts` — `streamTick`, `moveTick`, hand effects; `../../../src/elements/<element>.ts` — which particles each element uses, `lightningStrike` in `lightning.ts`

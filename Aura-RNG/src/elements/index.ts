@@ -1,0 +1,22 @@
+// ===== The element registry =====
+// Adding an element: create src/elements/<id>.ts exporting `export const <id>: Element = {...}`,
+// then add ONE import line and ONE entry below. The key is the element id: the power item is elem:<id>_power
+// and its "elem:power": { "element": "<id>" }.
+// Order matters only for lists shown to players: /elem:suit's element choices follow it. Keep new elements at the end
+// (the eye colour index variable.elem_eye in the cape attachables counts 1..n in the same order).
+import type { Element } from "../core/types.js";
+import { fire } from "./fire.js";
+import { ice } from "./ice.js";
+import { wind } from "./wind.js";
+import { poison } from "./poison.js";
+import { lightning } from "./lightning.js";
+import { water } from "./water.js";
+
+export const ELEMENTS: Record<string, Element> = {
+  fire,
+  ice,
+  wind,
+  poison,
+  lightning,
+  water,
+};

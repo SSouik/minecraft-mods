@@ -1,10 +1,10 @@
 # Aura-RNG/packs/RP/textures/models/armor
 
-**What:** `<element>_cape.png` for fire, ice, wind, poison, lightning, water: 64x64 textures for `geometry.elem_cape`. **Generated** by `../../../../../art/make-textures.mjs` (`CAPE_COLOURS`, `CAPE_PATTERNS`, `capeTexture`); hand edits get overwritten. **Not seen in game yet.**
+**What:** `<element>_cape.png` for fire, ice, wind, poison, lightning, water: 64x64 textures for `geometry.elem_cape`. **Generated** by `../../../../../art/make-textures.mjs` (`capeTexture` in `art/gear.mjs`; colours `cape` and pattern `capePattern` in each `art/elements/<element>.mjs`); hand edits get overwritten. **Not seen in game yet.**
 
 Also (added 2026-12-20, generated, not seen in game yet):
-- `<element>_armor_1.png` / `<element>_armor_2.png`: 64x32 classic armour layout (`armorLayer1` / `armorLayer2`). Layer 1: chestplate on the body (16,16 8x12x4: front shield emblem `SHIELD` + `EMBLEMS` rows 1-7, belt rows 9-10 with buckle, side stripes, cape pattern on the back) and arms (40,16 4x12x4: sleeves, shoulder trim, gloves rows 9-11 with a bright cuff row 8, stripe outside), boots on the legs (0,16: bottom 6 rows: cuff, studs, toe shine, dark sole; sole face). Layer 2: waist (body rows 7-11) and legs (full height: the cape pattern wrapped around, side stripe). Head (0,0) is empty: the hood is the head piece.
-- `elem_eyes_<element>.png`: 8x4, the eye colours (`EYE_COLOURS`) for `geometry.elem_eyes`.
+- `<element>_armor_1.png` / `<element>_armor_2.png`: 64x32 classic armour layout (`armorLayer1` / `armorLayer2`). Layer 1: chestplate on the body (16,16 8x12x4: front shield emblem `SHIELD` + the element's `emblem` rows 1-7, belt rows 9-10 with buckle, side stripes, cape pattern on the back) and arms (40,16 4x12x4: sleeves, shoulder trim, gloves rows 9-11 with a bright cuff row 8, stripe outside), boots on the legs (0,16: bottom 6 rows: cuff, studs, toe shine, dark sole; sole face). Layer 2: waist (body rows 7-11) and legs (full height: the cape pattern wrapped around, side stripe). Head (0,0) is empty: the hood is the head piece.
+- `elem_eyes_<element>.png`: 8x4, the eye colours (`eyes` in each `art/elements/<element>.mjs`) for `geometry.elem_eyes`.
 
 ## UV map of the cape textures (box UV)
 

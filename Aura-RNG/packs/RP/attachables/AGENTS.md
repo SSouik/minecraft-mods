@@ -22,7 +22,7 @@
 
 ## How to use
 
-- New cape or piece: copy one, change the identifier, the `item` condition and the texture; add the item in `../../BP/items/` and the texture in `../../../art/make-textures.mjs`.
+- New cape or piece: copy one, change the identifier, the `item` condition and the texture; add the item in `../../BP/items/`; textures come from the element's `../../../art/elements/<element>.mjs` once its id is in the list in `../../../art/make-textures.mjs`. A new element also needs, in **every** cape attachable, an `eyes_<element>` texture and one more step in the `variable.elem_eye` chain (next number), plus the texture at the same position in `Array.eyes` (`../render_controllers/elem_eyes.render_controllers.json`). Full list: "Adding an element" in `../../../AGENTS.md`.
 
 ## Related
 

@@ -1,0 +1,16 @@
+# Aura-RNG/src/core
+
+**What:** Code shared by `../main.ts` and every element file: `types.ts` (the `Element` shape and its specials), `helpers.ts` (shared tunables `BALL_COOLDOWN_SECONDS` / `STREAM_BLOCK_RADIUS`, damage, effects, push, area effects, particles, `safe`, vectors), `settings.ts` (world settings, their default constants and `on(name)`), `blocks.ts` (block-effect helpers more than one element uses).
+**Why:** Split out of the old single `main.ts` on 2026-12-21 so elements can live in their own files without importing `main.ts` (which would be an import cycle).
+
+## How to use
+
+- Import with the `.js` extension: `import { hurt } from "../core/helpers.js";`.
+- Keep this folder free of event subscriptions and of anything that belongs to one element only (that goes in `../elements/<id>.ts`). A helper moves here only when a second element needs it (e.g. `lightFire`: fire and lightning; `putOutFire`: ice and water).
+- `core` imports only `@minecraft/server` and other `core` files, never `../main.ts` or `../elements/`.
+- New world setting: its default constant, `SETTING_DEFAULTS` and `SETTING_HELP` in `settings.ts`, then `on("<name>")` where it applies.
+
+## Related
+
+- `../AGENTS.md` — the module layout
+- `../elements/` — the element files that use this

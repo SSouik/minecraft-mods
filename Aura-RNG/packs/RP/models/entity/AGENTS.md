@@ -1,6 +1,6 @@
 # Aura-RNG/packs/RP/models/entity
 
-**What:** `elem_cape.geo.json`: `geometry.elem_cape` (format 1.12.0, texture 64x64), shared by all six cape attachables. **Generated** by `../../../../art/make-textures.mjs` (`CAPE_CUBES`, `capeGeometry`) together with the textures, so the UVs always match; hand edits get overwritten. **Not tested in game yet.**
+**What:** `elem_cape.geo.json`: `geometry.elem_cape` (format 1.12.0, texture 64x64), shared by all six cape attachables. **Generated** by `../../../../art/make-textures.mjs` (`CAPE_CUBES`, `capeGeometry` in `../../../../art/gear.mjs`) together with the textures, so the UVs always match; hand edits get overwritten. **Not tested in game yet.**
 
 ## Bones
 

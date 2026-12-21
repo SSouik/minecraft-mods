@@ -138,8 +138,8 @@ Wear any hooded cape and hold a power: your eyes glow in that power's colour! Or
 
 ## Change the powers
 
-Open `src/main.ts`. The numbers under "TUNABLES" control range, damage, overheating and every special, grouped per power. Change one, then from the `Minecraft-Mods` folder run `npm run deploy -- Aura-RNG` and type `/reload` in the game.
+Each power has its own file in `src/elements/` (`fire.ts`, `ice.ts`, ...): the numbers at the top control its damage, radius and special. `src/main.ts` has the numbers every power shares (range, overheating, flying, trail). Change one, then from the `Minecraft-Mods` folder run `npm run deploy -- Aura-RNG` and type `/reload` in the game.
 
 ## Change the pictures
 
-The icons, the capes, the suits and the eye colours are drawn by `art/make-textures.mjs`. Change a colour at the top, run `node Aura-RNG/art/make-textures.mjs`, then deploy again.
+The icons, the capes, the suits and the eye colours are drawn by `art/make-textures.mjs`, with each power's colours in `art/elements/` (`fire.mjs`, `ice.mjs`, ...). Change a colour there, run `node Aura-RNG/art/make-textures.mjs`, then deploy again.
