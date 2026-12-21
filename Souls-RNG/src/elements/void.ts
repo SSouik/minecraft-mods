@@ -1,7 +1,6 @@
-import { EntityDamageCause, EquipmentSlot, Player, system, world, type Block, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
+import { EntityDamageCause, Player, system, world, type Block, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
 import { blockEffects, groundUnder, LOOSE_PLANTS, WARP_PAD } from "../core/blocks.js";
 import { add, canHurt, hurt, length, NOT_TARGETS, NS, playAt, safe, scale, sub, TICKS } from "../core/helpers.js";
-import { elementOfItemId } from "../core/items.js";
 import type { Element } from "../core/types.js";
 
 // ===== VOID TUNABLES =====
@@ -98,22 +97,13 @@ function teleportTo(entity: Entity, feet: Vector3): boolean {
 }
 
 // ===== no fall damage =====
+// Holding Void: `noFallDamage` below (shared code in core/fall.ts, subscribed by main.ts). Here only the extra rule:
+// no fall damage for a while after a blink, swap or pad trip, even holding something else.
 /** Tick of the last blink / swap per player (fall damage stays off a while after). */
 const lastBlinkTick = new Map<string, number>();
-/** Tick the holder loop last saw each player holding Void Power or its weapon (backup if the hand can't be read in the event). */
-const lastHeldTick = new Map<string, number>();
 
-function holdsVoid(player: Player): boolean {
-  try {
-    return elementOfItemId(player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId) === "void";
-  } catch {
-    return system.currentTick - (lastHeldTick.get(player.id) ?? -1000) <= 15;
-  }
-}
-
-function fallSafe(player: Player): boolean {
-  if (system.currentTick - (lastBlinkTick.get(player.id) ?? -100000) <= VOID_SAFE_FALL_SECONDS * TICKS) return true;
-  return holdsVoid(player);
+function blinkedRecently(player: Player): boolean {
+  return system.currentTick - (lastBlinkTick.get(player.id) ?? -100000) <= VOID_SAFE_FALL_SECONDS * TICKS;
 }
 
 // ===== rift beam blink (mobs) =====
@@ -365,7 +355,8 @@ export const voidElement: Element = {
   flyParticle: `${NS}:fly_void`,
   trailParticle: `${NS}:void_trail`,
   flySound: "note.chime",
-  holderTick: (player) => lastHeldTick.set(player.id, system.currentTick),
+  noFallDamage: VOID_NO_FALL_DAMAGE,
+  fallSafe: (player) => VOID_NO_FALL_DAMAGE && blinkedRecently(player),
   onStartup({ blockComponentRegistry }) {
     // Warp pad block: links to its partner, fades away by itself.
     blockComponentRegistry.registerCustomComponent(WARP_PAD, {
@@ -375,15 +366,6 @@ export const voidElement: Element = {
           if (event.name === PAD_FADE_TICK) fadePad(event.block);
         }),
     });
-    // No fall damage while holding Void Power, or just after a blink (stable before-event, can cancel damage).
-    if (VOID_NO_FALL_DAMAGE)
-      world.beforeEvents.entityHurt.subscribe(
-        (event) => {
-          const hurtEntity = event.hurtEntity;
-          if (hurtEntity instanceof Player && fallSafe(hurtEntity)) event.cancel = true;
-        },
-        { allowedDamageCauses: [EntityDamageCause.fall], entityFilter: { type: "minecraft:player" } },
-      );
   },
   special: {
     cooldownSeconds: VOID_COOLDOWN_SECONDS,

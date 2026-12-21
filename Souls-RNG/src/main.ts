@@ -4,6 +4,7 @@ import {
   CommandPermissionLevel,
   CustomCommandParamType,
   CustomCommandStatus,
+  EntityDamageCause,
   EquipmentSlot,
   ItemStack,
   MolangVariableMap,
@@ -16,6 +17,8 @@ import {
   type Vector3,
 } from "@minecraft/server";
 import { add, canHurt, dot, hand, length, NOT_TARGETS, NS, playAt, safe, scale, sideHands, sub, TICKS } from "./core/helpers.js";
+import { anyFallRule, fallSafe, forgetHeld, noteHeld } from "./core/fall.js";
+import { glideTick, stopGlide } from "./core/glide.js";
 import { elementOfItemId, powerItemId, registerElementItems } from "./core/items.js";
 import { on, setSetting, SETTING_DEFAULTS, SETTING_HELP } from "./core/settings.js";
 import { isInstant, type BlockHit, type Element, type ProjectileSpecial } from "./core/types.js";
@@ -439,6 +442,16 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
 // Element startup hooks, e.g. the slime puddle block (packs/BP/blocks/slime_puddle.json, elements/poison.ts).
 system.beforeEvents.startup.subscribe((event) => {
   for (const element of Object.values(ELEMENTS)) element.onStartup?.(event);
+  // No fall damage (core/fall.ts): holding an element with noFallDamage (wind, void), or an element's fallSafe rule
+  // (void: a while after a blink). One stable before-event that can cancel the damage; players only.
+  if (anyFallRule(ELEMENTS))
+    world.beforeEvents.entityHurt.subscribe(
+      (event) => {
+        const hurtEntity = event.hurtEntity;
+        if (hurtEntity instanceof Player && fallSafe(hurtEntity, ELEMENTS)) event.cancel = true;
+      },
+      { allowedDamageCauses: [EntityDamageCause.fall], entityFilter: { type: "minecraft:player" } },
+    );
 });
 
 system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
@@ -492,6 +505,18 @@ world.afterEvents.projectileHitBlock.subscribe((event) => {
   });
 });
 
+// Melee hit with an element's weapon: the element's weaponHit (e.g. the Wind Glaive's gust), only on targets canHurt allows.
+world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
+  if (!(damagingEntity instanceof Player)) return;
+  safe("weapon hit", () => {
+    const typeId = damagingEntity.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId;
+    const elementId = elementOfItemId(typeId);
+    const element = elementId ? ELEMENTS[elementId] : undefined;
+    if (!element?.weaponHit || typeId !== element.weapon || !canHurt(hitEntity, damagingEntity)) return;
+    element.weaponHit(hitEntity, damagingEntity);
+  });
+});
+
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   streams.delete(playerId);
   heat.delete(playerId);
@@ -503,6 +528,8 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   airborne.delete(playerId);
   flewWith.delete(playerId);
   flyPeakY.delete(playerId);
+  stopGlide(playerId);
+  forgetHeld(playerId);
 });
 
 // Every tick: streams, cooling, flying fireballs.
@@ -591,10 +618,13 @@ function moveTick(player: Player, now: number): void {
     }
   }
   if (grounded) airborne.delete(player.id);
-  // Safe landing even if they switched away from the power mid-air.
-  if (FLY_SAFE_LANDING && airborne.has(player.id) && !(elementId && player.isJumping) && now % 10 === 0) {
+  // Safe landing even if they switched away from the power mid-air. Not while holding a gliding element (wind):
+  // it glides instead, and has no fall damage anyway.
+  const glider = elementId ? ELEMENTS[elementId]!.glide : undefined;
+  if (FLY_SAFE_LANDING && airborne.has(player.id) && !(elementId && player.isJumping) && !glider && now % 10 === 0) {
     player.addEffect("slow_falling", 20, { showParticles: false });
   }
+  if (!glider || !on("flying")) stopGlide(player.id);
   if (!elementId) return;
   const element = ELEMENTS[elementId]!;
   // Matching cape: a little faster flying and a thicker trail.
@@ -610,7 +640,8 @@ function moveTick(player: Player, now: number): void {
     const flat = Math.hypot(dir.x, dir.z);
     const forward = player.inputInfo.getMovementVector().y > 0.1;
     if (forward && flat > 0.01) {
-      const speed = caped ? FLY_SPEED * CAPE_FLY_SPEED_BONUS : FLY_SPEED;
+      // Bonuses multiply: matching cape, and the element's own (wind flies faster).
+      const speed = FLY_SPEED * (caped ? CAPE_FLY_SPEED_BONUS : 1) * (element.flySpeedBonus ?? 1);
       const up = Math.max(-FLY_MAX_DOWN, Math.min(FLY_MAX_UP, dir.y * speed + FLY_FORWARD_LIFT));
       player.applyKnockback({ x: dir.x * speed, z: dir.z * speed }, up);
     } else {
@@ -622,6 +653,12 @@ function moveTick(player: Player, now: number): void {
     player.dimension.spawnParticle(element.streamParticle, add(here, { x: 0, y: 0.1, z: 0 }), vars);
     if (element.flyParticle && now % 2 === 0) player.dimension.spawnParticle(element.flyParticle, add(here, { x: 0, y: 0.9, z: 0 }));
     if (element.flySound && now % FLY_SOUND_EVERY_TICKS === 0) playAt(player.dimension, element.flySound, here, 0.5, 1.3);
+  }
+
+  // Gliding (wind): elytra-style, when falling or right after flying, not holding jump (core/glide.ts).
+  if (glider && on("flying") && glideTick(player, glider, thrusting, here, before)) {
+    airborne.add(player.id);
+    flewWith.set(player.id, elementId);
   }
 
   // Trail of flames behind you while moving.
@@ -653,6 +690,7 @@ system.runInterval(() => {
   for (const player of world.getAllPlayers()) {
     safe("holder effect", () => {
       const elementId = heldElement(player);
+      noteHeld(player, elementId); // backup for the no-fall-damage check (core/fall.ts)
       const element = elementId ? ELEMENTS[elementId] : undefined;
       if (element?.holderEffect && (element.holderEffect !== "fire_resistance" || on("fireresistance"))) player.addEffect(element.holderEffect, 40, { showParticles: false });
       // Full set of the held power's element: Resistance while held (refreshed every half second, lasts 2 s).

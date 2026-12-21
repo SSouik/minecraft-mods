@@ -5,8 +5,16 @@
       "loop": true,
       "bones": {
         "weapon": {
-          "position": [ -7.0, -3.0, -2.0 ],
-          "rotation": [ 152.0, -9.0, 25.0 ]
+          "position": [
+            -7.0,
+            -3.0,
+            -2.0
+          ],
+          "rotation": [
+            152.0,
+            -9.0,
+            25.0
+          ]
         }
       }
     },
@@ -14,8 +22,40 @@
       "loop": true,
       "bones": {
         "weapon": {
-          "position": [ 1.5, -2.5, -10.5 ],
-          "rotation": [ 97.0, -1.5, -49.0 ]
+          "position": [
+            1.5,
+            -2.5,
+            -10.5
+          ],
+          "rotation": [
+            97.0,
+            -1.5,
+            -49.0
+          ]
+        }
+      }
+    },
+    "animation.elem_weapon.hold_long.third_person_turned": {
+      "loop": true,
+      "bones": {
+        "weapon": {
+          "position": [
+            1.5,
+            -2.5,
+            -10.5
+          ],
+          "rotation": [
+            97.0,
+            -1.5,
+            -49.0
+          ]
+        },
+        "turn": {
+          "rotation": [
+            0.0,
+            180.0,
+            0.0
+          ]
         }
       }
     }

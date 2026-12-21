@@ -217,6 +217,9 @@
     },
     "elem_ice_spear": {
       "textures": "textures/items/ice_spear"
+    },
+    "elem_wind_glaive": {
+      "textures": "textures/items/wind_glaive"
     }
   }
 }
