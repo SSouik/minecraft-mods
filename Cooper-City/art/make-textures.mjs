@@ -410,6 +410,19 @@ for (const [f, { kind, base }] of Object.entries(CABINET_FINISHES)) {
   blocks[`cabinet_${f}`] = kind === "wood" ? wood(base, shade(base, -0.15), shade(base, 0.12)) : paintedWood(base, shade(base, -0.1));
 }
 blocks.brass = brushed(C.brass, shade(C.brass, 0.35));
+// Multi-block TV screens: the picture area is (16W-4) x (16H-4) block pixels,
+// top-left of a power-of-two texture (sizes match BIG_TV_SIZES in make-models.mjs).
+// The show is drawn at half size and doubled, so it looks like the small TV's.
+const BIG_SCREENS = { medium: [28, 12, 32, 16], large: [44, 28, 64, 32], xl: [60, 44, 64, 64] };
+for (const [size, [sw, sh, tw, th]] of Object.entries(BIG_SCREENS)) {
+  const off = image(tw, th, C.screenOff);
+  for (let y = 0; y < th; y++) for (let x = 0; x < tw; x++) if ((x + y) % 23 < 2) px(off, x, y, C.screenGlare);
+  blocks[`screen_off_${size}`] = off;
+  const half = sceneInto(image(sw / 2, sh / 2, C.screenOff), [0, 0, sw / 2, sh / 2]);
+  const show = image(tw, th, C.screenOff);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) show.data.set(half.data.subarray(((y >> 1) * half.w + (x >> 1)) * 4, ((y >> 1) * half.w + (x >> 1)) * 4 + 4), (y * tw + x) * 4);
+  blocks[`tv_show_${size}`] = show;
+}
 
 // ---------- inventory icons (transparent background) ----------
 function icon(draw) {
@@ -553,6 +566,32 @@ const icons = {
     px(g, 5, 5, C.white); px(g, 6, 4, C.white); px(g, 5, 12, C.white); px(g, 6, 11, C.white);
   }),
 };
+
+// TV icons: size (screen width x height inside a black frame) and mount.
+function tvIcon(w, h, mount) {
+  return icon((g) => {
+    const x = Math.floor((16 - w - 2) / 2);
+    const y = mount === "ceiling" ? 16 - h - 4 : mount === "stand" ? 13 - h - 2 : Math.floor((16 - h - 2) / 2);
+    rect(g, x, y, w + 2, h + 2, C.plasticBlack);
+    sceneInto(g, [x + 1, y + 1, w, h]);
+    if (mount === "stand") {
+      rect(g, 7, y + h + 2, 2, 13 - (y + h + 2) + 1, C.metalDark);
+      rect(g, Math.max(1, x + 1), 14, Math.min(14, w), 1, C.metalDark);
+    } else if (mount === "ceiling") {
+      rect(g, 7, 0, 2, y, C.metalDark); rect(g, 5, 0, 6, 1, C.metalDark);
+    } else {
+      rect(g, 6, y - 1, 4, 1, C.metalDark);
+    }
+  });
+}
+// Icons for the small ceiling TV and the multi-block TVs (BIG_TV_SIZES in
+// make-models.mjs): small 1x1, medium 2x1, large 3x2, xl 4x3.
+const TV_ICON_SIZES = { small: [8, 5], medium: [12, 5], large: [13, 8], xl: [14, 10] };
+for (const [size, [w, h]] of Object.entries(TV_ICON_SIZES))
+  for (const mount of ["stand", "wall", "ceiling"]) {
+    if (size === "small" && mount !== "ceiling") continue; // = flat_tv / wall_tv
+    icons[`${size}_${mount}_tv`] = tvIcon(w, h, mount);
+  }
 
 // Cabinet icons, one per finish (white = the original icons above).
 function vanityIcon(body, handle) {

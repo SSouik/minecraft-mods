@@ -4,7 +4,8 @@
     "description": {
       "identifier": "furn:flat_tv",
       "menu_category": {
-        "category": "items"
+        "category": "items",
+        "group": "furn:tvs"
       }
     },
     "components": {

@@ -212,5 +212,35 @@
   },
   "furn:wall_cabinet": {
     "sound": "wood"
+  },
+  "furn:large_stand_tv": {
+    "sound": "metal"
+  },
+  "furn:large_wall_tv": {
+    "sound": "metal"
+  },
+  "furn:small_ceiling_tv": {
+    "sound": "metal"
+  },
+  "furn:medium_ceiling_tv": {
+    "sound": "metal"
+  },
+  "furn:large_ceiling_tv": {
+    "sound": "metal"
+  },
+  "furn:medium_stand_tv": {
+    "sound": "metal"
+  },
+  "furn:medium_wall_tv": {
+    "sound": "metal"
+  },
+  "furn:xl_stand_tv": {
+    "sound": "metal"
+  },
+  "furn:xl_wall_tv": {
+    "sound": "metal"
+  },
+  "furn:xl_ceiling_tv": {
+    "sound": "metal"
   }
 }

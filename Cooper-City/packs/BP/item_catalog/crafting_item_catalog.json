@@ -7,6 +7,26 @@
         "groups": [
           {
             "group_identifier": {
+              "icon": "furn:large_wall_tv",
+              "name": "furn:tvs"
+            },
+            "items": [
+              "furn:flat_tv",
+              "furn:wall_tv",
+              "furn:small_ceiling_tv",
+              "furn:medium_stand_tv",
+              "furn:medium_wall_tv",
+              "furn:medium_ceiling_tv",
+              "furn:large_stand_tv",
+              "furn:large_wall_tv",
+              "furn:large_ceiling_tv",
+              "furn:xl_stand_tv",
+              "furn:xl_wall_tv",
+              "furn:xl_ceiling_tv"
+            ]
+          },
+          {
+            "group_identifier": {
               "icon": "furn:couch_red",
               "name": "furn:couches"
             },

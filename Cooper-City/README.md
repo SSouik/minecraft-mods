@@ -10,8 +10,11 @@ Make your Minecraft house cosy! This add-on gives you furniture you can place, s
 
 | Furniture | What it does |
 |---|---|
-| **Flat-Screen TV** | Tap it to switch it on. A show with a pig comes on and the room lights up. |
+| **TV on a Stand** | Tap it to switch it on. A show with a pig comes on and the room lights up. |
 | **Wall TV** | Hangs flat on the wall. Tap to switch on. |
+| **Ceiling TV** | Hangs from the ceiling on a pole, like in a sports bar. Place it under a ceiling block. |
+
+Every TV comes in four sizes: **Small** (1 block), **Medium** (2 wide, 1 high), **Large** (3 wide, 2 high) and **XL** (4 wide, 3 high). A big TV needs empty space where it goes: place it on the bottom middle block (a ceiling TV: the top middle block; with an even width, the left of the two middle blocks) and it grows to the right and up (down from the ceiling). Breaking any part removes the whole TV.
 | **Couches** (16 colours) | Tap to sit down. Put couches next to each other and they join into one big sofa! Turn a corner to make an L-shaped sofa, or do both ends for a U: at the end of a row, put the next couches in front, facing inward. The end couch becomes a corner. |
 | **Arm Chairs** (16 colours) | A big comfy chair. Tap to sit. |
 
@@ -43,7 +46,9 @@ To stand up from a seat: **sneak**. To put a block next to furniture: **sneak an
 
 ## How to make them (crafting table)
 
-- **TVs:** black concrete, a glass pane, redstone (+ an iron ingot for the stand).
+- **TVs:** black concrete, a glass pane, redstone (+ an iron ingot for the stand). **Small Ceiling TV:** a small wall TV + an iron ingot. **Bigger TVs:** two smaller TVs of the same kind + redstone (Medium = Small + Small, Large = Medium + Small, XL = Large + Medium).
+
+In the creative inventory all TVs are in the **TVs** group.
 - **Couches:** six wool of one colour and two planks, makes 2.
 - **Arm Chairs:** five wool of one colour and two planks.
 - **Table and chairs:** planks and sticks.

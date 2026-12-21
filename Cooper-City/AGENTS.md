@@ -1,8 +1,8 @@
 # Minecraft-Mods/Cooper-City
 
-**What:** Bedrock add-on (`furn:`) with placeable furniture **blocks**. Living room: two TVs, couches and arm chairs in all 16 wool colours (grouped in the creative inventory), a dining table and chair, a gaming PC, a game console, an iPad and an iPhone. Bathroom (added 2026-12-20): toilet, sink, bathtub, shower head, shower tray, shower glass, vanity cabinet, wall (overhead) cabinet and mirror cabinet (8 finishes each), bathroom window. Seats can be sat on; screens switch on; water runs.
+**What:** Bedrock add-on (`furn:`) with placeable furniture **blocks**. Living room: twelve TVs (small 1x1, medium 2x1, large 3x2, XL 4x3 blocks, width x height; on a stand, on the wall, hanging from the ceiling), couches and arm chairs in all 16 wool colours (grouped in the creative inventory), a dining table and chair, a gaming PC, a game console, an iPad and an iPhone. Bathroom (added 2026-12-20): toilet, sink, bathtub, shower head, shower tray, shower glass, vanity cabinet, wall (overhead) cabinet and mirror cabinet (8 finishes each), bathroom window. Seats can be sat on; screens switch on; water runs.
 **Why:** The kids asked for a furniture mod to build houses with. Private family add-on (hence the "iPad"/"iPhone" names).
-**Status:** active. Works in game (2026-12-20): living room, bathroom, corner sofas, 16 couch/arm chair colours, the creative groups, the 8 cabinet finishes and the wall cabinet (confirmed by the user; the numbered assumptions below are details not checked one by one).
+**Status:** active. Works in game (2026-12-20): living room, bathroom, corner sofas, 16 couch/arm chair colours, the creative groups, the 8 cabinet finishes, the wall cabinet and the multi-block TVs (confirmed by the user; the numbered assumptions below are details not checked one by one).
 **Name:** Cooper City (named 2026-12-20; was Furniture; retested in game after the rename). The namespace stays `furn:` and the pack UUIDs are unchanged, so blocks already placed in worlds keep working and installs update in place.
 
 ## Facts
@@ -18,8 +18,10 @@ Every block has a matching item with the **same id** (`minecraft:block_placer` +
 
 | Id | Name | Does | Recipe | Interact (right-click / tap) |
 |---|---|---|---|---|
-| `furn:flat_tv` | Flat-Screen TV | TV on a stand; glows (light 7) when on | `BGB / BRB / _I_` -> 1 | On/off (`furn:on`) |
-| `furn:wall_tv` | Wall TV | Thin TV at the back of the block (against the wall you clicked) | `BGB / BRB` -> 1 | On/off |
+| `furn:flat_tv` | Small TV on a Stand (was Flat-Screen TV) | 1x1 TV on a stand; glows (light 7) when on | `BGB / BRB / _I_` -> 1 | On/off (`furn:on`) |
+| `furn:wall_tv` | Small Wall TV (was Wall TV) | 1x1 thin TV at the back of the block (against the wall you clicked) | `BGB / BRB` -> 1 | On/off |
+| `furn:small_ceiling_tv` | Small Ceiling TV | 1x1 TV hanging from the block above on a pole (place it under a ceiling) | Shapeless: Small Wall TV + iron ingot | On/off |
+| `furn:<size>_<mount>_tv`, size `medium` (2 wide x 1 high), `large` (3 x 2), `xl` (4 x 3); mount `stand`, `wall`, `ceiling` (9) | Medium ... XL TV on a Stand / Wall TV / Ceiling TV | **Multi-block** TV, see "Multi-block TVs" below. Light 8 / 9 / 10 when on | Shapeless: two smaller TVs of the same mount + redstone (medium = small + small, large = medium + small, XL = large + medium) | On/off for the whole TV |
 | `furn:couch_<colour>` (16) | White ... Pink Couch | Couch section; a row of couches facing the same way joins into one long sofa (inner arms hidden); rows turn corners into L and U sofas | `WWW / WWW / P_P`, W = that colour's wool -> 2 | Sit |
 | `furn:armchair` (blue), `furn:armchair_<colour>` (15) | Blue ... Pink Arm Chair | Chunky chair | `W_W / WWW / P_P`, W = that colour's wool -> 1 | Sit |
 | `furn:dining_table` | Dining Table | Full-block table, no rotation | `PPP / S_S / S_S` -> 1 | none |
@@ -43,7 +45,9 @@ Colours (`<colour>`): `white`, `light_grey`, `grey`, `black`, `brown`, `red`, `o
 
 **Cabinet finishes (`<finish>`):** natural woods `oak`, `walnut`, `birch` (wood grain) and modern paints `sage`, `blue`, `grey`, `charcoal` (painted panels); `white` is the original id without a suffix. Only the body texture changes (`furn_cabinet_<finish>`, from `CABINET_FINISHES` in `art/make-textures.mjs`); sage and blue get brass handles (`furn_brass`). Recipe: **shapeless**, the white cabinet + oak / dark oak / birch planks or green / blue / gray / black dye. Cloned from `vanity_cabinet.json` / `wall_cabinet.json` / `mirror_cabinet.json`: a change to one of these blocks must be made in all 8 files of that kind. `OPEN_SOUNDS` matches by id prefix, so finishes share their base block's sounds.
 
-**Creative inventory groups:** `packs/BP/item_catalog/crafting_item_catalog.json` (`minecraft:crafting_items_catalog`, format 1.26.50) puts all couches in the collapsible group `furn:couches`, all arm chairs in `furn:armchairs` and all 24 cabinets in `furn:cabinets` (Items tab; icons are custom items, since a vanilla icon broke groups in MCPE-189368). The items also carry `menu_category.group` with the same name. Group names are in `en_US.lang` (`furn:couches=Couches`).
+**Multi-block TVs:** one block type per TV; every cell of the TV is that block with int state `furn:cell` (0 = the anchor, where the player placed it: bottom row for stand/wall, top row for ceiling, middle column, or the left of the two middle ones for an even width). A block model can be at most 30 px, so each cell has its own model slice `geometry.furn_<id>_c<col>_r<row>`, chosen by a `furn:cell` permutation (with its own collision/selection box). `art/make-models.mjs` describes the whole TV and clips it into slices (`BIG_TV_SIZES`, `bigTvCells()`); the screen picture is one texture per size (`tv_show_<size>`, `screen_off_<size>`: medium 28x12 in 32x16, large 44x28 in 64x32, XL 60x44 in 64x64, 1 texel per block pixel) and each slice's screen face shows its part. Script component `furn:big_tv`: `beforeOnPlayerPlace` cancels the placement with a chat message (`BIG_TV_NO_ROOM`) unless every other cell is air (or short grass / snow layer); `onPlace` fills the cells; `onBreak` removes the rest of the TV (only the broken block drops an item); `onPlayerInteract` switches all cells on/off. Cells extend to the viewer's right = geometry +x (from `FRONT` and the facing); confirmed in game. Generated by a one-off script (not in the repo) from `flat_tv.json`: a change to one big TV's JSON should be made in all nine.
+
+**Creative inventory groups:** `packs/BP/item_catalog/crafting_item_catalog.json` (`minecraft:crafting_items_catalog`, format 1.26.50) puts all 12 TVs in `furn:tvs`, all couches in the collapsible group `furn:couches`, all arm chairs in `furn:armchairs` and all 24 cabinets in `furn:cabinets` (Items tab; icons are custom items, since a vanilla icon broke groups in MCPE-189368). The items also carry `menu_category.group` with the same name. Group names are in `en_US.lang` (`furn:couches=Couches`).
 
 Sneak + right-click places a block against furniture (a plain right-click interacts).
 
@@ -63,13 +67,13 @@ Sneak + right-click places a block against furniture (a plain right-click intera
 
 ## Tunables (`src/main.ts`)
 
-`SOFA_SEAT_HEIGHT 0.25` (every couch and arm chair, via `seatHeight()`), `SEAT_HEIGHT` (dining chair 0.4, toilet 0.35, bathtub 0.1), `DEFAULT_SEAT_HEIGHT 0.3`, `SEAT_CHECK_TICKS 10`, `SWAP_COUCH_ARMS false` (also bathtub ends), `CLICK_SOUND "random.click"`, `SIT_SOUND "dig.cloth"`, `DEVICE_MESSAGES` (one per screen), `FLUSH_SOUND`, `WATER_ON_SOUND`, `DRAIN_SOUND`, `RUNNING_WATER_SOUND "liquid.water"`, `RUNNING_SOUND_TICKS 40`, `OPEN_SOUNDS`, `MAX_TUB_ROW 16`. Light levels and break times are in `packs/BP/blocks/*.json`.
+`SOFA_SEAT_HEIGHT 0.25` (every couch and arm chair, via `seatHeight()`), `SEAT_HEIGHT` (dining chair 0.4, toilet 0.35, bathtub 0.1), `DEFAULT_SEAT_HEIGHT 0.3`, `SEAT_CHECK_TICKS 10`, `SWAP_COUCH_ARMS false` (also bathtub ends), `CLICK_SOUND "random.click"`, `BIG_TV_NO_ROOM`, `BIG_TV_SIZES` (must match `art/make-models.mjs`), `SIT_SOUND "dig.cloth"`, `DEVICE_MESSAGES` (one per screen), `FLUSH_SOUND`, `WATER_ON_SOUND`, `DRAIN_SOUND`, `RUNNING_WATER_SOUND "liquid.water"`, `RUNNING_SOUND_TICKS 40`, `OPEN_SOUNDS`, `MAX_TUB_ROW 16`. Light levels and break times are in `packs/BP/blocks/*.json`.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `src/main.ts` | Custom components `furn:power`, `furn:device`, `furn:seat`, `furn:couch_shape`, `furn:join_shape`, `furn:tap`, `furn:shower`, `furn:bathtub`, `furn:open`; seat cleanup (+ flush / drain) |
+| `src/main.ts` | Custom components `furn:big_tv` (multi-block TVs), `furn:power`, `furn:device`, `furn:seat`, `furn:couch_shape`, `furn:join_shape`, `furn:tap`, `furn:shower`, `furn:bathtub`, `furn:open`; seat cleanup (+ flush / drain) |
 | `art/` | `make-models.mjs` (geometry) and `make-textures.mjs` (PNGs); re-run after editing |
 | `packs/BP/` | manifest, `blocks/`, `items/`, `recipes/`, `entities/seat.json`, `item_catalog/` (creative groups) |
 | `packs/RP/` | manifest, `models/`, `entity/seat.entity.json`, `particles/` (water drops, splash, steam), `textures/`, `blocks.json` (sounds), `texts/` |

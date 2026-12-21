@@ -214,6 +214,36 @@
     },
     "furn_wall_cabinet_charcoal": {
       "textures": "textures/items/wall_cabinet_charcoal"
+    },
+    "furn_large_stand_tv": {
+      "textures": "textures/items/large_stand_tv"
+    },
+    "furn_large_wall_tv": {
+      "textures": "textures/items/large_wall_tv"
+    },
+    "furn_small_ceiling_tv": {
+      "textures": "textures/items/small_ceiling_tv"
+    },
+    "furn_medium_ceiling_tv": {
+      "textures": "textures/items/medium_ceiling_tv"
+    },
+    "furn_large_ceiling_tv": {
+      "textures": "textures/items/large_ceiling_tv"
+    },
+    "furn_medium_stand_tv": {
+      "textures": "textures/items/medium_stand_tv"
+    },
+    "furn_medium_wall_tv": {
+      "textures": "textures/items/medium_wall_tv"
+    },
+    "furn_xl_stand_tv": {
+      "textures": "textures/items/xl_stand_tv"
+    },
+    "furn_xl_wall_tv": {
+      "textures": "textures/items/xl_wall_tv"
+    },
+    "furn_xl_ceiling_tv": {
+      "textures": "textures/items/xl_ceiling_tv"
     }
   }
 }

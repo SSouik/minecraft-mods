@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "furn:xl_wall_tv"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "furn:large_wall_tv"
+      },
+      {
+        "item": "furn:medium_wall_tv"
+      },
+      {
+        "item": "minecraft:redstone"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:xl_wall_tv",
+      "count": 1
+    }
+  }
+}

@@ -117,6 +117,15 @@ const models = {
     bone("screen", [box([-7, 4, 6.4], [7, 12, 6.5], "*", { north: { mat: "screen", win: "tv" } })]),
   ]),
 
+  // Small ceiling TV: the 1x1 wall TV hanging from the block above on a pole
+  // (place it under a ceiling). Bigger TVs are multi-block, see BIG_TVS below.
+  // Materials: * frame, stand (metal), screen.
+  small_ceiling_tv: geo("small_ceiling_tv", [
+    bone("mount", [box([-2, 15.5, -1.5], [2, 16, 1.5], "stand"), box([-0.5, 13, 0], [0.5, 15.5, 1], "stand")]),
+    bone("panel", [box([-8, 3, 0], [8, 13, 1], "*")]),
+    bone("screen", [box([-7, 4, -0.1], [7, 12, 0], "*", { north: { mat: "screen", win: "tv" } })]),
+  ]),
+
   // One couch section. Rows of couches join into one long sofa: the script
   // hides the arm (and shows the cushion end) on a side that has a neighbour.
   // Materials: * fabric, cushion, legs.
@@ -405,6 +414,86 @@ const models = {
     bone("lower_open", [box([-6.5, 8.5, 0.3], [6.5, 14.5, 0.7], "glass")]),
   ]),
 };
+
+// ===== Multi-block TVs =====
+// A W x H TV is W x H blocks of the same type; state furn:cell says which
+// slice a block is. The whole TV is described in "TV space" (x 0..16W to the
+// viewer's right, y 0..16H up, z block-local) and clipped into one model per
+// cell: geometry.furn_<id>_c<col>_r<row>. The screen picture is one texture
+// (tv_show_<size>, see make-textures.mjs) whose pixels match block pixels 1:1;
+// each slice's screen face shows its own part of it.
+// Anchor cell (furn:cell 0, where the player clicked): bottom row (stand, wall)
+// or top row (ceiling), column floor((W-1)/2). Must match BIG_TV_* in main.ts.
+export const BIG_TV_SIZES = {
+  medium: { w: 2, h: 1, tex: [32, 16] },
+  large: { w: 3, h: 2, tex: [64, 32] },
+  xl: { w: 4, h: 3, tex: [64, 64] },
+};
+export const BIG_TV_MOUNTS = ["stand", "wall", "ceiling"];
+export function bigTvCells(w, h, mount) {
+  const ac = Math.floor((w - 1) / 2);
+  const ar = mount === "ceiling" ? h - 1 : 0;
+  const cells = [[ac, ar]];
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (c !== ac || r !== ar) cells.push([c, r]);
+  return cells;
+}
+// Boxes of a whole TV in TV space: [from, to, material, isScreen]
+function bigTvBoxes(w, h, mount) {
+  const W = 16 * w, H = 16 * h;
+  const feet = [W * 0.25, W * 0.75];
+  if (mount === "wall")
+    return [[[1, 1, 6.75], [W - 1, H - 1, 8], "*"], [[2, 2, 6.65], [W - 2, H - 2, 6.75], "*", true]];
+  if (mount === "stand")
+    return [
+      [[1, 2, -0.5], [W - 1, H, 0.75], "*"],
+      [[2, 3, -0.6], [W - 2, H - 1, -0.5], "*", true],
+      ...feet.flatMap((f) => [[[f - 3, 0, -2.5], [f + 3, 0.5, 2.5], "stand"], [[f - 0.5, 0.5, 0], [f + 0.5, 2, 0.5], "stand"]]),
+    ];
+  return [
+    [[1, 0, 0], [W - 1, H - 2, 1], "*"],
+    [[2, 1, -0.1], [W - 2, H - 3, 0], "*", true],
+    ...feet.flatMap((f) => [[[f - 2, H - 0.5, -1.5], [f + 2, H, 1.5], "stand"], [[f - 0.5, H - 2, 0], [f + 0.5, H - 0.5, 1], "stand"]]),
+  ];
+}
+// Per cell: the clipped model plus a collision box (cell-local, inside the block).
+export const bigTvCollision = {};
+for (const [size, { w, h, tex }] of Object.entries(BIG_TV_SIZES)) {
+  for (const mount of BIG_TV_MOUNTS) {
+    const id = `${size}_${mount}_tv`;
+    const boxes = bigTvBoxes(w, h, mount);
+    const screen = boxes.find((b) => b[3]);
+    for (const [c, r] of bigTvCells(w, h, mount)) {
+      const cubes = [];
+      let lo = [99, 99, 99], hi = [-99, -99, -99];
+      for (const [from, to, mat, isScreen] of boxes) {
+        const x0 = Math.max(from[0], 16 * c), x1 = Math.min(to[0], 16 * c + 16);
+        const y0 = Math.max(from[1], 16 * r), y1 = Math.min(to[1], 16 * r + 16);
+        if (x1 <= x0 || y1 <= y0) continue;
+        const f = [x0 - 16 * c - 8, y0 - 16 * r, from[2]], t = [x1 - 16 * c - 8, y1 - 16 * r, to[2]];
+        const cube = box(f, t, mat);
+        if (isScreen) {
+          const [sx0, , ] = screen[0];
+          const sy1 = screen[1][1];
+          cube.uv.north = { uv: [r3(x0 - sx0), r3(sy1 - y1)], uv_size: [r3(x1 - x0), r3(y1 - y0)], material_instance: "screen" };
+        }
+        cubes.push(cube);
+        f.forEach((v, i) => (lo[i] = Math.min(lo[i], v)));
+        t.forEach((v, i) => (hi[i] = Math.max(hi[i], v)));
+      }
+      const name = `${id}_c${c}_r${r}`;
+      const model = geo(name, [bone("tv", cubes)]);
+      model["minecraft:geometry"][0].description.texture_width = tex[0];
+      model["minecraft:geometry"][0].description.texture_height = tex[1];
+      models[name] = model;
+      // Collision inside the block, at least 2 px thick so it can be clicked.
+      lo = lo.map((v, i) => Math.max(i === 1 ? 0 : -8, v));
+      hi = hi.map((v, i) => Math.min(i === 1 ? 16 : 8, v));
+      if (hi[2] - lo[2] < 2) lo[2] = Math.max(-8, hi[2] - 2);
+      bigTvCollision[name] = { origin: lo.map(r3), size: hi.map((v, i) => r3(v - lo[i])) };
+    }
+  }
+}
+function r3(n) { return Math.round(n * 1000) / 1000; }
 
 mkdirSync(join(RP, "models", "blocks"), { recursive: true });
 for (const [name, model] of Object.entries(models)) {

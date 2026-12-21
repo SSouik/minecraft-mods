@@ -32,6 +32,8 @@ const OPEN_SOUNDS: Record<string, [open: string, close: string]> = {
 /** The longest row of bathtubs that fills or drains together. */
 const MAX_TUB_ROW = 16;
 const CLICK_SOUND = "random.click";
+/** Chat message when a multi-block TV doesn't fit where it's placed. */
+const BIG_TV_NO_ROOM = "Not enough room for this TV.";
 const SIT_SOUND = "dig.cloth";
 /** What the iPad / iPhone says in chat for each screen (index = furn:screen state). */
 const DEVICE_MESSAGES = [
@@ -46,6 +48,7 @@ const DEVICE_SCREENS = DEVICE_MESSAGES.length; // states 0..3 in the block JSON
 const POWER_STATE = "furn:on";
 const SCREEN_STATE = "furn:screen";
 const OPEN_STATE = "furn:open";
+const CELL_STATE = "furn:cell";
 const WATER_STATE = "furn:water";
 const TICK_INTERVAL: Record<string, number> = { "furn:sink": 4, "furn:shower_head": 3, "furn:bathtub": 10 }; // = minecraft:tick in the block JSON
 const JOIN_LEFT = "furn:join_left";
@@ -95,6 +98,90 @@ function safe(label: string, fn: () => void): void {
 }
 
 // ===== power: TVs, gaming PC, game console =====
+// ===== Multi-block TVs =====
+// A W x H TV is W x H blocks of one type; furn:cell says which slice each is
+// (0 = the anchor, where the player placed it). Must match BIG_TV_SIZES and
+// bigTvCells() in art/make-models.mjs.
+const BIG_TV_SIZES: Record<string, [w: number, h: number]> = { medium: [2, 1], large: [3, 2], xl: [4, 3] };
+
+function bigTvShape(typeId: string): { w: number; h: number; ceiling: boolean } | undefined {
+  const m = /^furn:(medium|large|xl)_(stand|wall|ceiling)_tv$/.exec(typeId);
+  if (!m) return undefined;
+  const [w, h] = BIG_TV_SIZES[m[1]];
+  return { w, h, ceiling: m[2] === "ceiling" };
+}
+
+/** Cell offsets [column, row] relative to the anchor, index = furn:cell. */
+function bigTvCells(w: number, h: number, ceiling: boolean): [number, number][] {
+  const ac = Math.floor((w - 1) / 2);
+  const ar = ceiling ? h - 1 : 0;
+  const cells: [number, number][] = [[0, 0]];
+  for (let r = 0; r < h; r++) for (let c = 0; c < w; c++) if (c !== ac || r !== ar) cells.push([c - ac, r - ar]);
+  return cells;
+}
+
+const FRONT: Record<string, Vector3> = {
+  north: { x: 0, y: 0, z: -1 },
+  south: { x: 0, y: 0, z: 1 },
+  west: { x: -1, y: 0, z: 0 },
+  east: { x: 1, y: 0, z: 0 },
+};
+
+/** World positions of every cell of the TV that `perm` (at `at`) belongs to, index = furn:cell. */
+function bigTvPositions(at: Vector3, perm: BlockPermutation): Vector3[] | undefined {
+  const shape = bigTvShape(perm.type.id);
+  if (!shape) return undefined;
+  const f = FRONT[String(perm.getState("minecraft:cardinal_direction" as never))] ?? FRONT.north;
+  // The viewer stands in front, looking back at the screen: their right hand.
+  const right = { x: f.z, z: -f.x };
+  const cells = bigTvCells(shape.w, shape.h, shape.ceiling);
+  const [mc, mr] = cells[getNum(perm, CELL_STATE)] ?? [0, 0];
+  const anchor = { x: at.x - right.x * mc, y: at.y - mr, z: at.z - right.z * mc };
+  return cells.map(([c, r]) => ({ x: anchor.x + right.x * c, y: anchor.y + r, z: anchor.z + right.z * c }));
+}
+
+/** Blocks of the same TV (same type, same direction, right cell), index = furn:cell. */
+function bigTvBlocks(dimension: Dimension, at: Vector3, perm: BlockPermutation): (Block | undefined)[] {
+  const dir = perm.getState("minecraft:cardinal_direction" as never);
+  return (bigTvPositions(at, perm) ?? []).map((pos, i) => {
+    const b = dimension.getBlock(pos);
+    if (!b || b.typeId !== perm.type.id) return undefined;
+    const p = b.permutation;
+    return p.getState("minecraft:cardinal_direction" as never) === dir && getNum(p, CELL_STATE) === i ? b : undefined;
+  });
+}
+
+function bigTvFits(dimension: Dimension, at: Vector3, perm: BlockPermutation): boolean {
+  return (bigTvPositions(at, perm) ?? []).slice(1).every((pos) => {
+    const b = dimension.getBlock(pos);
+    return b !== undefined && (b.isAir || b.typeId === "minecraft:short_grass" || b.typeId === "minecraft:snow_layer");
+  });
+}
+
+function placeBigTv(block: Block): void {
+  const perm = block.permutation;
+  if (getNum(perm, CELL_STATE) !== 0) return;
+  const positions = bigTvPositions(block.location, perm) ?? [];
+  if (!bigTvFits(block.dimension, block.location, perm)) {
+    // Shouldn't happen (checked before placing), but never leave half a TV.
+    block.setType("minecraft:air");
+    return;
+  }
+  positions.forEach((pos, i) => {
+    if (i > 0) block.dimension.getBlock(pos)?.setPermutation(withNum(perm, CELL_STATE, i));
+  });
+}
+
+function breakBigTv(dimension: Dimension, at: Vector3, perm: BlockPermutation): void {
+  for (const b of bigTvBlocks(dimension, at, perm)) b?.setType("minecraft:air");
+}
+
+function toggleBigTv(block: Block): void {
+  const on = getNum(block.permutation, POWER_STATE) === 1 ? 0 : 1;
+  for (const b of bigTvBlocks(block.dimension, block.location, block.permutation)) b?.setPermutation(withNum(b.permutation, POWER_STATE, on));
+  block.dimension.playSound(CLICK_SOUND, block.center());
+}
+
 function togglePower(block: Block): void {
   const perm = block.permutation;
   block.setPermutation(withNum(perm, POWER_STATE, getNum(perm, POWER_STATE) === 1 ? 0 : 1));
@@ -343,6 +430,18 @@ function toggleOpen(block: Block): void {
 system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
   blockComponentRegistry.registerCustomComponent("furn:power", {
     onPlayerInteract: ({ block }) => safe("power", () => togglePower(block)),
+  });
+  blockComponentRegistry.registerCustomComponent("furn:big_tv", {
+    beforeOnPlayerPlace: (e) =>
+      safe("big tv check", () => {
+        if (bigTvFits(e.block.dimension, e.block.location, e.permutationToPlace)) return;
+        e.cancel = true;
+        const player = e.player;
+        if (player) system.run(() => player.sendMessage(BIG_TV_NO_ROOM));
+      }),
+    onPlace: ({ block }) => safe("big tv place", () => placeBigTv(block)),
+    onBreak: ({ block, dimension, brokenBlockPermutation }) => safe("big tv break", () => breakBigTv(dimension, block.location, brokenBlockPermutation)),
+    onPlayerInteract: ({ block }) => safe("big tv power", () => toggleBigTv(block)),
   });
   blockComponentRegistry.registerCustomComponent("furn:device", {
     onPlayerInteract: ({ block, player }) => safe("device", () => nextScreen(block, player)),

@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "furn:medium_stand_tv"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "furn:flat_tv"
+      },
+      {
+        "item": "furn:flat_tv"
+      },
+      {
+        "item": "minecraft:redstone"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:medium_stand_tv",
+      "count": 1
+    }
+  }
+}

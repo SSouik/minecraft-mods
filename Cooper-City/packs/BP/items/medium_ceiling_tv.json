@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:medium_ceiling_tv",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:tvs"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_medium_ceiling_tv"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:medium_ceiling_tv.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:medium_ceiling_tv",
+        "replace_block_item": true
+      }
+    }
+  }
+}

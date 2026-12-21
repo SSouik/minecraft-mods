@@ -232,6 +232,24 @@
     },
     "furn_cabinet_charcoal": {
       "textures": "textures/blocks/cabinet_charcoal"
+    },
+    "furn_screen_off_medium": {
+      "textures": "textures/blocks/screen_off_medium"
+    },
+    "furn_tv_show_medium": {
+      "textures": "textures/blocks/tv_show_medium"
+    },
+    "furn_screen_off_large": {
+      "textures": "textures/blocks/screen_off_large"
+    },
+    "furn_tv_show_large": {
+      "textures": "textures/blocks/tv_show_large"
+    },
+    "furn_screen_off_xl": {
+      "textures": "textures/blocks/screen_off_xl"
+    },
+    "furn_tv_show_xl": {
+      "textures": "textures/blocks/tv_show_xl"
     }
   }
 }
