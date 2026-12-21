@@ -8,6 +8,7 @@
 | `elem:flame_smoke` | Every 3 ticks near the end of the stream | 2 grey smoke puffs drifting up |
 | `elem:fireball_trail` | Every tick at a flying fireball | 3 small shrinking flames |
 | `elem:fire_burst` | Fireball hit, plus a ring of 8 around it | 80-110 flames bursting outwards (plus vanilla `minecraft:large_explosion`) |
+| `elem:fire_trail` | Every 2 ticks at the feet of a moving holder | 3-5 flames that stay put about a second, flicker up and fade: a trail |
 | `elem:hand_flame` | Every 2 ticks at each hand while a power is held | 2-3 small flames flickering upwards and shrinking |
 
 ## How to use

@@ -61,6 +61,30 @@ const HAND_FLAME_EVERY_TICKS = 2;
 /** true = flames on both hands; false = only the hand holding the power. */
 const HAND_FLAMES_BOTH_HANDS = true;
 
+// --- Flying (hold jump in the air while holding a power) ---
+/** true = holding jump in the air flies: jump alone goes up, jump + forward flies where you look. */
+const FLYING = true;
+/** Flying speed in blocks per tick (0.7 = 14 blocks a second). */
+const FLY_SPEED = 0.7;
+/** How fast you rise when holding only jump, and the extra lift while flying forward. */
+const FLY_LIFT = 0.45;
+const FLY_FORWARD_LIFT = 0.1;
+/** Fastest climb and dive while flying forward. */
+const FLY_MAX_UP = 0.7;
+const FLY_MAX_DOWN = 0.7;
+/** After flying you drift down gently until you land: no fall damage. */
+const FLY_SAFE_LANDING = true;
+/** Roar of the flames while flying, every this many ticks. */
+const FLY_SOUND_EVERY_TICKS = 10;
+
+// --- Fire trail (while moving with a power) ---
+/** true = flames are left behind you when you walk, run or fly while holding a power. Just for looks: nothing burns. */
+const FIRE_TRAIL = true;
+/** A new bit of trail every this many ticks (lower = thicker trail). */
+const FIRE_TRAIL_EVERY_TICKS = 2;
+/** You must move at least this far per tick (blocks) for a trail; walking is about 0.2. */
+const FIRE_TRAIL_MIN_MOVE = 0.08;
+
 // --- Safety ---
 /** true = powers also hurt other players. */
 const PVP = false;
@@ -164,6 +188,10 @@ interface Element {
   streamHit(target: Entity, player: Player): void;
   /** Small particle puffed at the hands while the power is held (HAND_FLAMES). */
   handParticle?: string;
+  /** Particle left on the ground (or in the air) behind a moving holder (FIRE_TRAIL). */
+  trailParticle?: string;
+  /** Sound of the jet while flying. */
+  flySound?: string;
   /** Effect given to whoever holds the power item (refreshed while held). */
   holderEffect?: string;
   /** The special (sneak + use) projectile entity, its trail particle and launch sound. */
@@ -183,6 +211,8 @@ const ELEMENTS: Record<string, Element> = {
     streamSound: "fire.fire",
     streamHit: (target, player) => burn(target, player, STREAM_DAMAGE, STREAM_BURN_SECONDS),
     handParticle: `${NS}:hand_flame`,
+    trailParticle: `${NS}:fire_trail`,
+    flySound: "mob.blaze.breathe",
     holderEffect: HOLDER_FIRE_RESISTANCE ? "fire_resistance" : undefined,
     projectile: `${NS}:fireball`,
     projectileTrail: `${NS}:fireball_trail`,
@@ -471,6 +501,8 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   cooledAtTick.delete(playerId);
   specialReadyAt.delete(playerId);
   lastStartUse.delete(playerId);
+  lastPos.delete(playerId);
+  airborne.delete(playerId);
 });
 
 // Every tick: streams, cooling, flying fireballs.
@@ -490,7 +522,57 @@ system.runInterval(() => {
   }
   safe("fireballs", () => shotsTick(now));
   if (HAND_FLAMES && now % HAND_FLAME_EVERY_TICKS === 0) safe("hand flames", handFlamesTick);
+  for (const player of world.getAllPlayers()) safe("flying and trail", () => moveTick(player, now));
 }, 1);
+
+// ===== flying and fire trail =====
+/** Where each player was last tick, to see how fast they move (player velocity isn't reliable). */
+const lastPos = new Map<string, Vector3>();
+/** Players who flew and haven't landed yet (they drift down safely). */
+const airborne = new Set<string>();
+
+function moveTick(player: Player, now: number): void {
+  const elementId = heldElement(player);
+  const here = player.location;
+  const before = lastPos.get(player.id);
+  lastPos.set(player.id, here);
+
+  const grounded = player.isOnGround || player.isInWater || player.isFlying || player.isGliding;
+  if (grounded) airborne.delete(player.id);
+  // Safe landing even if they switched away from the power mid-air.
+  if (FLY_SAFE_LANDING && airborne.has(player.id) && !(elementId && player.isJumping) && now % 10 === 0) {
+    player.addEffect("slow_falling", 20, { showParticles: false });
+  }
+  if (!elementId) return;
+  const element = ELEMENTS[elementId]!;
+
+  // Flying: hold jump while in the air.
+  let thrusting = false;
+  if (FLYING && !grounded && player.isJumping) {
+    thrusting = true;
+    airborne.add(player.id);
+    const dir = player.getViewDirection();
+    const flat = Math.hypot(dir.x, dir.z);
+    const forward = player.inputInfo.getMovementVector().y > 0.1;
+    if (forward && flat > 0.01) {
+      const up = Math.max(-FLY_MAX_DOWN, Math.min(FLY_MAX_UP, dir.y * FLY_SPEED + FLY_FORWARD_LIFT));
+      player.applyKnockback({ x: dir.x * FLY_SPEED, z: dir.z * FLY_SPEED }, up);
+    } else {
+      player.applyKnockback({ x: 0, z: 0 }, FLY_LIFT);
+    }
+    // Jet of flames out of the feet, pointing down.
+    const vars = new MolangVariableMap();
+    vars.setSpeedAndDirection("variable.stream", 3, { x: 0, y: -1, z: 0 });
+    player.dimension.spawnParticle(element.streamParticle, add(here, { x: 0, y: 0.1, z: 0 }), vars);
+    if (element.flySound && now % FLY_SOUND_EVERY_TICKS === 0) playAt(player.dimension, element.flySound, here, 0.5, 1.3);
+  }
+
+  // Trail of flames behind you while moving.
+  if (FIRE_TRAIL && element.trailParticle && before && now % FIRE_TRAIL_EVERY_TICKS === 0) {
+    const moved = length(sub(here, before));
+    if (thrusting || moved >= FIRE_TRAIL_MIN_MOVE) player.dimension.spawnParticle(element.trailParticle, add(here, { x: 0, y: 0.05, z: 0 }));
+  }
+}
 
 function handFlamesTick(): void {
   for (const player of world.getAllPlayers()) {
