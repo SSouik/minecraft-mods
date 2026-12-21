@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:water_pants"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "WXW",
+      "W W",
+      "W W"
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:cyan_wool"
+      },
+      "X": {
+        "item": "minecraft:kelp"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:cyan_wool"
+      }
+    ],
+    "result": {
+      "item": "elem:water_pants",
+      "count": 1
+    }
+  }
+}

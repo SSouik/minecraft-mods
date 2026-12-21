@@ -22,6 +22,8 @@
 | `lightning_cape.json` | `minecraft:blue_wool` | `minecraft:copper_ingot` |
 | `water_cape.json` | `minecraft:cyan_wool` | `minecraft:kelp` |
 
+**Armour** (`<element>_chestplate.json`, `_pants.json`, `_boots.json`, added 2026-12-20): the same wool (W) and ingredient (X) per element as the capes, vanilla armour shapes, unlock with the wool. Chestplate `"W W"`, `"WXW"`, `"WWW"` (7 wool + 1); pants `"WXW"`, `"W W"`, `"W W"` (6 wool + 1); boots `"W W"`, `"X X"` (2 wool + 2, the ingredient as soles). Every shape differs from the others and from the cape's, so no two recipes share inputs.
+
 Item ids checked in `vendor/bedrock-samples/metadata/vanilladata_modules/mojang-items.json`. A water bucket was avoided (unclear whether crafting gives the bucket back).
 
 ## Related

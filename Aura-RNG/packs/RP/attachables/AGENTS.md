@@ -1,24 +1,31 @@
 # Aura-RNG/packs/RP/attachables
 
-**What:** How the six capes look when worn: `<element>_cape.json` for fire, ice, wind, poison, lightning, water (`elem:<element>_cape`). Added 2026-12-20. **Built, not tested in game yet.**
+**What:** How the six capes and the 18 armour pieces look when worn: `<element>_cape.json`, `<element>_chestplate.json`, `<element>_pants.json`, `<element>_boots.json` for fire, ice, wind, poison, lightning, water. Capes added 2026-12-20 (work in game in the chest slot); helmet-slot move, eyes and armour 2026-12-20: **built, not tested in game yet.**
 **Why:** An attachable is the client-side look of an item on an entity. Vanilla armor uses fixed armor shapes; a hood plus a hanging cape needs its own geometry, like the vanilla elytra.
 
-## How it works
+## How the capes work
 
-- All six are the same except `identifier` and `textures.default` (`textures/models/armor/<element>_cape`).
+- All six are the same except `identifier`, the `item` condition and `textures.default` (`textures/models/armor/<element>_cape`).
 - Format 1.10.0 (needed for `animations` / `scripts.animate`, as vanilla `elytra.json`).
 - Geometry `geometry.elem_cape` (`../models/entity/`), one for all six.
 - Materials `armor` / `armor_enchanted`, glint texture `textures/misc/enchanted_actor_glint` (copied from vanilla armor; the capes can't be enchanted, so the glint never shows).
-- `parent_setup`: `variable.chest_layer_visible = 0.0;` like vanilla chestplates and the elytra.
+- `parent_setup`: `variable.helmet_layer_visible = 0.0;` like vanilla helmets (the cape is worn in the helmet slot since 2026-12-20).
 - `animate`: `swing` = `animation.elem.cape.swing` (`../animations/`).
-- Render controller `controller.render.elem_cape` (`../render_controllers/`): hides hood and cape in first person.
+- Render controllers: `controller.render.elem_cape` (hood and cape) and `controller.render.elem_eyes` (glowing eyes, `../render_controllers/`).
+- Eyes: second geometry `eyes` = `geometry.elem_eyes`, material `eyes` = `armor`, textures `eyes_<element>` (all six, `textures/models/armor/elem_eyes_<element>`), and `scripts.pre_animation` sets `variable.elem_eye` (0 = no power, 1-6 = fire, ice, wind, poison, lightning, water) from `query.is_item_name_any('slot.weapon.mainhand', 'elem:<element>_power')`.
+
+## How the armour works
+
+- Copied from Ninja-Pack (works in game) and vanilla `iron_*.json`: vanilla geometry `geometry.humanoid.armor.chestplate` / `.leggings` / `.boots`, `controller.render.armor`, materials `armor` / `armor_enchanted`, `parent_setup` `chest_layer_visible` / `leg_layer_visible` / `boot_layer_visible` = 0.
+- Textures `textures/models/armor/<element>_armor_1` (chestplate, boots) and `_armor_2` (pants).
+- Format 1.10.0 with an `item` condition for its own slot (`slot.armor.chest`, `.legs`, `.feet`), like the capes, so a held piece shows its icon.
 
 ## How to use
 
-- New cape: copy one, change the identifier and texture; add the item in `../../BP/items/` and the texture in `../../../art/make-textures.mjs`.
+- New cape or piece: copy one, change the identifier, the `item` condition and the texture; add the item in `../../BP/items/` and the texture in `../../../art/make-textures.mjs`.
 
 ## Related
 
 - `../../../AGENTS.md` — "Capes"
 - Vanilla: `attachables/elytra.json` in `../../../../../../04-Reference/Minecraft-Bedrock/vendor/bedrock-samples/resource_pack/`
-- `item`: `{ "elem:<e>_cape": "query.is_item_name_any('slot.armor.chest', 'elem:<e>_cape')" }`: the model is used only when worn; held in the hand the flat icon shows (without it the whole cape was drawn in the hand).
+- `item`: `{ "elem:<e>_cape": "query.is_item_name_any('slot.armor.head', 'elem:<e>_cape')" }` (was `slot.armor.chest`, verified in game): the model is used only when worn; held in the hand the flat icon shows (without it the whole cape was drawn in the hand).

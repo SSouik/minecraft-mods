@@ -1,0 +1,34 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.elem_eyes": {
+      "arrays": {
+        "textures": {
+          "Array.eyes": [
+            "Texture.eyes_fire",
+            "Texture.eyes_ice",
+            "Texture.eyes_wind",
+            "Texture.eyes_poison",
+            "Texture.eyes_lightning",
+            "Texture.eyes_water"
+          ]
+        }
+      },
+      "geometry": "Geometry.eyes",
+      "materials": [
+        {
+          "*": "Material.eyes"
+        }
+      ],
+      "textures": [
+        "Array.eyes[math.max(variable.elem_eye - 1.0, 0.0)]"
+      ],
+      "ignore_lighting": true,
+      "part_visibility": [
+        {
+          "*": "variable.elem_eye > 0.0"
+        }
+      ]
+    }
+  }
+}

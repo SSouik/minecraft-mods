@@ -13,7 +13,11 @@
 | `../packs/RP/textures/items/<element>_cape.png` | 16x16 cape icons (`CAPE_ICON`, `capeIcon`), added 2026-12-20 |
 | `../packs/RP/textures/models/armor/<element>_cape.png` | 64x64 worn cape textures (`CAPE_COLOURS`, `CAPE_PATTERNS`, `capeTexture`) |
 | `../packs/RP/models/entity/elem_cape.geo.json` | The cape geometry (`CAPE_CUBES`, `capeGeometry`): written here so cubes, UVs and painted faces can't drift apart |
-| `../aura_preview.png` | Icon, flame stream and fireball x4, a row with all six power icons x2, a row with the six cape icons x2 |
+| `../packs/RP/textures/items/<element>_{chestplate,pants,boots}.png` | 16x16 armour icons (`CHEST_ICON`, `PANTS_ICON`, `BOOTS_ICON`, `armorIcon`), added 2026-12-20 |
+| `../packs/RP/textures/models/armor/<element>_armor_1.png`, `_armor_2.png` | 64x32 armour layers (`armorLayer1`, `armorLayer2`; chest emblem `SHIELD` + `EMBLEMS`) |
+| `../packs/RP/textures/models/armor/elem_eyes_<element>.png` | 8x4 eye colours (`EYE_COLOURS`, `eyesTexture`) |
+| `../packs/RP/models/entity/elem_eyes.geo.json` | The eyes geometry (`EYE_CUBES`, `eyesGeometry`) |
+| `../aura_preview.png` | Icon, flame stream and fireball x4, then rows of the six power, cape, chestplate, pants and boots icons x2 |
 
 All particles and the fireball, ice ball, wind ball and poison ball use **vanilla** textures (`textures/particle/particles`, `textures/particle/pixel`, `textures/items/fireball`, `snowball`, `slimeball`, `textures/entity/wind_charge`), so they aren't drawn here.
 
@@ -22,6 +26,7 @@ All particles and the fireball, ice ball, wind ball and poison ball use **vanill
 - `node Aura-RNG/art/make-textures.mjs` from the repo root (any folder works). It **overwrites** the PNGs above.
 - Colours: `ELEMENTS` (outline -> core per element), hand colours. Shapes: `FLAME`, `SMALL_FLAME`, `SMALL_ICONS` (digits 0-4 = colour index; `outline: true` adds colour 0 around the shape) and `HAND_GRID`.
 - Capes: colours per element in `CAPE_COLOURS` (base, shade, lining, trim, hi, hi2; most taken from `ELEMENTS`), the cape's outside in `CAPE_PATTERNS` (a function per element, 10x16, `null` = plain cloth), icon hem/badge in `CAPE_ICON_EXTRA`. Moving a cube: edit `CAPE_CUBES` (the script throws if two UV faces overlap).
+- Armour: suit colours are the cape's `CAPE_COLOURS`; the pants and the chestplate's back reuse `CAPE_PATTERNS`. Eyes: `EYE_COLOURS` ([element pixel, lighter pixel]).
 - New element: add its colours to `ELEMENTS` and a grid to `SMALL_ICONS`; it is saved as `<id>_power.png` and added to the preview row.
 
 ## Related

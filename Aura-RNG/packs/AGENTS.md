@@ -4,8 +4,8 @@
 
 | Folder | Pack | Header UUID |
 |---|---|---|
-| `BP/` | Behavior pack: power items, capes, projectile entities, recipes, script module | `727c4471-6f12-4392-917d-cd9971b99c71` |
-| `RP/` | Resource pack: projectile looks, particles, icons, names, cape attachables/geometry/textures | `b8b1c2c9-aada-4823-8e52-d7666a988fcc` |
+| `BP/` | Behavior pack: power items, capes, armour, projectile entities, recipes, creative groups, script module | `727c4471-6f12-4392-917d-cd9971b99c71` |
+| `RP/` | Resource pack: projectile looks, particles, icons, names, cape and armour attachables, geometry (cape, eyes), textures | `b8b1c2c9-aada-4823-8e52-d7666a988fcc` |
 
 Both at the repo version (`package.json`), `min_engine_version` 1.26.70. The BP depends on the RP's header UUID, so activating the BP activates both.
 

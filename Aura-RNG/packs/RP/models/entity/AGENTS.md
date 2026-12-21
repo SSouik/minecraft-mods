@@ -13,6 +13,10 @@
 
 Our own bone names (`elem_cape`, `elem_hood`) on purpose: the player already has a bone called `cape` (vanilla capes); reusing it could pull in the vanilla cape animation.
 
+## Eyes: `elem_eyes.geo.json` (added 2026-12-20, not tested in game yet)
+
+`geometry.elem_eyes` (format 1.12.0, texture 8x4), the second geometry of every cape attachable, **generated** (`EYE_CUBES`, `eyesGeometry`). Bones `body` > `head` > `elem_eyes` (pivots 0, 24, 0). Two zero-depth cubes, 2x1x0, at the usual skin eye row (y 27-28) and columns (x -3..-1 and 1..3), z -4.55 (in front of the face at -4 and the hat layer at -4.5). UV 0,0 and 0,2 (north face u 0-1, south face u 2-3).
+
 ## Related
 
 - `../../textures/models/armor/` — the textures (UV map there)

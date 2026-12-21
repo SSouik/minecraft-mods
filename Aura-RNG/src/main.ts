@@ -1,6 +1,10 @@
 import {
+  CommandPermissionLevel,
+  CustomCommandParamType,
+  CustomCommandStatus,
   EntityDamageCause,
   EquipmentSlot,
+  ItemStack,
   MolangVariableMap,
   Player,
   system,
@@ -9,7 +13,6 @@ import {
   type Dimension,
   type Direction,
   type Entity,
-  type ItemStack,
   type Vector3,
 } from "@minecraft/server";
 
@@ -87,13 +90,19 @@ const FIRE_TRAIL_EVERY_TICKS = 2;
 /** You must move at least this far per tick (blocks) for a trail; walking is about 0.2. */
 const FIRE_TRAIL_MIN_MOVE = 0.08;
 
-// --- Capes (wear one in the chest slot: Fire Cape, Ice Cape, ...) ---
+// --- Capes (wear one in the helmet slot: Fire Cape, Ice Cape, ...) ---
 /** true = wearing the cape of the power you hold gives a small bonus: faster flying and a thicker trail. */
 const CAPE_MATCH_BONUS = true;
 /** Flying speed with the matching cape, times FLY_SPEED (1.15 = 15% faster). */
 const CAPE_FLY_SPEED_BONUS = 1.15;
 /** Trail with the matching cape: a new bit every this many ticks (instead of FIRE_TRAIL_EVERY_TICKS; lower = thicker). */
 const CAPE_TRAIL_EVERY_TICKS = 1;
+
+// --- Element armour (Fire Chestplate, Fire Pants, Fire Boots, ...) ---
+/** true = cape + chestplate + pants + boots all of the element of the power you hold give Resistance while you hold it. */
+const FULL_SET_BONUS = true;
+/** Resistance level of the full set bonus (1 = Resistance I, 20% less damage). */
+const FULL_SET_RESISTANCE_LEVEL = 1;
 
 // --- Power balls of the other elements (ice, wind, poison, water) ---
 /** Seconds between two power balls (fire uses FIREBALL_COOLDOWN_SECONDS). All balls fizzle after FIREBALL_MAX_SECONDS. */
@@ -678,10 +687,25 @@ function heldElement(player: Player): string | undefined {
   return elementOfItem(player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand));
 }
 
-/** True when the player wears the cape of this element (`elem:<element>_cape` in the chest slot). */
+/** True when the player wears the cape of this element (`elem:<element>_cape` in the helmet slot). */
 function wearsMatchingCape(player: Player, elementId: string): boolean {
   if (!CAPE_MATCH_BONUS) return false;
-  return player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Chest)?.typeId === `${NS}:${elementId}_cape`;
+  return player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Head)?.typeId === `${NS}:${elementId}_cape`;
+}
+
+/** The four pieces of an element's full set and the slot each is worn in. */
+const FULL_SET_PIECES: [EquipmentSlot, string][] = [
+  [EquipmentSlot.Head, "cape"],
+  [EquipmentSlot.Chest, "chestplate"],
+  [EquipmentSlot.Legs, "pants"],
+  [EquipmentSlot.Feet, "boots"],
+];
+
+/** True when the player wears all four pieces of this element (cape, chestplate, pants, boots). */
+function wearsFullSet(player: Player, elementId: string): boolean {
+  const gear = player.getComponent("minecraft:equippable");
+  if (!gear) return false;
+  return FULL_SET_PIECES.every(([slot, piece]) => gear.getEquipment(slot)?.typeId === `${NS}:${elementId}_${piece}`);
 }
 
 // ===== flame stream =====
@@ -888,6 +912,60 @@ function removeStrayShots(): void {
 }
 
 // ===== wiring =====
+// ===== /elem:suit <element> [player]: equip a whole aura set (cheats on) =====
+const SUIT_PIECES: [EquipmentSlot, string][] = [
+  [EquipmentSlot.Head, "cape"],
+  [EquipmentSlot.Chest, "chestplate"],
+  [EquipmentSlot.Legs, "pants"],
+  [EquipmentSlot.Feet, "boots"],
+];
+
+/** Gives `item` to the player, dropping it at their feet if the inventory is full. */
+function giveOrDrop(player: Player, item: ItemStack): void {
+  const left = player.getComponent("minecraft:inventory")?.container.addItem(item);
+  if (left) player.dimension.spawnItem(left, player.location);
+}
+
+/** Puts on the cape, chestplate, pants and boots of an element and hands over its power. Old armour goes to the inventory. */
+function equipSuit(player: Player, elementId: string): void {
+  const gear = player.getComponent("minecraft:equippable");
+  if (!gear) return;
+  for (const [slot, piece] of SUIT_PIECES) {
+    const old = gear.getEquipment(slot);
+    gear.setEquipment(slot, new ItemStack(`${NS}:${elementId}_${piece}`));
+    if (old) giveOrDrop(player, old);
+  }
+  const power = new ItemStack(`${NS}:${elementId}_power`);
+  const held = gear.getEquipment(EquipmentSlot.Mainhand);
+  if (!held) gear.setEquipment(EquipmentSlot.Mainhand, power);
+  else if (!(elementOfItem(held) === elementId)) giveOrDrop(player, power);
+  playAt(player.dimension, "random.levelup", player.location, 0.6, 1.4);
+}
+
+system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
+  customCommandRegistry.registerEnum(`${NS}:element`, Object.keys(ELEMENTS));
+  customCommandRegistry.registerCommand(
+    {
+      name: `${NS}:suit`,
+      description: "Aura RNG: put on a full aura set (cape, chestplate, pants, boots) and get its power",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: true,
+      mandatoryParameters: [{ name: `${NS}:element`, type: CustomCommandParamType.Enum }],
+      optionalParameters: [{ name: "player", type: CustomCommandParamType.PlayerSelector }],
+    },
+    (origin, element: string, targets?: Player[]) => {
+      const players = targets ?? (origin.sourceEntity instanceof Player ? [origin.sourceEntity] : []);
+      if (!ELEMENTS[element]) return { status: CustomCommandStatus.Failure, message: `Unknown element: ${element}` };
+      if (players.length === 0) return { status: CustomCommandStatus.Failure, message: "No player to dress: name one, e.g. /elem:suit fire @s" };
+      // Commands run in read-only mode: change equipment on the next tick.
+      system.run(() => {
+        for (const player of players) if (player.isValid) safe("suit command", () => equipSuit(player, element));
+      });
+      return { status: CustomCommandStatus.Success, message: `Suited up: ${element} (${players.length} player${players.length === 1 ? "" : "s"})` };
+    },
+  );
+});
+
 system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
   // Tap (any device). Sneaking = special; otherwise a backup burst if holding didn't start a stream.
   itemComponentRegistry.registerCustomComponent(POWER_COMPONENT, {
@@ -1040,13 +1118,16 @@ function handFlamesTick(): void {
   }
 }
 
-// Every half second: holder effects. Every 5 seconds: stray power balls.
+// Every half second: holder effects and the full set bonus. Every 5 seconds: stray power balls.
 system.runInterval(() => {
   for (const player of world.getAllPlayers()) {
     safe("holder effect", () => {
       const elementId = heldElement(player);
       const element = elementId ? ELEMENTS[elementId] : undefined;
       if (element?.holderEffect) player.addEffect(element.holderEffect, 40, { showParticles: false });
+      // Full set of the held power's element: Resistance while held (refreshed every half second, lasts 2 s).
+      if (FULL_SET_BONUS && elementId && wearsFullSet(player, elementId))
+        player.addEffect("resistance", 40, { amplifier: Math.max(0, FULL_SET_RESISTANCE_LEVEL - 1), showParticles: false });
       element?.holderTick?.(player);
     });
   }

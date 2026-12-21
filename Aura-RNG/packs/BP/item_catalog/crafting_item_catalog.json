@@ -18,6 +18,48 @@
               "elem:lightning_cape",
               "elem:water_cape"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "elem:fire_chestplate",
+              "name": "elem:chestplates"
+            },
+            "items": [
+              "elem:fire_chestplate",
+              "elem:ice_chestplate",
+              "elem:wind_chestplate",
+              "elem:poison_chestplate",
+              "elem:lightning_chestplate",
+              "elem:water_chestplate"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "elem:fire_pants",
+              "name": "elem:pants"
+            },
+            "items": [
+              "elem:fire_pants",
+              "elem:ice_pants",
+              "elem:wind_pants",
+              "elem:poison_pants",
+              "elem:lightning_pants",
+              "elem:water_pants"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "elem:fire_boots",
+              "name": "elem:boots"
+            },
+            "items": [
+              "elem:fire_boots",
+              "elem:ice_boots",
+              "elem:wind_boots",
+              "elem:poison_boots",
+              "elem:lightning_boots",
+              "elem:water_boots"
+            ]
           }
         ]
       }

@@ -37,6 +37,60 @@
     },
     "elem_water_cape": {
       "textures": "textures/items/water_cape"
+    },
+    "elem_fire_chestplate": {
+      "textures": "textures/items/fire_chestplate"
+    },
+    "elem_ice_chestplate": {
+      "textures": "textures/items/ice_chestplate"
+    },
+    "elem_wind_chestplate": {
+      "textures": "textures/items/wind_chestplate"
+    },
+    "elem_poison_chestplate": {
+      "textures": "textures/items/poison_chestplate"
+    },
+    "elem_lightning_chestplate": {
+      "textures": "textures/items/lightning_chestplate"
+    },
+    "elem_water_chestplate": {
+      "textures": "textures/items/water_chestplate"
+    },
+    "elem_fire_pants": {
+      "textures": "textures/items/fire_pants"
+    },
+    "elem_ice_pants": {
+      "textures": "textures/items/ice_pants"
+    },
+    "elem_wind_pants": {
+      "textures": "textures/items/wind_pants"
+    },
+    "elem_poison_pants": {
+      "textures": "textures/items/poison_pants"
+    },
+    "elem_lightning_pants": {
+      "textures": "textures/items/lightning_pants"
+    },
+    "elem_water_pants": {
+      "textures": "textures/items/water_pants"
+    },
+    "elem_fire_boots": {
+      "textures": "textures/items/fire_boots"
+    },
+    "elem_ice_boots": {
+      "textures": "textures/items/ice_boots"
+    },
+    "elem_wind_boots": {
+      "textures": "textures/items/wind_boots"
+    },
+    "elem_poison_boots": {
+      "textures": "textures/items/poison_boots"
+    },
+    "elem_lightning_boots": {
+      "textures": "textures/items/lightning_boots"
+    },
+    "elem_water_boots": {
+      "textures": "textures/items/water_boots"
     }
   }
 }

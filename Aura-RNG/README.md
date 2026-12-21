@@ -1,7 +1,7 @@
 # Aura RNG
 
 - Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20).
-- New (2026-12-20): **six hooded capes**, one for each power.
+- New (2026-12-20): **six hooded capes**, one for each power, and now a whole **superhero suit** for every power: chestplate, pants and boots, plus **glowing eyes** in your power's colour.
 - Goal: elemental super powers! Six powers: **fire, ice, wind, poison, lightning and water**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
@@ -52,10 +52,10 @@ In Creative they're in the Equipment tab.
 
 Every power has its own **hooded cape**: Fire Cape, Ice Cape, Wind Cape, Poison Cape, Lightning Cape and Water Cape. The hood goes over your head (your face still shows) and the cape hangs down your back and flaps behind you when you run, jump or fly.
 
-- **Wear it:** put it in the chestplate slot of your inventory. It takes the place of a chestplate.
+- **Wear it:** put it in the helmet slot of your inventory (the top one). It takes the place of a helmet, so you can wear a chestplate too.
 - **Looks:** Fire is red with flames, Ice is light blue with frost and a snowflake, Wind is white with grey gusts, Poison is green with bubbles and purple edges, Lightning is dark blue with a yellow bolt, Water is blue with waves.
 - **Bonus:** wear the cape that matches the power in your hand (Fire Cape + Fire Power) and you fly a little faster and leave a thicker trail.
-- It protects you a little (like a leather tunic) and lasts a very long time. Fix it on an anvil with its wool.
+- It protects you a little (like a helmet) and lasts a very long time. Fix it on an anvil with its wool.
 
 Craft a cape in a crafting table: wool in the top middle, the left and right of the middle row and the left and right of the bottom row (5 wool); the ingredient in the two middle squares below the top one (2):
 
@@ -70,10 +70,43 @@ Craft a cape in a crafting table: wool in the top middle, the left and right of 
 
 In Creative they're in the Equipment tab, in their own **Capes** group.
 
+## Superhero suits
+
+Every power also has a **chestplate**, **pants** and **boots** in its colours: Fire Chestplate, Fire Pants, Fire Boots, Ice Chestplate, and so on. The chestplate has a superhero badge on the front (a flame, snowflake, swirl, bubbles, lightning bolt or water drop), a belt and gloves. The pants have the same pattern as the cape (flames, frost, wind, bubbles, zig-zags or waves) and the boots have a shiny stripe.
+
+- **Wear them:** chestplate, pants and boots go in their normal armour slots, the cape in the helmet slot.
+- **Strong:** they protect you as much as iron armour, last a long time, and you fix them on an anvil with their wool.
+- **Full suit bonus:** wear all four pieces of one element (cape, chestplate, pants, boots) and hold that power: you get **Resistance**, so you take a bit less damage. This is on top of the cape bonus.
+- In Creative they're in the Equipment tab, in the groups **Aura Chestplates**, **Aura Pants** and **Aura Boots**.
+
+Craft them in a crafting table with the same wool and ingredient as the cape (W = wool, X = ingredient, empty = nothing):
+
+| Piece | Top row | Middle row | Bottom row |
+|---|---|---|---|
+| Chestplate | W, empty, W | W, X, W | W, W, W |
+| Pants | W, X, W | W, empty, W | W, empty, W |
+| Boots | W, empty, W | X, empty, X | |
+
+## Suit up with one command
+
+In a world with cheats on, type in chat:
+
+```
+/elem:suit fire
+```
+
+You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Swap `fire` for `ice`, `wind`, `poison`, `lightning` or `water`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
+
+## Glowing eyes
+
+Wear any hooded cape and hold a power: your eyes glow in that power's colour! Orange for fire, light blue for ice, pale cyan for wind, green for poison, yellow for lightning and blue for water. Switch powers and your eyes change colour. Put the power away and the glow goes away. It's just four tiny glowing pixels on your face, so your face still shows.
+
+(Grown-ups: to turn the eyes off, see "Eyes" in `AGENTS.md`.)
+
 ## Change the powers
 
 Open `src/main.ts`. The numbers under "TUNABLES" control range, damage, overheating and every special, grouped per power. Change one, then from the `Minecraft-Mods` folder run `npm run deploy -- Aura-RNG` and type `/reload` in the game.
 
 ## Change the pictures
 
-The icons and the capes are drawn by `art/make-textures.mjs`. Change a colour at the top, run `node Aura-RNG/art/make-textures.mjs`, then deploy again.
+The icons, the capes, the suits and the eye colours are drawn by `art/make-textures.mjs`. Change a colour at the top, run `node Aura-RNG/art/make-textures.mjs`, then deploy again.

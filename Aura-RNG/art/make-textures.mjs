@@ -553,6 +553,232 @@ function capeIcon(id) {
   return img;
 }
 
+// ===== glowing eyes (drawn with the hood, coloured by the power in your hand) =====
+// Two flat 2x1 pixel planes in front of the usual eye row of a skin (face row 4 from the top = model y 27..28,
+// face columns 1-2 and 5-6 = model x -3..-1 and 1..3), just in front of the skin's hat layer (z -4.5).
+// One geometry; six tiny textures (one per element); the render controller picks one with a texture array.
+// Eye colours: [outer pixel, inner pixel] (inner = next to the nose).
+const EYE_COLOURS = {
+  fire: ["#ff7a1a", "#ffd23a"],
+  ice: ["#4fb4ff", "#bfe8ff"],
+  wind: ["#5fd8e8", "#d8fbff"],
+  poison: ["#59e01c", "#c8ff6a"],
+  lightning: ["#ffd21f", "#fff6a0"],
+  water: ["#1f8cff", "#8cd6ff"],
+};
+const EYE_TEX_W = 8, EYE_TEX_H = 4;
+const EYE_Z = -4.55; // in front of the face (-4) and of the hat layer (-4.5)
+const EYE_CUBES = [
+  // zero-depth cubes (vanilla does this too, e.g. armadillo ears [2, 5, 0]); box UV: north face at uv, south at uv + 2
+  { name: "eye_r", origin: [-3, 27, EYE_Z], size: [2, 1, 0], uv: [0, 0] },
+  { name: "eye_l", origin: [1, 27, EYE_Z], size: [2, 1, 0], uv: [0, 2] },
+];
+function eyesGeometry() {
+  return {
+    format_version: "1.12.0",
+    "minecraft:geometry": [
+      {
+        description: {
+          identifier: "geometry.elem_eyes",
+          texture_width: EYE_TEX_W,
+          texture_height: EYE_TEX_H,
+          visible_bounds_width: 2,
+          visible_bounds_height: 2.5,
+          visible_bounds_offset: [0, 1.25, 0],
+        },
+        bones: [
+          { name: "body", pivot: [0, 24, 0] },
+          { name: "head", parent: "body", pivot: [0, 24, 0] },
+          { name: "elem_eyes", parent: "head", pivot: [0, 24, 0], cubes: EYE_CUBES.map(({ origin, size, uv }) => ({ origin, size, uv })) },
+        ],
+      },
+    ],
+  };
+}
+function eyesTexture(id) {
+  const [outer, inner] = EYE_COLOURS[id];
+  const img = new Img(EYE_TEX_W, EYE_TEX_H);
+  // Row 0 = eye_r (north face u 0-1, south face u 2-3), row 2 = eye_l. Each eye: one element pixel and one lighter
+  // pixel, mirrored between the two eyes so the light pixels sit side by side.
+  for (const v of [0, 2]) {
+    img.set(0, v, v === 0 ? outer : inner);
+    img.set(1, v, v === 0 ? inner : outer);
+    img.set(2, v, v === 0 ? inner : outer);
+    img.set(3, v, v === 0 ? outer : inner);
+  }
+  return img;
+}
+
+// ===== element armour: chestplate, pants, boots (vanilla armour geometry, 64x32 classic layout) =====
+// Layer 1 (`<element>_armor_1.png`): chestplate (body + arms) and boots (bottom of the legs).
+// Layer 2 (`<element>_armor_2.png`): pants (waist + legs). Same colours and motifs as the capes.
+const ARMOR_W = 64, ARMOR_H = 32;
+const A_BODY = boxFaces([16, 16], [8, 12, 4]);
+const A_ARM = boxFaces([40, 16], [4, 12, 4]);
+const A_LEG = boxFaces([0, 16], [4, 12, 4]);
+const SIDE_FACES = ["xneg", "north", "xpos", "south"];
+function paintFace(img, [fu, fv, fw, fh], fn) {
+  for (let y = 0; y < fh; y++)
+    for (let x = 0; x < fw; x++) {
+      const col = fn(x, y, fw, fh);
+      if (col) img.set(fu + x, fv + y, col);
+    }
+}
+// Chest emblem: a superhero shield (8x7) on the front of the chestplate, rows 1-7.
+// t = shield edge (cape trim), b = shield inside (cape lining), 1/2/3 = element colours (outer, middle, inner).
+const SHIELD = [
+  "tttttttt",
+  "tbbbbbbt",
+  "tbbbbbbt",
+  ".tbbbbt.",
+  ".tbbbbt.",
+  "..tbbt..",
+  "...tt...",
+];
+const EMBLEMS = {
+  fire: ["........", "....1...", "...121..", "..1232..", "..2332..", "...33...", "........"],
+  ice: ["........", ".1.22.1.", "..1331..", "..3333..", "..1331..", "...22...", "........"],
+  wind: ["........", ".3333...", "...2222.", "..33....", "...222..", "........", "........"],
+  poison: ["........", "....22..", "...2332.", "..3.22..", "..33....", "...2....", "........"],
+  lightning: ["........", "....233.", "...33...", "..2332..", "....3...", "...3....", "........"],
+  water: ["........", "...22...", "..2332..", "..2232..", "..1221..", "...11...", "........"],
+};
+function armorLayer1(id) {
+  const c = CAPE_COLOURS[id];
+  const e = ELEMENTS[id];
+  const img = new Img(ARMOR_W, ARMOR_H);
+  const cloth = (x, y, n) => (speck(x, y, n) % 9 === 0 ? c.shade : c.base);
+  // --- chestplate: body ---
+  paintFace(img, A_BODY.north, (x, y) => {
+    if (y === 0) return cloth(x, y, 10);
+    if (y >= 1 && y <= 7) {
+      const s = SHIELD[y - 1][x];
+      const m = EMBLEMS[id][y - 1][x];
+      if (s !== ".") return m !== "." ? e[Number(m)] : s === "t" ? c.trim : c.lining;
+    }
+    if (y === 9) return c.trim; // belt
+    if (y === 10) return x === 3 || x === 4 ? c.hi2 : c.trim; // buckle
+    return cloth(x, y, 11);
+  });
+  paintFace(img, A_BODY.south, (x, y) => (y === 9 || y === 10 ? c.trim : y === 0 ? c.trim : CAPE_PATTERNS[id](x + 1, y + 4, c) ?? cloth(x, y, 12)));
+  for (const k of ["xneg", "xpos"]) paintFace(img, A_BODY[k], (x, y) => (y === 9 || y === 10 || y === 0 ? c.trim : x === 1 || x === 2 ? c.hi : cloth(x, y, 13)));
+  paintFace(img, A_BODY.up, () => c.trim);
+  paintFace(img, A_BODY.down, () => c.shade);
+  // --- chestplate: arms: sleeves, shoulder trim, gloves with a bright cuff ---
+  for (const k of SIDE_FACES)
+    paintFace(img, A_ARM[k], (x, y) => {
+      if (y === 0) return c.trim;
+      if (y === 8) return c.hi;
+      if (y > 8) return c.trim;
+      if (k === "xpos" && (x === 1 || x === 2) && y < 8) return c.hi; // stripe on the outside of the arm
+      return cloth(x, y, 14);
+    });
+  paintFace(img, A_ARM.up, () => c.trim);
+  paintFace(img, A_ARM.down, () => c.trim);
+  // --- boots: bottom 6 rows of the legs + the sole ---
+  for (const k of SIDE_FACES)
+    paintFace(img, A_LEG[k], (x, y) => {
+      if (y < 6) return null;
+      if (y === 6) return c.hi; // cuff
+      if (y === 11) return c.lining; // sole edge
+      if (k === "north" && y === 10 && (x === 1 || x === 2)) return c.hi2; // toe shine
+      if (y === 8 && (x + (k === "south" ? 1 : 0)) % 2 === 0) return c.hi; // a row of studs / sparks
+      return c.trim;
+    });
+  paintFace(img, A_LEG.down, () => c.lining);
+  return img;
+}
+function armorLayer2(id) {
+  const c = CAPE_COLOURS[id];
+  const img = new Img(ARMOR_W, ARMOR_H);
+  const cloth = (x, y, n) => (speck(x, y, n) % 9 === 0 ? c.shade : c.base);
+  // waist: bottom 5 rows of the body (vanilla iron_2 does the same)
+  for (const k of SIDE_FACES) paintFace(img, A_BODY[k], (x, y) => (y < 7 ? null : y === 7 ? c.trim : cloth(x, y, 21)));
+  paintFace(img, A_BODY.down, () => c.shade);
+  // legs: the cape's pattern wrapped around each leg, a stripe down the sides
+  paintFace(img, A_LEG.up, (x, y) => cloth(x, y, 22));
+  paintFace(img, A_LEG.down, () => c.shade);
+  SIDE_FACES.forEach((k, i) =>
+    paintFace(img, A_LEG[k], (x, y) => {
+      if ((k === "xneg" || k === "xpos") && (x === 1 || x === 2)) return y === 0 ? c.trim : c.hi;
+      if (y === 0) return c.trim;
+      return CAPE_PATTERNS[id]((i * 4 + x) % 10, y + 4, c) ?? cloth(x, y, 23);
+    }),
+  );
+  return img;
+}
+
+// Item icons (16x16). o outline, b cloth, d fold, t trim, h highlight, w bright highlight, s sole, e emblem
+const CHEST_ICON = [
+  "................",
+  "..ooo......ooo..",
+  ".otbbo....obbto.",
+  "otbbbboooobbbbto",
+  "otbbbbbbbbbbbbto",
+  "ottoobewwebootto",
+  ".oo.obbeebbo.oo.",
+  "....obbbbbbo....",
+  "....obbbbbbo....",
+  "....otttttto....",
+  "....otthhtto....",
+  "....obbbbbbo....",
+  "....odbbbbdo....",
+  "....oooooooo....",
+  "................",
+  "................",
+];
+const PANTS_ICON = [
+  "................",
+  "................",
+  "...oooooooooo...",
+  "...otttttttto...",
+  "...obbbhhbbbo...",
+  "...obbbbbbbbo...",
+  "...obbboobbbo...",
+  "...obhboobhbo...",
+  "...obhboobhbo...",
+  "...obhboobhbo...",
+  "...obhboobhbo...",
+  "...oehdooehdo...",
+  "...oeeeooeeeo...",
+  "...oooooooooo...",
+  "................",
+  "................",
+];
+const BOOTS_ICON = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  ".oooo....oooo...",
+  ".ohho....ohho...",
+  ".otto....otto...",
+  ".otto....otto...",
+  ".otto....otto...",
+  ".ottooo..ottooo.",
+  ".otttwwo.otttwwo",
+  ".ossssso.ossssso",
+  ".ooooooo.ooooooo",
+  "................",
+  "................",
+];
+function armorIcon(grid, id) {
+  const c = CAPE_COLOURS[id];
+  const x = CAPE_ICON_EXTRA[id];
+  const pal = {
+    o: x.outline,
+    b: c.base,
+    d: c.shade === c.base ? c.lining : c.shade,
+    t: c.trim,
+    h: c.hi,
+    w: c.hi2,
+    s: c.lining,
+    e: x.badge,
+  };
+  return fromGrid(grid, pal);
+}
+
 // ===== build everything =====
 // The big hand-and-flame art is for the pack icon and preview; the item itself is a small flame.
 const icon = powerIcon(ELEMENTS.fire);
@@ -577,6 +803,24 @@ for (const id of Object.keys(CAPE_COLOURS)) {
   console.log("wrote", path.relative(ADDON, file));
 }
 
+// Armour: item icons and the two armour layers per element; eyes: one texture per element and the shared geometry
+const armorIcons = { chestplate: {}, pants: {}, boots: {} };
+const ARMOR_ICON_GRIDS = { chestplate: CHEST_ICON, pants: PANTS_ICON, boots: BOOTS_ICON };
+for (const id of Object.keys(CAPE_COLOURS)) {
+  for (const [piece, grid] of Object.entries(ARMOR_ICON_GRIDS)) {
+    armorIcons[piece][id] = armorIcon(grid, id);
+    savePng(armorIcons[piece][id], path.join(RP, "textures", "items", `${id}_${piece}.png`));
+  }
+  savePng(armorLayer1(id), path.join(RP, "textures", "models", "armor", `${id}_armor_1.png`));
+  savePng(armorLayer2(id), path.join(RP, "textures", "models", "armor", `${id}_armor_2.png`));
+  savePng(eyesTexture(id), path.join(RP, "textures", "models", "armor", `elem_eyes_${id}.png`));
+}
+{
+  const file = path.join(RP, "models", "entity", "elem_eyes.geo.json");
+  fs.writeFileSync(file, JSON.stringify(eyesGeometry(), null, 2) + "\n");
+  console.log("wrote", path.relative(ADDON, file));
+}
+
 // Pack icon: dark ember background, glowing hand icon, 32x32 art scaled x4
 const icon32 = new Img(32, 32);
 icon32.rect(0, 0, 32, 32, BG_FRAME);
@@ -592,7 +836,7 @@ savePng(icon128, path.join(RP, "pack_icon.png"));
 // Preview: the item icon, a flame stream and a fireball, x4; below, the six power items x2
 const S = 4, PAD = 8, GAP = 16;
 const ROW2 = 16 * 2 + 8; // icon slot size in the second row
-const prev = new Img(GAP * 2 + (16 * S + 2 * PAD) * 3 + GAP * 2, 16 * S + 2 * PAD + 2 * GAP + 2 * ROW2 + 2 * GAP);
+const prev = new Img(GAP * 2 + (16 * S + 2 * PAD) * 3 + GAP * 2, 16 * S + 2 * PAD + 2 * GAP + 5 * ROW2 + 5 * GAP);
 prev.rect(0, 0, prev.w, prev.h, PREVIEW_BG);
 const slot = (i) => GAP + i * (16 * S + 2 * PAD + GAP);
 for (let i = 0; i < 3; i++) prev.rect(slot(i), GAP, 16 * S + 2 * PAD, 16 * S + 2 * PAD, PREVIEW_SLOT);
@@ -620,11 +864,13 @@ icons.forEach((ic, i) => {
   prev.rect(x, row2Y, ROW2, ROW2, PREVIEW_SLOT);
   prev.blit(ic, x + 4, row2Y + 4, 2);
 });
-// third row: the six capes
-const row3Y = row2Y + ROW2 + GAP;
-Object.values(capeIcons).forEach((ic, i) => {
-  const x = GAP + i * (ROW2 + row2Gap);
-  prev.rect(x, row3Y, ROW2, ROW2, PREVIEW_SLOT);
-  prev.blit(ic, x + 4, row3Y + 4, 2);
+// third to sixth row: the six capes, chestplates, pants and boots
+[capeIcons, armorIcons.chestplate, armorIcons.pants, armorIcons.boots].forEach((set, r) => {
+  const y = row2Y + (r + 1) * (ROW2 + GAP);
+  Object.values(set).forEach((ic, i) => {
+    const x = GAP + i * (ROW2 + row2Gap);
+    prev.rect(x, y, ROW2, ROW2, PREVIEW_SLOT);
+    prev.blit(ic, x + 4, y + 4, 2);
+  });
 });
 savePng(prev, path.join(ADDON, "aura_preview.png"));

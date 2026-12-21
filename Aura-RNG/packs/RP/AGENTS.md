@@ -6,12 +6,12 @@
 |---|---|
 | `entity/` | Client look of the five projectiles |
 | `particles/` | Streams, hand particles, trails, ball trails, blasts, the lightning bolt (six elements) |
-| `attachables/` | How the six capes look when worn (added 2026-12-20) |
-| `models/` | `geometry.elem_cape`: hood + cape, bound to the player's head and body |
+| `attachables/` | How the six capes and the 18 armour pieces look when worn (added 2026-12-20) |
+| `models/` | `geometry.elem_cape` (hood + cape) and `geometry.elem_eyes` (glowing eyes), bound to the player's head and body |
 | `animations/` | Cape swing |
-| `render_controllers/` | Cape render controller (hides hood and cape in first person) |
+| `render_controllers/` | Cape render controller and the eyes render controller (colour from the held power) |
 | `texts/` | Display names |
-| `textures/` | Item icon atlas, power and cape icons, cape textures (`models/armor/`) |
+| `textures/` | Item icon atlas, power, cape and armour icons, cape, armour and eye textures (`models/armor/`) |
 
 ## Related
 

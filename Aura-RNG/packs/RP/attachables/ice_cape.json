@@ -4,30 +4,42 @@
     "description": {
       "identifier": "elem:ice_cape",
       "item": {
-        "elem:ice_cape": "query.is_item_name_any('slot.armor.chest', 'elem:ice_cape')"
+        "elem:ice_cape": "query.is_item_name_any('slot.armor.head', 'elem:ice_cape')"
       },
       "materials": {
         "default": "armor",
-        "enchanted": "armor_enchanted"
+        "enchanted": "armor_enchanted",
+        "eyes": "armor"
       },
       "textures": {
         "default": "textures/models/armor/ice_cape",
-        "enchanted": "textures/misc/enchanted_actor_glint"
+        "enchanted": "textures/misc/enchanted_actor_glint",
+        "eyes_fire": "textures/models/armor/elem_eyes_fire",
+        "eyes_ice": "textures/models/armor/elem_eyes_ice",
+        "eyes_wind": "textures/models/armor/elem_eyes_wind",
+        "eyes_poison": "textures/models/armor/elem_eyes_poison",
+        "eyes_lightning": "textures/models/armor/elem_eyes_lightning",
+        "eyes_water": "textures/models/armor/elem_eyes_water"
       },
       "geometry": {
-        "default": "geometry.elem_cape"
+        "default": "geometry.elem_cape",
+        "eyes": "geometry.elem_eyes"
       },
       "animations": {
         "swing": "animation.elem.cape.swing"
       },
       "scripts": {
-        "parent_setup": "variable.chest_layer_visible = 0.0;",
+        "parent_setup": "variable.helmet_layer_visible = 0.0;",
+        "pre_animation": [
+          "variable.elem_eye = query.is_item_name_any('slot.weapon.mainhand', 'elem:fire_power') ? 1.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:ice_power') ? 2.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:wind_power') ? 3.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:poison_power') ? 4.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:lightning_power') ? 5.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:water_power') ? 6.0 : 0.0)))));"
+        ],
         "animate": [
           "swing"
         ]
       },
       "render_controllers": [
-        "controller.render.elem_cape"
+        "controller.render.elem_cape",
+        "controller.render.elem_eyes"
       ]
     }
   }
