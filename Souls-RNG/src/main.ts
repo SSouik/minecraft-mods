@@ -15,6 +15,7 @@ import {
   type Vector3,
 } from "@minecraft/server";
 import { add, canHurt, dot, hand, length, NOT_TARGETS, NS, playAt, safe, scale, sideHands, sub, TICKS } from "./core/helpers.js";
+import { elementOfItemId, powerItemId, registerElementItems } from "./core/items.js";
 import { on, setSetting, SETTING_DEFAULTS, SETTING_HELP } from "./core/settings.js";
 import { isInstant, type BlockHit, type Element, type ProjectileSpecial } from "./core/types.js";
 import { ELEMENTS } from "./elements/index.js";
@@ -105,11 +106,12 @@ const POWER_COMPONENT = `${NS}:power`;
 /** Particles live ~0.47 s and slow down (drag): they travel speed * 0.41 blocks. */
 const STREAM_PARTICLE_TRAVEL_TIME = 0.41;
 
-/** The element of a power item, or undefined for any other item. */
+// Which items give which element: every power item and weapon (core/items.ts). All checks below go through elementOfItem.
+registerElementItems(ELEMENTS);
+
+/** The element of a power item or weapon, or undefined for any other item. */
 function elementOfItem(item: ItemStack | undefined): string | undefined {
-  if (!item || !item.typeId.startsWith(`${NS}:`)) return undefined;
-  const id = item.typeId.slice(NS.length + 1).replace(/_power$/, "");
-  return ELEMENTS[id] ? id : undefined;
+  return elementOfItemId(item?.typeId);
 }
 
 function heldElement(player: Player): string | undefined {
@@ -150,7 +152,7 @@ const streams = new Map<string, Stream>();
 /** Ticks of streaming so far (cools down when not streaming). */
 const heat = new Map<string, number>();
 const cooledAtTick = new Map<string, number>();
-/** Last tick each player started holding the use button on a power item. */
+/** Last tick each player started holding the use button on a power item or weapon. */
 const lastStartUse = new Map<string, number>();
 
 function startStream(player: Player, element: string, mode: "hold" | "tap"): void {
@@ -355,12 +357,13 @@ const SUIT_PIECES: [EquipmentSlot, string][] = [
 ];
 
 /** Gives `item` to the player, dropping it at their feet if the inventory is full. */
-function giveOrDrop(player: Player, item: ItemStack): void {
+function giveOrDrop(player: Player, item: ItemStack): boolean {
   const left = player.getComponent("minecraft:inventory")?.container.addItem(item);
   if (left) player.dimension.spawnItem(left, player.location);
+  return !!left;
 }
 
-/** Puts on the cape, chestplate, pants and boots of an element and hands over its power. Old armour goes to the inventory. */
+/** Puts on the cape, chestplate, pants and boots of an element and hands over its power item (not when its power item or weapon is already held) and its weapon, if it has one. Old armour goes to the inventory. */
 function equipSuit(player: Player, elementId: string): void {
   const gear = player.getComponent("minecraft:equippable");
   if (!gear) return;
@@ -369,10 +372,17 @@ function equipSuit(player: Player, elementId: string): void {
     gear.setEquipment(slot, new ItemStack(`${NS}:${elementId}_${piece}`));
     if (old) giveOrDrop(player, old);
   }
-  const power = new ItemStack(`${NS}:${elementId}_power`);
+  const power = new ItemStack(powerItemId(elementId));
   const held = gear.getEquipment(EquipmentSlot.Mainhand);
   if (!held) gear.setEquipment(EquipmentSlot.Mainhand, power);
   else if (!(elementOfItem(held) === elementId)) giveOrDrop(player, power);
+  // The element's weapon (e.g. the Fire Sword) goes into the inventory too (dropped at the feet if it is full).
+  const weapon = ELEMENTS[elementId]?.weapon;
+  if (weapon) {
+    const name = `${ELEMENTS[elementId].label} ${weapon.split(":")[1].split("_").slice(1).map((w) => w[0].toUpperCase() + w.slice(1)).join(" ")}`;
+    const dropped = giveOrDrop(player, new ItemStack(weapon));
+    player.sendMessage(dropped ? `§7Your inventory is full: the ${name}§7 is at your feet.` : `§7The ${name}§7 is in your inventory.`);
+  }
   playAt(player.dimension, "random.levelup", player.location, 0.6, 1.4);
 }
 

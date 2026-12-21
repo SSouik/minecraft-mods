@@ -100,6 +100,7 @@ function orb(size, colours, seed = 1) {
 const itemIcons = {};
 const capeIcons = {};
 const armorIcons = { chestplate: {}, pants: {}, boots: {} };
+const weaponIcons = {};
 for (const el of ELEMENTS) {
   const { id } = el;
   // Power item icon
@@ -117,6 +118,11 @@ for (const el of ELEMENTS) {
   savePng(armorLayer1(el), path.join(RP, "textures", "models", "armor", `${id}_armor_1.png`));
   savePng(armorLayer2(el), path.join(RP, "textures", "models", "armor", `${id}_armor_2.png`));
   savePng(eyesTexture(el), path.join(RP, "textures", "models", "armor", `elem_eyes_${id}.png`));
+  // Weapon (optional): elem:<id>_<weapon>, e.g. fire_sword.png
+  if (el.weapon) {
+    weaponIcons[id] = el.weaponIcon();
+    savePng(weaponIcons[id], path.join(RP, "textures", "items", `${id}_${el.weapon}.png`));
+  }
   // Anything only this element has (poison: the slime puddle block)
   el.extras?.();
 }
@@ -138,10 +144,11 @@ icon128.blit(icon32, 0, 0, 4);
 savePng(icon128, path.join(BP, "pack_icon.png"));
 savePng(icon128, path.join(RP, "pack_icon.png"));
 
-// Preview: the item icon, a flame stream and a fireball, x4; below, rows of every element's power, cape, chestplate, pants, boots x2
+// Preview: the item icon, a flame stream and a fireball, x4; below, rows of every element's power, cape, chestplate, pants, boots
+// and weapon x2 (the weapon row only has slots for elements that have a weapon)
 const S = 4, PAD = 8, GAP = 16;
 const ROW2 = 16 * 2 + 8; // icon slot size in the second row
-const prev = new Img(GAP * 2 + (16 * S + 2 * PAD) * 3 + GAP * 2, 16 * S + 2 * PAD + 2 * GAP + 5 * ROW2 + 5 * GAP);
+const prev = new Img(GAP * 2 + (16 * S + 2 * PAD) * 3 + GAP * 2, 16 * S + 2 * PAD + 2 * GAP + 6 * ROW2 + 6 * GAP);
 prev.rect(0, 0, prev.w, prev.h, PREVIEW_BG);
 const slot = (i) => GAP + i * (16 * S + 2 * PAD + GAP);
 for (let i = 0; i < 3; i++) prev.rect(slot(i), GAP, 16 * S + 2 * PAD, 16 * S + 2 * PAD, PREVIEW_SLOT);
@@ -178,4 +185,14 @@ icons.forEach((ic, i) => {
     prev.blit(ic, x + 4, y + 4, 2);
   });
 });
+// seventh row: the weapons, in their element's column
+{
+  const y = row2Y + 5 * (ROW2 + GAP);
+  ELEMENTS.forEach((el, i) => {
+    if (!weaponIcons[el.id]) return;
+    const x = GAP + i * (ROW2 + row2Gap);
+    prev.rect(x, y, ROW2, ROW2, PREVIEW_SLOT);
+    prev.blit(weaponIcons[el.id], x + 4, y + 4, 2);
+  });
+}
 savePng(prev, path.join(ADDON, TRY ? `souls_preview_${TRY}.png` : "souls_preview.png"));

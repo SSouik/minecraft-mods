@@ -1,6 +1,7 @@
 import { EntityDamageCause, EquipmentSlot, Player, system, world, type Block, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
 import { blockEffects, groundUnder, LOOSE_PLANTS, WARP_PAD } from "../core/blocks.js";
 import { add, canHurt, hurt, length, NOT_TARGETS, NS, playAt, safe, scale, sub, TICKS } from "../core/helpers.js";
+import { elementOfItemId } from "../core/items.js";
 import type { Element } from "../core/types.js";
 
 // ===== VOID TUNABLES =====
@@ -41,8 +42,6 @@ const VOID_PAD_MOTE_CHANCE = 0.35;
 
 /** Never blinked or swapped: bosses. */
 const NO_TELEPORT = new Set(["minecraft:ender_dragon", "minecraft:wither"]);
-/** The Void Power item. */
-const VOID_POWER = `${NS}:void_power`;
 /** Named tick (scheduled on each pad block) that fades it away. */
 const PAD_FADE_TICK = `${NS}:warp_fade`;
 /** Thin things you can stand in (feet or head): besides air and loose plants. */
@@ -101,12 +100,12 @@ function teleportTo(entity: Entity, feet: Vector3): boolean {
 // ===== no fall damage =====
 /** Tick of the last blink / swap per player (fall damage stays off a while after). */
 const lastBlinkTick = new Map<string, number>();
-/** Tick the holder loop last saw each player holding Void Power (backup if the hand can't be read in the event). */
+/** Tick the holder loop last saw each player holding Void Power or its weapon (backup if the hand can't be read in the event). */
 const lastHeldTick = new Map<string, number>();
 
 function holdsVoid(player: Player): boolean {
   try {
-    return player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId === VOID_POWER;
+    return elementOfItemId(player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId) === "void";
   } catch {
     return system.currentTick - (lastHeldTick.get(player.id) ?? -1000) <= 15;
   }

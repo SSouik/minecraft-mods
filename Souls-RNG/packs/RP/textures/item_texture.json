@@ -211,6 +211,9 @@
     },
     "elem_soul_boots": {
       "textures": "textures/items/soul_boots"
+    },
+    "elem_fire_sword": {
+      "textures": "textures/items/fire_sword"
     }
   }
 }

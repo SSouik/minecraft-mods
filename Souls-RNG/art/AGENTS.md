@@ -11,13 +11,14 @@
 | `make-landing-particles.mjs` | Writes the landing splash particles `../packs/RP/particles/land_<id>.json` (14 plus `land_crystal_shards`). Run `node Souls-RNG/art/make-landing-particles.mjs`; it overwrites them. Tune a splash's sprite, colours, count or speed here, not in the JSON |
 | `lib.mjs` | Paths (`ADDON`, `RP`, `BP`), `Img`, `savePng`, `saveJson`, `fromGrid`, `speck`, `smallIcon` (the small centred power icon from a digit grid; `outline: true` adds colour 0 around the shape) |
 | `gear.mjs` | Drawers for any element: cape (`CAPE_CUBES`, `capeGeometry`, `capeTexture`, `CAPE_ICON`, `capeIcon`), eyes (`EYE_CUBES`, `eyesGeometry`, `eyesTexture`), armour (`SHIELD`, `armorLayer1`, `armorLayer2`, `CHEST_ICON` / `PANTS_ICON` / `BOOTS_ICON` in `ARMOR_ICON_GRIDS`, `armorIcon`) |
-| `elements/<id>.mjs` | One spec per element: colours, power icon, cape colours and pattern, icon hem/badge, chest emblem, eye colours (see `elements/AGENTS.md`). `extras()`: `poison.mjs` writes the slime puddle texture and geometry, `earth.mjs` the stone pillar texture, `nature.mjs` the seed ball texture, `light.mjs` the transparent light spot texture and its geometry, `shadow.mjs` the black hole orb texture, `lava.mjs` the magma pool texture and geometry, `crystal.mjs` the crystal ball and crystal cage textures, `void.mjs` the warp pad texture and geometry |
+| `elements/<id>.mjs` | One spec per element: colours, power icon, optional weapon icon, cape colours and pattern, icon hem/badge, chest emblem, eye colours (see `elements/AGENTS.md`). `extras()`: `poison.mjs` writes the slime puddle texture and geometry, `earth.mjs` the stone pillar texture, `nature.mjs` the seed ball texture, `light.mjs` the transparent light spot texture and its geometry, `shadow.mjs` the black hole orb texture, `lava.mjs` the magma pool texture and geometry, `crystal.mjs` the crystal ball and crystal cage textures, `void.mjs` the warp pad texture and geometry |
 
 ## What it writes (per element `<id>`, plus shared files)
 
 | Output | From |
 |---|---|
 | `../packs/RP/textures/items/<id>_power.png` | 16x16, the element's `powerIcon()` (fire: `SMALL_FLAME`; others: a grid through `smallIcon`; `water_power.png` is also the water ball look) |
+| `../packs/RP/textures/items/<id>_<weapon>.png` | 16x16 weapon icon, only for elements whose spec has `weapon` + `weaponIcon()` (so far `fire_sword.png`, a gladius, 2026-12-21) |
 | `../packs/RP/textures/items/<id>_cape.png`, `<id>_chestplate.png`, `<id>_pants.png`, `<id>_boots.png` | 16x16 icons (`capeIcon`, `armorIcon`) |
 | `../packs/RP/textures/models/armor/<id>_cape.png` | 64x64 worn cape (`capeTexture`) |
 | `../packs/RP/textures/models/armor/<id>_armor_1.png`, `_armor_2.png` | 64x32 armour layers (`armorLayer1`, `armorLayer2`) |
@@ -32,7 +33,7 @@
 | `../packs/RP/textures/items/crystal_ball.png`, `../packs/RP/textures/blocks/crystal_cage.png` | Crystal only: the faceted pink gem ball and the see-through cage texture (the block uses vanilla `geometry.full_block`; `extras` in `elements/crystal.mjs`) |
 | `../packs/RP/textures/blocks/warp_pad.png`, `../packs/RP/models/blocks/warp_pad.geo.json` | Void only: a glowing teal swirl (ring, two spiral arms, bright core, stars; partial alpha, `blend`) on a 16x1x16 top-face-only cube (`extras` in `elements/void.mjs`) |
 | `../packs/BP/pack_icon.png`, `../packs/RP/pack_icon.png` | 128x128 flame-in-a-hand art |
-| `../souls_preview.png` | Icon, flame stream and fireball x4, then rows of every element's power, cape, chestplate, pants and boots icons x2 (one column per element, in list order) |
+| `../souls_preview.png` | Icon, flame stream and fireball x4, then rows of every element's power, cape, chestplate, pants and boots icons x2 (one column per element, in list order), and a weapons row (a slot only in the columns of elements with a weapon) |
 | `../souls_preview_<id>.png` | Only with `--try <id>`, instead of `souls_preview.png`; scratch, git-ignored (`../.gitignore`) |
 
 All particles and the fireball, ice ball, wind ball and poison ball use **vanilla** textures (`textures/particle/particles`, `textures/particle/pixel`, `textures/particle/biome_tinted_leaves_atlas` for nature's leaves, `textures/items/fireball`, `snowball`, `slimeball`, `textures/entity/wind_charge`; Crystal's shard particles use vanilla `textures/items/amethyst_shard`), so they aren't drawn here.

@@ -10,6 +10,7 @@
 | `id` | The element id, equal to the file name and the id in `ELEMENT_IDS` (the script checks) |
 | `colours` | `[outline, outer, middle, inner, core]`, hex strings. Used by the power icon, the chest emblem (indexes 1-3) and usually the icon outline/badge/hem |
 | `powerIcon()` | Returns a 16x16 `Img`. Usually `smallIcon(ICON, COLOURS)` with `ICON = { outline, grid }` (digits = colour index, `.` = transparent; `../lib.mjs`). Fire draws its own small flame |
+| `weapon`, `weaponIcon()` | Optional (added 2026-12-21): the weapon's name after the element id (fire: `"sword"` -> item `elem:fire_sword`, icon `textures/items/fire_sword.png`) and its 16x16 icon, drawn diagonally like vanilla tools (handle bottom-left, tip top-right). Fire: grid `SWORD` + `SWORD_COLOURS` through `fromGrid` |
 | `cape` | `{ base, shade, lining, trim, hi, hi2 }` (+ any extra colours the pattern uses, e.g. poison `purple2`, `bubble`; earth `stone`, `stone2`; nature `pink`, `pink2`, `yellow`, `vine`; shadow `deep`; lava `crack`; crystal `lilac`, `gem`; void `deep`; soul `deep`). Also the armour colours |
 | `capePattern(x, y, c)` | Outside of the cape, 10x16 seen from behind: return a colour or `null` (plain cloth). Also wrapped around the pants and on the chestplate's back |
 | `capeIcon` | `{ outline, badge, hem: [a, b] }` for the cape and armour icons |

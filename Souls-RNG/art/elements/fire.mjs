@@ -1,5 +1,5 @@
 // Fire: colours and looks for art/make-textures.mjs. Fields: see AGENTS.md in this folder.
-import { Img } from "../lib.mjs";
+import { Img, fromGrid } from "../lib.mjs";
 
 // Element colours from the outside of a flame to its core: [outline, outer, middle, inner, core]
 // (also the pack icon, the preview's stream and fireball).
@@ -29,6 +29,34 @@ function smallFlameIcon(colours) {
   return img;
 }
 
+// Weapon icon (16x16): the Fire Sword, a short gladius held diagonally like vanilla swords. Round gold pommel with a
+// red gem bottom-left, leather grip, short gold crossguard, then a broad leaf-shaped glowing blade with a yellow centre
+// line, a pointed tip top-right and flame licks along its upper edge.
+// o outline, O orange edge, Y yellow centre, W white-hot, R red, D dark red, f / F flame licks,
+// h / g / G gold light / mid / dark, b / B leather light / dark, r gem
+const SWORD = [
+  "..............o.",
+  "..........foooYo",
+  ".........FoOOYo.",
+  "........foOOYRo.",
+  ".......FoOOYOo..",
+  "...o....oOYRDo..",
+  "..oGo..oOYRDo...",
+  "...ohooOWROo....",
+  "....ogoWRoo.....",
+  ".....ogRo.......",
+  "....obGgo.......",
+  "..ooBoooGo......",
+  ".ogbo...o.......",
+  "ogrgo...........",
+  ".ogo............",
+  "..o.............",
+];
+const SWORD_COLOURS = {
+  o: "#3a0a04", O: "#ff7a1a", Y: "#ffd23a", W: "#fff6c8", R: "#c4280f", D: "#8a1a08", f: "#ff9a2a", F: "#ffd23a",
+  h: "#ffe680", g: "#e0a020", G: "#8a5a12", b: "#8a5028", B: "#5a3216", r: "#ff2a2a",
+};
+
 // Cape colours: base = main cloth, shade = folds/dither, lining = inside, trim = edges and rim, hi / hi2 = pattern highlights.
 const CAPE = { base: "#c4280f", shade: "#9c1f0c", lining: "#4a0f06", trim: "#ff7a1a", hi: "#ffd23a", hi2: "#fff6c8" };
 
@@ -36,6 +64,9 @@ export default {
   id: "fire",
   colours: COLOURS,
   powerIcon: () => smallFlameIcon(COLOURS),
+  // Weapon: item elem:fire_sword ("<id>_<weapon>"), icon textures/items/fire_sword.png.
+  weapon: "sword",
+  weaponIcon: () => fromGrid(SWORD, SWORD_COLOURS),
   cape: CAPE,
   // Outside of the cape (10x16, seen from behind): flames rising from the bottom edge, sparks above. null = plain cloth.
   capePattern(x, y, c) {

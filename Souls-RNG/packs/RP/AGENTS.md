@@ -11,7 +11,7 @@
 | `animations/` | Cape swing |
 | `render_controllers/` | Cape render controller and the eyes render controller (colour from the held power) |
 | `texts/` | Display names |
-| `textures/` | Item icon atlas, power, cape and armour icons, ball looks (`nature_ball.png`, `shadow_orb.png`, `crystal_ball.png`), cape, armour and eye textures (`models/armor/`); block atlas `terrain_texture.json` and `blocks/` (`slime_puddle.png`, `earth_pillar.png`, `light_spot.png`, `magma_pool.png`, `crystal_cage.png`, `warp_pad.png`) |
+| `textures/` | Item icon atlas, power, cape, armour and weapon icons, ball looks (`nature_ball.png`, `shadow_orb.png`, `crystal_ball.png`), cape, armour and eye textures (`models/armor/`); block atlas `terrain_texture.json` and `blocks/` (`slime_puddle.png`, `earth_pillar.png`, `light_spot.png`, `magma_pool.png`, `crystal_cage.png`, `warp_pad.png`) |
 
 `blocks.json`: block sounds (`elem:slime_puddle` -> `slime`, `elem:earth_pillar` -> `stone`, `elem:light_spot` -> `glass`, `elem:magma_pool` -> `stone`, `elem:crystal_cage` -> `amethyst_block`, `elem:warp_pad` -> `glass`), added 2026-12-21.
 

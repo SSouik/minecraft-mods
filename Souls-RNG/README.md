@@ -1,12 +1,13 @@
 # Souls RNG
 
-- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20). Earth, Nature and Light (added 2026-12-21) work in game (2026-12-21). Shadow, Lava and Crystal (added 2026-12-21) work in game (2026-12-21). Void (added 2026-12-21) works in game (2026-12-21). Wind's tornado (2026-12-21) works in game (2026-12-21). Soul (added 2026-12-21) works in game (2026-12-21).
+- Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20). Earth, Nature and Light (added 2026-12-21) work in game (2026-12-21). Shadow, Lava and Crystal (added 2026-12-21) work in game (2026-12-21). Void (added 2026-12-21) works in game (2026-12-21). Wind's tornado (2026-12-21) works in game (2026-12-21). Soul (added 2026-12-21) works in game (2026-12-21). The Fire Sword (added 2026-12-21) works in game (2026-12-21).
 - New (2026-12-20): **six hooded capes**, one for each power, and now a whole **superhero suit** for every power: chestplate, pants and boots, plus **glowing eyes** in your power's colour.
 - New (2026-12-21): **block effects**. A grown-up can switch them on so the powers change the world: fire, snow, ice, slime puddles and more.
 - New (2026-12-21): **three more powers**: **Earth**, **Nature** and **Light**, each with its own cape, suit and eye colour.
 - New (2026-12-21): **three more powers again**: **Shadow** (with a **black hole**!), **Lava** and **Crystal**, each with its own cape, suit and eye colour.
 - New (2026-12-21): **Void**, the teleport power: blink where you look, swap places with a mob, and leave **warp pads**. With its own cape, suit and eye colour.
 - New (2026-12-21): **Soul**, the power this pack is named after: ghostly blue soul fire that heals you when it hits, and a pack of **spirit wolves** that hunt mobs for you. With its own cape, suit and eye colour.
+- New (2026-12-21): the **Fire Sword**, the first power weapon. Fight with it like a sword and still use every Fire power.
 - Goal: elemental super powers! Fourteen powers: **fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal, void and soul**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
@@ -70,6 +71,18 @@ In a crafting table. The first item goes on the top, left and right, the second 
 
 In Creative they're in the Equipment tab.
 
+## Power weapons
+
+The **Fire Sword** is a short, glowing gladius (a Roman gladiator's sword). It's a real sword: hit mobs with it (6 damage, like an iron sword), it **never breaks**, and you can enchant it like any sword (Sharpness, Fire Aspect...). And it **is** your Fire Power too: hold it and you get everything Fire Power gives you, the flame stream, the fireball, flying, the fire trail, glowing eyes and the suit bonus. So you can fight with the sword, or hold just the Fire Power. More power weapons may come later.
+
+Craft it on a crafting table, all in the middle column:
+
+| Top | Middle | Bottom |
+|---|---|---|
+| Fire Power | Diamond | Stick |
+
+In Creative it's in the Equipment tab, in the **Souls Weapons** group.
+
 ## Capes
 
 Every power has its own **hooded cape**: Fire Cape, Ice Cape, Wind Cape, Poison Cape, Lightning Cape, Water Cape, Earth Cape, Nature Cape, Light Cape, Shadow Cape, Lava Cape, Crystal Cape, Void Cape and Soul Cape. The hood goes over your head (your face still shows) and the cape hangs down your back and flaps behind you when you run, jump or fly.
@@ -125,7 +138,7 @@ In a world with cheats on, type in chat:
 /elem:suit fire
 ```
 
-You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
+You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
 
 ## Turn things on and off (grown-ups)
 

@@ -19,7 +19,7 @@
 | `void_power.json` | `elem:void_power` | `void` | `elem_void_power` |
 | `soul_power.json` | `elem:soul_power` | `soul` | `elem_soul_power` |
 
-70 files in all: these fourteen plus the capes and armour below (earth, nature, light, then shadow, lava, crystal, then void added 2026-12-21, all work in game; soul added 2026-12-21, not yet tested in game).
+71 files in all: these fourteen plus the capes, armour and the Fire Sword below (earth, nature, light, then shadow, lava, crystal, then void added 2026-12-21, all work in game; soul added 2026-12-21, not yet tested in game).
 
 ## Capes (added 2026-12-20, work in game)
 
@@ -35,6 +35,10 @@
 - `minecraft:wearable`: chestplate `slot.armor.chest` protection 6, pants `slot.armor.legs` 5, boots `slot.armor.feet` 2 (iron values).
 - `minecraft:durability` 800; `minecraft:repairable` with the element's wool (+200). Tag `minecraft:is_armor`. Rarity rare, stack 1. No enchanting, no glint (like the capes).
 - Full set bonus (cape + all three of the held power's element: Resistance I) is in the script (`FULL_SET_BONUS`).
+
+## Weapons (added 2026-12-21, not yet tested in game)
+
+`fire_sword.json`: `elem:fire_sword` "Fire Sword", icon `elem_fire_sword`, format 1.26.70, Equipment tab, group `elem:weapons` (see `../item_catalog/`). Gives exactly the powers of Fire Power: the same `use_modifiers` and `"elem:power": { "element": "fire" }`, and the script maps the id to fire (`src/core/items.ts`, `weapon` in `src/elements/fire.ts`). Sword parts (like the Ninja Pack katanas): `hand_equipped` true, `minecraft:damage` 6, `can_destroy_in_creative` false, `enchantable` slot `sword` value 14, tag `minecraft:is_sword`. **No `minecraft:durability`**: it never breaks. Checklist for the next weapon: "Weapons" in `../../../AGENTS.md`.
 
 ## How it works
 

@@ -52,6 +52,8 @@ export interface Element {
   trailParticle?: string;
   /** Sound of the jet while flying. */
   flySound?: string;
+  /** Optional weapon item id (e.g. `elem:fire_sword`): a second item that gives exactly the same powers as the power item. See core/items.ts. */
+  weapon?: string;
   /** Effect given to whoever holds the power item (refreshed while held). */
   holderEffect?: string;
   /** Anything else done to the holder every half second while held (e.g. cure Poison). */

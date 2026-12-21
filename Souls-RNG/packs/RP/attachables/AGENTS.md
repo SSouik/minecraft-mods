@@ -12,7 +12,7 @@
 - `parent_setup`: `variable.helmet_layer_visible = 0.0;` like vanilla helmets (the cape is worn in the helmet slot since 2026-12-20).
 - `animate`: `swing` = `animation.elem.cape.swing` (`../animations/`).
 - Render controllers: `controller.render.elem_cape` (hood and cape) and `controller.render.elem_eyes` (glowing eyes, `../render_controllers/`).
-- Eyes: second geometry `eyes` = `geometry.elem_eyes`, material `eyes` = `armor`, textures `eyes_<element>` (all fourteen in every cape, `textures/models/armor/elem_eyes_<element>`), and `scripts.pre_animation` sets `variable.elem_eye` (0 = no power, 1-14 = fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal, void, soul) from `query.is_item_name_any('slot.weapon.mainhand', 'elem:<element>_power')`.
+- Eyes: second geometry `eyes` = `geometry.elem_eyes`, material `eyes` = `armor`, textures `eyes_<element>` (all fourteen in every cape, `textures/models/armor/elem_eyes_<element>`), and `scripts.pre_animation` sets `variable.elem_eye` (0 = no power, 1-14 = fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal, void, soul) from `query.is_item_name_any('slot.weapon.mainhand', 'elem:<element>_power')`; an element with a weapon lists it in the same step (fire: `'elem:fire_power', 'elem:fire_sword'`, 2026-12-21).
 
 ## How the armour works
 

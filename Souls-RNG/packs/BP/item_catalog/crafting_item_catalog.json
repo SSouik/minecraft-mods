@@ -84,6 +84,15 @@
               "elem:lava_boots",
               "elem:crystal_boots", "elem:void_boots", "elem:soul_boots"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "elem:fire_sword",
+              "name": "elem:weapons"
+            },
+            "items": [
+              "elem:fire_sword"
+            ]
           }
         ]
       }

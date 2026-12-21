@@ -103,6 +103,8 @@ export const fire: Element = {
   handParticle: `${NS}:hand_flame`,
   trailParticle: `${NS}:fire_trail`,
   flySound: "mob.blaze.breathe",
+  // The Fire Sword (packs/BP/items/fire_sword.json): a real sword that also gives every Fire power.
+  weapon: `${NS}:fire_sword`,
   holderEffect: "fire_resistance",
   special: {
     projectile: `${NS}:fireball`,
