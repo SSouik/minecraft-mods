@@ -10,7 +10,7 @@
 |---|---|---|
 | `elem:fire_power` Fire Power | Hold use: flame stream. Sneak + use: fireball. Holding it gives Fire Resistance | Crafting table: blaze powder top, left and right, fire charge in the middle, gold ingot below -> 1 |
 
-Creative inventory: Equipment tab. Stack size 1, enchant glint, rare (aqua) name.
+Creative inventory: Equipment tab. Stack size 1, rare (aqua) name, no enchant glint: the item is a small flame, so in your hand it looks like you hold a flame (2026-12-20).
 Why an item: Bedrock can't detect "use with an empty hand", so the power lives in an item. It has `hand_equipped: false`, so it's held like a small item (a flame in the hand) rather than like a tool.
 
 ## Controls
@@ -63,7 +63,7 @@ JSON tunables: walking speed while streaming `movement_modifier` 0.7 (`packs/BP/
 2. Item `packs/BP/items/ice_power.json`: copy `fire_power.json`, identifier `elem:ice_power`, icon `elem_ice_power`, `"elem:power": { "element": "ice" }`. The script finds the element from the id `elem:<element>_power`.
 3. Projectile: copy `packs/BP/entities/fireball.json` and `packs/RP/entity/fireball.entity.json` (new id, texture, e.g. vanilla `textures/items/snowball`).
 4. Particles in `packs/RP/particles/` (copy the fire ones; they read `variable.stream.*`).
-5. Icon: add colours to `ELEMENTS` in `art/make-textures.mjs` and a `savePng(powerIcon(...))` line; add `elem_ice_power` to `packs/RP/textures/item_texture.json`; names in `packs/RP/texts/en_US.lang`; a recipe.
+5. Icon: add colours to `ELEMENTS` in `art/make-textures.mjs` and a `savePng(smallFlameIcon(...))` line; add `elem_ice_power` to `packs/RP/textures/item_texture.json`; names in `packs/RP/texts/en_US.lang`; a recipe.
 6. Build, deploy, test, update this file.
 
 ## Layout

@@ -186,9 +186,34 @@ function orb(size, colours, seed = 1) {
   return img;
 }
 
+// ===== item icon (16x16): a small flame, so in your hand it looks like you hold a flame =====
+// The rest of the 16x16 is transparent. 0 = outline, 1 = outer, 2 = middle, 3 = inner, 4 = core
+const SMALL_FLAME = [
+  "...1...",
+  "...1...",
+  "..121.1",
+  ".1121.1",
+  ".12321.",
+  "1233321",
+  "1234321",
+  "1234421",
+  ".12321.",
+  "..111..",
+];
+function smallFlameIcon(colours) {
+  const img = new Img(16, 16);
+  SMALL_FLAME.forEach((row, y) =>
+    [...row].forEach((ch, x) => {
+      if (ch !== ".") img.set(5 + x, 4 + y, colours[Number(ch)]);
+    }),
+  );
+  return img;
+}
+
 // ===== build everything =====
+// The big hand-and-flame art is for the pack icon and preview; the item itself is a small flame.
 const icon = powerIcon(ELEMENTS.fire);
-savePng(icon, path.join(RP, "textures", "items", "fire_power.png"));
+savePng(smallFlameIcon(ELEMENTS.fire), path.join(RP, "textures", "items", "fire_power.png"));
 
 // Pack icon: dark ember background, glowing hand icon, 32x32 art scaled x4
 const icon32 = new Img(32, 32);
