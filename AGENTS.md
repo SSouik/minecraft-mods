@@ -14,7 +14,7 @@ Claude acts as the **Minecraft manager** here: owns the add-ons, the workflow an
 | `Ink-Kunai/` | Throwing kunai with ink tips that splatter ink on hit (`inkk:`), made for the kids | Works in game (2026-12-20) |
 | `Ninja-Pack/` | Ninja outfit (hood, gi, pants, tabi; full set gives speed and jump) plus kunai and katanas in ink, poison, fire and ice (`ninja:`); textures from `art/make-textures.mjs` | Works in game (2026-12-20) |
 | `Furniture/` | Placeable furniture blocks (`furn:`): TVs, couches, arm chair, dining table and chair, gaming PC, game console, iPad, iPhone; sit on seats, switch screens on | Works in game (2026-12-20) |
-| `Elemental-Powers/` | Elemental super powers (`elem:`): Fire Power, hold for a flame stream, sneak + use for a fireball; more elements later | Works in game (2026-12-20) |
+| `Aura-RNG/` | Aura RNG (named by the kids; was Elemental Powers): elemental super powers (`elem:`). Fire Power: hold for a flame stream, sneak + use for a fireball, hold jump to fly, fire trail; more elements later | Works in game (2026-12-20) |
 | `tools/` | Shared `build.mjs`, `deploy.mjs`, `package.mjs`, `version.mjs`, `check.mjs` (find add-ons automatically) | |
 | `.github/workflows/` | CI (`ci.yml`) and the release to the public repo (`release.yml`) | Working: CI passes; v0.0.1 released 2026-12-20 |
 | `package.json` | Shared dev dependencies (`typescript`, `@minecraft/server` types), npm scripts, and **the one version of every add-on** | |
@@ -133,7 +133,7 @@ The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist
 ## Open items
 
 - Retest Fish Weapons in game after the TypeScript conversion and 2.12.0 move.
-- **iPad distribution (2026-12-20):** working. First release **v0.0.1** published to `SSouik/minecraft-mods-releases` (Leap Wand, Fish Weapons, Ink Kunai, Ninja Pack, Furniture; Elemental Powers waits for its in-game test). `RELEASES_TOKEN` secret is set (fine-grained, Contents: Read and write on the releases repo; a 403 on "Create release" means that permission is missing). iPad install from the release link confirmed working 2026-12-20.
+- **iPad distribution (2026-12-20):** working. First release **v0.0.1** published to `SSouik/minecraft-mods-releases` (Leap Wand, Fish Weapons, Ink Kunai, Ninja Pack, Furniture; Aura RNG, then called Elemental Powers, waited for its in-game test). `RELEASES_TOKEN` secret is set (fine-grained, Contents: Read and write on the releases repo; a 403 on "Create release" means that permission is missing). iPad install from the release link confirmed working 2026-12-20.
 - VS Code Bedrock extensions (Blockception, Mojang debugger): suggested, not installed.
 - All 33 saved worlds (Bedrock, Preview, Java) were moved to the Recycle Bin on 2026-12-20 by the "fish-weapons-mod" session, at the user's request. Restorable only until the bin is emptied.
 - GitHub (since 2026-12-20, account `SSouik`): code in **private** `SSouik/minecraft-mods` (`origin`, push `main` after each commit); releases go to **public** `SSouik/minecraft-mods-releases` (first release v0.0.1). Never push code or docs to the public repo, only built `.mcaddon` files.
