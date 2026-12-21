@@ -1,0 +1,29 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "elem:shadow_power",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:display_name": {
+        "value": "item.elem:shadow_power"
+      },
+      "minecraft:icon": "elem_shadow_power",
+      "minecraft:max_stack_size": 1,
+      "minecraft:hand_equipped": false,
+      "minecraft:allow_off_hand": false,
+      "minecraft:rarity": "rare",
+      "minecraft:use_modifiers": {
+        "use_duration": 3600,
+        "movement_modifier": 0.7,
+        "emit_vibrations": false
+      },
+      "elem:power": {
+        "element": "shadow"
+      }
+    }
+  }
+}

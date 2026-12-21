@@ -48,11 +48,11 @@ export const SETTING_HELP: Record<string, string> = {
   handeffects: "flames, snow, sparks... at your hands",
   capebonus: "matching cape: faster flying, thicker trail",
   setbonus: "matching full suit: Resistance",
-  fireresistance: "Fire Power keeps you from burning",
+  fireresistance: "Fire and Lava Power keep you from burning",
   pvp: "powers hurt other players",
   sparepets: "powers never hurt tamed pets",
   breakblocks: "fireballs break blocks",
-  blockeffects: "powers change blocks: fire (can spread!), snow, ice, slime, glass, stone pillars, flowers, light spots...",
+  blockeffects: "powers change blocks: fire (can spread!), snow, ice, slime, glass, stone pillars, flowers, light spots, magma pools, crystal cages, amethyst...",
   reallightning: "lightning strike is a real bolt (fires!)",
 };
 const settingCache = new Map<string, boolean>();

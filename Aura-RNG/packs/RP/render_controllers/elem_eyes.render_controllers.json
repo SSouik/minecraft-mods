@@ -13,7 +13,10 @@
             "Texture.eyes_water",
             "Texture.eyes_earth",
             "Texture.eyes_nature",
-            "Texture.eyes_light"
+            "Texture.eyes_light",
+            "Texture.eyes_shadow",
+            "Texture.eyes_lava",
+            "Texture.eyes_crystal"
           ]
         }
       },

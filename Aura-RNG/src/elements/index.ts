@@ -14,6 +14,9 @@ import { water } from "./water.js";
 import { earth } from "./earth.js";
 import { nature } from "./nature.js";
 import { light } from "./light.js";
+import { shadow } from "./shadow.js";
+import { lava } from "./lava.js";
+import { crystal } from "./crystal.js";
 
 export const ELEMENTS: Record<string, Element> = {
   fire,
@@ -25,4 +28,7 @@ export const ELEMENTS: Record<string, Element> = {
   earth,
   nature,
   light,
+  shadow,
+  lava,
+  crystal,
 };

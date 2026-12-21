@@ -1,7 +1,7 @@
 # Aura-RNG/packs/BP/loot_tables
 
-**What:** Loot tables. `blocks/slime_puddle.json`, `blocks/earth_pillar.json`, `blocks/light_spot.json` (each `{ "pools": [] }`): the temporary element blocks drop nothing (added 2026-12-21).
-**Why:** A custom block without `minecraft:loot` drops itself as an item; puddles, pillars and light spots must not become items in survival.
+**What:** Loot tables. `blocks/slime_puddle.json`, `blocks/earth_pillar.json`, `blocks/light_spot.json`, `blocks/magma_pool.json`, `blocks/crystal_cage.json` (each `{ "pools": [] }`): the temporary element blocks drop nothing (added 2026-12-21).
+**Why:** A custom block without `minecraft:loot` drops itself as an item; puddles, pillars, light spots, magma pools and crystal cages must not become items in survival.
 
 ## Related
 

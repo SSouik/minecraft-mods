@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:lava_power"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " X ",
+      "XMX",
+      " B "
+    ],
+    "key": {
+      "X": {
+        "item": "minecraft:magma_cream"
+      },
+      "M": {
+        "item": "minecraft:magma"
+      },
+      "B": {
+        "item": "minecraft:gold_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:magma_cream"
+      }
+    ],
+    "result": {
+      "item": "elem:lava_power",
+      "count": 1
+    }
+  }
+}

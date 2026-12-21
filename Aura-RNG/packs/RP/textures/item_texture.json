@@ -136,6 +136,51 @@
     },
     "elem_light_boots": {
       "textures": "textures/items/light_boots"
+    },
+    "elem_shadow_power": {
+      "textures": "textures/items/shadow_power"
+    },
+    "elem_shadow_cape": {
+      "textures": "textures/items/shadow_cape"
+    },
+    "elem_shadow_chestplate": {
+      "textures": "textures/items/shadow_chestplate"
+    },
+    "elem_shadow_pants": {
+      "textures": "textures/items/shadow_pants"
+    },
+    "elem_shadow_boots": {
+      "textures": "textures/items/shadow_boots"
+    },
+    "elem_lava_power": {
+      "textures": "textures/items/lava_power"
+    },
+    "elem_lava_cape": {
+      "textures": "textures/items/lava_cape"
+    },
+    "elem_lava_chestplate": {
+      "textures": "textures/items/lava_chestplate"
+    },
+    "elem_lava_pants": {
+      "textures": "textures/items/lava_pants"
+    },
+    "elem_lava_boots": {
+      "textures": "textures/items/lava_boots"
+    },
+    "elem_crystal_power": {
+      "textures": "textures/items/crystal_power"
+    },
+    "elem_crystal_cape": {
+      "textures": "textures/items/crystal_cape"
+    },
+    "elem_crystal_chestplate": {
+      "textures": "textures/items/crystal_chestplate"
+    },
+    "elem_crystal_pants": {
+      "textures": "textures/items/crystal_pants"
+    },
+    "elem_crystal_boots": {
+      "textures": "textures/items/crystal_boots"
     }
   }
 }

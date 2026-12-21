@@ -19,7 +19,10 @@
               "elem:water_cape",
               "elem:earth_cape",
               "elem:nature_cape",
-              "elem:light_cape"
+              "elem:light_cape",
+              "elem:shadow_cape",
+              "elem:lava_cape",
+              "elem:crystal_cape"
             ]
           },
           {
@@ -36,7 +39,10 @@
               "elem:water_chestplate",
               "elem:earth_chestplate",
               "elem:nature_chestplate",
-              "elem:light_chestplate"
+              "elem:light_chestplate",
+              "elem:shadow_chestplate",
+              "elem:lava_chestplate",
+              "elem:crystal_chestplate"
             ]
           },
           {
@@ -53,7 +59,10 @@
               "elem:water_pants",
               "elem:earth_pants",
               "elem:nature_pants",
-              "elem:light_pants"
+              "elem:light_pants",
+              "elem:shadow_pants",
+              "elem:lava_pants",
+              "elem:crystal_pants"
             ]
           },
           {
@@ -70,7 +79,10 @@
               "elem:water_boots",
               "elem:earth_boots",
               "elem:nature_boots",
-              "elem:light_boots"
+              "elem:light_boots",
+              "elem:shadow_boots",
+              "elem:lava_boots",
+              "elem:crystal_boots"
             ]
           }
         ]

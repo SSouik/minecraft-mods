@@ -10,6 +10,12 @@
     },
     "elem_light_spot": {
       "textures": "textures/blocks/light_spot"
+    },
+    "elem_magma_pool": {
+      "textures": "textures/blocks/magma_pool"
+    },
+    "elem_crystal_cage": {
+      "textures": "textures/blocks/crystal_cage"
     }
   }
 }

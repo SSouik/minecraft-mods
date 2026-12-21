@@ -8,5 +8,11 @@
   },
   "elem:light_spot": {
     "sound": "glass"
+  },
+  "elem:magma_pool": {
+    "sound": "stone"
+  },
+  "elem:crystal_cage": {
+    "sound": "amethyst_block"
   }
 }

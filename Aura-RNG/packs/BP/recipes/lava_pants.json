@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:lava_pants"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "WXW",
+      "W W",
+      "W W"
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:orange_wool"
+      },
+      "X": {
+        "item": "minecraft:magma_cream"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:orange_wool"
+      }
+    ],
+    "result": {
+      "item": "elem:lava_pants",
+      "count": 1
+    }
+  }
+}

@@ -22,7 +22,10 @@
         "eyes_water": "textures/models/armor/elem_eyes_water",
         "eyes_earth": "textures/models/armor/elem_eyes_earth",
         "eyes_nature": "textures/models/armor/elem_eyes_nature",
-        "eyes_light": "textures/models/armor/elem_eyes_light"
+        "eyes_light": "textures/models/armor/elem_eyes_light",
+        "eyes_shadow": "textures/models/armor/elem_eyes_shadow",
+        "eyes_lava": "textures/models/armor/elem_eyes_lava",
+        "eyes_crystal": "textures/models/armor/elem_eyes_crystal"
       },
       "geometry": {
         "default": "geometry.elem_cape",
@@ -34,7 +37,7 @@
       "scripts": {
         "parent_setup": "variable.helmet_layer_visible = 0.0;",
         "pre_animation": [
-          "variable.elem_eye = query.is_item_name_any('slot.weapon.mainhand', 'elem:fire_power') ? 1.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:ice_power') ? 2.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:wind_power') ? 3.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:poison_power') ? 4.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:lightning_power') ? 5.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:water_power') ? 6.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:earth_power') ? 7.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:nature_power') ? 8.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:light_power') ? 9.0 : 0.0))))))));"
+          "variable.elem_eye = query.is_item_name_any('slot.weapon.mainhand', 'elem:fire_power') ? 1.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:ice_power') ? 2.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:wind_power') ? 3.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:poison_power') ? 4.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:lightning_power') ? 5.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:water_power') ? 6.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:earth_power') ? 7.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:nature_power') ? 8.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:light_power') ? 9.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:shadow_power') ? 10.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:lava_power') ? 11.0 : (query.is_item_name_any('slot.weapon.mainhand', 'elem:crystal_power') ? 12.0 : 0.0)))))))))));"
         ],
         "animate": [
           "swing"

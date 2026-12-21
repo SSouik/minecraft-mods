@@ -13,6 +13,9 @@
 | `earth_power.json` | `minecraft:flint` | `minecraft:cobblestone` | `minecraft:gold_ingot` |
 | `nature_power.json` | `minecraft:bone_meal` | `minecraft:oak_sapling` | `minecraft:gold_ingot` |
 | `light_power.json` | `minecraft:glowstone_dust` | `minecraft:sunflower` | `minecraft:gold_ingot` |
+| `shadow_power.json` | `minecraft:ender_pearl` | `minecraft:obsidian` | `minecraft:gold_ingot` |
+| `lava_power.json` | `minecraft:magma_cream` | `minecraft:magma` (magma block) | `minecraft:gold_ingot` |
+| `crystal_power.json` | `minecraft:amethyst_shard` | `minecraft:amethyst_block` | `minecraft:gold_ingot` |
 
 **Capes** (`<element>_cape.json`, added 2026-12-20): shape `" W "`, `"WXW"`, `"WXW"` (a hood on top, the cape below): 5 wool + 2 of the element's cheap ingredient -> 1 cape. Unlocks with the wool.
 
@@ -27,8 +30,11 @@
 | `earth_cape.json` | `minecraft:brown_wool` | `minecraft:flint` |
 | `nature_cape.json` | `minecraft:lime_wool` | `minecraft:wheat_seeds` |
 | `light_cape.json` | `minecraft:yellow_wool` | `minecraft:glowstone_dust` |
+| `shadow_cape.json` | `minecraft:black_wool` | `minecraft:ender_pearl` |
+| `lava_cape.json` | `minecraft:orange_wool` | `minecraft:magma_cream` |
+| `crystal_cape.json` | `minecraft:magenta_wool` | `minecraft:amethyst_shard` |
 
-**Armour** (`<element>_chestplate.json`, `_pants.json`, `_boots.json`, added 2026-12-20): the same wool (W) and ingredient (X) per element as the capes, vanilla armour shapes, unlock with the wool. Chestplate `"W W"`, `"WXW"`, `"WWW"` (7 wool + 1); pants `"WXW"`, `"W W"`, `"W W"` (6 wool + 1); boots `"W W"`, `"X X"` (2 wool + 2, the ingredient as soles). Every shape differs from the others and from the cape's, so no two recipes share inputs. 45 recipes in all (nine elements x power, cape, chestplate, pants, boots; earth, nature, light added 2026-12-21).
+**Armour** (`<element>_chestplate.json`, `_pants.json`, `_boots.json`, added 2026-12-20): the same wool (W) and ingredient (X) per element as the capes, vanilla armour shapes, unlock with the wool. Chestplate `"W W"`, `"WXW"`, `"WWW"` (7 wool + 1); pants `"WXW"`, `"W W"`, `"W W"` (6 wool + 1); boots `"W W"`, `"X X"` (2 wool + 2, the ingredient as soles). Every shape differs from the others and from the cape's, so no two recipes share inputs. 60 recipes in all (twelve elements x power, cape, chestplate, pants, boots; earth, nature, light and shadow, lava, crystal added 2026-12-21).
 
 Item ids checked in `vendor/bedrock-samples/metadata/vanilladata_modules/mojang-items.json`. A water bucket was avoided (unclear whether crafting gives the bucket back).
 

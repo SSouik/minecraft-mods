@@ -1,6 +1,6 @@
 # Aura-RNG/packs/BP/items
 
-**What:** Nine power items (format 1.26.70), Equipment tab, all the same apart from id, name key, icon and element:
+**What:** Twelve power items (format 1.26.70), Equipment tab, all the same apart from id, name key, icon and element:
 
 | File | Id | `elem:power` element | Icon |
 |---|---|---|---|
@@ -13,12 +13,15 @@
 | `earth_power.json` | `elem:earth_power` | `earth` | `elem_earth_power` |
 | `nature_power.json` | `elem:nature_power` | `nature` | `elem_nature_power` |
 | `light_power.json` | `elem:light_power` | `light` | `elem_light_power` |
+| `shadow_power.json` | `elem:shadow_power` | `shadow` | `elem_shadow_power` |
+| `lava_power.json` | `elem:lava_power` | `lava` | `elem_lava_power` |
+| `crystal_power.json` | `elem:crystal_power` | `crystal` | `elem_crystal_power` |
 
-45 files in all: these nine plus the capes and armour below (earth, nature, light added 2026-12-21, work in game).
+60 files in all: these twelve plus the capes and armour below (earth, nature, light and then shadow, lava, crystal added 2026-12-21, all work in game).
 
 ## Capes (added 2026-12-20, work in game)
 
-`<element>_cape.json` for fire, ice, wind, poison, lightning, water, earth, nature, light: `elem:<element>_cape`, names "Fire Cape" ... "Light Cape", icon `elem_<element>_cape`. Format 1.26.70, Equipment tab, group `elem:capes` (see `../item_catalog/`).
+`<element>_cape.json` for fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal: `elem:<element>_cape`, names "Fire Cape" ... "Crystal Cape", icon `elem_<element>_cape`. Format 1.26.70, Equipment tab, group `elem:capes` (see `../item_catalog/`).
 - `minecraft:wearable` `slot.armor.head` (moved from the chest slot 2026-12-20, so the chestplates fit; works in game), `protection` 2 (like a helmet). One item = hood + cape; the look is the attachable in `../../RP/attachables/`.
 - `minecraft:durability` 1000; `minecraft:repairable` with the cape's wool (+250). Tag `minecraft:is_armor`. Rarity rare, stack 1.
 - No `minecraft:enchantable` and no glint: can't be enchanted, never shimmers.
@@ -26,7 +29,7 @@
 
 ## Armour (added 2026-12-20, works in game)
 
-`<element>_chestplate.json`, `<element>_pants.json`, `<element>_boots.json` for the nine elements: `elem:<element>_<piece>`, names "Fire Chestplate", "Fire Pants", "Fire Boots" ..., icon `elem_<element>_<piece>`. Format 1.26.70, Equipment tab, groups `elem:chestplates`, `elem:pants`, `elem:boots`.
+`<element>_chestplate.json`, `<element>_pants.json`, `<element>_boots.json` for the twelve elements: `elem:<element>_<piece>`, names "Fire Chestplate", "Fire Pants", "Fire Boots" ..., icon `elem_<element>_<piece>`. Format 1.26.70, Equipment tab, groups `elem:chestplates`, `elem:pants`, `elem:boots`.
 - `minecraft:wearable`: chestplate `slot.armor.chest` protection 6, pants `slot.armor.legs` 5, boots `slot.armor.feet` 2 (iron values).
 - `minecraft:durability` 800; `minecraft:repairable` with the element's wool (+200). Tag `minecraft:is_armor`. Rarity rare, stack 1. No enchanting, no glint (like the capes).
 - Full set bonus (cape + all three of the held power's element: Resistance I) is in the script (`FULL_SET_BONUS`).
