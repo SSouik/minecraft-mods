@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:mirror_cabinet",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_mirror_cabinet"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:mirror_cabinet.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:mirror_cabinet",
+        "replace_block_item": true
+      }
+    }
+  }
+}

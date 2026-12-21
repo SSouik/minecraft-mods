@@ -34,6 +34,120 @@
     },
     "furn_iphone": {
       "textures": "textures/items/iphone"
+    },
+    "furn_toilet": {
+      "textures": "textures/items/toilet"
+    },
+    "furn_sink": {
+      "textures": "textures/items/sink"
+    },
+    "furn_bathtub": {
+      "textures": "textures/items/bathtub"
+    },
+    "furn_shower_head": {
+      "textures": "textures/items/shower_head"
+    },
+    "furn_shower_tray": {
+      "textures": "textures/items/shower_tray"
+    },
+    "furn_shower_glass": {
+      "textures": "textures/items/shower_glass"
+    },
+    "furn_vanity_cabinet": {
+      "textures": "textures/items/vanity_cabinet"
+    },
+    "furn_mirror_cabinet": {
+      "textures": "textures/items/mirror_cabinet"
+    },
+    "furn_bathroom_window": {
+      "textures": "textures/items/bathroom_window"
+    },
+    "furn_couch_white": {
+      "textures": "textures/items/couch_white"
+    },
+    "furn_armchair_white": {
+      "textures": "textures/items/armchair_white"
+    },
+    "furn_couch_light_grey": {
+      "textures": "textures/items/couch_light_grey"
+    },
+    "furn_armchair_light_grey": {
+      "textures": "textures/items/armchair_light_grey"
+    },
+    "furn_armchair_grey": {
+      "textures": "textures/items/armchair_grey"
+    },
+    "furn_couch_black": {
+      "textures": "textures/items/couch_black"
+    },
+    "furn_armchair_black": {
+      "textures": "textures/items/armchair_black"
+    },
+    "furn_couch_brown": {
+      "textures": "textures/items/couch_brown"
+    },
+    "furn_armchair_brown": {
+      "textures": "textures/items/armchair_brown"
+    },
+    "furn_armchair_red": {
+      "textures": "textures/items/armchair_red"
+    },
+    "furn_couch_orange": {
+      "textures": "textures/items/couch_orange"
+    },
+    "furn_armchair_orange": {
+      "textures": "textures/items/armchair_orange"
+    },
+    "furn_couch_yellow": {
+      "textures": "textures/items/couch_yellow"
+    },
+    "furn_armchair_yellow": {
+      "textures": "textures/items/armchair_yellow"
+    },
+    "furn_couch_lime": {
+      "textures": "textures/items/couch_lime"
+    },
+    "furn_armchair_lime": {
+      "textures": "textures/items/armchair_lime"
+    },
+    "furn_couch_green": {
+      "textures": "textures/items/couch_green"
+    },
+    "furn_armchair_green": {
+      "textures": "textures/items/armchair_green"
+    },
+    "furn_couch_cyan": {
+      "textures": "textures/items/couch_cyan"
+    },
+    "furn_armchair_cyan": {
+      "textures": "textures/items/armchair_cyan"
+    },
+    "furn_couch_light_blue": {
+      "textures": "textures/items/couch_light_blue"
+    },
+    "furn_armchair_light_blue": {
+      "textures": "textures/items/armchair_light_blue"
+    },
+    "furn_couch_blue": {
+      "textures": "textures/items/couch_blue"
+    },
+    "furn_couch_purple": {
+      "textures": "textures/items/couch_purple"
+    },
+    "furn_armchair_purple": {
+      "textures": "textures/items/armchair_purple"
+    },
+    "furn_couch_magenta": {
+      "textures": "textures/items/couch_magenta"
+    },
+    "furn_armchair_magenta": {
+      "textures": "textures/items/armchair_magenta"
+    },
+    "furn_couch_pink": {
+      "textures": "textures/items/couch_pink"
+    },
+    "furn_armchair_pink": {
+      "textures": "textures/items/armchair_pink"
     }
   }
 }

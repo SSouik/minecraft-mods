@@ -4,7 +4,8 @@
     "description": {
       "identifier": "furn:couch_grey",
       "menu_category": {
-        "category": "items"
+        "category": "items",
+        "group": "furn:couches"
       }
     },
     "components": {

@@ -5,8 +5,8 @@
 
 | File | Writes |
 |---|---|
-| `make-models.mjs` | `../packs/RP/models/blocks/*.geo.json` (11 blocks share 10 models) and `../packs/RP/models/entity/seat.geo.json`. Front = `-z`; `SCREEN_WINDOWS` = UV windows for screens |
-| `make-textures.mjs` | `../packs/RP/textures/{blocks,items,entity}/*.png`, both `pack_icon.png`, `../furniture_preview.png`. Colours in `C` at the top; contains a tiny PNG encoder |
+| `make-models.mjs` | `../packs/RP/models/blocks/*.geo.json` (20 blocks share 19 models) and `../packs/RP/models/entity/seat.geo.json`. Front = `-z`; `SCREEN_WINDOWS` = UV windows for screens |
+| `make-textures.mjs` | `../packs/RP/textures/{blocks,items,entity}/*.png`, both `pack_icon.png`, `../furniture_preview.png`. Colours in `C` at the top, couch / arm chair colours in `UPHOLSTERY`; contains a tiny PNG encoder |
 
 ## How to use
 

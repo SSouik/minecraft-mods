@@ -1,8 +1,8 @@
 # Minecraft-Mods/Cooper-City
 
-**What:** Bedrock add-on (`furn:`) with placeable furniture **blocks**: two TVs, couches in two colours, an arm chair, a dining table and chair, a gaming PC, a game console, an iPad and an iPhone. Seats can be sat on; screens switch on.
+**What:** Bedrock add-on (`furn:`) with placeable furniture **blocks**. Living room: two TVs, couches and arm chairs in all 16 wool colours (grouped in the creative inventory), a dining table and chair, a gaming PC, a game console, an iPad and an iPhone. Bathroom (added 2026-12-20): toilet, sink, bathtub, shower head, shower tray, shower glass, vanity cabinet, mirror cabinet, bathroom window. Seats can be sat on; screens switch on; water runs.
 **Why:** The kids asked for a furniture mod to build houses with. Private family add-on (hence the "iPad"/"iPhone" names).
-**Status:** active. Works in game (2026-12-20).
+**Status:** active. Works in game (2026-12-20): living room, bathroom, corner sofas, 16 couch/arm chair colours and the creative groups (confirmed by the user; the numbered assumptions below are details not checked one by one).
 **Name:** Cooper City (named 2026-12-20; was Furniture; retested in game after the rename). The namespace stays `furn:` and the pack UUIDs are unchanged, so blocks already placed in worlds keep working and installs update in place.
 
 ## Facts
@@ -14,21 +14,33 @@
 
 ## Blocks
 
-Every block has a matching item with the **same id** (`minecraft:block_placer` + `replace_block_item: true`) that gives it a flat 2D inventory icon. All except the table face the player when placed. Recipes are shaped, crafting table, always unlocked. `B` black concrete, `G` glass pane, `R` redstone, `I` iron ingot, `P` any planks, `S` stick.
+Every block has a matching item with the **same id** (`minecraft:block_placer` + `replace_block_item: true`) that gives it a flat 2D inventory icon. All except the table face the player when placed. Recipes are shaped, crafting table, always unlocked. `B` black concrete, `W` white concrete (bathroom only; wool in the couch rows), `G` glass pane, `R` redstone, `I` iron ingot, `P` any planks, `S` stick.
 
 | Id | Name | Does | Recipe | Interact (right-click / tap) |
 |---|---|---|---|---|
 | `furn:flat_tv` | Flat-Screen TV | TV on a stand; glows (light 7) when on | `BGB / BRB / _I_` -> 1 | On/off (`furn:on`) |
 | `furn:wall_tv` | Wall TV | Thin TV at the back of the block (against the wall you clicked) | `BGB / BRB` -> 1 | On/off |
-| `furn:couch_grey` | Grey Couch | Couch section; a row of couches facing the same way joins into one long sofa (inner arms hidden) | `WWW / WWW / P_P`, W = gray wool -> 2 | Sit |
-| `furn:couch_red` | Red Couch | Same, red | same with red wool -> 2 | Sit |
-| `furn:armchair` | Arm Chair | Blue chunky chair | `W_W / WWW / P_P`, W = blue wool -> 1 | Sit |
+| `furn:couch_<colour>` (16) | White ... Pink Couch | Couch section; a row of couches facing the same way joins into one long sofa (inner arms hidden); rows turn corners into L and U sofas | `WWW / WWW / P_P`, W = that colour's wool -> 2 | Sit |
+| `furn:armchair` (blue), `furn:armchair_<colour>` (15) | Blue ... Pink Arm Chair | Chunky chair | `W_W / WWW / P_P`, W = that colour's wool -> 1 | Sit |
 | `furn:dining_table` | Dining Table | Full-block table, no rotation | `PPP / S_S / S_S` -> 1 | none |
 | `furn:dining_chair` | Dining Chair | Wooden chair with a red cushion | `P__ / PPP / S_S` -> 2 | Sit |
 | `furn:gaming_pc` | Gaming PC | Monitor + RGB tower + keyboard + mouse on one block (put it on a table); light 6 when on | `BGB / IRI / BLB`, L = glowstone dust -> 1 | On/off: game on screen, rainbow glass and keys |
 | `furn:game_console` | Game Console | Console with a controller; blue LED, light 3 when on | `BRB / NBN`, N = stone button -> 1 | On/off |
 | `furn:ipad` | iPad | Tablet on a stand | `IGI / IRI` -> 1 | Cycles off -> home -> game -> pig video, with a chat message (`furn:screen` 0-3) |
 | `furn:iphone` | iPhone | Phone in a dock | `B / G / R` (one column) -> 1 | Same as iPad |
+| `furn:toilet` | Toilet | Bowl, seat ring, tank with handle | `W__ / WWW / _W_` -> 1 | Sit; standing up flushes (sound + splash) |
+| `furn:sink` | Sink | Pedestal sink with tap; water in the bowl and a stream when on (`furn:on`) | `I__ / WWW / _W_` -> 1 | Tap on/off; holding an empty bucket fills it (water bucket) |
+| `furn:bathtub` | Bathtub | Tub section on chrome feet; rows join like couches (`furn:join_left/right`), tap on the left end only | `W_W / WWW / I_I` -> 2 | Empty: fill the whole row (`furn:water`). Full: sit in it. Getting out drains the row. Steam while full |
+| `furn:shower_head` | Shower | Wall-mounted at the back of the block (put it one block above the floor), knob below; no collision | `III / _I_ / _I_` -> 1 | Water on/off (`furn:on`): falling drops + running-water sound |
+| `furn:shower_tray` | Shower Tray | 1.5-pixel floor slab with a drain; does not rotate | `WIW` -> 2 | none |
+| `furn:shower_glass` | Shower Glass | See-through panel in a chrome frame, centred like a glass pane (`render_method` blend) | `IGI / IGI / IGI` -> 3 | none |
+| `furn:vanity_cabinet` | Bathroom Cabinet | Full block, marble top, two doors | `WWW / P_P / PPP` -> 1 | Doors open/close (`furn:open`), showing towels, toilet paper, bottles. **No storage** |
+| `furn:mirror_cabinet` | Mirror Cabinet | Wall-mounted at the back of the block, mirror door | `PPP / PGP / PPP` -> 1 | Open/close: cup with toothbrushes, bottles. No storage |
+| `furn:bathroom_window` | Bathroom Window | Frosted glass sash window, centred like a pane (blend) | `WGW / WGW` -> 2 | Open/close: the lower pane slides up behind the upper one |
+
+Colours (`<colour>`): `white`, `light_grey`, `grey`, `black`, `brown`, `red`, `orange`, `yellow`, `lime`, `green`, `cyan`, `light_blue`, `blue`, `purple`, `magenta`, `pink` (= vanilla wool, `light_gray_wool`/`gray_wool` in recipes). `couch_grey`, `couch_red` and `armchair` (blue) are the original ids, kept so placed blocks survive; their textures are `fabric_grey/red/blue`, the rest `fabric_<colour>` / `cushion_<colour>` from `UPHOLSTERY` in `art/make-textures.mjs`. The colour variants were cloned from `couch_red.json` / `armchair.json`: **a change to the couch or arm chair block JSON must be made in all 16 files.**
+
+**Creative inventory groups:** `packs/BP/item_catalog/crafting_item_catalog.json` (`minecraft:crafting_items_catalog`, format 1.26.50) puts all couches in the collapsible group `furn:couches` and all arm chairs in `furn:armchairs` (Items tab; icons are custom items, since a vanilla icon broke groups in MCPE-189368). The items also carry `menu_category.group` with the same name. Group names are in `en_US.lang` (`furn:couches=Couches`).
 
 Sneak + right-click places a block against furniture (a plain right-click interacts).
 
@@ -38,22 +50,26 @@ Sneak + right-click places a block against furniture (a plain right-click intera
 - **Facing:** `minecraft:placement_direction` trait (`minecraft:cardinal_direction`, `y_rotation_offset` 180) + 4 permutations with `minecraft:transformation` rotation north 0, south 180, west 90, east 270 (same as vanilla `shelf_mushroom_block.json`). Collision/selection boxes are written for the north orientation; the transformation rotates them.
 - **Power / screens:** int states `furn:on` (0-1) or `furn:screen` (0-3); a permutation per "on" value swaps `material_instances` and sets `minecraft:light_emission`. Script components `furn:power` and `furn:device` (`onPlayerInteract`) flip the state.
 - **Sitting:** component `furn:seat`. On interact the script spawns one invisible `furn:seat` entity (BP `entities/seat.json`: rideable, 1 seat, players only, no gravity/collision, takes no damage, not pushable) and calls `EntityRideableComponent.addRider(player)`. Reuses an empty seat, removes duplicates, refuses if someone sits there. `onBreak` removes the seat; every `SEAT_CHECK_TICKS` the script removes seats with no rider or no furniture under them (so dismounting = seat gone, also after a reload).
-- **Couch joining:** states `furn:join_left` / `furn:join_right` (0 = arm shown) drive `bone_visibility` in the couch geometry. `furn:couch_shape` updates the couch and its neighbours `onPlace` / `onBreak`.
+- **Couch joining:** states `furn:join_left` / `furn:join_right` (0 = arm shown) drive `bone_visibility` in the couch geometry. `furn:couch_shape` updates the couch and its neighbours `onPlace` / `onBreak`. **Corners (L / U sofas):** like stairs. A couch whose *front* neighbour is a couch facing sideways becomes a corner piece (`furn:corner` 0 none, 1 backrest on the left, 2 on the right; `cornerOf()`): bones `corner_left`/`corner_right` add a second backrest on the side that neighbour turns its back to, fill the base to the front and hide that side's arm and seat filler. The sideways couch counts the corner as joined, so it drops its arm too. Build an L: a row facing out from the wall, then at one end a row running forward whose couches face inward (towards the first row's front). A U = both ends. Corners only for couches. Collision is unchanged (the corner backrest has no collision). Bathtubs use the same logic through `furn:join_shape` (`joinGroup()`: couches join couches of either colour, tubs join tubs).
+- **Water (bathroom):** sink and shower use `furn:on`, the bathtub `furn:water`; `bone_visibility` shows the water boxes. The block JSON has `minecraft:tick` (sink 4, shower 3, bathtub 10 ticks; keep `TICK_INTERVAL` in `main.ts` equal) and the `onTick` hook spawns the add-on's own particles from `packs/RP/particles/` (`furn:tap_drops`, `furn:shower_drops`, `furn:splash`, `furn:steam`). Vanilla water particles were not used: most have `emitter_rate_manual` and may not show when spawned from script. Positions inside a rotated block come from `inBlock(block, back, up)`.
+- **Stand-up effects:** the seat cleanup notices a seat with no rider. On a toilet it flushes; in a bathtub it drains the row.
+- **Open / close:** `furn:open` toggles `furn:open` (0-1) with door or trapdoor sounds (`OPEN_SOUNDS`). Custom blocks can't hold items in stable script API 2.12.0, so the cabinets only show their contents.
+- **See-through blocks:** every material instance of a block must use the same `render_method`, so the shower glass and window use `blend` for their frames too.
 - **Textures:** `art/make-textures.mjs` draws everything (colours at the top) and writes the PNGs, pack icons and `furniture_preview.png`.
 - **Errors:** every handler runs inside `safe()`, which logs each kind of error once.
 
 ## Tunables (`src/main.ts`)
 
-`SEAT_HEIGHT` (couches/arm chair 0.25, dining chair 0.4), `DEFAULT_SEAT_HEIGHT 0.3`, `SEAT_CHECK_TICKS 10`, `SWAP_COUCH_ARMS false`, `CLICK_SOUND "random.click"`, `SIT_SOUND "dig.cloth"`, `DEVICE_MESSAGES` (one per screen). Light levels and break times are in `packs/BP/blocks/*.json`.
+`SOFA_SEAT_HEIGHT 0.25` (every couch and arm chair, via `seatHeight()`), `SEAT_HEIGHT` (dining chair 0.4, toilet 0.35, bathtub 0.1), `DEFAULT_SEAT_HEIGHT 0.3`, `SEAT_CHECK_TICKS 10`, `SWAP_COUCH_ARMS false` (also bathtub ends), `CLICK_SOUND "random.click"`, `SIT_SOUND "dig.cloth"`, `DEVICE_MESSAGES` (one per screen), `FLUSH_SOUND`, `WATER_ON_SOUND`, `DRAIN_SOUND`, `RUNNING_WATER_SOUND "liquid.water"`, `RUNNING_SOUND_TICKS 40`, `OPEN_SOUNDS`, `MAX_TUB_ROW 16`. Light levels and break times are in `packs/BP/blocks/*.json`.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `src/main.ts` | Custom components `furn:power`, `furn:device`, `furn:seat`, `furn:couch_shape`; seat cleanup |
+| `src/main.ts` | Custom components `furn:power`, `furn:device`, `furn:seat`, `furn:couch_shape`, `furn:join_shape`, `furn:tap`, `furn:shower`, `furn:bathtub`, `furn:open`; seat cleanup (+ flush / drain) |
 | `art/` | `make-models.mjs` (geometry) and `make-textures.mjs` (PNGs); re-run after editing |
-| `packs/BP/` | manifest, `blocks/`, `items/`, `recipes/`, `entities/seat.json` |
-| `packs/RP/` | manifest, `models/`, `entity/seat.entity.json`, `textures/`, `blocks.json` (sounds), `texts/` |
+| `packs/BP/` | manifest, `blocks/`, `items/`, `recipes/`, `entities/seat.json`, `item_catalog/` (creative groups) |
+| `packs/RP/` | manifest, `models/`, `entity/seat.entity.json`, `particles/` (water drops, splash, steam), `textures/`, `blocks.json` (sounds), `texts/` |
 | `furniture_preview.png` | All icons, materials and screens |
 
 ## How to use
@@ -72,6 +88,9 @@ Sneak + right-click places a block against furniture (a plain right-click intera
 6. **Inventory icons** through `minecraft:block_placer.replace_block_item` (vanilla `icicle.json` uses the same pattern) and broken blocks dropping the item.
 7. Invisible seat: client entity with an empty bone and a transparent texture; check nothing is visible and no content-log errors.
 8. Light emission and `face_dimming: false` on "on" screens.
+9. **Couch corners (untested):** the corner backrest ends up on the correct side (if it's on the wrong side, `SWAP_COUCH_ARMS` also swaps corners, but check plain rows still look right), and the sideways couch hides its arm next to the corner.
+10. **Colours and groups (untested):** the Couches / Arm Chairs groups appear collapsed in the Items tab with their names (not raw keys), each item shows once (not also loose), and every colour looks right.
+11. **Bathroom (all untested):** custom particles show and look like water/steam; drops fall from the shower head and tap at the right spot (`inBlock` offsets); `blend` glass looks right and does not hide blocks behind it; toilet/bathtub seat heights; flush on stand-up; bathtub row fill/drain and that its ends hide on the joined side; the sink's bucket fill; `minecraft:tick` keeps ticking after the state changes; the shower head with `collision_box: false` can still be clicked; the mirror cabinet and shower head (back-of-block models) end up against the wall you clicked.
 
 ## Related
 

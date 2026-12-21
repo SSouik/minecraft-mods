@@ -85,6 +85,129 @@
     },
     "furn_phone_pig": {
       "textures": "textures/blocks/phone_pig"
+    },
+    "furn_bottle": {
+      "textures": "textures/blocks/bottle"
+    },
+    "furn_brush": {
+      "textures": "textures/blocks/brush"
+    },
+    "furn_cup": {
+      "textures": "textures/blocks/cup"
+    },
+    "furn_drain": {
+      "textures": "textures/blocks/drain"
+    },
+    "furn_glass_clear": {
+      "textures": "textures/blocks/glass_clear"
+    },
+    "furn_glass_frosted": {
+      "textures": "textures/blocks/glass_frosted"
+    },
+    "furn_marble": {
+      "textures": "textures/blocks/marble"
+    },
+    "furn_mirror": {
+      "textures": "textures/blocks/mirror"
+    },
+    "furn_nozzles": {
+      "textures": "textures/blocks/nozzles"
+    },
+    "furn_paint_white": {
+      "textures": "textures/blocks/paint_white"
+    },
+    "furn_paper": {
+      "textures": "textures/blocks/paper"
+    },
+    "furn_porcelain": {
+      "textures": "textures/blocks/porcelain"
+    },
+    "furn_toilet_seat": {
+      "textures": "textures/blocks/toilet_seat"
+    },
+    "furn_towel": {
+      "textures": "textures/blocks/towel"
+    },
+    "furn_water": {
+      "textures": "textures/blocks/water"
+    },
+    "furn_fabric_white": {
+      "textures": "textures/blocks/fabric_white"
+    },
+    "furn_cushion_white": {
+      "textures": "textures/blocks/cushion_white"
+    },
+    "furn_fabric_light_grey": {
+      "textures": "textures/blocks/fabric_light_grey"
+    },
+    "furn_cushion_light_grey": {
+      "textures": "textures/blocks/cushion_light_grey"
+    },
+    "furn_fabric_black": {
+      "textures": "textures/blocks/fabric_black"
+    },
+    "furn_cushion_black": {
+      "textures": "textures/blocks/cushion_black"
+    },
+    "furn_fabric_brown": {
+      "textures": "textures/blocks/fabric_brown"
+    },
+    "furn_cushion_brown": {
+      "textures": "textures/blocks/cushion_brown"
+    },
+    "furn_fabric_orange": {
+      "textures": "textures/blocks/fabric_orange"
+    },
+    "furn_cushion_orange": {
+      "textures": "textures/blocks/cushion_orange"
+    },
+    "furn_fabric_yellow": {
+      "textures": "textures/blocks/fabric_yellow"
+    },
+    "furn_cushion_yellow": {
+      "textures": "textures/blocks/cushion_yellow"
+    },
+    "furn_fabric_lime": {
+      "textures": "textures/blocks/fabric_lime"
+    },
+    "furn_cushion_lime": {
+      "textures": "textures/blocks/cushion_lime"
+    },
+    "furn_fabric_green": {
+      "textures": "textures/blocks/fabric_green"
+    },
+    "furn_cushion_green": {
+      "textures": "textures/blocks/cushion_green"
+    },
+    "furn_fabric_cyan": {
+      "textures": "textures/blocks/fabric_cyan"
+    },
+    "furn_cushion_cyan": {
+      "textures": "textures/blocks/cushion_cyan"
+    },
+    "furn_fabric_light_blue": {
+      "textures": "textures/blocks/fabric_light_blue"
+    },
+    "furn_cushion_light_blue": {
+      "textures": "textures/blocks/cushion_light_blue"
+    },
+    "furn_fabric_purple": {
+      "textures": "textures/blocks/fabric_purple"
+    },
+    "furn_cushion_purple": {
+      "textures": "textures/blocks/cushion_purple"
+    },
+    "furn_fabric_magenta": {
+      "textures": "textures/blocks/fabric_magenta"
+    },
+    "furn_cushion_magenta": {
+      "textures": "textures/blocks/cushion_magenta"
+    },
+    "furn_fabric_pink": {
+      "textures": "textures/blocks/fabric_pink"
+    },
+    "furn_cushion_pink": {
+      "textures": "textures/blocks/cushion_pink"
     }
   }
 }

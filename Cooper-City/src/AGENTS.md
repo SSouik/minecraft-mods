@@ -6,7 +6,7 @@
 
 | File | What |
 |---|---|
-| `main.ts` | Tunables at the top; registers block custom components `furn:power` (on/off), `furn:device` (iPad/iPhone screens + chat message), `furn:seat` (sit via invisible `furn:seat` entity), `furn:couch_shape` (join couches); a `runInterval` that removes empty seats |
+| `main.ts` | Tunables at the top; registers block custom components `furn:power` (on/off), `furn:device` (iPad/iPhone screens + chat message), `furn:seat` (sit via invisible `furn:seat` entity), `furn:couch_shape` / `furn:join_shape` (join couches and bathtubs, couch corners), bathroom components `furn:tap`, `furn:shower`, `furn:bathtub`, `furn:open`; a `runInterval` that removes empty seats (and flushes / drains). `seatHeight()` decides which blocks are seats |
 
 ## How to use
 

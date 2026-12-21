@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:couch_magenta",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:couches"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_couch_magenta"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:couch_magenta.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:couch_magenta",
+        "replace_block_item": true
+      }
+    }
+  }
+}

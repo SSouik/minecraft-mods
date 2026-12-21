@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:couch_orange",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:couches"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_couch_orange"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:couch_orange.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:couch_orange",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -15,6 +15,12 @@
             "min": 0,
             "max": 1
           }
+        },
+        "furn:corner": {
+          "values": {
+            "min": 0,
+            "max": 2
+          }
         }
       },
       "traits": {
@@ -31,10 +37,12 @@
       "minecraft:geometry": {
         "identifier": "geometry.furn_couch",
         "bone_visibility": {
-          "arm_left": "query.block_state('furn:join_left') == 0",
-          "seat_left": "query.block_state('furn:join_left') == 1",
-          "arm_right": "query.block_state('furn:join_right') == 0",
-          "seat_right": "query.block_state('furn:join_right') == 1"
+          "arm_left": "query.block_state('furn:join_left') == 0 && query.block_state('furn:corner') != 1",
+          "seat_left": "query.block_state('furn:join_left') == 1 && query.block_state('furn:corner') != 1",
+          "arm_right": "query.block_state('furn:join_right') == 0 && query.block_state('furn:corner') != 2",
+          "seat_right": "query.block_state('furn:join_right') == 1 && query.block_state('furn:corner') != 2",
+          "corner_left": "query.block_state('furn:corner') == 1",
+          "corner_right": "query.block_state('furn:corner') == 2"
         }
       },
       "minecraft:material_instances": {

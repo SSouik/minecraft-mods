@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:sink",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_sink"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:sink.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:sink",
+        "replace_block_item": true
+      }
+    }
+  }
+}

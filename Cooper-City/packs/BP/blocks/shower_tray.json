@@ -1,0 +1,54 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:shower_tray"
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:shower_tray.name",
+      "minecraft:geometry": "geometry.furn_shower_tray",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_porcelain"
+        },
+        "drain": {
+          "texture": "furn_drain"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -8,
+            0,
+            -8
+          ],
+          "size": [
+            16,
+            1.5,
+            16
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -8
+        ],
+        "size": [
+          16,
+          2,
+          16
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.8
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#f2f5f7"
+    }
+  }
+}

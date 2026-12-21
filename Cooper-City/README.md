@@ -2,7 +2,7 @@
 
 **Status:** works in game (2026-12-20). Was called Furniture until 2026-12-20.
 
-Make your Minecraft house cosy! This add-on gives you furniture you can place, sit on and switch on.
+Make your Minecraft house cosy! This add-on gives you furniture you can place, sit on and switch on, for the living room and the bathroom.
 
 ![All the furniture](furniture_preview.png)
 
@@ -12,25 +12,45 @@ Make your Minecraft house cosy! This add-on gives you furniture you can place, s
 |---|---|
 | **Flat-Screen TV** | Tap it to switch it on. A show with a pig comes on and the room lights up. |
 | **Wall TV** | Hangs flat on the wall. Tap to switch on. |
-| **Grey Couch** and **Red Couch** | Tap to sit down. Put couches next to each other and they join into one big sofa! |
-| **Arm Chair** | A big comfy blue chair. Tap to sit. |
+| **Couches** (16 colours) | Tap to sit down. Put couches next to each other and they join into one big sofa! Turn a corner to make an L-shaped sofa, or do both ends for a U: at the end of a row, put the next couches in front, facing inward. The end couch becomes a corner. |
+| **Arm Chairs** (16 colours) | A big comfy chair. Tap to sit. |
+
+Couches and arm chairs come in every wool colour: white, light grey, grey, black, brown, red, orange, yellow, lime, green, cyan, light blue, blue, purple, magenta and pink. In the creative inventory they're folded into two groups, **Couches** and **Arm Chairs**: tap a group to open it. Couches of different colours still join into one sofa.
 | **Dining Table** | For dinner, or for putting your phone and PC on. |
 | **Dining Chair** | Pull it up to the table and sit. |
 | **Gaming PC** | Tap it: the game starts and the keyboard and case glow in rainbow colours. |
 | **Game Console** | Tap it: the blue light turns on. Comes with a controller. |
 | **iPad** and **iPhone** | Tap again and again: home screen, then a game, then funny pig videos, then off. They tell you in chat what's on. |
 
+### Bathroom (new)
+
+| Furniture | What it does |
+|---|---|
+| **Toilet** | Tap to sit. When you stand up, it flushes! |
+| **Sink** | Tap to turn the tap on and off. Tap it holding an empty bucket to fill the bucket with water. |
+| **Bathtub** | Tap to fill it with water, tap again to get in. Steam comes off the hot water. Get out and it drains. Put bathtubs side by side for a long bath. |
+| **Shower** | Goes on the wall, one block above the floor. Tap to turn the water on. |
+| **Shower Tray** | The floor of your shower, with a drain. |
+| **Shower Glass** | See-through glass walls for the shower. |
+| **Bathroom Cabinet** | Tap to open the doors: towels, toilet paper and shampoo inside. |
+| **Mirror Cabinet** | Goes on the wall. Tap to open: toothbrushes and bottles inside. |
+| **Bathroom Window** | Frosted glass, so nobody can see in. Tap to open it. |
+
 To stand up from a seat: **sneak**. To put a block next to furniture: **sneak and tap**.
 
 ## How to make them (crafting table)
 
 - **TVs:** black concrete, a glass pane, redstone (+ an iron ingot for the stand).
-- **Couches:** six wool (grey or red) and two planks, makes 2.
-- **Arm Chair:** blue wool and planks.
+- **Couches:** six wool of one colour and two planks, makes 2.
+- **Arm Chairs:** five wool of one colour and two planks.
 - **Table and chairs:** planks and sticks.
 - **Gaming PC:** black concrete, glass pane, iron, redstone and glowstone dust.
 - **Game Console:** black concrete, redstone, stone buttons.
 - **iPad:** iron, glass pane, redstone. **iPhone:** black concrete, glass pane, redstone in a column.
+- **Toilet, sink, bathtub, shower tray:** white concrete, plus iron for the sink, bathtub and tray.
+- **Shower:** iron ingots. **Shower Glass:** iron and glass panes, makes 3.
+- **Bathroom Cabinet:** white concrete on top, planks below. **Mirror Cabinet:** planks around a glass pane.
+- **Bathroom Window:** white concrete and glass panes, makes 2.
 
 The full recipes are in `AGENTS.md`. Or find them all in the creative inventory (Items tab).
 

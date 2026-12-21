@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:armchair_cyan",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:armchairs"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_armchair_cyan"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:armchair_cyan.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:armchair_cyan",
+        "replace_block_item": true
+      }
+    }
+  }
+}

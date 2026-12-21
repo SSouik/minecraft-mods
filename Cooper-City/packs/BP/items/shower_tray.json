@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:shower_tray",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_shower_tray"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:shower_tray.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:shower_tray",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:couch_brown",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:couches"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_couch_brown"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:couch_brown.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:couch_brown",
+        "replace_block_item": true
+      }
+    }
+  }
+}

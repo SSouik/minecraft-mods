@@ -1,0 +1,28 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:toilet"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "W  ",
+      "WWW",
+      " W "
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:white_concrete"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:toilet",
+      "count": 1
+    }
+  }
+}

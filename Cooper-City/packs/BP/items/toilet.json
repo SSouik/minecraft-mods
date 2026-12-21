@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:toilet",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_toilet"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:toilet.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:toilet",
+        "replace_block_item": true
+      }
+    }
+  }
+}

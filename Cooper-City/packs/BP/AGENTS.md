@@ -5,10 +5,11 @@
 | Path | What |
 |---|---|
 | `manifest.json` | Modules `data` + `script` (`scripts/main.js`); depends on `@minecraft/server` 2.12.0 and the RP |
-| `blocks/` | The 11 custom blocks |
+| `blocks/` | The custom blocks (16 couches, 16 arm chairs, the rest one each) |
 | `items/` | One item per block (same id) for the inventory icon |
 | `recipes/` | One shaped recipe per block |
 | `entities/` | `seat.json`: the invisible rideable seat |
+| `item_catalog/` | `crafting_item_catalog.json`: creative-inventory groups (Couches, Arm Chairs) |
 | `pack_icon.png` | 128x128, from `../../art/make-textures.mjs` |
 | `scripts/` | **Not in git**: created at deploy from `../../build/` |
 

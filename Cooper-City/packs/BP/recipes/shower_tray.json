@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:shower_tray"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "WIW"
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:white_concrete"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:shower_tray",
+      "count": 2
+    }
+  }
+}

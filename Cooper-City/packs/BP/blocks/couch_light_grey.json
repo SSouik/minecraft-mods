@@ -1,0 +1,159 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:couch_light_grey",
+      "states": {
+        "furn:join_left": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        "furn:join_right": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        "furn:corner": {
+          "values": {
+            "min": 0,
+            "max": 2
+          }
+        }
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:couch_light_grey.name",
+      "minecraft:geometry": {
+        "identifier": "geometry.furn_couch",
+        "bone_visibility": {
+          "arm_left": "query.block_state('furn:join_left') == 0 && query.block_state('furn:corner') != 1",
+          "seat_left": "query.block_state('furn:join_left') == 1 && query.block_state('furn:corner') != 1",
+          "arm_right": "query.block_state('furn:join_right') == 0 && query.block_state('furn:corner') != 2",
+          "seat_right": "query.block_state('furn:join_right') == 1 && query.block_state('furn:corner') != 2",
+          "corner_left": "query.block_state('furn:corner') == 1",
+          "corner_right": "query.block_state('furn:corner') == 2"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_fabric_light_grey"
+        },
+        "cushion": {
+          "texture": "furn_cushion_light_grey"
+        },
+        "legs": {
+          "texture": "furn_wood_dark"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -8,
+            0,
+            -7
+          ],
+          "size": [
+            16,
+            7,
+            15
+          ]
+        },
+        {
+          "origin": [
+            -8,
+            7,
+            5
+          ],
+          "size": [
+            16,
+            6,
+            3
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          0,
+          -7
+        ],
+        "size": [
+          16,
+          13,
+          15
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.8
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#a3a39c",
+      "furn:couch_shape": {},
+      "furn:seat": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

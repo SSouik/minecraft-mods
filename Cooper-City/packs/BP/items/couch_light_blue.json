@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:couch_light_blue",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:couches"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_couch_light_blue"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:couch_light_blue.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:couch_light_blue",
+        "replace_block_item": true
+      }
+    }
+  }
+}

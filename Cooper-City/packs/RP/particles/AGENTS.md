@@ -1,0 +1,17 @@
+# Cooper-City/packs/RP/particles
+
+**What:** The add-on's own particle effects, used by the bathroom blocks. Spawned from script with `dimension.spawnParticle("furn:<id>", location)` in `../../../src/main.ts`.
+**Why:** Most vanilla water particles use `emitter_rate_manual` and may not show up when spawned from script, so these use `emitter_rate_instant`. All draw from vanilla `textures/particle/particles` (drip sprite at uv 8,56; splash sprites at 24-48,8; smoke flipbook at 56,0).
+
+| File | Id | Used by |
+|---|---|---|
+| `tap_drops.json` | `furn:tap_drops` | Sink tap running (2 drops, tiny radius) |
+| `shower_drops.json` | `furn:shower_drops` | Shower running (4 drops, radius 0.2); drops fall with gravity and vanish on contact |
+| `splash.json` | `furn:splash` | Toilet flush, bathtub filling |
+| `steam.json` | `furn:steam` | Full bathtub |
+
+Untested in game (2026-12-20).
+
+## Related
+
+- `../../../../../04-Reference/Minecraft-Bedrock/` — Aura-RNG's particles are the tested examples these follow

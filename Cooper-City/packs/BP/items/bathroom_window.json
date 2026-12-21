@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:bathroom_window",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_bathroom_window"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:bathroom_window.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:bathroom_window",
+        "replace_block_item": true
+      }
+    }
+  }
+}

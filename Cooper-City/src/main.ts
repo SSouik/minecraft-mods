@@ -1,19 +1,35 @@
-import { system, world, Player, type Block, type BlockPermutation, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
+import { system, world, ItemStack, Player, type Block, type BlockPermutation, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 const SEAT_ENTITY = "furn:seat";
-/** How high above the block's floor the invisible seat goes, per block (in blocks). */
+/** How high above the block's floor the invisible seat goes (in blocks): every couch and arm chair colour... */
+const SOFA_SEAT_HEIGHT = 0.25;
+/** ...and these blocks. */
 const SEAT_HEIGHT: Record<string, number> = {
-  "furn:couch_grey": 0.25,
-  "furn:couch_red": 0.25,
-  "furn:armchair": 0.25,
   "furn:dining_chair": 0.4,
+  "furn:toilet": 0.35,
+  "furn:bathtub": 0.1,
 };
 const DEFAULT_SEAT_HEIGHT = 0.3;
 /** How often empty or orphaned seats are cleaned up (20 ticks = 1 second). */
 const SEAT_CHECK_TICKS = 10;
-/** Set to true if couch arms show up on the joined side instead of the open ends. */
+/** Set to true if couch arms (and bathtub ends) show up on the joined side instead of the open ends. */
 const SWAP_COUCH_ARMS = false;
+/** Bathroom sounds. */
+const FLUSH_SOUND = "bucket.empty_water";
+const WATER_ON_SOUND = "bucket.empty_water";
+const DRAIN_SOUND = "bucket.fill_water";
+const RUNNING_WATER_SOUND = "liquid.water";
+/** Roughly how often running water makes its sound (in ticks). */
+const RUNNING_SOUND_TICKS = 40;
+/** Open / close sounds for cabinets and windows. */
+const OPEN_SOUNDS: Record<string, [open: string, close: string]> = {
+  "furn:vanity_cabinet": ["open.wooden_door", "close.wooden_door"],
+  "furn:mirror_cabinet": ["open.wooden_door", "close.wooden_door"],
+  "furn:bathroom_window": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
+};
+/** The longest row of bathtubs that fills or drains together. */
+const MAX_TUB_ROW = 16;
 const CLICK_SOUND = "random.click";
 const SIT_SOUND = "dig.cloth";
 /** What the iPad / iPhone says in chat for each screen (index = furn:screen state). */
@@ -28,8 +44,12 @@ const DEVICE_SCREENS = DEVICE_MESSAGES.length; // states 0..3 in the block JSON
 // ===== helpers =====
 const POWER_STATE = "furn:on";
 const SCREEN_STATE = "furn:screen";
+const OPEN_STATE = "furn:open";
+const WATER_STATE = "furn:water";
+const TICK_INTERVAL: Record<string, number> = { "furn:sink": 4, "furn:shower_head": 3, "furn:bathtub": 10 }; // = minecraft:tick in the block JSON
 const JOIN_LEFT = "furn:join_left";
 const JOIN_RIGHT = "furn:join_right";
+const CORNER = "furn:corner";
 const DIMENSIONS = ["overworld", "nether", "the_end"];
 
 type Cardinal = "north" | "south" | "east" | "west";
@@ -90,6 +110,11 @@ function nextScreen(block: Block, player?: Player): void {
 }
 
 // ===== sitting =====
+/** Seat height for a block you can sit on, undefined for anything else. */
+function seatHeight(typeId: string): number | undefined {
+  if (typeId.startsWith("furn:couch_") || typeId === "furn:armchair" || typeId.startsWith("furn:armchair_")) return SOFA_SEAT_HEIGHT;
+  return SEAT_HEIGHT[typeId];
+}
 function seatsAt(dimension: Dimension, block: Block): Entity[] {
   return dimension.getEntities({ type: SEAT_ENTITY, location: block.center(), maxDistance: 0.9 });
 }
@@ -109,7 +134,7 @@ function sit(block: Block, player: Player): void {
     }
   } else {
     const floor = block.bottomCenter();
-    const y = floor.y + (SEAT_HEIGHT[block.typeId] ?? DEFAULT_SEAT_HEIGHT);
+    const y = floor.y + (seatHeight(block.typeId) ?? DEFAULT_SEAT_HEIGHT);
     seat = dim.spawnEntity(SEAT_ENTITY, { x: floor.x, y, z: floor.z });
   }
   seat.setRotation({ x: 0, y: YAW[facing(block.permutation)] });
@@ -133,36 +158,183 @@ function cleanSeats(): void {
       for (const seat of dim.getEntities({ type: SEAT_ENTITY })) {
         const riders = seat.getComponent("minecraft:rideable")?.getRiders() ?? [];
         const under = dim.getBlock(seat.location);
-        const onFurniture = under !== undefined && under.typeId in SEAT_HEIGHT;
-        if (riders.length === 0 || !onFurniture) seat.remove();
+        const onFurniture = under !== undefined && seatHeight(under.typeId) !== undefined;
+        if (riders.length === 0 || !onFurniture) {
+          seat.remove();
+          // Standing up from the toilet flushes it; getting out of the bath drains it.
+          if (riders.length === 0 && under?.typeId === "furn:toilet") flush(under);
+          if (riders.length === 0 && under?.typeId === "furn:bathtub") setTubWater(under, 0);
+        }
       }
     });
   }
 }
 
-// ===== couches join into long sofas =====
+// ===== couches join into long sofas, bathtubs into long baths =====
+/** Blocks that join with neighbours of the same group facing the same way. */
+function joinGroup(typeId: string): string | undefined {
+  if (typeId.startsWith("furn:couch_")) return "couch";
+  if (typeId === "furn:bathtub") return "tub";
+  return undefined;
+}
+function sameRow(a: Block, b: Block | undefined): boolean {
+  const g = joinGroup(a.typeId);
+  return g !== undefined && b !== undefined && joinGroup(b.typeId) === g && facing(b.permutation) === facing(a.permutation);
+}
+
 function isCouch(block: Block | undefined): block is Block {
-  return block !== undefined && block.typeId.startsWith("furn:couch_");
+  return block !== undefined && joinGroup(block.typeId) === "couch";
+}
+
+/**
+ * Corners (like stairs): a couch whose FRONT neighbour is a couch facing
+ * sideways becomes a corner piece, with a second backrest on the side that
+ * neighbour turns its back to. 0 = no corner, 1 = backrest on the left, 2 = on the right.
+ */
+function cornerOf(block: Block, face: Cardinal): number {
+  const front = block.offset(STEP[face]);
+  if (!isCouch(front)) return 0;
+  const f = facing(front.permutation);
+  if (f === OPPOSITE[LEFT_OF[face]]) return 1; // it faces my right, so its back is on my left
+  if (f === LEFT_OF[face]) return 2;
+  return 0;
 }
 
 function updateCouch(block: Block | undefined): void {
-  if (!isCouch(block)) return;
+  if (block === undefined || joinGroup(block.typeId) === undefined) return;
   const perm = block.permutation;
   const face = facing(perm);
+  const couch = isCouch(block);
   const joined = (dir: Cardinal): number => {
     const n = block.offset(STEP[dir]);
-    return isCouch(n) && facing(n.permutation) === face ? 1 : 0;
+    if (sameRow(block, n)) return 1;
+    // A corner piece beside me whose front points at me: join into it (no arm on that side).
+    return couch && isCouch(n) && facing(n.permutation) === OPPOSITE[dir] && cornerOf(n, OPPOSITE[dir]) !== 0 ? 1 : 0;
   };
   let left = joined(LEFT_OF[face]);
   let right = joined(OPPOSITE[LEFT_OF[face]]);
-  if (SWAP_COUCH_ARMS) [left, right] = [right, left];
-  if (getNum(perm, JOIN_LEFT) === left && getNum(perm, JOIN_RIGHT) === right) return;
-  block.setPermutation(withNum(withNum(perm, JOIN_LEFT, left), JOIN_RIGHT, right));
+  let corner = couch ? cornerOf(block, face) : 0;
+  if (SWAP_COUCH_ARMS) {
+    [left, right] = [right, left];
+    if (corner !== 0) corner = 3 - corner;
+  }
+  if (getNum(perm, JOIN_LEFT) === left && getNum(perm, JOIN_RIGHT) === right && (!couch || getNum(perm, CORNER) === corner)) return;
+  let next = withNum(withNum(perm, JOIN_LEFT, left), JOIN_RIGHT, right);
+  if (couch) next = withNum(next, CORNER, corner);
+  block.setPermutation(next);
 }
 
 function updateCouchesAround(block: Block): void {
   updateCouch(block);
   for (const dir of Object.keys(STEP) as Cardinal[]) updateCouch(block.offset(STEP[dir]));
+}
+
+// ===== bathroom =====
+/** A point inside the block: `back` blocks towards the back of the model, `up` blocks above the floor. */
+function inBlock(block: Block, back: number, up: number): Vector3 {
+  const b = STEP[OPPOSITE[facing(block.permutation)]];
+  const f = block.bottomCenter();
+  return { x: f.x + b.x * back, y: f.y + up, z: f.z + b.z * back };
+}
+function particle(block: Block, id: string, at: Vector3): void {
+  block.dimension.spawnParticle(id, at);
+}
+/** Running water sounds now and then, not every tick. */
+function maybeRunningSound(block: Block): void {
+  const interval = TICK_INTERVAL[block.typeId] ?? 4;
+  if (Math.random() < interval / RUNNING_SOUND_TICKS) block.dimension.playSound(RUNNING_WATER_SOUND, block.center(), { volume: 0.5 });
+}
+
+function flush(block: Block): void {
+  block.dimension.playSound(FLUSH_SOUND, block.center());
+  particle(block, "furn:splash", inBlock(block, 0, 0.65));
+}
+
+/** Sink and shower: tap on / off. */
+function toggleWater(block: Block): boolean {
+  const perm = block.permutation;
+  const on = getNum(perm, POWER_STATE) === 1 ? 0 : 1;
+  block.setPermutation(withNum(perm, POWER_STATE, on));
+  block.dimension.playSound(on ? WATER_ON_SOUND : CLICK_SOUND, block.center());
+  return on === 1;
+}
+
+/** Holding an empty bucket at the sink fills it with water. */
+function fillBucket(block: Block, player: Player): boolean {
+  const inv = player.getComponent("minecraft:inventory")?.container;
+  if (!inv) return false;
+  const slot = player.selectedSlotIndex;
+  const held = inv.getItem(slot);
+  if (held?.typeId !== "minecraft:bucket") return false;
+  const full = new ItemStack("minecraft:water_bucket", 1);
+  if (held.amount <= 1) {
+    inv.setItem(slot, full);
+  } else {
+    held.amount -= 1;
+    inv.setItem(slot, held);
+    const left = inv.addItem(full);
+    if (left) block.dimension.spawnItem(left, player.location);
+  }
+  block.dimension.playSound("bucket.fill_water", block.center());
+  return true;
+}
+
+function sinkTick(block: Block): void {
+  if (getNum(block.permutation, POWER_STATE) !== 1) return;
+  particle(block, "furn:tap_drops", inBlock(block, 2.2 / 16, 0.9));
+  maybeRunningSound(block);
+}
+
+function showerTick(block: Block): void {
+  if (getNum(block.permutation, POWER_STATE) !== 1) return;
+  particle(block, "furn:shower_drops", inBlock(block, 1 / 16, 0.72));
+  maybeRunningSound(block);
+}
+
+/** This bathtub and the tubs joined to it, left and right. */
+function tubRow(block: Block): Block[] {
+  const row = [block];
+  const face = facing(block.permutation);
+  for (const dir of [LEFT_OF[face], OPPOSITE[LEFT_OF[face]]]) {
+    let next = block.offset(STEP[dir]);
+    while (row.length < MAX_TUB_ROW && next !== undefined && sameRow(block, next)) {
+      row.push(next);
+      next = next.offset(STEP[dir]);
+    }
+  }
+  return row;
+}
+
+function setTubWater(block: Block, water: number): void {
+  for (const tub of tubRow(block)) {
+    if (getNum(tub.permutation, WATER_STATE) !== water) tub.setPermutation(withNum(tub.permutation, WATER_STATE, water));
+  }
+  block.dimension.playSound(water ? WATER_ON_SOUND : DRAIN_SOUND, block.center());
+}
+
+/** Empty tub: fill it. Full tub: get in. */
+function useBathtub(block: Block, player?: Player): void {
+  if (getNum(block.permutation, WATER_STATE) === 0) {
+    setTubWater(block, 1);
+    particle(block, "furn:splash", inBlock(block, 0, 0.5));
+    player?.onScreenDisplay.setActionBar("Bath is ready! Tap again to get in.");
+  } else if (player) {
+    sit(block, player);
+  }
+}
+
+function bathtubTick(block: Block): void {
+  if (getNum(block.permutation, WATER_STATE) !== 1) return;
+  if (Math.random() < 0.5) particle(block, "furn:steam", inBlock(block, 0, 0.55));
+}
+
+/** Cabinets and the window: open / close. */
+function toggleOpen(block: Block): void {
+  const perm = block.permutation;
+  const open = getNum(perm, OPEN_STATE) === 1 ? 0 : 1;
+  block.setPermutation(withNum(perm, OPEN_STATE, open));
+  const sounds = OPEN_SOUNDS[block.typeId];
+  block.dimension.playSound(sounds ? sounds[open ? 0 : 1] : CLICK_SOUND, block.center());
 }
 
 // ===== register the custom components named in packs/BP/blocks/*.json =====
@@ -182,6 +354,31 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
   blockComponentRegistry.registerCustomComponent("furn:couch_shape", {
     onPlace: ({ block }) => safe("couch place", () => updateCouchesAround(block)),
     onBreak: ({ block }) => safe("couch break", () => updateCouchesAround(block)),
+  });
+  // Same joining for bathtubs.
+  blockComponentRegistry.registerCustomComponent("furn:join_shape", {
+    onPlace: ({ block }) => safe("join place", () => updateCouchesAround(block)),
+    onBreak: ({ block }) => safe("join break", () => updateCouchesAround(block)),
+  });
+  blockComponentRegistry.registerCustomComponent("furn:tap", {
+    onPlayerInteract: ({ block, player }) =>
+      safe("sink", () => {
+        if (player && fillBucket(block, player)) return;
+        toggleWater(block);
+      }),
+    onTick: ({ block }) => safe("sink tick", () => sinkTick(block)),
+  });
+  blockComponentRegistry.registerCustomComponent("furn:shower", {
+    onPlayerInteract: ({ block }) => safe("shower", () => void toggleWater(block)),
+    onTick: ({ block }) => safe("shower tick", () => showerTick(block)),
+  });
+  blockComponentRegistry.registerCustomComponent("furn:bathtub", {
+    onPlayerInteract: ({ block, player }) => safe("bathtub", () => useBathtub(block, player)),
+    onTick: ({ block }) => safe("bathtub tick", () => bathtubTick(block)),
+    onBreak: ({ block, dimension }) => safe("bathtub break", () => removeSeats(dimension, block)),
+  });
+  blockComponentRegistry.registerCustomComponent("furn:open", {
+    onPlayerInteract: ({ block }) => safe("open", () => toggleOpen(block)),
   });
 });
 

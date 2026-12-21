@@ -28,7 +28,30 @@ const C = {
   dirt: "#8a5a32", pig: "#f4a3b4", pigDark: "#d9788f", white: "#ffffff", black: "#000000",
   ledOff: "#202836", ledOn: "#38d8ff",
   wall: "#e9dcc3", floor: "#9c7446",
+  // bathroom
+  porcelain: "#f2f5f7", porcelainShade: "#dde4ea",
+  paintWhite: "#e8e6df", paintLine: "#d2cfc6",
+  marble: "#eef0f2", marbleVein: "#b9bec6",
+  water: "#3d8fe0", waterLight: "#6fb4f5", waterDeep: "#2b6fc0",
+  towel: "#3fb5ad", towelStripe: "#e8f7f5",
+  bottle: "#ff7ac0", bottleCap: "#ffffff",
+  cup: "#7ec8ff", brush: "#ffd23f",
+  mirror: "#c6dbe7", mirrorGlare: "#f4fbff",
+  toiletSeat: "#f8f8f6",
+  tileBlue: "#9fd3e6",
 };
+
+// ===== UPHOLSTERY COLOURS: one couch and one arm chair per colour =====
+// Grey and red couches and the blue arm chair already existed with their own
+// textures (fabric_grey/red/blue); every other colour gets fabric_<c> + cushion_<c>.
+export const UPHOLSTERY = {
+  white: "#e4e7e8", light_grey: "#a3a39c", grey: "#7d8187", black: "#2b2b31",
+  brown: "#76492a", red: "#a3282c", orange: "#e8741a", yellow: "#e8b923",
+  lime: "#6fb21c", green: "#52701e", cyan: "#16878f", light_blue: "#3aa9d6",
+  blue: "#2f5d9e", purple: "#7a2fab", magenta: "#b5409f", pink: "#e98aaa",
+};
+const OLD_FABRIC = { grey: [C.greyFabric, C.greyCushion], red: [C.redFabric, C.redCushion], blue: [C.blueFabric, C.blueCushion] };
+const upholstery = (c) => OLD_FABRIC[c] ?? [UPHOLSTERY[c], shade(UPHOLSTERY[c], c === "white" ? 0.5 : 0.18)];
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, "..");
@@ -73,8 +96,13 @@ function hsv(h, s, v) {
 function blit(dst, src, dx, dy, scale = 1) {
   for (let y = 0; y < src.h; y++)
     for (let x = 0; x < src.w; x++) {
-      const c = get(src, x, y);
+      let c = get(src, x, y);
       if (c[3] === 0) continue;
+      if (c[3] < 255) {
+        // see-through pixel: mix it over what is already there
+        const d = get(dst, dx + x * scale, dy + y * scale), a = c[3] / 255;
+        c = [0, 1, 2].map((i) => Math.round(c[i] * a + d[i] * (1 - a))).concat(255);
+      }
       rect(dst, dx + x * scale, dy + y * scale, scale, scale, c);
     }
 }
@@ -227,6 +255,92 @@ function controllerPad() {
   return img;
 }
 
+// ---------- bathroom materials ----------
+function porcelain() {
+  const img = image(16, 16, C.porcelain);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (rand() < 0.08) px(img, x, y, C.porcelainShade);
+  return img;
+}
+function paintedWood() {
+  const img = image(16, 16, C.paintWhite);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (x % 8 === 0 || rand() < 0.04) px(img, x, y, C.paintLine);
+  return img;
+}
+function marble() {
+  const img = image(16, 16, C.marble);
+  for (let x = 0; x < 16; x++) {
+    px(img, x, Math.round(4 + Math.sin(x / 2.5) * 2), C.marbleVein);
+    px(img, x, Math.round(11 + Math.cos(x / 3) * 2), shade(C.marbleVein, 0.3));
+  }
+  return img;
+}
+function water() {
+  const img = image(16, 16, C.water);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const w = Math.sin((x + y * 0.7) / 1.6);
+      if (w > 0.85) px(img, x, y, C.waterLight);
+      else if (w < -0.9) px(img, x, y, C.waterDeep);
+    }
+  return img;
+}
+// See-through glass for the shower: faint blue tint and a few streaks.
+function glassClear() {
+  const img = image(16, 16, [205, 235, 255, 55]);
+  for (let i = 0; i < 16; i++) {
+    px(img, i, 15 - i, [255, 255, 255, 140]);
+    if (i < 12) px(img, i + 4, 15 - i, [255, 255, 255, 90]);
+  }
+  rect(img, 0, 0, 16, 1, [180, 215, 240, 120]);
+  return img;
+}
+// Frosted glass for the window: milky, lets light through, no clear view.
+function glassFrosted() {
+  const img = image(16, 16);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) px(img, x, y, [236, 243, 248, rand() < 0.3 ? 215 : 195]);
+  for (let i = 2; i < 14; i++) px(img, i, 14 - i, [255, 255, 255, 235]);
+  return img;
+}
+function mirror() {
+  const img = image(16, 16, C.mirror);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (rand() < 0.1) px(img, x, y, shade(C.mirror, -0.05));
+  for (let i = 0; i < 16; i++) {
+    px(img, i, 13 - i, C.mirrorGlare);
+    px(img, i + 1, 13 - i, C.mirrorGlare);
+    px(img, i, 17 - i, shade(C.mirrorGlare, -0.05));
+  }
+  // frame line around the edge
+  rect(img, 0, 0, 16, 1, C.metalSilver); rect(img, 0, 15, 16, 1, C.metalSilver);
+  rect(img, 0, 0, 1, 16, C.metalSilver); rect(img, 15, 0, 1, 16, C.metalSilver);
+  return img;
+}
+function nozzles() {
+  const img = brushed(C.metalSilver, C.metalShine);
+  for (let y = 2; y < 15; y += 3) for (let x = 2; x < 15; x += 3) px(img, x, y, C.metalDark);
+  return img;
+}
+function drain() {
+  const img = image(16, 16, C.metalSilver);
+  for (let y = 2; y < 15; y += 2) rect(img, 2, y, 12, 1, C.metalDark);
+  return img;
+}
+function towel() {
+  const img = fabric(C.towel);
+  rect(img, 0, 3, 16, 1, C.towelStripe); rect(img, 0, 12, 16, 1, C.towelStripe);
+  return img;
+}
+function paper() {
+  const img = image(16, 16, C.white);
+  for (let y = 0; y < 16; y += 4) rect(img, 0, y, 16, 1, "#e9e9e9");
+  return img;
+}
+function bottle() {
+  const img = image(16, 16, C.bottle);
+  rect(img, 0, 0, 16, 3, C.bottleCap);
+  rect(img, 2, 7, 12, 5, C.white); rect(img, 4, 9, 8, 1, shade(C.bottle, -0.2));
+  return img;
+}
+
 const blocks = {
   wood_dark: wood(C.woodDark, C.woodDarkGrain, C.woodDarkLight),
   wood_light: wood(C.woodLight, C.woodLightGrain, C.woodLightLight),
@@ -256,7 +370,28 @@ const blocks = {
   tablet_home: withScreen(homeInto, "tablet"),
   tablet_game: withScreen(gameInto, "tablet"),
   tablet_pig: withScreen(pigInto, "tablet"),
+  porcelain: porcelain(),
+  toilet_seat: image(16, 16, C.toiletSeat),
+  paint_white: paintedWood(),
+  marble: marble(),
+  water: water(),
+  glass_clear: glassClear(),
+  glass_frosted: glassFrosted(),
+  mirror: mirror(),
+  nozzles: nozzles(),
+  drain: drain(),
+  towel: towel(),
+  paper: paper(),
+  bottle: bottle(),
+  cup: speckle(C.cup, shade(C.cup, 0.3), 0.1),
+  brush: speckle(C.brush, C.white, 0.2),
 };
+for (const c of Object.keys(UPHOLSTERY)) {
+  if (OLD_FABRIC[c]) continue;
+  const [f, k] = upholstery(c);
+  blocks[`fabric_${c}`] = fabric(f);
+  blocks[`cushion_${c}`] = fabric(k);
+}
 
 // ---------- inventory icons (transparent background) ----------
 function icon(draw) {
@@ -274,6 +409,16 @@ function couchIcon(fab, cush) {
     rect(g, 3, 9, 10, 2, shade(cush, 0.1)); // seat
     rect(g, 3, 11, 10, 2, fab);
     rect(g, 1, 13, 1, 2, C.woodDark); rect(g, 14, 13, 1, 2, C.woodDark);
+  });
+}
+function armchairIcon(f, c) {
+  return icon((g) => {
+    rect(g, 3, 1, 10, 9, shade(f, -0.1));
+    rect(g, 5, 2, 6, 7, c);
+    rect(g, 1, 7, 4, 6, f); rect(g, 11, 7, 4, 6, f);
+    rect(g, 1, 7, 4, 1, shade(f, 0.15)); rect(g, 11, 7, 4, 1, shade(f, 0.15));
+    rect(g, 5, 9, 6, 2, shade(c, 0.1)); rect(g, 5, 11, 6, 2, f);
+    rect(g, 2, 13, 1, 2, C.woodDark); rect(g, 13, 13, 1, 2, C.woodDark);
   });
 }
 const icons = {
@@ -334,7 +479,69 @@ const icons = {
     homeInto(g, [5, 1, 6, 14]);
     rect(g, 7, 0, 2, 1, "#33333d");
   }),
+
+  // ----- bathroom -----
+  toilet: icon((g) => {
+    const p = C.porcelain, s = C.porcelainShade;
+    rect(g, 3, 0, 10, 6, p); rect(g, 3, 5, 10, 1, s); rect(g, 2, 0, 12, 1, s); // tank + lid
+    rect(g, 10, 2, 2, 1, C.metalSilver); // handle
+    rect(g, 1, 7, 14, 2, C.toiletSeat); rect(g, 1, 8, 14, 1, s); // seat
+    rect(g, 2, 9, 12, 3, p); rect(g, 4, 9, 8, 1, C.water); // bowl
+    rect(g, 5, 12, 6, 4, p); rect(g, 5, 15, 6, 1, s); // base
+  }),
+  sink: icon((g) => {
+    const p = C.porcelain, s = C.porcelainShade;
+    rect(g, 7, 0, 2, 3, C.metalSilver); rect(g, 4, 0, 4, 1, C.metalSilver); // tap
+    px(g, 4, 1, C.waterLight); px(g, 4, 2, C.water); px(g, 4, 3, C.waterLight);
+    rect(g, 0, 4, 16, 4, p); rect(g, 1, 4, 14, 1, C.water); rect(g, 0, 7, 16, 1, s); // basin
+    rect(g, 6, 8, 4, 8, p); rect(g, 9, 8, 1, 8, s); // pedestal
+  }),
+  bathtub: icon((g) => {
+    const p = C.porcelain, s = C.porcelainShade;
+    rect(g, 12, 1, 1, 4, C.metalSilver); rect(g, 9, 1, 3, 1, C.metalSilver); // tap
+    rect(g, 0, 5, 16, 7, p); rect(g, 1, 6, 14, 2, C.water); rect(g, 1, 6, 14, 1, C.waterLight);
+    rect(g, 0, 11, 16, 1, s);
+    rect(g, 1, 12, 2, 3, C.metalSilver); rect(g, 13, 12, 2, 3, C.metalSilver); // feet
+  }),
+  shower_head: icon((g) => {
+    rect(g, 13, 0, 3, 5, C.metalSilver); // wall plate
+    rect(g, 6, 2, 8, 1, C.metalSilver); // arm
+    rect(g, 2, 3, 7, 2, C.metalSilver); rect(g, 2, 4, 7, 1, C.metalDark); // head
+    for (let i = 0; i < 6; i++) for (let y = 6 + (i % 2) * 2; y < 16; y += 4) px(g, 2 + i + (i > 2 ? 1 : 0), y, i % 2 ? C.waterLight : C.water);
+  }),
+  shower_tray: icon((g) => {
+    rect(g, 0, 9, 16, 5, C.porcelain); rect(g, 0, 13, 16, 1, C.porcelainShade);
+    rect(g, 1, 9, 14, 1, C.porcelainShade); rect(g, 6, 10, 4, 1, C.metalDark);
+  }),
+  shower_glass: icon((g) => {
+    rect(g, 2, 0, 12, 16, C.metalSilver);
+    rect(g, 3, 1, 10, 14, [205, 235, 255, 120]);
+    for (let i = 0; i < 8; i++) px(g, 4 + i, 12 - i, [255, 255, 255, 220]);
+  }),
+  vanity_cabinet: icon((g) => {
+    rect(g, 0, 1, 16, 3, C.marble); rect(g, 0, 3, 16, 1, C.marbleVein);
+    rect(g, 1, 4, 14, 12, C.paintWhite); rect(g, 7, 5, 1, 10, C.paintLine); rect(g, 8, 5, 1, 10, C.paintLine);
+    rect(g, 6, 9, 1, 3, C.metalSilver); rect(g, 9, 9, 1, 3, C.metalSilver);
+  }),
+  mirror_cabinet: icon((g) => {
+    rect(g, 2, 1, 12, 14, C.paintWhite);
+    rect(g, 3, 2, 10, 12, C.mirror);
+    for (let i = 0; i < 9; i++) px(g, 4 + i, 12 - i, C.mirrorGlare);
+    rect(g, 11, 7, 1, 2, C.metalSilver);
+  }),
+  bathroom_window: icon((g) => {
+    rect(g, 1, 0, 14, 16, C.paintWhite);
+    rect(g, 3, 2, 10, 5, [236, 243, 248, 230]); rect(g, 3, 9, 10, 5, [236, 243, 248, 230]);
+    px(g, 5, 5, C.white); px(g, 6, 4, C.white); px(g, 5, 12, C.white); px(g, 6, 11, C.white);
+  }),
 };
+
+// Colour icons: couch_<c> (grey and red exist above) and armchair_<c> (blue = "armchair" above).
+for (const c of Object.keys(UPHOLSTERY)) {
+  const [f, k] = upholstery(c);
+  if (!icons[`couch_${c}`]) icons[`couch_${c}`] = couchIcon(f, k);
+  if (c !== "blue") icons[`armchair_${c}`] = armchairIcon(f, k);
+}
 
 // ---------- write ----------
 function writePng(path, img) {

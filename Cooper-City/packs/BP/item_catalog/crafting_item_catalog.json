@@ -1,0 +1,60 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "items",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "furn:couch_red",
+              "name": "furn:couches"
+            },
+            "items": [
+              "furn:couch_white",
+              "furn:couch_light_grey",
+              "furn:couch_grey",
+              "furn:couch_black",
+              "furn:couch_brown",
+              "furn:couch_red",
+              "furn:couch_orange",
+              "furn:couch_yellow",
+              "furn:couch_lime",
+              "furn:couch_green",
+              "furn:couch_cyan",
+              "furn:couch_light_blue",
+              "furn:couch_blue",
+              "furn:couch_purple",
+              "furn:couch_magenta",
+              "furn:couch_pink"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:armchair",
+              "name": "furn:armchairs"
+            },
+            "items": [
+              "furn:armchair_white",
+              "furn:armchair_light_grey",
+              "furn:armchair_grey",
+              "furn:armchair_black",
+              "furn:armchair_brown",
+              "furn:armchair_red",
+              "furn:armchair_orange",
+              "furn:armchair_yellow",
+              "furn:armchair_lime",
+              "furn:armchair_green",
+              "furn:armchair_cyan",
+              "furn:armchair_light_blue",
+              "furn:armchair",
+              "furn:armchair_purple",
+              "furn:armchair_magenta",
+              "furn:armchair_pink"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

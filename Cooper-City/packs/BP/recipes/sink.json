@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:sink"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "I  ",
+      "WWW",
+      " W "
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:white_concrete"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:sink",
+      "count": 1
+    }
+  }
+}

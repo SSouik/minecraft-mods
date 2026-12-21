@@ -32,5 +32,119 @@
   },
   "furn:iphone": {
     "sound": "metal"
+  },
+  "furn:toilet": {
+    "sound": "stone"
+  },
+  "furn:sink": {
+    "sound": "stone"
+  },
+  "furn:bathtub": {
+    "sound": "stone"
+  },
+  "furn:shower_head": {
+    "sound": "metal"
+  },
+  "furn:shower_tray": {
+    "sound": "stone"
+  },
+  "furn:shower_glass": {
+    "sound": "glass"
+  },
+  "furn:vanity_cabinet": {
+    "sound": "wood"
+  },
+  "furn:mirror_cabinet": {
+    "sound": "glass"
+  },
+  "furn:bathroom_window": {
+    "sound": "glass"
+  },
+  "furn:couch_white": {
+    "sound": "cloth"
+  },
+  "furn:armchair_white": {
+    "sound": "cloth"
+  },
+  "furn:couch_light_grey": {
+    "sound": "cloth"
+  },
+  "furn:armchair_light_grey": {
+    "sound": "cloth"
+  },
+  "furn:armchair_grey": {
+    "sound": "cloth"
+  },
+  "furn:couch_black": {
+    "sound": "cloth"
+  },
+  "furn:armchair_black": {
+    "sound": "cloth"
+  },
+  "furn:couch_brown": {
+    "sound": "cloth"
+  },
+  "furn:armchair_brown": {
+    "sound": "cloth"
+  },
+  "furn:armchair_red": {
+    "sound": "cloth"
+  },
+  "furn:couch_orange": {
+    "sound": "cloth"
+  },
+  "furn:armchair_orange": {
+    "sound": "cloth"
+  },
+  "furn:couch_yellow": {
+    "sound": "cloth"
+  },
+  "furn:armchair_yellow": {
+    "sound": "cloth"
+  },
+  "furn:couch_lime": {
+    "sound": "cloth"
+  },
+  "furn:armchair_lime": {
+    "sound": "cloth"
+  },
+  "furn:couch_green": {
+    "sound": "cloth"
+  },
+  "furn:armchair_green": {
+    "sound": "cloth"
+  },
+  "furn:couch_cyan": {
+    "sound": "cloth"
+  },
+  "furn:armchair_cyan": {
+    "sound": "cloth"
+  },
+  "furn:couch_light_blue": {
+    "sound": "cloth"
+  },
+  "furn:armchair_light_blue": {
+    "sound": "cloth"
+  },
+  "furn:couch_blue": {
+    "sound": "cloth"
+  },
+  "furn:couch_purple": {
+    "sound": "cloth"
+  },
+  "furn:armchair_purple": {
+    "sound": "cloth"
+  },
+  "furn:couch_magenta": {
+    "sound": "cloth"
+  },
+  "furn:armchair_magenta": {
+    "sound": "cloth"
+  },
+  "furn:couch_pink": {
+    "sound": "cloth"
+  },
+  "furn:armchair_pink": {
+    "sound": "cloth"
   }
 }

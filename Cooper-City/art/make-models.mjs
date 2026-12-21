@@ -129,6 +129,20 @@ const models = {
     bone("seat_left", [box([6, 5, -7], [8, 7, 5], "cushion")]),
     bone("arm_right", [box([-8, 5, -6], [-6, 10, 5], "*")]),
     bone("seat_right", [box([-8, 5, -7], [-6, 7, 5], "cushion")]),
+    // Corner pieces (L and U sofas): a second backrest along one side, the
+    // base filled out to the front, and a back pillow along the new backrest.
+    bone("corner_left", [
+      box([5, 5, -8], [8, 13, 5], "*"),
+      box([-8, 1, -8], [8, 5, -6], "*"),
+      box([-6, 5, -8], [5, 7, -7], "cushion"),
+      box([4, 7, -7], [5, 12, 4], "cushion"),
+    ]),
+    bone("corner_right", [
+      box([-8, 5, -8], [-5, 13, 5], "*"),
+      box([-8, 1, -8], [8, 5, -6], "*"),
+      box([-5, 5, -8], [6, 7, -7], "cushion"),
+      box([-5, 7, -7], [-4, 12, 4], "cushion"),
+    ]),
   ]),
 
   // Arm chair: chunky arms, tall back. Materials: * fabric, cushion, legs.
@@ -210,6 +224,156 @@ const models = {
       box([-5, 1, 1.6], [5, 9, 2], "back"),
       box([-4, 2, 0.9], [4, 8, 1], "*", { north: { mat: "screen", win: "tablet" } }),
     ]),
+  ]),
+
+  // ===== Bathroom =====
+
+  // Toilet: bowl with a seat ring around the water, tank at the back.
+  // Materials: * porcelain, seat, water, metal (flush handle).
+  toilet: geo("toilet", [
+    bone("base", [box([-3, 0, -4], [3, 6, 4], "*")]),
+    bone("bowl", [box([-5, 6, -7], [5, 10, 4], "*")]),
+    bone("water", [box([-3.5, 10, -5.5], [3.5, 10.05, 2.5], "water")]),
+    bone("seat", [
+      box([-5, 10, -7], [5, 11, -5.5], "seat"),
+      box([-5, 10, 2.5], [5, 11, 4], "seat"),
+      box([3.5, 10, -5.5], [5, 11, 2.5], "seat"),
+      box([-5, 10, -5.5], [-3.5, 11, 2.5], "seat"),
+    ]),
+    bone("tank", [box([-6, 7, 4.5], [6, 15, 8], "*"), box([-6.5, 15, 4], [6.5, 16, 8], "*")]),
+    bone("handle", [box([3, 13, 3.9], [5, 13.6, 4.5], "metal")]),
+  ]),
+
+  // Pedestal sink with a tap. Bones water/stream show when the tap is on.
+  // Materials: * porcelain, metal, water.
+  sink: geo("sink", [
+    bone("pedestal", [box([-2, 0, -1], [2, 10, 3], "*")]),
+    bone("basin", [
+      box([-7, 10, -6], [7, 11, 6], "*"),
+      box([-7, 11, -6], [7, 14, -5], "*"),
+      box([-7, 11, 5], [7, 15, 7], "*"),
+      box([5, 11, -5], [7, 14, 5], "*"),
+      box([-7, 11, -5], [-5, 14, 5], "*"),
+    ]),
+    bone("tap", [
+      box([-0.5, 15, 4], [0.5, 16, 6], "metal"),
+      box([-0.5, 15, 1.5], [0.5, 16, 4], "metal"),
+      box([2.5, 15, 5], [3.5, 16, 6], "metal"),
+      box([-3.5, 15, 5], [-2.5, 16, 6], "metal"),
+    ]),
+    bone("water", [box([-5, 11, -5], [5, 12, 5], "water")]),
+    bone("stream", [box([-0.4, 12, 1.8], [0.4, 15, 2.6], "water")]),
+  ]),
+
+  // One bathtub section. A row of tubs facing the same way joins into one long
+  // bath (the script hides the end wall on a joined side, like couches).
+  // Materials: * porcelain, metal (feet, tap), water.
+  bathtub: geo("bathtub", [
+    bone("feet", legs(6, 5, 2, "metal", 1.5)),
+    bone("tub", [
+      box([-8, 2, -7], [8, 3, 7], "*"),
+      box([-8, 3, -7], [8, 10, -5], "*"),
+      box([-8, 3, 5], [8, 10, 7], "*"),
+    ]),
+    bone("end_left", [box([6, 3, -5], [8, 10, 5], "*")]),
+    bone("end_right", [box([-8, 3, -5], [-6, 10, 5], "*")]),
+    bone("tap", [box([4, 10, 5], [5, 13, 6], "metal"), box([4, 12, 2], [5, 13, 5], "metal")]),
+    bone("water", [box([-6, 3, -5], [6, 8, 5], "water")]),
+    bone("water_left", [box([6, 3, -5], [8, 8, 5], "water")]),
+    bone("water_right", [box([-8, 3, -5], [-6, 8, 5], "water")]),
+  ]),
+
+  // Shower head on the wall at the back (+z) of the block, with a tap lower
+  // down. Put it one block above the floor. Materials: * chrome, nozzles.
+  shower_head: geo("shower_head", [
+    bone("plate", [box([-2, 10, 7], [2, 14, 8], "*")]),
+    bone("arm", [box([-0.5, 13, 2], [0.5, 14, 7], "*")]),
+    bone("head", [box([-2.5, 12, -1], [2.5, 13, 3], "*", { down: { mat: "nozzles", win: "full" } })]),
+    bone("knob", [box([-1.5, 4, 7], [1.5, 7, 8], "*"), box([-0.5, 5, 6], [0.5, 6, 7], "*")]),
+  ]),
+
+  // Shower tray: a low floor slab with a drain. Materials: * porcelain, drain.
+  shower_tray: geo("shower_tray", [
+    bone("tray", [box([-8, 0, -8], [8, 1.5, 8], "*")]),
+    bone("drain", [box([-1.5, 1.5, -1.5], [1.5, 1.6, 1.5], "drain")]),
+  ]),
+
+  // Shower glass: a see-through wall panel in a chrome frame, in the middle
+  // of the block like a glass pane. Materials: * chrome frame, glass.
+  shower_glass: geo("shower_glass", [
+    bone("frame", [
+      box([-8, 0, -0.5], [8, 1, 0.5], "*"),
+      box([-8, 15, -0.5], [8, 16, 0.5], "*"),
+      box([-8, 1, -0.5], [-7, 15, 0.5], "*"),
+      box([7, 1, -0.5], [8, 15, 0.5], "*"),
+    ]),
+    bone("glass", [box([-7, 1, -0.25], [7, 15, 0.25], "glass")]),
+  ]),
+
+  // Vanity cabinet with a stone top. Doors hide when open, showing towels,
+  // toilet paper and bottles. Materials: * painted wood, top, inside, metal,
+  // towel, paper, bottle.
+  vanity_cabinet: geo("vanity_cabinet", [
+    bone("body", [
+      box([-8, 0, 7], [8, 14, 8], "*"),
+      box([-8, 0, -7], [-7, 14, 7], "*"),
+      box([7, 0, -7], [8, 14, 7], "*"),
+      box([-7, 0, -7], [7, 1, 7], "inside"),
+      box([-7, 6.5, -6], [7, 7.5, 7], "inside"),
+    ]),
+    bone("top", [box([-8, 14, -8], [8, 16, 8], "top")]),
+    bone("stuff", [
+      box([-6, 1, -3], [-1, 5, 5], "towel"),
+      box([1, 1, -3], [4, 4, 0], "paper"),
+      box([1, 1, 1], [4, 4, 4], "paper"),
+      box([-5, 7.5, -2], [-3, 11, 0], "bottle"),
+      box([2, 7.5, -2], [5, 10, 1], "towel"),
+    ]),
+    bone("doors", [
+      box([0, 1, -7], [7, 14, -6], "*"),
+      box([-7, 1, -7], [0, 14, -6], "*"),
+      box([0.5, 9, -7.5], [1, 12, -7], "metal"),
+      box([-1, 9, -7.5], [-0.5, 12, -7], "metal"),
+    ]),
+  ]),
+
+  // Mirror cabinet on the wall at the back (+z) of the block. The mirror door
+  // hides when open, showing a cup with toothbrushes and bottles.
+  // Materials: * painted wood, mirror, inside, cup, brush, bottle.
+  mirror_cabinet: geo("mirror_cabinet", [
+    bone("body", [
+      box([-6, 2, 7.5], [6, 14, 8], "inside"),
+      box([-6, 2, 4], [-5, 14, 7.5], "*"),
+      box([5, 2, 4], [6, 14, 7.5], "*"),
+      box([-6, 13, 4], [6, 14, 7.5], "*"),
+      box([-6, 2, 4], [6, 3, 7.5], "*"),
+      box([-5, 7.5, 4.5], [5, 8, 7.5], "inside"),
+    ]),
+    bone("stuff", [
+      box([-4, 3, 5], [-2, 5.5, 7], "cup"),
+      box([-3.6, 5.5, 5.6], [-3.2, 7, 6], "brush"),
+      box([-2.8, 5.5, 6], [-2.4, 7, 6.4], "bottle"),
+      box([1, 3, 5], [3, 6, 7], "bottle"),
+      box([2.5, 8, 5], [4, 11, 6.5], "cup"),
+      box([-4, 8, 5.5], [-1, 9.5, 7], "brush"),
+    ]),
+    bone("door", [box([-6, 2, 3.5], [6, 14, 4], "*", { north: { mat: "mirror", win: "full" } })]),
+  ]),
+
+  // Bathroom window: frosted glass in a white frame, in the middle of the
+  // block like a pane. Open = the lower pane slides up behind the upper one.
+  // Materials: * frame, glass.
+  bathroom_window: geo("bathroom_window", [
+    bone("frame", [
+      box([-8, 0, -1], [8, 1.5, 1], "*"),
+      box([-8, 14.5, -1], [8, 16, 1], "*"),
+      box([-8, 1.5, -1], [-6.5, 14.5, 1], "*"),
+      box([6.5, 1.5, -1], [8, 14.5, 1], "*"),
+      box([-6.5, 7.5, -0.75], [6.5, 8.5, 0.75], "*"),
+    ]),
+    bone("upper", [box([-6.5, 8.5, -0.25], [6.5, 14.5, 0.25], "glass")]),
+    bone("lower", [box([-6.5, 1.5, -0.25], [6.5, 7.5, 0.25], "glass")]),
+    bone("lower_open", [box([-6.5, 8.5, 0.3], [6.5, 14.5, 0.7], "glass")]),
   ]),
 };
 
