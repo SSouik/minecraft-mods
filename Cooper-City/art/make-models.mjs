@@ -1627,6 +1627,44 @@ Object.assign(models, {
   ]),
 });
 
+// ===== Windows (2026-12-21): vinyl, wood, metal =====
+// A pane in the middle of the block (z -1..1), like the bathroom window; sill at the front.
+// Built in global pixels and cut into cells (see cutCells). Materials: * frame, glass.
+// window (1x1) and tall_window (1x2): the lower sash slides up behind the upper one
+// (bones lower / lower_open). wide_window (2x1): the left pane slides behind the right
+// one (sash / sash_open). picture_window (2x2): one fixed pane.
+function windowFrame(W, H) {
+  return [
+    [[0, 0, -1], [W, 1.5, 1], "*"], [[0, H - 1.5, -1], [W, H, 1], "*"],
+    [[0, 1.5, -1], [1.5, H - 1.5, 1], "*"], [[W - 1.5, 1.5, -1], [W, H - 1.5, 1], "*"],
+    [[0, 0, -2.5], [W, 0.75, -1], "*"],
+  ];
+}
+function hungWindow(H) {
+  const mid = H / 2;
+  return {
+    frame: [...windowFrame(16, H), [[1.5, mid - 0.5, -0.75], [14.5, mid + 0.5, 0.75], "*"], [[1.5, mid + 0.5, -0.25], [14.5, H - 1.5, 0.25], "glass"]],
+    lower: [[[1.5, 1.5, -0.25], [14.5, mid - 0.5, 0.25], "glass"]],
+    lower_open: [[[1.5, mid + 0.5, 0.3], [14.5, H - 1.5, 0.7], "glass"], [[1.5, mid + 0.5, 0.3], [14.5, mid + 1.25, 0.75], "*"]],
+  };
+}
+const WIDE_WINDOW = {
+  frame: [...windowFrame(32, 16), [[15.25, 1.5, -0.75], [16.75, 14.5, 0.75], "*"], [[16.75, 1.5, 0.3], [30.5, 14.5, 0.7], "glass"]],
+  sash: [[[1.5, 1.5, -0.7], [15.25, 14.5, -0.3], "glass"]],
+  sash_open: [[[16.75, 1.5, -0.7], [30.5, 14.5, -0.3], "glass"], [[16.75, 1.5, -0.75], [17.5, 14.5, -0.25], "*"]],
+};
+const PICTURE_WINDOW = { frame: windowFrame(32, 32), glass: [[[1.5, 1.5, -0.25], [30.5, 30.5, 0.25], "glass"]] };
+{
+  const one = cutCells(hungWindow(16), 1, 1), tall = cutCells(hungWindow(32), 1, 2), wide = cutCells(WIDE_WINDOW, 2, 1), pic = cutCells(PICTURE_WINDOW, 2, 2);
+  Object.assign(models, {
+    window: geo("window", one[0]),
+    tall_window_bottom: geo("tall_window_bottom", tall[0]), tall_window_top: geo("tall_window_top", tall[1]),
+    wide_window_left: geo("wide_window_left", wide[0]), wide_window_right: geo("wide_window_right", wide[1]),
+    picture_window_bottom_left: geo("picture_window_bottom_left", pic[0]), picture_window_bottom_right: geo("picture_window_bottom_right", pic[1]),
+    picture_window_top_left: geo("picture_window_top_left", pic[2]), picture_window_top_right: geo("picture_window_top_right", pic[3]),
+  });
+}
+
 // ===== Multi-block TVs =====
 // A W x H TV is W x H blocks of the same type; state furn:cell says which
 // slice a block is. The whole TV is described in "TV space" (x 0..16W to the

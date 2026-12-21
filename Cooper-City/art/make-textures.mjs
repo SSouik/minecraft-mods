@@ -1353,6 +1353,21 @@ for (const n of Object.keys(FIREPLACES)) {
   vi(`${n}_roof`, masonryIcon("roof", `fireplace_${n}`));
 }
 
+// Windows: icons per material and size.
+export const WINDOW_FRAMES = { vinyl: "#f2f2ee", wood: CABINET_FINISHES.oak.base, metal: VARIANTS.metals.black };
+function windowIcon(col, kind) {
+  return icon((g) => {
+    const [x0, y0, w, h] = { window: [2, 2, 12, 12], tall: [4, 0, 8, 16], wide: [0, 4, 16, 8], picture: [1, 1, 14, 14] }[kind];
+    rect(g, x0, y0, w, h, col);
+    rect(g, x0 + 1, y0 + 1, w - 2, h - 2, "#bfe0f5");
+    for (let i = 0; i < Math.min(w, h) - 4; i++) px(g, x0 + 2 + i, y0 + h - 3 - i, "#e6f4ff");
+    if (kind === "window" || kind === "tall") rect(g, x0, y0 + h / 2 - 1, w, 1, col);
+    if (kind === "wide") rect(g, x0 + w / 2 - 1, y0, 1, h, col);
+    rect(g, x0 - 1 < 0 ? 0 : x0 - 1, y0 + h - 1, w + (x0 > 0 ? 2 : 0), 1, shade(col, -0.2));
+  });
+}
+for (const [m, col] of Object.entries(WINDOW_FRAMES)) for (const kind of ["window", "tall", "wide", "picture"]) vi(kind === "window" ? `window_${m}` : `${kind}_window_${m}`, windowIcon(col, kind));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));

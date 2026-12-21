@@ -1456,6 +1456,42 @@
     },
     "furn_white_roof": {
       "textures": "textures/items/white_roof"
+    },
+    "furn_window_vinyl": {
+      "textures": "textures/items/window_vinyl"
+    },
+    "furn_tall_window_vinyl": {
+      "textures": "textures/items/tall_window_vinyl"
+    },
+    "furn_wide_window_vinyl": {
+      "textures": "textures/items/wide_window_vinyl"
+    },
+    "furn_picture_window_vinyl": {
+      "textures": "textures/items/picture_window_vinyl"
+    },
+    "furn_window_wood": {
+      "textures": "textures/items/window_wood"
+    },
+    "furn_tall_window_wood": {
+      "textures": "textures/items/tall_window_wood"
+    },
+    "furn_wide_window_wood": {
+      "textures": "textures/items/wide_window_wood"
+    },
+    "furn_picture_window_wood": {
+      "textures": "textures/items/picture_window_wood"
+    },
+    "furn_window_metal": {
+      "textures": "textures/items/window_metal"
+    },
+    "furn_tall_window_metal": {
+      "textures": "textures/items/tall_window_metal"
+    },
+    "furn_wide_window_metal": {
+      "textures": "textures/items/wide_window_metal"
+    },
+    "furn_picture_window_metal": {
+      "textures": "textures/items/picture_window_metal"
     }
   }
 }

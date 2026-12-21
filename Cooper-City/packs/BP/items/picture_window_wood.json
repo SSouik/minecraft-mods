@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:picture_window_wood",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:windows"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_picture_window_wood"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:picture_window_wood.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:picture_window_wood",
+        "replace_block_item": true
+      }
+    }
+  }
+}

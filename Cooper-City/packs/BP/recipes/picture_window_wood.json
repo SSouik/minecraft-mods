@@ -1,0 +1,32 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "furn:picture_window_wood"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "furn:window_wood"
+      },
+      {
+        "item": "furn:window_wood"
+      },
+      {
+        "item": "furn:window_wood"
+      },
+      {
+        "item": "furn:window_wood"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:picture_window_wood",
+      "count": 1
+    }
+  }
+}

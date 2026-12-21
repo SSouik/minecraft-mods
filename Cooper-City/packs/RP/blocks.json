@@ -1454,5 +1454,41 @@
   },
   "furn:white_roof": {
     "sound": "stone"
+  },
+  "furn:window_vinyl": {
+    "sound": "glass"
+  },
+  "furn:tall_window_vinyl": {
+    "sound": "glass"
+  },
+  "furn:wide_window_vinyl": {
+    "sound": "glass"
+  },
+  "furn:picture_window_vinyl": {
+    "sound": "glass"
+  },
+  "furn:window_wood": {
+    "sound": "glass"
+  },
+  "furn:tall_window_wood": {
+    "sound": "glass"
+  },
+  "furn:wide_window_wood": {
+    "sound": "glass"
+  },
+  "furn:picture_window_wood": {
+    "sound": "glass"
+  },
+  "furn:window_metal": {
+    "sound": "glass"
+  },
+  "furn:tall_window_metal": {
+    "sound": "glass"
+  },
+  "furn:wide_window_metal": {
+    "sound": "glass"
+  },
+  "furn:picture_window_metal": {
+    "sound": "glass"
   }
 }

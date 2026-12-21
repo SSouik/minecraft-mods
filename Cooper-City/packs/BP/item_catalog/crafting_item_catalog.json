@@ -774,6 +774,26 @@
               "furn:white_masonry_stairs",
               "furn:white_roof"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:tall_window_wood",
+              "name": "furn:windows"
+            },
+            "items": [
+              "furn:window_vinyl",
+              "furn:tall_window_vinyl",
+              "furn:wide_window_vinyl",
+              "furn:picture_window_vinyl",
+              "furn:window_wood",
+              "furn:tall_window_wood",
+              "furn:wide_window_wood",
+              "furn:picture_window_wood",
+              "furn:window_metal",
+              "furn:tall_window_metal",
+              "furn:wide_window_metal",
+              "furn:picture_window_metal"
+            ]
           }
         ]
       }

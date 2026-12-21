@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:window_vinyl",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:windows"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_window_vinyl"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:window_vinyl.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:window_vinyl",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -53,6 +53,9 @@ const OPEN_SOUNDS: Record<string, [open: string, close: string]> = {
   "furn:nightstand": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
   "furn:dresser": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
   "furn:wardrobe": ["open.wooden_door", "close.wooden_door"],
+  "furn:window_": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
+  "furn:tall_window_": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
+  "furn:wide_window_": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
 };
 /** Beds: tapping one at night skips to morning (and sets your spawn there); in the day you sit on it. */
 const NIGHT_START = 12542;
@@ -216,6 +219,10 @@ const MULTI_BLOCKS: [prefix: string, w: number, h: number, d: number][] = [
   ["furn:chimney_stone", 2, 1, 1],
   ["furn:chimney_brick", 2, 1, 1],
   ["furn:chimney_white", 2, 1, 1],
+  // Windows (the 1x1 one is a plain block).
+  ["furn:tall_window_", 1, 2, 1],
+  ["furn:wide_window_", 2, 1, 1],
+  ["furn:picture_window_", 2, 2, 1],
 ];
 function bigTvShape(typeId: string): Shape | undefined {
   const mb = MULTI_BLOCKS.find(([p]) => typeId.startsWith(p));
@@ -771,6 +778,7 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     ["furn:bed", useBed],
     ["furn:fireplace", useFireplace, fireplaceTick],
     ["furn:chimney_wide", undefined],
+    ["furn:multi", undefined], // multi-block with nothing to tap (picture windows)
   ] as [string, ((block: Block, player?: Player) => void) | undefined, ((block: Block) => void)?][]) {
     blockComponentRegistry.registerCustomComponent(name, {
       beforeOnPlayerPlace: (e) =>
