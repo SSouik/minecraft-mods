@@ -53,6 +53,14 @@ const BREAK_BLOCKS = false;
 /** true = a fireball that hits a block lights a fire on it. */
 const SET_BLOCKS_ON_FIRE = false;
 
+// --- Hand flames (while holding a power) ---
+/** true = small flames flicker up from both hands while you hold a power. */
+const HAND_FLAMES = true;
+/** A new puff of hand flames every this many ticks (lower = more flames). */
+const HAND_FLAME_EVERY_TICKS = 2;
+/** true = flames on both hands; false = only the hand holding the power. */
+const HAND_FLAMES_BOTH_HANDS = true;
+
 // --- Safety ---
 /** true = powers also hurt other players. */
 const PVP = false;
@@ -110,6 +118,15 @@ function hand(player: Player): { origin: Vector3; dir: Vector3 } {
   return { origin, dir };
 }
 
+/** Where the player's hands hang at their sides (follows where they face, not up/down look). */
+function sideHands(player: Player): { right: Vector3; left: Vector3 } {
+  const yaw = (player.getRotation().y * Math.PI) / 180;
+  const forward = { x: -Math.sin(yaw), y: 0, z: Math.cos(yaw) };
+  const right = { x: -Math.cos(yaw), y: 0, z: -Math.sin(yaw) };
+  const base = add(player.location, add(scale(forward, 0.15), { x: 0, y: player.isSneaking ? 0.55 : 0.75, z: 0 }));
+  return { right: add(base, scale(right, 0.4)), left: add(base, scale(right, -0.4)) };
+}
+
 /** Whether a power used by `source` may hurt `target`. */
 function canHurt(target: Entity, source: Entity | undefined): boolean {
   if (!target.isValid) return false;
@@ -145,6 +162,8 @@ interface Element {
   streamSound: string;
   /** Does the stream's damage/effect to one target. */
   streamHit(target: Entity, player: Player): void;
+  /** Small particle puffed at the hands while the power is held (HAND_FLAMES). */
+  handParticle?: string;
   /** Effect given to whoever holds the power item (refreshed while held). */
   holderEffect?: string;
   /** The special (sneak + use) projectile entity, its trail particle and launch sound. */
@@ -163,6 +182,7 @@ const ELEMENTS: Record<string, Element> = {
     streamStartSound: "mob.blaze.shoot",
     streamSound: "fire.fire",
     streamHit: (target, player) => burn(target, player, STREAM_DAMAGE, STREAM_BURN_SECONDS),
+    handParticle: `${NS}:hand_flame`,
     holderEffect: HOLDER_FIRE_RESISTANCE ? "fire_resistance" : undefined,
     projectile: `${NS}:fireball`,
     projectileTrail: `${NS}:fireball_trail`,
@@ -469,7 +489,19 @@ system.runInterval(() => {
     else heat.set(id, h - 2); // cools twice as fast as it heats
   }
   safe("fireballs", () => shotsTick(now));
+  if (HAND_FLAMES && now % HAND_FLAME_EVERY_TICKS === 0) safe("hand flames", handFlamesTick);
 }, 1);
+
+function handFlamesTick(): void {
+  for (const player of world.getAllPlayers()) {
+    const elementId = heldElement(player);
+    const particle = elementId ? ELEMENTS[elementId]!.handParticle : undefined;
+    if (!particle) continue;
+    const { right, left } = sideHands(player);
+    player.dimension.spawnParticle(particle, right);
+    if (HAND_FLAMES_BOTH_HANDS) player.dimension.spawnParticle(particle, left);
+  }
+}
 
 // Every half second: holder effects. Every 5 seconds: stray fireballs.
 system.runInterval(() => {

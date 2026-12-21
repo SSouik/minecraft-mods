@@ -45,6 +45,9 @@ Backup: if holding doesn't start a stream on some device, every tap gives a shor
 | `FIREBALL_SPEED` | 1.6 | Blocks per tick |
 | `FIREBALL_DAMAGE`, `FIREBALL_RADIUS`, `FIREBALL_BURN_SECONDS` | 6, 5, 5 | The blast (radius doubled from 2.5 on 2026-12-20) |
 | `FIREBALL_BLAST_PUFFS` | 8 | Extra explosion puffs in a ring, so the blast looks as big as its radius |
+| `HAND_FLAMES` | true | Small flames flicker from your hands while you hold a power (added 2026-12-20) |
+| `HAND_FLAME_EVERY_TICKS` | 2 | How often a new puff of hand flames appears (lower = more) |
+| `HAND_FLAMES_BOTH_HANDS` | true | false = only the hand holding the power |
 | `FIREBALL_MAX_SECONDS` | 5 | Fizzles out after this |
 | `BREAK_BLOCKS` | **false** | true = real explosion (`createExplosion`, breaks blocks) |
 | `SET_BLOCKS_ON_FIRE` | **false** | true = light fire on the block hit (and in the explosion if `BREAK_BLOCKS`) |
