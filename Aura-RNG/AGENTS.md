@@ -3,7 +3,7 @@
 **What:** "Aura RNG" (namespace `elem`): elemental super powers held in the hand. Six elements: **fire**, **ice**, **wind**, **poison**, **lightning**, **water**. Each has a stream (hold use), a special (sneak + use), hand particles, a flying jet and a trail. A new element is one table entry in the script plus one power item, its particles, icon and recipe.
 **Why:** The user asked on 2026-12-20 for an elemental super powers pack for the kids, starting with "a consistent stream of fire from my hand" and "a fire ball as well".
 **Name:** renamed from "Elemental Powers" to **Aura RNG** on 2026-12-20, a special request from one of the kids. Only names changed (folder, pack names, docs); the namespace `elem:`, item ids and pack UUIDs stayed, so worlds keep their items.
-**Status:** active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water (added 2026-12-20, the user asked for "more auras (elements)"): **work in game** ("working well enough", 2026-12-20; looks still being tuned). **Capes** (six hooded capes, one per element, the user asked 2026-12-20): built, held-in-hand fix and own creative group verified in game; **moved to the helmet slot 2026-12-20: built, work in game (2026-12-21)**. **Armour** (chestplate, pants, boots per element) and **glowing eyes** (user asked 2026-12-20: "create boots, pants, chest, and a way to make your avatar's eyes change color with the element"): **work in game (2026-12-21)**. Version follows the repo version (`package.json`).
+**Status:** active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water (added 2026-12-20, the user asked for "more auras (elements)"): **work in game** ("working well enough", 2026-12-20; looks still being tuned). **Capes** (six hooded capes, one per element, the user asked 2026-12-20): built, held-in-hand fix and own creative group verified in game; **moved to the helmet slot 2026-12-20: built, work in game (2026-12-21)**. **Armour** (chestplate, pants, boots per element) and **glowing eyes** (user asked 2026-12-20: "create boots, pants, chest, and a way to make your avatar's eyes change color with the element"): **work in game (2026-12-21)**. **Block effects** (optional, world setting `blockeffects`, off by default; user asked 2026-12-21: "add effects from each element when used. fire would set things on fire, ice would freeze or put snow on blocks, poison would leave slime"): **work in game (2026-12-21)**: fire (also on plants), ice, poison puddles confirmed after two ground-check fixes; wind, lightning and water block changes not checked one by one. Version follows the repo version (`package.json`).
 
 ## Items
 
@@ -71,7 +71,58 @@ Wool / ingredient per element (same as the capes): fire red wool + blaze powder,
 
 `/elem:suit <fire|ice|wind|poison|lightning|water> [player]` puts the element's cape, chestplate, pants and boots on the player (default: whoever typed it) and hands them its power. Cheats required, permission level GameDirectors (operators). Old armour goes to the inventory (dropped if full); if the main hand holds something else, the power goes to the inventory instead. Stable API: `system.beforeEvents.startup` -> `customCommandRegistry.registerEnum("elem:element", ...)` + `registerCommand(...)`; the callback runs read-only, so the equipping happens in `system.run`. Code: `equipSuit` in `src/main.ts`. Without the add-on's command, the vanilla way still works: `/replaceitem entity @s slot.armor.head 0 elem:fire_cape` (and `slot.armor.chest/legs/feet`, `slot.weapon.mainhand`).
 
-## Controls
+## World settings: `/elem:settings` (added 2026-12-21, works in game)
+
+The user asked for optional features switched in game (not a separate pack). Operators (permission GameDirectors; cheats **not** required, so it works in survival worlds) type:
+
+- `/elem:settings`: list every setting, ON/OFF, with what it does.
+- `/elem:settings <setting>`: show one.
+- `/elem:settings <setting> true|false`: switch it for this world. Saved in the world (world dynamic property `elem:setting.<name>`; deleted again when set back to the default), so each world keeps its own choices.
+
+| Setting | Default (constant in `src/main.ts`) | Does |
+|---|---|---|
+| `flying` | on (`FLYING`) | Hold jump in the air to fly |
+| `trail` | on (`FIRE_TRAIL`) | Trail behind you while moving |
+| `handeffects` | on (`HAND_FLAMES`) | Particles at your hands |
+| `capebonus` | on (`CAPE_MATCH_BONUS`) | Matching cape: faster flying, thicker trail |
+| `setbonus` | on (`FULL_SET_BONUS`) | Matching full suit: Resistance |
+| `fireresistance` | on (`HOLDER_FIRE_RESISTANCE`) | Holding Fire Power: no burning |
+| `pvp` | off (`PVP`) | Powers hurt other players |
+| `sparepets` | on (`SPARE_PETS`) | Powers never hurt tamed pets |
+| `breakblocks` | off (`BREAK_BLOCKS`) | Fireballs break blocks |
+| `blockeffects` | off (`BLOCK_EFFECTS`) | Powers change blocks: fire lights fires and melts snow and ice, ice freezes water and makes snow, poison leaves slime puddles, wind blows plants and snow away, lightning makes glass, water puts out fires and cools lava (see Block effects below). Replaced the old `burnblocks` (2026-12-21) |
+| `reallightning` | off (`REAL_LIGHTNING`) | Lightning special also spawns a real bolt (fires, hurts pets) |
+
+Code: `SETTING_DEFAULTS`, `SETTING_HELP`, `on(name)`, `setSetting` near the top of `src/main.ts`; every switchable check calls `on("<name>")`. New setting: add it to both tables and use `on()`. A world where the old `burnblocks` was switched keeps an unused `elem:setting.burnblocks` property; it does nothing. The glowing eyes are drawn by the resource pack and can't be switched here.
+
+## Block effects (world setting `blockeffects`, added 2026-12-21, works in game)
+
+Off by default, so kids' worlds stay as they are until a grown-up types `/elem:settings blockeffects true`. Where: the **end of the stream** where it hits a block (every `STREAM_HIT_EVERY_TICKS` = 10 ticks, blocks within `STREAM_BLOCK_RADIUS` 1.5 of a point 0.3 in front of the hit face, nearest first) and the **special's impact** (random blocks within the radius below). Only air or the exact blocks listed are ever replaced, and each hit changes at most a few blocks. "On the ground" = an air block above a block you can stand on (not air, liquid, fire, snow layer, plants or a puddle, and a downward `getBlockFromRay` with `includePassableBlocks: false` stops on it).
+
+| Element | Stream end | Special |
+|---|---|---|
+| Fire | Plants it touches catch fire every hit: up to 2 (`FIRE_STREAM_PLANTS_MAX`) within 1.5 (`FIRE_PLANT_RADIUS`): grass, flowers (tall ones too), bushes, saplings, leaves, vines turn into fire (`burnPlant`). Plus a 35% chance (`FIRE_STREAM_FIRE_CHANCE`) to light one `minecraft:fire` on bare ground; melts up to 2 (`FIRE_STREAM_MELT_MAX`) | Fireball: first fire in front of the hit face if there is ground there (the old `burnblocks` behaviour), then up to 6 in total (`FIREBALL_FIRES`) at random ground spots or plants (plants burn first when picked) within 3 (`FIREBALL_FIRE_RADIUS`); melts up to 16 (`FIREBALL_MELT_MAX`). With `breakblocks` the explosion also `causesFire` |
+| (melting) | `snow_layer` -> air, `ice` / `frosted_ice` -> `water` | |
+| Ice | Up to 2 blocks (`ICE_STREAM_BLOCKS_MAX`): surface water source (`water`, `liquid_depth` 0, air above) -> `frosted_ice` (melts back by itself like Frost Walker ice), `snow_layer` on the ground (not on ice or glass), `fire` / `soul_fire` -> air | Ice ball: same within 3.5 (`ICE_BALL_BLOCK_RADIUS`), up to 30 (`ICE_BALL_BLOCKS_MAX`); snow on 80% of ground spots (`ICE_SNOW_CHANCE`) so it looks patchy |
+| Poison | 50% chance (`POISON_STREAM_PUDDLE_CHANCE`) to leave one slime puddle on the ground | Poison ball: up to 8 puddles (`POISON_BALL_PUDDLES`) within 2.5 (`POISON_BALL_PUDDLE_RADIUS`) |
+| Wind | Up to 2 (`WIND_STREAM_BLOCKS_MAX`): loose plants are broken with `setblock x y z air destroy` (drop like broken by hand), `snow_layer`, fire and slime puddles -> air | Wind ball: same within 4 (`WIND_BALL_BLOCK_RADIUS`), up to 24 (`WIND_BALL_BLOCKS_MAX`) |
+| Lightning | Up to 1 (`LIGHTNING_STREAM_BLOCKS_MAX`): `sand` -> `glass`, `red_sand` -> `orange_stained_glass`, copper one stage cleaner | Strike: same within 2 (`LIGHTNING_BLOCK_RADIUS`), up to 12 (`LIGHTNING_BLOCKS_MAX`), plus up to 2 fires (`LIGHTNING_FIRES`) on the ground within 1.5 of the strike |
+| Water | Up to 3 (`WATER_STREAM_BLOCKS_MAX`): fire / soul fire -> air, lava source (`lava`, `liquid_depth` 0) -> `obsidian`, flowing lava (`lava` with depth > 0, `flowing_lava`) -> `cobblestone`, `farmland` -> `moisturized_amount` 7 | Water ball: same within 3.5 (`WATER_BALL_BLOCK_RADIUS`), up to 30 (`WATER_BALL_BLOCKS_MAX`) |
+
+"On the ground" = a spot that is air **or a short plant** (`REPLACEABLE_PLANTS`: grass, ferns, small flowers, pink petals, leaf litter...; not two-block-tall plants) above a block you can stand on. Fire burns the plant away, snow and slime cover it. Fixed 2026-12-21: with air-only spots, fire never lit on grassy ground (every spot held grass or petals), while ice on water worked.
+
+- **Loose plants** (`LOOSE_PLANTS`): `short_grass`, `tall_grass`, `fern`, `large_fern`, `deadbush` (Bedrock id, not `dead_bush`), `short_dry_grass`, `tall_dry_grass`, `bush`, `leaf_litter`, small flowers (`dandelion`, `poppy`, `blue_orchid`, `allium`, `azure_bluet`, the four tulips, `oxeye_daisy`, `cornflower`, `lily_of_the_valley`, `torchflower`, `pink_petals`, `wildflowers`, `open_eyeblossom`, `closed_eyeblossom`). Not tall flowers, not the wither rose.
+- **Copper** (`COPPER_SCRAPE`): `oxidized_` -> `weathered_` -> `exposed_` -> clean, for `copper` (clean = `copper_block`), `cut_copper` and `chiseled_copper`. Full blocks only (no stairs, slabs, grates, bulbs, which have states).
+- Every id was checked in `vendor/bedrock-samples/metadata/vanilladata_modules/mojang-blocks.json` (samples 1.26.70.3), states and values too (`liquid_depth` 0-15, `moisturized_amount` 0-7).
+- Fire lit by script behaves like any fire: it **can spread** to wood, wool and leaves (game rule `doFireTick`), and burns out on stone. The setting's help text says so.
+- Code: `blocksNear` (sphere scan, nearest first or shuffled), `changeBlocks` (stops at the cap), `groundUnder`, `lightFire`, `melt`, `fireBlocks`, `iceBlock`, `windBlock`, `lightningBlock`, `waterBlock`, `placePuddle`; each element's `streamBlocks` and a `blockEffects(label, fn)` call in each special. All inside `safe(...)` and `on("blockeffects")`.
+
+### Slime puddle block `elem:slime_puddle`
+
+- `packs/BP/blocks/slime_puddle.json` (format 1.26.60, like Cooper City): `menu_category` `none` (not in the creative inventory, still usable in `/setblock` for testing), geometry `geometry.elem_slime_puddle` (one 16x1x16 px cube, only the top face drawn; `packs/RP/models/blocks/slime_puddle.geo.json`), material `elem_slime_puddle` with `render_method` `blend` (see-through green; `packs/RP/textures/terrain_texture.json` -> `textures/blocks/slime_puddle.png`), `collision_box: false` (walk through it; streams and rays pass it), thin `selection_box` (16x1x16), breaks instantly (`seconds_to_destroy` 0, explosion resistance 0), `minecraft:loot` = `loot_tables/blocks/slime_puddle.json` (empty: no drops), `minecraft:replaceable` (place a block into it), `liquid_detection` water `broken` (water washes it away), `movable` `popped`, light dampening 0, `minecraft:tick` every 10 ticks, custom component `elem:slime_puddle`. Sound `slime` (`packs/RP/blocks.json`), name "Slime Puddle" (`tile.elem:slime_puddle.name`).
+- **Script** (`blockComponentRegistry.registerCustomComponent("elem:slime_puddle", ...)`): `onTick` (every half second) gives mobs standing in it (`canHurt`, so not players unless `pvp`, not pets with `sparepets`) Poison I 3 s and Slowness I 2 s (`SLIME_PUDDLE_*`); removes the puddle if the block under it is gone.
+- **Drying up:** when placed, the script calls `block.scheduleNamedTick("elem:dry", ~SLIME_PUDDLE_SECONDS x 20 ticks, +-15%)` (stable in 2.12.0); `onNamedTick` sets it to air. Backup: a puddle with no named tick scheduled (placed by `/setblock`, or the tick got lost) gets one in its next `onTick`. Hitting a puddle with poison again restarts its timer.
+
 
 | Action | PC | iPad |
 |---|---|---|
@@ -94,7 +145,7 @@ Backup: if holding doesn't start a stream on some device, every tap gives a shor
 - **Damage causes:** fire `fire`; ice `freezing` (blazes and striders are `freezing_vulnerable`, snow golems immune); poison `magic` (witches resist it); wind, lightning and water `entityAttack`. Not `lightning`: vanilla axolotls and turtles take 2000x lightning damage. Not `drowning`.
 - **Flying** (added 2026-12-20, `moveTick`): every tick, a player holding a power who is in the air (`!isOnGround`, not in water, not creative-flying or gliding) and holding jump (`isJumping`) is pushed with `applyKnockback` (works on players; replaces their velocity). Forward input (`inputInfo.getMovementVector().y > 0.1`) = fly along the view direction at `FLY_SPEED`, else rise at `FLY_LIFT`. A downward jet of the element's stream particle at the feet (flames, frost, gust, toxic cloud, sparks, water) and its `flySound`. Until they land they get `slow_falling` every 10 ticks (no fall damage), even if they switch item. Uses jump, not sneak, because on touch screens sneak only reports 1 tick.
 - **Trail:** every 2 ticks a holder who moved at least `FIRE_TRAIL_MIN_MOVE` blocks since last tick (position delta; player velocity is unreliable on the server) leaves the element's `trailParticle` at their feet (`elem:fire_trail`, `frost_trail`, `wind_trail`, `poison_trail`, `spark_trail`, `water_trail`). Particles only: no blocks change, no damage.
-- **Safety:** never hurts, pushes or gives effects to the user, other players (`PVP` off), tamed pets (`SPARE_PETS`), items, armor stands, projectiles. Only putting out fire (water, ice) touches friends. No element changes blocks.
+- **Safety:** never hurts, pushes or gives effects to the user, other players (`PVP` off), tamed pets (`SPARE_PETS`), items, armor stands, projectiles. Only putting out fire (water, ice) touches friends. No element changes blocks unless the world setting `blockeffects` is on (see Block effects).
 
 ## Tunables (top of `src/main.ts`)
 
@@ -124,7 +175,6 @@ Backup: if holding doesn't start a stream on some device, every tap gives a shor
 | `FIRE_TRAIL_EVERY_TICKS`, `FIRE_TRAIL_MIN_MOVE` | 2, 0.08 | Trail thickness; how fast you must move |
 | `FIREBALL_MAX_SECONDS` | 5 | Fizzles out after this |
 | `BREAK_BLOCKS` | **false** | true = real explosion (`createExplosion`, breaks blocks) |
-| `SET_BLOCKS_ON_FIRE` | **false** | true = light fire on the block hit (and in the explosion if `BREAK_BLOCKS`) |
 | `PVP` | false | Hurt other players |
 | `SPARE_PETS` | true | Never hurt tamed animals |
 | `HOLDER_FIRE_RESISTANCE` | true | Fire Resistance while holding Fire Power |
@@ -151,10 +201,23 @@ Backup: if holding doesn't start a stream on some device, every tap gives a shor
 | `CAPE_TRAIL_EVERY_TICKS` | 1 | Trail every this many ticks with the matching cape (instead of `FIRE_TRAIL_EVERY_TICKS` 2) |
 | `FULL_SET_BONUS` | true | Cape + chestplate + pants + boots of the held power's element give Resistance while held (false = armour is only protection and looks) |
 | `FULL_SET_RESISTANCE_LEVEL` | 1 | Resistance level of the full set bonus |
+| `BLOCK_EFFECTS` | **false** | Default of the world setting `blockeffects`: powers change blocks |
+| `STREAM_BLOCK_RADIUS` | 1.5 | Blocks this close to the stream's end can change |
+| `FIRE_STREAM_FIRE_CHANCE`, `FIRE_STREAM_MELT_MAX` | 0.35, 2 | Fire stream: chance of one fire per hit; snow/ice melted per hit |
+| `FIREBALL_FIRE_RADIUS`, `FIREBALL_FIRES`, `FIREBALL_MELT_MAX` | 3, 6, 16 | Fireball fires and melting |
+| `ICE_STREAM_BLOCKS_MAX` | 2 | Ice stream: blocks per hit |
+| `ICE_BALL_BLOCK_RADIUS`, `ICE_BALL_BLOCKS_MAX`, `ICE_SNOW_CHANCE` | 3.5, 30, 0.8 | Ice ball: radius, most blocks, snow chance per ground spot |
+| `WIND_STREAM_BLOCKS_MAX`, `WIND_BALL_BLOCK_RADIUS`, `WIND_BALL_BLOCKS_MAX` | 2, 4, 24 | Wind: blown away per hit / per ball |
+| `POISON_STREAM_PUDDLE_CHANCE`, `POISON_BALL_PUDDLE_RADIUS`, `POISON_BALL_PUDDLES` | 0.5, 2.5, 8 | Slime puddles from the stream and the ball |
+| `SLIME_PUDDLE_SECONDS` | 20 | A puddle dries up after about this long (+-15%) |
+| `SLIME_PUDDLE_POISON_SECONDS`, `SLIME_PUDDLE_POISON_LEVEL`, `SLIME_PUDDLE_SLOW_SECONDS`, `SLIME_PUDDLE_SLOW_LEVEL` | 3, 1, 2, 1 | What a puddle does to mobs in it (every half second) |
+| `LIGHTNING_STREAM_BLOCKS_MAX` | 1 | Electric arc: blocks per hit |
+| `LIGHTNING_BLOCK_RADIUS`, `LIGHTNING_BLOCKS_MAX`, `LIGHTNING_FIRES` | 2, 12, 2 | Lightning strike: glass/copper radius and cap, small fires |
+| `WATER_STREAM_BLOCKS_MAX`, `WATER_BALL_BLOCK_RADIUS`, `WATER_BALL_BLOCKS_MAX` | 3, 3.5, 30 | Water: per hit / per ball |
 
 Levels are effect levels (1 = amplifier 0). Damage is in half-hearts.
 
-JSON tunables: walking speed while streaming `movement_modifier` 0.7 (`packs/BP/items/*_power.json`); fireball direct-hit damage 2, fireball look size `scale` 0.75 (`packs/BP/entities/fireball.json`, `packs/RP/entity/fireball.entity.json`); ball gravity in `packs/BP/entities/*_ball.json` (ice 0.01, wind 0, poison and water 0.02), ball look size `scale` in `packs/RP/entity/`; all looks in `packs/RP/particles/`.
+JSON tunables: slime puddle effect interval `minecraft:tick` 10 ticks (`packs/BP/blocks/slime_puddle.json`); walking speed while streaming `movement_modifier` 0.7 (`packs/BP/items/*_power.json`); fireball direct-hit damage 2, fireball look size `scale` 0.75 (`packs/BP/entities/fireball.json`, `packs/RP/entity/fireball.entity.json`); ball gravity in `packs/BP/entities/*_ball.json` (ice 0.01, wind 0, poison and water 0.02), ball look size `scale` in `packs/RP/entity/`; all looks in `packs/RP/particles/`.
 
 ## How to add a new element (e.g. earth)
 
@@ -170,9 +233,9 @@ JSON tunables: walking speed while streaming `movement_modifier` 0.7 (`packs/BP/
 | Path | What |
 |---|---|
 | `src/main.ts` | All power logic, tunables at the top, `ELEMENTS` table |
-| `packs/BP/` | Behavior pack: manifest, `items/` (six powers, six capes, six each of chestplate, pants, boots), five projectile `entities/`, 30 `recipes/`, `item_catalog/` (Capes, Aura Chestplates, Aura Pants, Aura Boots groups) |
-| `packs/RP/` | Resource pack: projectile client entities, particles, item icons, names; capes and armour: `attachables/`, `models/entity/` (`elem_cape`, `elem_eyes`), `animations/`, `render_controllers/` (`elem_cape`, `elem_eyes`), `textures/models/armor/` |
-| `art/make-textures.mjs` | Draws the power, cape and armour icons, the cape, armour and eye textures, the cape and eye geometries, both pack icons, `aura_preview.png` |
+| `packs/BP/` | Behavior pack: manifest, `items/` (six powers, six capes, six each of chestplate, pants, boots), five projectile `entities/`, 30 `recipes/`, `item_catalog/` (Capes, Aura Chestplates, Aura Pants, Aura Boots groups), `blocks/` (slime puddle), `loot_tables/` (its empty loot) |
+| `packs/RP/` | Resource pack: projectile client entities, particles, item icons, names; capes and armour: `attachables/`, `models/entity/` (`elem_cape`, `elem_eyes`), `animations/`, `render_controllers/` (`elem_cape`, `elem_eyes`), `textures/models/armor/`; slime puddle: `blocks.json`, `models/blocks/`, `textures/terrain_texture.json`, `textures/blocks/` |
+| `art/make-textures.mjs` | Draws the power, cape and armour icons, the cape, armour and eye textures, the cape and eye geometries, the slime puddle texture and geometry, both pack icons, `aura_preview.png` |
 | `aura_preview.png` | Fire icon, stream and fireball, then rows of the six power, cape, chestplate, pants and boots icons, for the README |
 | `tsconfig.json` | Extends `../tsconfig.base.json` |
 | `build/` | Compiled script, git-ignored |
@@ -210,6 +273,15 @@ Cape slot move, armour and eyes (2026-12-20), not yet seen in game:
 - Armour: the four pieces drawn together (hood over a chestplate, pants under boots), held pieces show their icon (`item` condition per slot), textures the right way round (emblem on the front, belt at the waist), the three creative groups, repair with wool on an anvil, the recipes in the recipe book.
 - Full set: Resistance I appears only with all four pieces of the held power's element.
 - Eyes: shown at the right place on a standard skin (row 4 of the face; skins with eyes elsewhere get them slightly off), the colour follows the power in the main hand, hidden with no power, a second geometry + render controller work on a worn attachable, `ignore_lighting` makes them glow in the dark, `pre_animation` variables read the wearer's hand (vanilla shield attachable does this).
+
+Block effects (2026-12-21), not yet seen in game (test with `/elem:settings blockeffects true` in a throwaway world):
+- `minecraft:tick` + `onTick` runs for a block placed by script (`setType`), and `scheduleNamedTick` / `onNamedTick` dry puddles up (also after leaving and reopening the world: named ticks should be saved with the chunk; if not, the `onTick` backup schedules a new one).
+- The puddle looks right: see-through green splat 1 px above the ground (`blend`, only the `up` face in the geometry), no item in creative, breaks instantly with no drop, water washes it away.
+- `groundUnder` (2026-12-21): the old 0.6-block downward ray never matched in game (no fire or slime at all); it now checks the id of the block below (`NOT_STANDABLE_PARTS`: torches, rails, flowers, carpets, slabs, fences, leaves... are not ground).
+- `setblock ... air destroy` from `dimension.runCommand` drops the plant's normal loot (grass: sometimes seeds; tall grass: both halves go).
+- Frosted ice melts back to water by itself (in Java it needs some light; in the dark it may stay); fire on stone burns out by itself.
+- Fire can spread to wooden builds: the setting help says so; keep it off in the kids' worlds unless wanted.
+- Cost: a fireball/ice/wind/water ball reads up to ~270 blocks (radius 4 sphere) once; should be unnoticeable.
 
 - **Holding:** `minecraft:use_modifiers` alone (no food/throwable/shooter) makes the item usable for `use_duration` and fires `itemStartUse` / `itemStopUse`. The 1.26.50 schema's `start_using` field suggests so, but it's not proven. If it doesn't, the tap burst backup still works; next fix would be a chargeable `minecraft:throwable` or a toggle.
 - `onUse` of the custom component fires for a usable item (and while sneaking). If not, the fireball still comes from `itemStartUse` + sneaking.

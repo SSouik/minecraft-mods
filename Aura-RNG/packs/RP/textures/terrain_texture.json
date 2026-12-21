@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "elem",
+  "texture_name": "atlas.terrain",
+  "texture_data": {
+    "elem_slime_puddle": {
+      "textures": "textures/blocks/slime_puddle"
+    }
+  }
+}

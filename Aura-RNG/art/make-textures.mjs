@@ -779,6 +779,58 @@ function armorIcon(grid, id) {
   return fromGrid(grid, pal);
 }
 
+// ===== slime puddle block (Poison Power, world setting "blockeffects") =====
+// A see-through green splat, 16x16, drawn on the top face of a 1 px thin layer (geometry.elem_slime_puddle).
+// [r, g, b, alpha]: alpha < 255 = see-through (the block uses render_method "blend").
+const PUDDLE_EDGE = [47, 110, 18, 215];
+const PUDDLE_BODY = [92, 186, 42, 160];
+const PUDDLE_DEEP = [70, 150, 30, 185];
+const PUDDLE_SHINE = [196, 245, 120, 220];
+function slimePuddleTexture() {
+  const img = new Img(16, 16);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const dx = x - 7.5, dy = y - 7.5;
+      const a = Math.atan2(dy, dx);
+      const edge = 6.6 + Math.sin(a * 3) * 0.8 + Math.cos(a * 5 + 1) * 0.5; // wobbly blob outline
+      const d = Math.hypot(dx, dy);
+      if (d > edge) {
+        // a few loose drops around the splat
+        if (speck(x, y, 7) % 23 === 0 && d < 7.8) img.set(x, y, PUDDLE_BODY);
+        continue;
+      }
+      img.set(x, y, d > edge - 1 ? PUDDLE_EDGE : d < 3 && speck(x, y, 3) % 3 === 0 ? PUDDLE_DEEP : PUDDLE_BODY);
+    }
+  // bubbles / shine
+  for (const [x, y] of [[5, 5], [6, 5], [5, 6], [10, 9], [9, 11], [4, 10]]) img.set(x, y, PUDDLE_SHINE);
+  return img;
+}
+// One cube, 16x16 and 1 px high; only the top face is drawn (faces left out of "uv" are not drawn).
+function slimePuddleGeometry() {
+  return {
+    format_version: "1.21.0",
+    "minecraft:geometry": [
+      {
+        description: {
+          identifier: "geometry.elem_slime_puddle",
+          texture_width: 16,
+          texture_height: 16,
+          visible_bounds_width: 1,
+          visible_bounds_height: 1,
+          visible_bounds_offset: [0, 0.5, 0],
+        },
+        bones: [
+          {
+            name: "puddle",
+            pivot: [0, 0, 0],
+            cubes: [{ origin: [-8, 0, -8], size: [16, 1, 16], uv: { up: { uv: [0, 0], uv_size: [16, 16] } } }],
+          },
+        ],
+      },
+    ],
+  };
+}
+
 // ===== build everything =====
 // The big hand-and-flame art is for the pack icon and preview; the item itself is a small flame.
 const icon = powerIcon(ELEMENTS.fire);
@@ -818,6 +870,15 @@ for (const id of Object.keys(CAPE_COLOURS)) {
 {
   const file = path.join(RP, "models", "entity", "elem_eyes.geo.json");
   fs.writeFileSync(file, JSON.stringify(eyesGeometry(), null, 2) + "\n");
+  console.log("wrote", path.relative(ADDON, file));
+}
+
+// Slime puddle block: texture and model
+savePng(slimePuddleTexture(), path.join(RP, "textures", "blocks", "slime_puddle.png"));
+{
+  const file = path.join(RP, "models", "blocks", "slime_puddle.geo.json");
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify(slimePuddleGeometry(), null, 2) + "\n");
   console.log("wrote", path.relative(ADDON, file));
 }
 

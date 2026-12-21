@@ -17,6 +17,8 @@
 | `../packs/RP/textures/models/armor/<element>_armor_1.png`, `_armor_2.png` | 64x32 armour layers (`armorLayer1`, `armorLayer2`; chest emblem `SHIELD` + `EMBLEMS`) |
 | `../packs/RP/textures/models/armor/elem_eyes_<element>.png` | 8x4 eye colours (`EYE_COLOURS`, `eyesTexture`) |
 | `../packs/RP/models/entity/elem_eyes.geo.json` | The eyes geometry (`EYE_CUBES`, `eyesGeometry`) |
+| `../packs/RP/textures/blocks/slime_puddle.png` | 16x16 see-through green splat (`PUDDLE_*` colours with alpha, `slimePuddleTexture`), added 2026-12-21 |
+| `../packs/RP/models/blocks/slime_puddle.geo.json` | The puddle geometry (`slimePuddleGeometry`): one 16x1x16 cube, top face only |
 | `../aura_preview.png` | Icon, flame stream and fireball x4, then rows of the six power, cape, chestplate, pants and boots icons x2 |
 
 All particles and the fireball, ice ball, wind ball and poison ball use **vanilla** textures (`textures/particle/particles`, `textures/particle/pixel`, `textures/items/fireball`, `snowball`, `slimeball`, `textures/entity/wind_charge`), so they aren't drawn here.

@@ -2,6 +2,7 @@
 
 - Status: active. Fire works in game (2026-12-20). Ice, Wind, Poison, Lightning and Water work in game too (2026-12-20).
 - New (2026-12-20): **six hooded capes**, one for each power, and now a whole **superhero suit** for every power: chestplate, pants and boots, plus **glowing eyes** in your power's colour.
+- New (2026-12-21): **block effects**. A grown-up can switch them on so the powers change the world: fire, snow, ice, slime puddles and more.
 - Goal: elemental super powers! Six powers: **fire, ice, wind, poison, lightning and water**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
@@ -20,7 +21,7 @@ Hold a power in your hand (it looks like a little flame, snowflake, whirlwind, b
 - Let go of jump to float down gently: no fall damage.
 - Streams get hot! After 6 seconds your hand overheats and needs 2 seconds to cool down. Watch the bar above your hotbar.
 - Every power leaves a trail behind you when you move and sparkles in your hands. Trails are just for looks.
-- Powers never hurt you, your friends or your pets, and they never break blocks or set the world on fire.
+- Powers never hurt you, your friends or your pets, and they never break blocks or set the world on fire (unless a grown-up turns on block effects, see below).
 
 ## The six powers
 
@@ -96,6 +97,38 @@ In a world with cheats on, type in chat:
 ```
 
 You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Swap `fire` for `ice`, `wind`, `poison`, `lightning` or `water`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
+
+## Turn things on and off (grown-ups)
+
+As the world's operator, type `/elem:settings` in chat to see every option and whether it's on. Switch one with `true` or `false`, for example:
+
+```
+/elem:settings flying false
+/elem:settings pvp true
+```
+
+Each world remembers its own settings. Safe choices are the default: no breaking or burning blocks, pets are never hurt, and powers don't hurt other players.
+
+## Block effects (a grown-up turns them on)
+
+Normally the powers don't change any blocks. A grown-up can switch on **block effects** for one world:
+
+```
+/elem:settings blockeffects true
+```
+
+Then every power does something to the blocks it hits:
+
+| Power | What happens |
+|---|---|
+| **Fire** | Sets things on fire and melts snow and ice. The fireball starts a few fires where it lands. Careful: fire spreads to wood! |
+| **Ice** | Freezes water into ice (it melts again later) and puts snow on the ground. Puts out fires |
+| **Poison** | Leaves green **slime puddles**. Mobs that step in one get poisoned and slow. Puddles dry up after about 20 seconds |
+| **Wind** | Blows away grass, flowers and snow (you get the flowers back as items), and blows out fires |
+| **Lightning** | Turns sand into glass and makes old green copper shiny again. The lightning strike starts a small fire |
+| **Water** | Puts out fires, turns lava into obsidian (or cobblestone) and makes farmland wet |
+
+Turn them off again with `/elem:settings blockeffects false`.
 
 ## Glowing eyes
 
