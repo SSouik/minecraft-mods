@@ -1,0 +1,33 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:void_chestplate"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "W W",
+      "WXW",
+      "WWW"
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:cyan_wool"
+      },
+      "X": {
+        "item": "minecraft:ender_eye"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:cyan_wool"
+      }
+    ],
+    "result": {
+      "item": "elem:void_chestplate",
+      "count": 1
+    }
+  }
+}

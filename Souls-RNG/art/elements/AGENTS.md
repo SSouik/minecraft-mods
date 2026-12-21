@@ -1,6 +1,6 @@
 # Souls-RNG/art/elements
 
-**What:** One art spec per element (`fire.mjs`, `ice.mjs`, `wind.mjs`, `poison.mjs`, `lightning.mjs`, `water.mjs`, `earth.mjs`, `nature.mjs`, `light.mjs`, `shadow.mjs`, `lava.mjs`, `crystal.mjs`; the last six added 2026-12-21, in two batches of three), each `export default { ... }`, loaded by `../make-textures.mjs` from its `ELEMENT_IDS` list. Added 2026-12-21 when the art was split per element.
+**What:** One art spec per element (`fire.mjs`, `ice.mjs`, `wind.mjs`, `poison.mjs`, `lightning.mjs`, `water.mjs`, `earth.mjs`, `nature.mjs`, `light.mjs`, `shadow.mjs`, `lava.mjs`, `crystal.mjs`, `void.mjs`; the last seven added 2026-12-21: two batches of three, then Void), each `export default { ... }`, loaded by `../make-textures.mjs` from its `ELEMENT_IDS` list. Added 2026-12-21 when the art was split per element.
 **Why:** A new element's look is one new file plus one id in the list, so several elements can be drawn in parallel.
 
 ## Fields of a spec
@@ -10,12 +10,12 @@
 | `id` | The element id, equal to the file name and the id in `ELEMENT_IDS` (the script checks) |
 | `colours` | `[outline, outer, middle, inner, core]`, hex strings. Used by the power icon, the chest emblem (indexes 1-3) and usually the icon outline/badge/hem |
 | `powerIcon()` | Returns a 16x16 `Img`. Usually `smallIcon(ICON, COLOURS)` with `ICON = { outline, grid }` (digits = colour index, `.` = transparent; `../lib.mjs`). Fire draws its own small flame |
-| `cape` | `{ base, shade, lining, trim, hi, hi2 }` (+ any extra colours the pattern uses, e.g. poison `purple2`, `bubble`; earth `stone`, `stone2`; nature `pink`, `pink2`, `yellow`, `vine`; shadow `deep`; lava `crack`; crystal `lilac`, `gem`). Also the armour colours |
+| `cape` | `{ base, shade, lining, trim, hi, hi2 }` (+ any extra colours the pattern uses, e.g. poison `purple2`, `bubble`; earth `stone`, `stone2`; nature `pink`, `pink2`, `yellow`, `vine`; shadow `deep`; lava `crack`; crystal `lilac`, `gem`; void `deep`). Also the armour colours |
 | `capePattern(x, y, c)` | Outside of the cape, 10x16 seen from behind: return a colour or `null` (plain cloth). Also wrapped around the pants and on the chestplate's back |
 | `capeIcon` | `{ outline, badge, hem: [a, b] }` for the cape and armour icons |
 | `emblem` | 7 rows of 8 characters inside the chest shield: `1`/`2`/`3` = `colours[1..3]`, `.` = shield |
 | `eyes` | `[outer, inner]` glowing eye colours (`elem_eyes_<id>.png`) |
-| `extras()` | Optional: writes files only this element has (poison: slime puddle texture and geometry; earth: stone pillar texture; nature: seed ball texture `textures/items/nature_ball.png`; light: transparent light spot texture and geometry; shadow: black hole orb texture `textures/items/shadow_orb.png`; lava: magma pool texture and geometry; crystal: crystal ball texture `textures/items/crystal_ball.png` and crystal cage texture), using `savePng` / `saveJson` from `../lib.mjs` |
+| `extras()` | Optional: writes files only this element has (poison: slime puddle texture and geometry; earth: stone pillar texture; nature: seed ball texture `textures/items/nature_ball.png`; light: transparent light spot texture and geometry; shadow: black hole orb texture `textures/items/shadow_orb.png`; lava: magma pool texture and geometry; crystal: crystal ball texture `textures/items/crystal_ball.png` and crystal cage texture; void: warp pad texture and geometry), using `savePng` / `saveJson` from `../lib.mjs` |
 
 ## How to use
 

@@ -181,6 +181,21 @@
     },
     "elem_crystal_boots": {
       "textures": "textures/items/crystal_boots"
+    },
+    "elem_void_power": {
+      "textures": "textures/items/void_power"
+    },
+    "elem_void_cape": {
+      "textures": "textures/items/void_cape"
+    },
+    "elem_void_chestplate": {
+      "textures": "textures/items/void_chestplate"
+    },
+    "elem_void_pants": {
+      "textures": "textures/items/void_pants"
+    },
+    "elem_void_boots": {
+      "textures": "textures/items/void_boots"
     }
   }
 }

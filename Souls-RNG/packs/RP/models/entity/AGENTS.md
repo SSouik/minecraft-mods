@@ -1,6 +1,6 @@
 # Souls-RNG/packs/RP/models/entity
 
-**What:** `elem_cape.geo.json`: `geometry.elem_cape` (format 1.12.0, texture 64x64), shared by all twelve cape attachables. **Generated** by `../../../../art/make-textures.mjs` (`CAPE_CUBES`, `capeGeometry` in `../../../../art/gear.mjs`) together with the textures, so the UVs always match; hand edits get overwritten. Works in game.
+**What:** `elem_cape.geo.json`: `geometry.elem_cape` (format 1.12.0, texture 64x64), shared by all thirteen cape attachables. **Generated** by `../../../../art/make-textures.mjs` (`CAPE_CUBES`, `capeGeometry` in `../../../../art/gear.mjs`) together with the textures, so the UVs always match; hand edits get overwritten. Works in game.
 
 ## Bones
 

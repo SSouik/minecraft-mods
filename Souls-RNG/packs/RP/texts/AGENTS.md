@@ -1,6 +1,6 @@
 # Souls-RNG/packs/RP/texts
 
-**What:** `languages.json` (`en_US`) and `en_US.lang`: item names `item.elem:<element>_power` (Fire, Ice, Wind, Poison, Lightning, Water, Earth, Nature, Light, Shadow, Lava, Crystal Power), cape names `item.elem:<element>_cape` (Fire ... Crystal Cape), armour names `item.elem:<element>_chestplate` / `_pants` / `_boots` ("Fire Chestplate" ...), creative group names `elem:capes` (Capes), `elem:chestplates` (Souls Chestplates), `elem:pants` (Souls Pants), `elem:boots` (Souls Boots), projectile names `entity.elem:<id>.name` (Fireball, Ice Ball, Wind Ball, Poison Ball, Water Ball, Seed Ball, Black Hole Orb, Crystal Ball), and block names `tile.elem:<block>.name` (Slime Puddle, Stone Pillar, Light Spot, Magma Pool, Crystal Cage).
+**What:** `languages.json` (`en_US`) and `en_US.lang`: item names `item.elem:<element>_power` (Fire, Ice, Wind, Poison, Lightning, Water, Earth, Nature, Light, Shadow, Lava, Crystal, Void Power), cape names `item.elem:<element>_cape` (Fire ... Void Cape), armour names `item.elem:<element>_chestplate` / `_pants` / `_boots` ("Fire Chestplate" ...), creative group names `elem:capes` (Capes), `elem:chestplates` (Souls Chestplates), `elem:pants` (Souls Pants), `elem:boots` (Souls Boots), projectile names `entity.elem:<id>.name` (Fireball, Ice Ball, Wind Ball, Poison Ball, Water Ball, Seed Ball, Black Hole Orb, Crystal Ball), and block names `tile.elem:<block>.name` (Slime Puddle, Stone Pillar, Light Spot, Magma Pool, Crystal Cage, Warp Pad).
 
 ## How to use
 

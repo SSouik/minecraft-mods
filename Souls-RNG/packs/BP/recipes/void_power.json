@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:void_power"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " X ",
+      "XMX",
+      " B "
+    ],
+    "key": {
+      "X": {
+        "item": "minecraft:ender_eye"
+      },
+      "M": {
+        "item": "minecraft:diamond"
+      },
+      "B": {
+        "item": "minecraft:gold_ingot"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:ender_eye"
+      }
+    ],
+    "result": {
+      "item": "elem:void_power",
+      "count": 1
+    }
+  }
+}

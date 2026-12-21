@@ -14,5 +14,8 @@
   },
   "elem:crystal_cage": {
     "sound": "amethyst_block"
+  },
+  "elem:warp_pad": {
+    "sound": "glass"
   }
 }

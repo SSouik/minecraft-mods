@@ -10,7 +10,7 @@
 | `make-textures.mjs` | The script to run. `ELEMENT_IDS` (the element list, in order), loads `elements/<id>.mjs` for each, writes every per-element file, the shared cape and eye geometries, both pack icons (`FLAME` + `HAND_GRID` art in fire colours, `powerIcon`) and `../souls_preview.png` (`orb`, the stream) |
 | `lib.mjs` | Paths (`ADDON`, `RP`, `BP`), `Img`, `savePng`, `saveJson`, `fromGrid`, `speck`, `smallIcon` (the small centred power icon from a digit grid; `outline: true` adds colour 0 around the shape) |
 | `gear.mjs` | Drawers for any element: cape (`CAPE_CUBES`, `capeGeometry`, `capeTexture`, `CAPE_ICON`, `capeIcon`), eyes (`EYE_CUBES`, `eyesGeometry`, `eyesTexture`), armour (`SHIELD`, `armorLayer1`, `armorLayer2`, `CHEST_ICON` / `PANTS_ICON` / `BOOTS_ICON` in `ARMOR_ICON_GRIDS`, `armorIcon`) |
-| `elements/<id>.mjs` | One spec per element: colours, power icon, cape colours and pattern, icon hem/badge, chest emblem, eye colours (see `elements/AGENTS.md`). `extras()`: `poison.mjs` writes the slime puddle texture and geometry, `earth.mjs` the stone pillar texture, `nature.mjs` the seed ball texture, `light.mjs` the transparent light spot texture and its geometry, `shadow.mjs` the black hole orb texture, `lava.mjs` the magma pool texture and geometry, `crystal.mjs` the crystal ball and crystal cage textures |
+| `elements/<id>.mjs` | One spec per element: colours, power icon, cape colours and pattern, icon hem/badge, chest emblem, eye colours (see `elements/AGENTS.md`). `extras()`: `poison.mjs` writes the slime puddle texture and geometry, `earth.mjs` the stone pillar texture, `nature.mjs` the seed ball texture, `light.mjs` the transparent light spot texture and its geometry, `shadow.mjs` the black hole orb texture, `lava.mjs` the magma pool texture and geometry, `crystal.mjs` the crystal ball and crystal cage textures, `void.mjs` the warp pad texture and geometry |
 
 ## What it writes (per element `<id>`, plus shared files)
 
@@ -29,6 +29,7 @@
 | `../packs/RP/textures/items/shadow_orb.png` | Shadow only: the black hole orb look, a black ball with a violet rim (`extras` in `elements/shadow.mjs`) |
 | `../packs/RP/textures/blocks/magma_pool.png`, `../packs/RP/models/blocks/magma_pool.geo.json` | Lava only: a glowing orange splat with crust flakes (partial alpha, `blend`) on a 16x1x16 top-face-only cube (`extras` in `elements/lava.mjs`) |
 | `../packs/RP/textures/items/crystal_ball.png`, `../packs/RP/textures/blocks/crystal_cage.png` | Crystal only: the faceted pink gem ball and the see-through cage texture (the block uses vanilla `geometry.full_block`; `extras` in `elements/crystal.mjs`) |
+| `../packs/RP/textures/blocks/warp_pad.png`, `../packs/RP/models/blocks/warp_pad.geo.json` | Void only: a glowing teal swirl (ring, two spiral arms, bright core, stars; partial alpha, `blend`) on a 16x1x16 top-face-only cube (`extras` in `elements/void.mjs`) |
 | `../packs/BP/pack_icon.png`, `../packs/RP/pack_icon.png` | 128x128 flame-in-a-hand art |
 | `../souls_preview.png` | Icon, flame stream and fireball x4, then rows of every element's power, cape, chestplate, pants and boots icons x2 (one column per element, in list order) |
 | `../souls_preview_<id>.png` | Only with `--try <id>`, instead of `souls_preview.png`; scratch, git-ignored (`../.gitignore`) |

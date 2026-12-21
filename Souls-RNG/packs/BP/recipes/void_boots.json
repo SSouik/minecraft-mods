@@ -1,0 +1,32 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:void_boots"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "W W",
+      "X X"
+    ],
+    "key": {
+      "W": {
+        "item": "minecraft:cyan_wool"
+      },
+      "X": {
+        "item": "minecraft:ender_eye"
+      }
+    },
+    "unlock": [
+      {
+        "item": "minecraft:cyan_wool"
+      }
+    ],
+    "result": {
+      "item": "elem:void_boots",
+      "count": 1
+    }
+  }
+}

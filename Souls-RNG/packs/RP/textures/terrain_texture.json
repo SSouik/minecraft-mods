@@ -16,6 +16,9 @@
     },
     "elem_crystal_cage": {
       "textures": "textures/blocks/crystal_cage"
+    },
+    "elem_warp_pad": {
+      "textures": "textures/blocks/warp_pad"
     }
   }
 }

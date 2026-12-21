@@ -2,7 +2,7 @@
   "format_version": 2,
   "header": {
     "name": "Souls RNG (Behavior)",
-    "description": "Elemental super powers: fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava and crystal. Hold use for a stream, sneak + use for a special.",
+    "description": "Elemental super powers: fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal and void. Hold use for a stream, sneak + use for a special.",
     "uuid": "727c4471-6f12-4392-917d-cd9971b99c71",
     "version": [0, 0, 1],
     "min_engine_version": [1, 26, 70]
