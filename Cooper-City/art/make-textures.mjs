@@ -975,6 +975,73 @@ for (const [f, col] of Object.entries(VARIANTS.appliances)) {
 for (const f of ["oak", "walnut", "birch", "charcoal"]) vi(`knife_block_${f}`, knifeIcon(finishColour(f)));
 for (const [id, draw] of Object.entries(STATIC_ICONS)) vi(id, icon(draw));
 
+// ===== Bathroom accessories, towels, plants, spa (2026-12-21) =====
+// No rand() here. TOWELS names match the block generator (towel_<colour>;
+// teal is the original furn_towel texture).
+export const TOWELS = { teal: C.towel, white: "#f4f4f0", grey: "#9a9ea3", pink: "#f29bb8", blue: "#3f6fb0", yellow: "#f4d03f" };
+function towelTex(base) {
+  const img = image(16, 16, base);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) px(img, x, y, shade(base, (x + y) % 2 ? 0.06 : -0.06));
+  const stripe = shade(base, base === TOWELS.white ? -0.15 : 0.45);
+  rect(img, 0, 3, 16, 1, stripe); rect(img, 0, 12, 16, 1, stripe);
+  return img;
+}
+for (const [c, col] of Object.entries(TOWELS)) if (c !== "teal") blocks[`towel_${c}`] = towelTex(col);
+C.wicker = "#c9a46a"; C.flame = "#ffb43a";
+{
+  const img = image(16, 16, C.wicker);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (((x >> 1) + (y >> 1)) % 2 === 0) px(img, x, y, shade(C.wicker, -0.15));
+  blocks.wicker = img;
+}
+{
+  const img = image(16, 16, C.flame);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x + y * 3) % 5 === 0) px(img, x, y, "#fff2a0");
+  blocks.flame = img;
+}
+blocks.colour_slate = flat("#3d4045", 0.1);
+const M = { chrome: C.metalSilver, black: VARIANTS.metals.black, brass: C.brass };
+function tpIcon(m, stand) {
+  return icon((g) => {
+    if (stand) {
+      rect(g, 7, 1, 2, 14, m); rect(g, 4, 1, 5, 1, m); rect(g, 2, 2, 5, 5, C.white); rect(g, 5, 9, 6, 3, C.white); rect(g, 5, 12, 6, 3, "#e6e6e6"); rect(g, 4, 15, 8, 1, m);
+    } else {
+      rect(g, 13, 4, 2, 8, m); rect(g, 10, 7, 3, 1, m); rect(g, 3, 4, 8, 8, C.white); rect(g, 3, 4, 2, 8, "#e6e6e6"); rect(g, 6, 7, 2, 2, "#d0d0d0");
+    }
+  });
+}
+function towelBarIcon(col) {
+  return icon((g) => { rect(g, 1, 3, 14, 1, C.metalSilver); rect(g, 0, 2, 1, 3, C.metalSilver); rect(g, 15, 2, 1, 3, C.metalSilver); rect(g, 3, 3, 10, 12, col); rect(g, 3, 6, 10, 1, shade(col, 0.4)); rect(g, 3, 12, 10, 1, shade(col, 0.4)); rect(g, 12, 4, 1, 11, shade(col, -0.15)); });
+}
+function matIcon(col) {
+  return icon((g) => { rect(g, 1, 6, 14, 6, col); rect(g, 1, 7, 14, 1, shade(col, 0.4)); rect(g, 1, 10, 14, 1, shade(col, 0.4)); rect(g, 1, 11, 14, 1, shade(col, -0.2)); });
+}
+const T = TOWELS;
+const BATH_ICONS = {
+  towel_stack: (g) => { rect(g, 2, 11, 12, 4, T.teal); rect(g, 3, 7, 12, 4, T.white); rect(g, 1, 3, 12, 4, T.pink); rect(g, 2, 14, 12, 1, shade(T.teal, -0.25)); rect(g, 3, 10, 12, 1, shade(T.white, -0.15)); rect(g, 1, 6, 12, 1, shade(T.pink, -0.2)); },
+  soap_set: (g) => { rect(g, 1, 6, 5, 9, C.bottle); rect(g, 3, 3, 1, 3, C.metalSilver); rect(g, 1, 3, 3, 1, C.metalSilver); rect(g, 9, 10, 5, 5, C.porcelain); rect(g, 10, 4, 1, 6, C.brush); rect(g, 12, 5, 1, 5, F.blue); rect(g, 5, 14, 5, 2, F.pink); },
+  hamper: (g) => { rect(g, 2, 2, 12, 2, shade(C.wicker, -0.1)); rect(g, 3, 4, 10, 12, C.wicker); for (let y = 4; y < 16; y += 2) for (let x = 3 + (y % 4 ? 1 : 0); x < 13; x += 2) px(g, x, y, shade(C.wicker, -0.2)); },
+  bathroom_scale: (g) => { rect(g, 1, 8, 14, 7, C.porcelain); rect(g, 1, 14, 14, 1, C.porcelainShade); rect(g, 6, 9, 4, 2, C.display); rect(g, 3, 11, 4, 3, C.metalDark); rect(g, 9, 11, 4, 3, C.metalDark); },
+  toilet_brush: (g) => { rect(g, 7, 1, 2, 2, C.metalSilver); rect(g, 7.5 | 0, 3, 1, 6, C.metalSilver); rect(g, 4, 9, 8, 7, C.porcelain); rect(g, 4, 9, 8, 1, C.porcelainShade); },
+  plunger: (g) => { rect(g, 7, 0, 2, 11, C.woodLight); rect(g, 5, 11, 6, 2, F.red); rect(g, 3, 13, 10, 3, F.red); rect(g, 3, 15, 10, 1, shade(F.red, -0.3)); },
+  rubber_duck: (g) => { rect(g, 3, 9, 11, 5, F.yellow); rect(g, 12, 7, 2, 3, F.yellow); rect(g, 3, 3, 6, 6, F.yellow); rect(g, 0, 5, 3, 2, F.orange); rect(g, 4, 4, 1, 1, C.plasticBlack); rect(g, 3, 13, 11, 1, shade(F.yellow, -0.2)); },
+  monstera: (g) => { rect(g, 5, 11, 6, 5, C.porcelain); rect(g, 0, 4, 6, 4, F.leaf); rect(g, 10, 2, 6, 4, F.leaf); rect(g, 5, 0, 6, 4, F.green); rect(g, 4, 7, 7, 3, F.leaf); rect(g, 7, 4, 1, 7, F.green); },
+  snake_plant: (g) => { rect(g, 5, 11, 6, 5, C.porcelain); for (const [x, h, c] of [[5, 9, F.leaf], [7, 11, F.green], [9, 8, F.leaf], [6, 6, F.green], [10, 7, F.green]]) rect(g, x, 11 - h, 1, h, c); },
+  fern: (g) => { rect(g, 5, 11, 6, 5, C.porcelain); rect(g, 0, 7, 16, 3, F.leaf); rect(g, 3, 4, 10, 4, F.green); rect(g, 6, 2, 4, 2, F.leaf); },
+  succulent: (g) => { rect(g, 5, 11, 6, 5, F.terracotta); rect(g, 3, 8, 10, 3, F.green); rect(g, 5, 6, 6, 2, F.leaf); rect(g, 7, 5, 2, 1, F.pink); },
+  orchid: (g) => { rect(g, 6, 12, 5, 4, C.porcelain); rect(g, 3, 11, 10, 1, F.leaf); rect(g, 8, 3, 1, 8, F.green); rect(g, 7, 1, 3, 3, F.pink); rect(g, 4, 3, 3, 3, F.pink); rect(g, 3, 6, 3, 3, F.pink); },
+  bamboo_vase: (g) => { rect(g, 5, 10, 6, 6, "#cfe6f0"); rect(g, 5, 12, 6, 4, C.waterLight); for (const [x, h] of [[6, 14], [8, 15], [9, 11]]) rect(g, x, 15 - h, 1, h, F.green); rect(g, 3, 2, 3, 1, F.leaf); rect(g, 9, 1, 3, 1, F.leaf); },
+  hanging_plant: (g) => { rect(g, 7, 0, 2, 4, F.cream); rect(g, 4, 4, 8, 5, C.porcelain); rect(g, 4, 3, 8, 1, F.green); for (const [x, h] of [[3, 7], [6, 5], [10, 6], [12, 8]]) rect(g, x, 8, 1, h, F.leaf); },
+  candles: (g) => { rect(g, 1, 7, 4, 9, F.cream); rect(g, 6, 10, 4, 6, F.cream); rect(g, 11, 8, 4, 8, F.cream); for (const [x, y] of [[2, 4], [7, 7], [12, 5]]) { rect(g, x, y, 2, 3, C.flame); px(g, x, y, "#fff2a0"); } },
+  bath_salts: (g) => { rect(g, 3, 2, 9, 2, C.woodLight); rect(g, 3, 4, 9, 11, "#cfe6f0"); rect(g, 4, 7, 7, 8, F.pink); rect(g, 12, 13, 4, 2, C.woodLight); },
+  spa_stones: (g) => { rect(g, 1, 12, 14, 3, "#3d4045"); rect(g, 3, 9, 10, 3, "#4a4e54"); rect(g, 5, 6, 6, 3, "#3d4045"); rect(g, 6, 4, 4, 2, "#4a4e54"); rect(g, 12, 9, 4, 2, F.leaf); },
+  diffuser: (g) => { rect(g, 6, 1, 1, 2, "#e8eef2"); rect(g, 8, 0, 1, 3, "#e8eef2"); rect(g, 6, 4, 4, 2, C.porcelain); rect(g, 4, 6, 8, 5, C.porcelain); rect(g, 4, 11, 8, 4, C.woodLight); px(g, 8, 12, C.display); },
+  bath_bombs: (g) => { rect(g, 2, 4, 4, 4, F.pink); rect(g, 7, 3, 4, 4, F.orange); rect(g, 11, 5, 4, 4, F.blue); rect(g, 4, 7, 4, 3, F.yellow); rect(g, 9, 7, 4, 3, F.green); rect(g, 1, 9, 14, 4, C.porcelain); rect(g, 3, 13, 10, 1, C.porcelainShade); },
+  spa_tray: (g) => { rect(g, 0, 12, 16, 3, C.woodLight); rect(g, 1, 8, 7, 4, T.white); rect(g, 1, 9, 7, 1, "#dcdcd8"); rect(g, 2, 6, 2, 2, F.pink); rect(g, 10, 4, 3, 8, C.bottle); rect(g, 11, 2, 1, 2, C.woodLight); },
+};
+for (const m of Object.keys(M)) { vi(`toilet_paper_holder_${m}`, tpIcon(M[m], false)); vi(`toilet_paper_stand_${m}`, tpIcon(M[m], true)); }
+for (const [c, col] of Object.entries(TOWELS)) { vi(`towel_bar_${c}`, towelBarIcon(col)); vi(`bath_mat_${c}`, matIcon(col)); }
+for (const [id, draw] of Object.entries(BATH_ICONS)) vi(id, icon(draw));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));

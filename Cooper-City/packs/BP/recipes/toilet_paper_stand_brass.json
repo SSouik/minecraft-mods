@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "furn:toilet_paper_stand_brass"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "furn:toilet_paper_stand_chrome"
+      },
+      {
+        "item": "minecraft:gold_nugget"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:toilet_paper_stand_brass",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:spa_tray",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:spa"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_spa_tray"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:spa_tray.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:spa_tray",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:spa_stones",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:spa"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_spa_stones"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:spa_stones.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:spa_stones",
+        "replace_block_item": true
+      }
+    }
+  }
+}

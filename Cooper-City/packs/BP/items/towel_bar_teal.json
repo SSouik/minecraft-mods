@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:towel_bar_teal",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:towels"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_towel_bar_teal"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:towel_bar_teal.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:towel_bar_teal",
+        "replace_block_item": true
+      }
+    }
+  }
+}

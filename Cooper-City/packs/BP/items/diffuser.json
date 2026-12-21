@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:diffuser",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:spa"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_diffuser"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:diffuser.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:diffuser",
+        "replace_block_item": true
+      }
+    }
+  }
+}

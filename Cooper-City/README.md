@@ -27,6 +27,11 @@ Couches and arm chairs come in every wool colour: white, light grey, grey, black
 | **Cooktop cabinet** | A kitchen cabinet with a glass cooktop. Top = burners, front = doors with pots and pans. 8 cabinet finishes. |
 | **Dishwasher** | Fits under the counter; the door folds down to show the plates. 7 colours. |
 | **Microwave** | Put it on a counter; tap to open, and it goes "ding" when you close it. 7 colours. |
+| **Toilet paper** | A holder on the wall or a stand with spare rolls, in chrome, black or brass. |
+| **Towels and mats** | A towel on a wall bar and a bath mat in teal, white, grey, pink, blue or yellow, plus a stack of folded towels. |
+| **Bathroom accessories** | Soap and toothbrushes, laundry hamper (tap to open), bathroom scale (tap it for a silly reading), toilet brush, plunger and a rubber duck that squeaks. |
+| **Plants** | Monstera, snake plant, fern, succulent, orchid, bamboo in a vase and a hanging plant (hangs from the ceiling). Good in any room. |
+| **Spa** | Candles (lit; tap to blow out), bath salts, spa stones, aroma diffuser (tap for steam), bath bombs and a spa tray with rolled towels. |
 | **Bar stools** | Sit on them. Wooden in 8 finishes, or metal with a padded back in chrome, black or brass. |
 | **Coffee machine, toaster, blender** | Tap to start: coffee pours, the toast goes down, the blender whirrs. A few seconds later it's ready; tap again to drink or eat it. 7 colours each. |
 | **Counter decor** | Knife blocks (4 woods), fruit bowl, herb pots, flower vase, canisters, bread box, cake on a stand, paper towels, spice rack, cookbooks. |
@@ -59,7 +64,7 @@ To stand up from a seat: **sneak**. To put a block next to furniture: **sneak an
 
 - **TVs:** black concrete, a glass pane, redstone (+ an iron ingot for the stand). **Small Ceiling TV:** a small wall TV + an iron ingot. **Bigger TVs:** two smaller TVs of the same kind + redstone (Medium = Small + Small, Large = Medium + Small, XL = Large + Medium).
 
-In the creative inventory everything with variants has its own group: TVs, Couches, Arm Chairs, Cabinets, Dining, Lights, Fridges, Showers, Sinks, Toilets, Bathtubs, Stoves and Cooktops, Dishwashers and Microwaves, Garbage Cans, Bar Stools, Small Appliances, Counter Decor, Kitchen Utensils.
+In the creative inventory everything with variants has its own group: TVs, Couches, Arm Chairs, Cabinets, Dining, Lights, Fridges, Showers, Sinks, Toilets, Bathtubs, Stoves and Cooktops, Dishwashers and Microwaves, Garbage Cans, Bar Stools, Small Appliances, Counter Decor, Kitchen Utensils, Bathroom Accessories, Towels and Mats, Plants, Spa.
 - **Couches:** six wool of one colour and two planks, makes 2.
 - **Arm Chairs:** five wool of one colour and two planks.
 - **Table and chairs:** planks and sticks. **Other finishes:** a classic table or chair + planks or dye (like the cabinets; white dye for white).
@@ -68,6 +73,7 @@ In the creative inventory everything with variants has its own group: TVs, Couch
 - **Stove (steel):** iron ingots around a furnace. **Dishwasher (steel):** iron around a bucket. **Microwave (steel):** `III / GRI / III` (glass pane, redstone). **Garbage can (steel):** iron in a ring with a gap in the middle. Other colours: the steel one + a dye.
 - **Cooktop cabinet:** a bathroom cabinet of the finish you want + a furnace. **Outdoor garbage can:** grey garbage can + minecart, then + dye.
 - **Bar stool (oak):** 3 oak planks over 4 sticks; other woods / colours: + planks or a dye. **Metal bar stool (chrome):** 3 leather over 2 iron ingots. **Coffee machine:** iron around cocoa beans. **Toaster:** iron and wheat. **Blender:** glass, iron and redstone. Other colours: + a dye.
+- **Bathroom bits:** toilet paper holder = iron + paper; towel on a bar = iron + wool; bath mat = carpet + string; rubber duck = yellow dye + feather; plants = flower pot + a plant (sapling, sugar cane, fern, cactus, blue orchid); candles = 3 candles (full list in AGENTS.md).
 - **Decor and utensils:** two or three everyday items, e.g. bowl + apple = fruit bowl, iron ingot + egg = frying pan, bucket + iron nugget = kettle (full list in AGENTS.md).
 - **Gaming PC:** black concrete, glass pane, iron, redstone and glowstone dust.
 - **Game Console:** black concrete, redstone, stone buttons.

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:toilet_paper_stand_brass",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:bath_accessories"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_toilet_paper_stand_brass"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:toilet_paper_stand_brass.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:toilet_paper_stand_brass",
+        "replace_block_item": true
+      }
+    }
+  }
+}

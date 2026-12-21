@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:plunger",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:bath_accessories"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_plunger"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:plunger.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:plunger",
+        "replace_block_item": true
+      }
+    }
+  }
+}

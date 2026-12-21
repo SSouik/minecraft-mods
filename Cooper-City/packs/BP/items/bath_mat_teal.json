@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:bath_mat_teal",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:towels"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_bath_mat_teal"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:bath_mat_teal.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:bath_mat_teal",
+        "replace_block_item": true
+      }
+    }
+  }
+}

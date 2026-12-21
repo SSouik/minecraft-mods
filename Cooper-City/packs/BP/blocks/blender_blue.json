@@ -31,23 +31,28 @@
       },
       "minecraft:material_instances": {
         "*": {
-          "texture": "furn_appliance_blue"
+          "texture": "furn_appliance_blue",
+          "render_method": "blend"
         },
         "metal": {
-          "texture": "furn_metal_silver"
+          "texture": "furn_metal_silver",
+          "render_method": "blend"
         },
         "glass": {
           "texture": "furn_glass_clear",
           "render_method": "blend"
         },
         "lid": {
-          "texture": "furn_plastic_black"
+          "texture": "furn_plastic_black",
+          "render_method": "blend"
         },
         "fruit": {
-          "texture": "furn_colour_red"
+          "texture": "furn_colour_red",
+          "render_method": "blend"
         },
         "smoothie": {
-          "texture": "furn_colour_smoothie"
+          "texture": "furn_colour_smoothie",
+          "render_method": "blend"
         }
       },
       "minecraft:collision_box": [

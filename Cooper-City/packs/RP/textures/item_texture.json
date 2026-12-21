@@ -727,6 +727,120 @@
     },
     "furn_plate_stack": {
       "textures": "textures/items/plate_stack"
+    },
+    "furn_toilet_paper_holder_chrome": {
+      "textures": "textures/items/toilet_paper_holder_chrome"
+    },
+    "furn_toilet_paper_stand_chrome": {
+      "textures": "textures/items/toilet_paper_stand_chrome"
+    },
+    "furn_toilet_paper_holder_black": {
+      "textures": "textures/items/toilet_paper_holder_black"
+    },
+    "furn_toilet_paper_stand_black": {
+      "textures": "textures/items/toilet_paper_stand_black"
+    },
+    "furn_toilet_paper_holder_brass": {
+      "textures": "textures/items/toilet_paper_holder_brass"
+    },
+    "furn_toilet_paper_stand_brass": {
+      "textures": "textures/items/toilet_paper_stand_brass"
+    },
+    "furn_towel_bar_teal": {
+      "textures": "textures/items/towel_bar_teal"
+    },
+    "furn_bath_mat_teal": {
+      "textures": "textures/items/bath_mat_teal"
+    },
+    "furn_towel_bar_white": {
+      "textures": "textures/items/towel_bar_white"
+    },
+    "furn_bath_mat_white": {
+      "textures": "textures/items/bath_mat_white"
+    },
+    "furn_towel_bar_grey": {
+      "textures": "textures/items/towel_bar_grey"
+    },
+    "furn_bath_mat_grey": {
+      "textures": "textures/items/bath_mat_grey"
+    },
+    "furn_towel_bar_pink": {
+      "textures": "textures/items/towel_bar_pink"
+    },
+    "furn_bath_mat_pink": {
+      "textures": "textures/items/bath_mat_pink"
+    },
+    "furn_towel_bar_blue": {
+      "textures": "textures/items/towel_bar_blue"
+    },
+    "furn_bath_mat_blue": {
+      "textures": "textures/items/bath_mat_blue"
+    },
+    "furn_towel_bar_yellow": {
+      "textures": "textures/items/towel_bar_yellow"
+    },
+    "furn_bath_mat_yellow": {
+      "textures": "textures/items/bath_mat_yellow"
+    },
+    "furn_towel_stack": {
+      "textures": "textures/items/towel_stack"
+    },
+    "furn_soap_set": {
+      "textures": "textures/items/soap_set"
+    },
+    "furn_hamper": {
+      "textures": "textures/items/hamper"
+    },
+    "furn_bathroom_scale": {
+      "textures": "textures/items/bathroom_scale"
+    },
+    "furn_toilet_brush": {
+      "textures": "textures/items/toilet_brush"
+    },
+    "furn_plunger": {
+      "textures": "textures/items/plunger"
+    },
+    "furn_rubber_duck": {
+      "textures": "textures/items/rubber_duck"
+    },
+    "furn_monstera": {
+      "textures": "textures/items/monstera"
+    },
+    "furn_snake_plant": {
+      "textures": "textures/items/snake_plant"
+    },
+    "furn_fern": {
+      "textures": "textures/items/fern"
+    },
+    "furn_succulent": {
+      "textures": "textures/items/succulent"
+    },
+    "furn_orchid": {
+      "textures": "textures/items/orchid"
+    },
+    "furn_bamboo_vase": {
+      "textures": "textures/items/bamboo_vase"
+    },
+    "furn_hanging_plant": {
+      "textures": "textures/items/hanging_plant"
+    },
+    "furn_candles": {
+      "textures": "textures/items/candles"
+    },
+    "furn_bath_salts": {
+      "textures": "textures/items/bath_salts"
+    },
+    "furn_spa_stones": {
+      "textures": "textures/items/spa_stones"
+    },
+    "furn_diffuser": {
+      "textures": "textures/items/diffuser"
+    },
+    "furn_bath_bombs": {
+      "textures": "textures/items/bath_bombs"
+    },
+    "furn_spa_tray": {
+      "textures": "textures/items/spa_tray"
     }
   }
 }

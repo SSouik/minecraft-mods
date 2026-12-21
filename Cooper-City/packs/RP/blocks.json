@@ -725,5 +725,119 @@
   },
   "furn:plate_stack": {
     "sound": "stone"
+  },
+  "furn:toilet_paper_holder_chrome": {
+    "sound": "metal"
+  },
+  "furn:toilet_paper_stand_chrome": {
+    "sound": "metal"
+  },
+  "furn:toilet_paper_holder_black": {
+    "sound": "metal"
+  },
+  "furn:toilet_paper_stand_black": {
+    "sound": "metal"
+  },
+  "furn:toilet_paper_holder_brass": {
+    "sound": "metal"
+  },
+  "furn:toilet_paper_stand_brass": {
+    "sound": "metal"
+  },
+  "furn:towel_bar_teal": {
+    "sound": "cloth"
+  },
+  "furn:bath_mat_teal": {
+    "sound": "cloth"
+  },
+  "furn:towel_bar_white": {
+    "sound": "cloth"
+  },
+  "furn:bath_mat_white": {
+    "sound": "cloth"
+  },
+  "furn:towel_bar_grey": {
+    "sound": "cloth"
+  },
+  "furn:bath_mat_grey": {
+    "sound": "cloth"
+  },
+  "furn:towel_bar_pink": {
+    "sound": "cloth"
+  },
+  "furn:bath_mat_pink": {
+    "sound": "cloth"
+  },
+  "furn:towel_bar_blue": {
+    "sound": "cloth"
+  },
+  "furn:bath_mat_blue": {
+    "sound": "cloth"
+  },
+  "furn:towel_bar_yellow": {
+    "sound": "cloth"
+  },
+  "furn:bath_mat_yellow": {
+    "sound": "cloth"
+  },
+  "furn:towel_stack": {
+    "sound": "cloth"
+  },
+  "furn:soap_set": {
+    "sound": "stone"
+  },
+  "furn:hamper": {
+    "sound": "wood"
+  },
+  "furn:bathroom_scale": {
+    "sound": "stone"
+  },
+  "furn:toilet_brush": {
+    "sound": "stone"
+  },
+  "furn:plunger": {
+    "sound": "wood"
+  },
+  "furn:rubber_duck": {
+    "sound": "stone"
+  },
+  "furn:monstera": {
+    "sound": "grass"
+  },
+  "furn:snake_plant": {
+    "sound": "grass"
+  },
+  "furn:fern": {
+    "sound": "grass"
+  },
+  "furn:succulent": {
+    "sound": "grass"
+  },
+  "furn:orchid": {
+    "sound": "grass"
+  },
+  "furn:bamboo_vase": {
+    "sound": "grass"
+  },
+  "furn:hanging_plant": {
+    "sound": "grass"
+  },
+  "furn:candles": {
+    "sound": "stone"
+  },
+  "furn:bath_salts": {
+    "sound": "stone"
+  },
+  "furn:spa_stones": {
+    "sound": "stone"
+  },
+  "furn:diffuser": {
+    "sound": "stone"
+  },
+  "furn:bath_bombs": {
+    "sound": "stone"
+  },
+  "furn:spa_tray": {
+    "sound": "wood"
   }
 }

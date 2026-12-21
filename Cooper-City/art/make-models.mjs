@@ -930,6 +930,176 @@ Object.assign(models, {
   ]),
 });
 
+// ===== Bathroom accessories, towels, plants, spa (2026-12-21) =====
+// Wall pieces (toilet paper holder, towel bar) sit at the back (+z) of the
+// block, against the wall that was clicked. Plants share a white pot.
+const plantPot = (h = 5, r = 3) => bone("pot", [box([-r, 0, -r], [r, h, r], "pot"), box([-r + 0.5, h, -r + 0.5], [r - 0.5, h + 0.05, r - 0.5], "soil")]);
+Object.assign(models, {
+  toilet_paper_holder: geo("toilet_paper_holder", [
+    bone("mount", [box([-3, 5.5, 7.25], [3, 7.5, 8], "*"), box([-3, 6, 4.25], [-2.25, 7, 7.25], "*"), box([2.25, 6, 4.25], [3, 7, 7.25], "*")]),
+    bone("roll", [box([-2.25, 4.5, 2.75], [2.25, 8.5, 6.75], "paper")]),
+  ]),
+  toilet_paper_stand: geo("toilet_paper_stand", [
+    bone("stand", [box([-3, 0, -3], [3, 0.5, 3], "*"), box([-0.5, 0.5, -0.5], [0.5, 14, 0.5], "*"), box([-0.5, 13.5, -3], [0.5, 14, 0.5], "*")]),
+    bone("rolls", [box([-2, 0.5, -2], [2, 4.5, 2], "paper"), box([-2, 4.5, -2], [2, 8.5, 2], "paper"), box([-2, 10, -5], [2, 14, -1], "paper")]),
+  ]),
+  towel_bar: geo("towel_bar", [
+    bone("bar", [box([-6.5, 10, 6.5], [-5.5, 11, 8], "metal"), box([5.5, 10, 6.5], [6.5, 11, 8], "metal"), box([-6.5, 10.25, 5.75], [6.5, 10.75, 6.5], "metal")]),
+    bone("towel", [box([-5, 3, 5], [5, 10.75, 5.5], "towel"), box([-5, 5, 6.5], [5, 10.75, 7], "towel"), box([-5, 10.75, 5], [5, 11.25, 7], "towel")]),
+  ]),
+  towel_stack: geo("towel_stack", [
+    bone("towels", [
+      box([-4, 0, -3], [4, 2, 3], "towel_a"),
+      box([-3.75, 2, -2.75], [4.25, 4, 3.25], "towel_b"),
+      box([-4.25, 4, -3.25], [3.75, 6, 2.75], "towel_c"),
+    ]),
+  ]),
+  bath_mat: geo("bath_mat", [bone("mat", [box([-6, 0, -4], [6, 0.5, 4], "towel")])]),
+  soap_set: geo("soap_set", [
+    bone("dispenser", [box([-4.5, 0, -0.5], [-1.5, 4, 2.5], "bottle"), box([-3.5, 4, 0.5], [-2.5, 5.5, 1.5], "metal"), box([-3.5, 5, -0.75], [-2.5, 5.5, 0.5], "metal")]),
+    bone("cup", [box([1, 0, -0.5], [3.5, 3, 2], "cup"), box([1.75, 3, 0.25], [2.25, 6.5, 0.75], "brush"), box([2.5, 3, 0.75], [3, 6, 1.25], "blue")]),
+    bone("soap", [box([-2, 0, -4.5], [2, 0.5, -2], "jar"), box([-1.5, 0.5, -4.25], [1.5, 1.25, -2.25], "pink")]),
+  ]),
+  hamper: geo("hamper", [
+    bone("basket", [
+      box([-5, 0, -5], [5, 12, -4.25], "*"),
+      box([-5, 0, 4.25], [5, 12, 5], "*"),
+      box([-5, 0, -4.25], [-4.25, 12, 4.25], "*"),
+      box([4.25, 0, -4.25], [5, 12, 4.25], "*"),
+      box([-4.25, 0, -4.25], [4.25, 10.5, 4.25], "clothes"),
+    ]),
+    bone("lid", [box([-5.25, 12, -5.25], [5.25, 13, 5.25], "*")]),
+    bone("lid_open", [box([-5.25, 12, 5.25], [5.25, 22.5, 6.25], "*")]),
+  ]),
+  bathroom_scale: geo("bathroom_scale", [
+    bone("scale", [box([-4, 0, -5], [4, 1, 4], "*"), box([-1.5, 1, -4.25], [1.5, 1.05, -2.75], "display"), box([-3, 1, -1.5], [-0.5, 1.05, 3], "pad"), box([0.5, 1, -1.5], [3, 1.05, 3], "pad")]),
+  ]),
+  toilet_brush: geo("toilet_brush", [
+    bone("holder", [box([-2, 0, -2], [2, 4, 2], "jar")]),
+    bone("brush", [box([-0.4, 4, -0.4], [0.4, 10, 0.4], "metal"), box([-0.75, 10, -0.75], [0.75, 10.75, 0.75], "metal")]),
+  ]),
+  plunger: geo("plunger", [
+    bone("cup", [box([-2.5, 0, -2.5], [2.5, 2, 2.5], "red"), box([-1.5, 2, -1.5], [1.5, 3, 1.5], "red")]),
+    bone("handle", [box([-0.5, 3, -0.5], [0.5, 13, 0.5], "wood")]),
+  ]),
+  rubber_duck: geo("rubber_duck", [
+    bone("duck", [
+      box([-2.5, 0, -2], [2.5, 3, 3], "yellow"),
+      box([-1, 2.5, 3], [1, 4, 4], "yellow"),
+      box([-1.75, 3, -2], [1.75, 6, 1], "yellow"),
+      box([-1, 4, -3.5], [1, 5, -2], "orange"),
+      box([-1.8, 5, -1.25], [-1.75, 5.5, -0.75], "black"),
+      box([1.75, 5, -1.25], [1.8, 5.5, -0.75], "black"),
+    ]),
+  ]),
+
+  // ----- plants -----
+  monstera: geo("monstera", [
+    plantPot(5, 3.5),
+    bone("stems", [box([-0.5, 5, -0.5], [0.5, 11, 0.5], "green"), box([-3, 5, 0], [-2, 8, 1], "green"), box([2, 5, -1], [3, 10, 0], "green")]),
+    bone("leaves", [
+      box([-7, 8, -2], [-1, 8.5, 4], "leaf"),
+      box([1, 10, -5], [7, 10.5, 1], "leaf"),
+      box([-3, 12, 0], [3, 12.5, 6], "leaf"),
+      box([-2, 9.5, -7], [3, 10, -2], "leaf"),
+      box([-4, 14, -3], [1, 14.5, 2], "leaf"),
+    ]),
+  ]),
+  snake_plant: geo("snake_plant", [
+    plantPot(5, 3),
+    bone("blades", [[-1.5, -0.5, 14], [0.5, 0.5, 16], [1.5, -1, 12], [-0.5, 1.5, 13], [-2, 1, 10], [1.75, 1.25, 11]].map(([x, z, h], i) =>
+      box([x - 0.75, 5, z - 0.25], [x + 0.75, h, z + 0.25], i % 2 ? "green" : "leaf"))),
+  ]),
+  fern: geo("fern", [
+    plantPot(5, 3),
+    bone("fronds", [
+      box([-6.5, 5, -1], [6.5, 7.5, 1], "leaf"),
+      box([-1, 5, -6.5], [1, 7.5, 6.5], "leaf"),
+      box([-4.5, 6, -4.5], [4.5, 9, 4.5], "green"),
+      box([-2, 9, -2], [2, 10.5, 2], "leaf"),
+    ]),
+  ]),
+  succulent: geo("succulent", [
+    bone("pot", [box([-2, 0, -2], [2, 3, 2], "pot")]),
+    bone("rosette", [box([-2.75, 3, -1], [2.75, 4, 1], "green"), box([-1, 3, -2.75], [1, 4, 2.75], "green"), box([-1.5, 3.5, -1.5], [1.5, 5, 1.5], "leaf"), box([-0.5, 5, -0.5], [0.5, 5.75, 0.5], "pink")]),
+  ]),
+  orchid: geo("orchid", [
+    plantPot(4.5, 2.5),
+    bone("plant", [
+      box([-3.5, 4.5, -0.75], [3.5, 5, 0.75], "leaf"),
+      box([-0.75, 4.5, -3], [0.75, 5, 3], "leaf"),
+      box([-0.25, 4.5, -0.25], [0.25, 13, 0.25], "green"),
+      box([-0.25, 12.5, -2.5], [0.25, 13, -0.25], "green"),
+    ]),
+    bone("flowers", [
+      box([-1, 12.5, -1], [1, 14.5, 1], "pink"),
+      box([-1, 10.5, -3.5], [1, 12.5, -1.5], "pink"),
+      box([-0.5, 11.5, -1.5], [0.5, 12, -0.5], "cream"),
+      box([-1, 8.5, -4.25], [1, 10.5, -2.25], "pink"),
+    ]),
+  ]),
+  bamboo_vase: geo("bamboo_vase", [
+    bone("vase", [box([-2.5, 0, -2.5], [2.5, 6, 2.5], "glass"), box([-2.25, 0.05, -2.25], [2.25, 4, 2.25], "water")]),
+    bone("stalks", [
+      box([-1.5, 0.5, -0.5], [-0.75, 14, 0.25], "green"),
+      box([0.25, 0.5, -1.25], [1, 15.5, -0.5], "green"),
+      box([0.5, 0.5, 0.75], [1.25, 12, 1.5], "green"),
+      box([-3, 13, -0.25], [-1.5, 13.5, 0.25], "leaf"),
+      box([1, 14.5, -1], [3, 15, -0.5], "leaf"),
+      box([1.25, 11, 1], [3.25, 11.5, 1.5], "leaf"),
+    ]),
+  ]),
+  hanging_plant: geo("hanging_plant", [
+    bone("ropes", [box([-0.25, 11, -0.25], [0.25, 16, 0.25], "cream"), box([-2.75, 11, -0.25], [-2.25, 12, 0.25], "cream"), box([2.25, 11, -0.25], [2.75, 12, 0.25], "cream")]),
+    bone("pot", [box([-3, 7, -3], [3, 11, 3], "pot"), box([-2.5, 11, -2.5], [2.5, 11.05, 2.5], "soil")]),
+    bone("vines", [
+      box([-3.5, 3, -2], [-3, 11.5, -1], "leaf"), box([3, 1, 1], [3.5, 11.5, 2], "leaf"),
+      box([-1, 4, -3.5], [0, 11.5, -3], "leaf"), box([1, 2, 3], [2, 11.5, 3.5], "leaf"),
+      box([-2.5, 11, -2.5], [2.5, 12.5, 2.5], "green"),
+    ]),
+  ]),
+
+  // ----- spa -----
+  candles: geo("candles", [
+    bone("wax", [box([-4.5, 0, -1], [-2, 5, 1.5], "cream"), box([-1, 0, -2.5], [1.5, 3.5, 0], "cream"), box([2, 0, 0], [4.5, 4, 2.5], "cream")]),
+    bone("flames", [box([-3.5, 5, 0], [-3, 6.25, 0.5], "flame"), box([0, 3.5, -1.5], [0.5, 4.75, -1], "flame"), box([3, 4, 1], [3.5, 5.25, 1.5], "flame")]),
+  ]),
+  bath_salts: geo("bath_salts", [
+    bone("jar", [box([-3, 0, -2], [2, 6, 3], "glass"), box([-2.75, 0.05, -1.75], [1.75, 4, 2.75], "pink"), box([-3.25, 6, -2.25], [2.25, 7, 3.25], "wood")]),
+    bone("scoop", [box([2.75, 0, -3.5], [4.5, 1, -1.5], "wood"), box([3.25, 0.25, -1.5], [4, 0.75, 1.5], "wood")]),
+  ]),
+  spa_stones: geo("spa_stones", [
+    bone("stones", [
+      box([-4, 0, -3], [4, 1.5, 3], "slate"),
+      box([-3, 1.5, -2.5], [3, 2.75, 2.5], "slate"),
+      box([-2, 2.75, -1.75], [2, 3.75, 1.75], "slate"),
+      box([-1.25, 3.75, -1], [1.25, 4.5, 1], "slate"),
+      box([2.5, 1.5, -2], [5, 2, 1], "leaf"),
+    ]),
+  ]),
+  diffuser: geo("diffuser", [
+    bone("base", [box([-2, 0, -2], [2, 2, 2], "wood")]),
+    bone("top", [box([-1.75, 2, -1.75], [1.75, 4.5, 1.75], "jar"), box([-1, 4.5, -1], [1, 5.25, 1], "jar"), box([-0.25, 1, -2.1], [0.25, 1.5, -2], "display")]),
+  ]),
+  bath_bombs: geo("bath_bombs", [
+    bone("bowl", [box([-2, 0, -2], [2, 0.5, 2], "bowl"), box([-4, 0.5, -4], [4, 2.5, 4], "bowl")]),
+    bone("bombs", [
+      box([-3, 2.5, -2.5], [-0.5, 5, 0], "pink"), box([0.5, 2.5, -2.5], [3, 5, 0], "blue"),
+      box([-2.5, 2.5, 0.5], [0, 5, 3], "yellow"), box([0.5, 2.5, 0.5], [3, 5, 3], "green"),
+      box([-1, 4.5, -1], [1.5, 7, 1.5], "orange"),
+    ]),
+  ]),
+  spa_tray: geo("spa_tray", [
+    bone("tray", [box([-6, 0, -4], [6, 0.75, 4], "wood"), box([-6, 0.75, -4], [6, 1.5, -3.5], "wood"), box([-6, 0.75, 3.5], [6, 1.5, 4], "wood")]),
+    bone("things", [
+      box([-5.5, 0.75, -3], [0, 2.75, -1], "towel"), box([-5.5, 0.75, -0.5], [0, 2.75, 1.5], "towel"),
+      box([-4.5, 2.75, -1.75], [-3, 3.75, -0.25], "pink"), box([-3.25, 3, -1.25], [-2, 4, 0], "red"),
+      box([1.5, 0.75, -2], [3.5, 5, 0], "bottle"), box([2, 5, -1.5], [3, 6, -0.5], "wood"),
+      box([1, 0.75, 1], [5, 1.75, 3], "jar"),
+    ]),
+  ]),
+});
+
 // ===== Multi-block TVs =====
 // A W x H TV is W x H blocks of the same type; state furn:cell says which
 // slice a block is. The whole TV is described in "TV space" (x 0..16W to the

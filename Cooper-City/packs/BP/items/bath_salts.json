@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:bath_salts",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:spa"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_bath_salts"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:bath_salts.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:bath_salts",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:soap_set",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:bath_accessories"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_soap_set"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:soap_set.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:soap_set",
+        "replace_block_item": true
+      }
+    }
+  }
+}

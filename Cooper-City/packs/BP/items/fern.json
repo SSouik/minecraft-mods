@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:fern",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:plants"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_fern"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:fern.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:fern",
+        "replace_block_item": true
+      }
+    }
+  }
+}

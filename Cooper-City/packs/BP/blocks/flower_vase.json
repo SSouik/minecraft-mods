@@ -17,23 +17,28 @@
       "minecraft:geometry": "geometry.furn_flower_vase",
       "minecraft:material_instances": {
         "*": {
-          "texture": "furn_wood_light"
+          "texture": "furn_wood_light",
+          "render_method": "blend"
         },
         "vase": {
           "texture": "furn_glass_clear",
           "render_method": "blend"
         },
         "leaf": {
-          "texture": "furn_colour_leaf"
+          "texture": "furn_colour_leaf",
+          "render_method": "blend"
         },
         "red": {
-          "texture": "furn_colour_red"
+          "texture": "furn_colour_red",
+          "render_method": "blend"
         },
         "pink": {
-          "texture": "furn_colour_pink"
+          "texture": "furn_colour_pink",
+          "render_method": "blend"
         },
         "yellow": {
-          "texture": "furn_colour_yellow"
+          "texture": "furn_colour_yellow",
+          "render_method": "blend"
         }
       },
       "minecraft:collision_box": [

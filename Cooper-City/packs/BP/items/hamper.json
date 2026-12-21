@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:hamper",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:bath_accessories"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_hamper"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:hamper.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:hamper",
+        "replace_block_item": true
+      }
+    }
+  }
+}

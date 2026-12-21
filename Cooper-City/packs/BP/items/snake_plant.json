@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:snake_plant",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:plants"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_snake_plant"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:snake_plant.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:snake_plant",
+        "replace_block_item": true
+      }
+    }
+  }
+}

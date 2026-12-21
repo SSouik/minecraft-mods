@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:candles",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:spa"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_candles"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:candles.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:candles",
+        "replace_block_item": true
+      }
+    }
+  }
+}

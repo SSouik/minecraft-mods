@@ -1,0 +1,111 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.furn_bath_mat",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "mat",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                0,
+                -4
+              ],
+              "size": [
+                12,
+                0.5,
+                8
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    15.5
+                  ],
+                  "uv_size": [
+                    12,
+                    0.5
+                  ],
+                  "material_instance": "towel"
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    15.5
+                  ],
+                  "uv_size": [
+                    12,
+                    0.5
+                  ],
+                  "material_instance": "towel"
+                },
+                "east": {
+                  "uv": [
+                    4,
+                    15.5
+                  ],
+                  "uv_size": [
+                    8,
+                    0.5
+                  ],
+                  "material_instance": "towel"
+                },
+                "west": {
+                  "uv": [
+                    4,
+                    15.5
+                  ],
+                  "uv_size": [
+                    8,
+                    0.5
+                  ],
+                  "material_instance": "towel"
+                },
+                "up": {
+                  "uv": [
+                    2,
+                    4
+                  ],
+                  "uv_size": [
+                    12,
+                    8
+                  ],
+                  "material_instance": "towel"
+                },
+                "down": {
+                  "uv": [
+                    2,
+                    4
+                  ],
+                  "uv_size": [
+                    12,
+                    8
+                  ],
+                  "material_instance": "towel"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

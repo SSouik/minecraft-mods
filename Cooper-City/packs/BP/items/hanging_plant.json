@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:hanging_plant",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:plants"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_hanging_plant"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:hanging_plant.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:hanging_plant",
+        "replace_block_item": true
+      }
+    }
+  }
+}

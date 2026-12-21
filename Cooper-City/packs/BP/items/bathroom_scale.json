@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:bathroom_scale",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:bath_accessories"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_bathroom_scale"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:bathroom_scale.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:bathroom_scale",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -383,6 +383,76 @@
               "furn:mugs",
               "furn:plate_stack"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:rubber_duck",
+              "name": "furn:bath_accessories"
+            },
+            "items": [
+              "furn:toilet_paper_holder_chrome",
+              "furn:toilet_paper_stand_chrome",
+              "furn:toilet_paper_holder_black",
+              "furn:toilet_paper_stand_black",
+              "furn:toilet_paper_holder_brass",
+              "furn:toilet_paper_stand_brass",
+              "furn:soap_set",
+              "furn:hamper",
+              "furn:bathroom_scale",
+              "furn:toilet_brush",
+              "furn:plunger",
+              "furn:rubber_duck"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:towel_bar_teal",
+              "name": "furn:towels"
+            },
+            "items": [
+              "furn:towel_bar_teal",
+              "furn:bath_mat_teal",
+              "furn:towel_bar_white",
+              "furn:bath_mat_white",
+              "furn:towel_bar_grey",
+              "furn:bath_mat_grey",
+              "furn:towel_bar_pink",
+              "furn:bath_mat_pink",
+              "furn:towel_bar_blue",
+              "furn:bath_mat_blue",
+              "furn:towel_bar_yellow",
+              "furn:bath_mat_yellow",
+              "furn:towel_stack"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:monstera",
+              "name": "furn:plants"
+            },
+            "items": [
+              "furn:monstera",
+              "furn:snake_plant",
+              "furn:fern",
+              "furn:succulent",
+              "furn:orchid",
+              "furn:bamboo_vase",
+              "furn:hanging_plant"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:candles",
+              "name": "furn:spa"
+            },
+            "items": [
+              "furn:candles",
+              "furn:bath_salts",
+              "furn:spa_stones",
+              "furn:diffuser",
+              "furn:bath_bombs",
+              "furn:spa_tray"
+            ]
           }
         ]
       }

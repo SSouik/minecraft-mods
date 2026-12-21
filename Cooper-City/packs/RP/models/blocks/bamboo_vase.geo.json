@@ -1,0 +1,681 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.furn_bamboo_vase",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "vase",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -2.5,
+                0,
+                -2.5
+              ],
+              "size": [
+                5,
+                6,
+                5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5.5,
+                    10
+                  ],
+                  "uv_size": [
+                    5,
+                    6
+                  ],
+                  "material_instance": "glass"
+                },
+                "south": {
+                  "uv": [
+                    5.5,
+                    10
+                  ],
+                  "uv_size": [
+                    5,
+                    6
+                  ],
+                  "material_instance": "glass"
+                },
+                "east": {
+                  "uv": [
+                    5.5,
+                    10
+                  ],
+                  "uv_size": [
+                    5,
+                    6
+                  ],
+                  "material_instance": "glass"
+                },
+                "west": {
+                  "uv": [
+                    5.5,
+                    10
+                  ],
+                  "uv_size": [
+                    5,
+                    6
+                  ],
+                  "material_instance": "glass"
+                },
+                "up": {
+                  "uv": [
+                    5.5,
+                    5.5
+                  ],
+                  "uv_size": [
+                    5,
+                    5
+                  ],
+                  "material_instance": "glass"
+                },
+                "down": {
+                  "uv": [
+                    5.5,
+                    5.5
+                  ],
+                  "uv_size": [
+                    5,
+                    5
+                  ],
+                  "material_instance": "glass"
+                }
+              }
+            },
+            {
+              "origin": [
+                -2.25,
+                0.05,
+                -2.25
+              ],
+              "size": [
+                4.5,
+                3.95,
+                4.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5.75,
+                    12
+                  ],
+                  "uv_size": [
+                    4.5,
+                    3.95
+                  ],
+                  "material_instance": "water"
+                },
+                "south": {
+                  "uv": [
+                    5.75,
+                    12
+                  ],
+                  "uv_size": [
+                    4.5,
+                    3.95
+                  ],
+                  "material_instance": "water"
+                },
+                "east": {
+                  "uv": [
+                    5.75,
+                    12
+                  ],
+                  "uv_size": [
+                    4.5,
+                    3.95
+                  ],
+                  "material_instance": "water"
+                },
+                "west": {
+                  "uv": [
+                    5.75,
+                    12
+                  ],
+                  "uv_size": [
+                    4.5,
+                    3.95
+                  ],
+                  "material_instance": "water"
+                },
+                "up": {
+                  "uv": [
+                    5.75,
+                    5.75
+                  ],
+                  "uv_size": [
+                    4.5,
+                    4.5
+                  ],
+                  "material_instance": "water"
+                },
+                "down": {
+                  "uv": [
+                    5.75,
+                    5.75
+                  ],
+                  "uv_size": [
+                    4.5,
+                    4.5
+                  ],
+                  "material_instance": "water"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "stalks",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1.5,
+                0.5,
+                -0.5
+              ],
+              "size": [
+                0.75,
+                13.5,
+                0.75
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    6.5,
+                    2
+                  ],
+                  "uv_size": [
+                    0.75,
+                    13.5
+                  ],
+                  "material_instance": "green"
+                },
+                "south": {
+                  "uv": [
+                    6.5,
+                    2
+                  ],
+                  "uv_size": [
+                    0.75,
+                    13.5
+                  ],
+                  "material_instance": "green"
+                },
+                "east": {
+                  "uv": [
+                    7.5,
+                    2
+                  ],
+                  "uv_size": [
+                    0.75,
+                    13.5
+                  ],
+                  "material_instance": "green"
+                },
+                "west": {
+                  "uv": [
+                    7.5,
+                    2
+                  ],
+                  "uv_size": [
+                    0.75,
+                    13.5
+                  ],
+                  "material_instance": "green"
+                },
+                "up": {
+                  "uv": [
+                    6.5,
+                    7.5
+                  ],
+                  "uv_size": [
+                    0.75,
+                    0.75
+                  ],
+                  "material_instance": "green"
+                },
+                "down": {
+                  "uv": [
+                    6.5,
+                    7.5
+                  ],
+                  "uv_size": [
+                    0.75,
+                    0.75
+                  ],
+                  "material_instance": "green"
+                }
+              }
+            },
+            {
+              "origin": [
+                0.25,
+                0.5,
+                -1.25
+              ],
+              "size": [
+                0.75,
+                15,
+                0.75
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    8.25,
+                    0.5
+                  ],
+                  "uv_size": [
+                    0.75,
+                    15
+                  ],
+                  "material_instance": "green"
+                },
+                "south": {
+                  "uv": [
+                    8.25,
+                    0.5
+                  ],
+                  "uv_size": [
+                    0.75,
+                    15
+                  ],
+                  "material_instance": "green"
+                },
+                "east": {
+                  "uv": [
+                    6.75,
+                    0.5
+                  ],
+                  "uv_size": [
+                    0.75,
+                    15
+                  ],
+                  "material_instance": "green"
+                },
+                "west": {
+                  "uv": [
+                    6.75,
+                    0.5
+                  ],
+                  "uv_size": [
+                    0.75,
+                    15
+                  ],
+                  "material_instance": "green"
+                },
+                "up": {
+                  "uv": [
+                    8.25,
+                    6.75
+                  ],
+                  "uv_size": [
+                    0.75,
+                    0.75
+                  ],
+                  "material_instance": "green"
+                },
+                "down": {
+                  "uv": [
+                    8.25,
+                    6.75
+                  ],
+                  "uv_size": [
+                    0.75,
+                    0.75
+                  ],
+                  "material_instance": "green"
+                }
+              }
+            },
+            {
+              "origin": [
+                0.5,
+                0.5,
+                0.75
+              ],
+              "size": [
+                0.75,
+                11.5,
+                0.75
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    8.5,
+                    4
+                  ],
+                  "uv_size": [
+                    0.75,
+                    11.5
+                  ],
+                  "material_instance": "green"
+                },
+                "south": {
+                  "uv": [
+                    8.5,
+                    4
+                  ],
+                  "uv_size": [
+                    0.75,
+                    11.5
+                  ],
+                  "material_instance": "green"
+                },
+                "east": {
+                  "uv": [
+                    8.75,
+                    4
+                  ],
+                  "uv_size": [
+                    0.75,
+                    11.5
+                  ],
+                  "material_instance": "green"
+                },
+                "west": {
+                  "uv": [
+                    8.75,
+                    4
+                  ],
+                  "uv_size": [
+                    0.75,
+                    11.5
+                  ],
+                  "material_instance": "green"
+                },
+                "up": {
+                  "uv": [
+                    8.5,
+                    8.75
+                  ],
+                  "uv_size": [
+                    0.75,
+                    0.75
+                  ],
+                  "material_instance": "green"
+                },
+                "down": {
+                  "uv": [
+                    8.5,
+                    8.75
+                  ],
+                  "uv_size": [
+                    0.75,
+                    0.75
+                  ],
+                  "material_instance": "green"
+                }
+              }
+            },
+            {
+              "origin": [
+                -3,
+                13,
+                -0.25
+              ],
+              "size": [
+                1.5,
+                0.5,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    5,
+                    2.5
+                  ],
+                  "uv_size": [
+                    1.5,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "south": {
+                  "uv": [
+                    5,
+                    2.5
+                  ],
+                  "uv_size": [
+                    1.5,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "east": {
+                  "uv": [
+                    7.75,
+                    2.5
+                  ],
+                  "uv_size": [
+                    0.5,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "west": {
+                  "uv": [
+                    7.75,
+                    2.5
+                  ],
+                  "uv_size": [
+                    0.5,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "up": {
+                  "uv": [
+                    5,
+                    7.75
+                  ],
+                  "uv_size": [
+                    1.5,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "down": {
+                  "uv": [
+                    5,
+                    7.75
+                  ],
+                  "uv_size": [
+                    1.5,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                }
+              }
+            },
+            {
+              "origin": [
+                1,
+                14.5,
+                -1
+              ],
+              "size": [
+                2,
+                0.5,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    9,
+                    1
+                  ],
+                  "uv_size": [
+                    2,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "south": {
+                  "uv": [
+                    9,
+                    1
+                  ],
+                  "uv_size": [
+                    2,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "east": {
+                  "uv": [
+                    7,
+                    1
+                  ],
+                  "uv_size": [
+                    0.5,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "west": {
+                  "uv": [
+                    7,
+                    1
+                  ],
+                  "uv_size": [
+                    0.5,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "up": {
+                  "uv": [
+                    9,
+                    7
+                  ],
+                  "uv_size": [
+                    2,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "down": {
+                  "uv": [
+                    9,
+                    7
+                  ],
+                  "uv_size": [
+                    2,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                }
+              }
+            },
+            {
+              "origin": [
+                1.25,
+                11,
+                1
+              ],
+              "size": [
+                2,
+                0.5,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    9.25,
+                    4.5
+                  ],
+                  "uv_size": [
+                    2,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "south": {
+                  "uv": [
+                    9.25,
+                    4.5
+                  ],
+                  "uv_size": [
+                    2,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "east": {
+                  "uv": [
+                    9,
+                    4.5
+                  ],
+                  "uv_size": [
+                    0.5,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "west": {
+                  "uv": [
+                    9,
+                    4.5
+                  ],
+                  "uv_size": [
+                    0.5,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "up": {
+                  "uv": [
+                    9.25,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                },
+                "down": {
+                  "uv": [
+                    9.25,
+                    9
+                  ],
+                  "uv_size": [
+                    2,
+                    0.5
+                  ],
+                  "material_instance": "leaf"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

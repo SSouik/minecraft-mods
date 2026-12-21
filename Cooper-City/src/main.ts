@@ -43,6 +43,7 @@ const OPEN_SOUNDS: Record<string, [open: string, close: string]> = {
   "furn:microwave": ["open.iron_trapdoor", "random.orb"],
   "furn:garbage_can": ["open.iron_trapdoor", "close.iron_trapdoor"],
   "furn:outdoor_garbage_can": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
+  "furn:hamper": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
 };
 /**
  * Coffee machine, toaster, blender (furn:step 0 ready -> 1 working -> 2 done).
@@ -53,6 +54,21 @@ const GADGETS: Record<string, { ticks: number; start: string; done: string; fini
   toaster: { ticks: 80, start: "random.click", done: "random.pop", finish: "random.eat", message: "Crunchy toast!" },
   blender: { ticks: 60, start: "block.grindstone.use", done: "random.click", finish: "random.drink", message: "Yummy smoothie!" },
 };
+/** Rubber duck squeak (a high chicken). */
+const DUCK_SOUND = "mob.chicken.say";
+const DUCK_PITCH = 1.8;
+/** What the bathroom scale says (one at random). */
+const SCALE_MESSAGES = [
+  "The scale says: 12 cookies!",
+  "The scale says: 3 pigs and a carrot!",
+  "The scale says: 1 enderman (a small one)!",
+  "The scale says: 40 rubber ducks!",
+  "The scale says: 7 watermelons!",
+  "The scale says: lighter than a feather!",
+];
+/** Aroma diffuser: puffs of steam and a fizz. */
+const DIFFUSER_SOUND = "random.fizz";
+const DIFFUSER_PUFFS = 4;
 /** Stove and cooktop burners: sounds when switched on / off. */
 const BURNER_SOUNDS: [on: string, off: string] = ["fire.ignite", "random.click"];
 /** The longest row of bathtubs that fills or drains together. */
@@ -266,6 +282,24 @@ function useGadget(block: Block, player?: Player): void {
       }),
     g.ticks,
   );
+}
+
+/** Rubber duck, bathroom scale, aroma diffuser. */
+function useFun(block: Block, player?: Player): void {
+  const at = block.center();
+  switch (block.typeId) {
+    case "furn:rubber_duck":
+      block.dimension.playSound(DUCK_SOUND, at, { pitch: DUCK_PITCH });
+      break;
+    case "furn:bathroom_scale":
+      block.dimension.playSound(CLICK_SOUND, at);
+      player?.onScreenDisplay.setActionBar(SCALE_MESSAGES[Math.floor(Math.random() * SCALE_MESSAGES.length)]);
+      break;
+    case "furn:diffuser":
+      block.dimension.playSound(DIFFUSER_SOUND, at, { volume: 0.4 });
+      for (let i = 0; i < DIFFUSER_PUFFS; i++) system.runTimeout(() => safe("diffuser puff", () => particle(block, "furn:steam", inBlock(block, 0, 0.4))), i * 5);
+      break;
+  }
 }
 
 function togglePower(block: Block): void {
@@ -578,6 +612,9 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     onPlayerInteract: ({ block, player }) => safe("bathtub", () => useBathtub(block, player)),
     onTick: ({ block }) => safe("bathtub tick", () => bathtubTick(block)),
     onBreak: ({ block, dimension }) => safe("bathtub break", () => removeSeats(dimension, block)),
+  });
+  blockComponentRegistry.registerCustomComponent("furn:fun", {
+    onPlayerInteract: ({ block, player }) => safe("fun", () => useFun(block, player)),
   });
   blockComponentRegistry.registerCustomComponent("furn:gadget", {
     onPlayerInteract: ({ block, player }) => safe("gadget", () => useGadget(block, player)),

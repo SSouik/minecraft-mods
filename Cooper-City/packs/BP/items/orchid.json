@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:orchid",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:plants"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_orchid"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:orchid.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:orchid",
+        "replace_block_item": true
+      }
+    }
+  }
+}

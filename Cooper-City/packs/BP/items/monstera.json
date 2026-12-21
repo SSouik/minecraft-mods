@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:monstera",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:plants"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_monstera"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:monstera.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:monstera",
+        "replace_block_item": true
+      }
+    }
+  }
+}

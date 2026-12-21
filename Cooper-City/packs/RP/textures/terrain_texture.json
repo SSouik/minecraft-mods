@@ -352,6 +352,30 @@
     },
     "furn_colour_toast": {
       "textures": "textures/blocks/colour_toast"
+    },
+    "furn_towel_white": {
+      "textures": "textures/blocks/towel_white"
+    },
+    "furn_towel_grey": {
+      "textures": "textures/blocks/towel_grey"
+    },
+    "furn_towel_pink": {
+      "textures": "textures/blocks/towel_pink"
+    },
+    "furn_towel_blue": {
+      "textures": "textures/blocks/towel_blue"
+    },
+    "furn_towel_yellow": {
+      "textures": "textures/blocks/towel_yellow"
+    },
+    "furn_wicker": {
+      "textures": "textures/blocks/wicker"
+    },
+    "furn_flame": {
+      "textures": "textures/blocks/flame"
+    },
+    "furn_colour_slate": {
+      "textures": "textures/blocks/colour_slate"
     }
   }
 }

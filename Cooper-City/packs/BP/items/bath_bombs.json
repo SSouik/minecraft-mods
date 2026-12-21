@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:bath_bombs",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:spa"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_bath_bombs"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:bath_bombs.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:bath_bombs",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:towel_bar_yellow",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:towels"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_towel_bar_yellow"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:towel_bar_yellow.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:towel_bar_yellow",
+        "replace_block_item": true
+      }
+    }
+  }
+}
