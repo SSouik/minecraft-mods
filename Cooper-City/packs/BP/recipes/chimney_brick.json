@@ -1,0 +1,29 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "furn:chimney_brick"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "minecraft:brick"
+      },
+      {
+        "item": "minecraft:brick"
+      },
+      {
+        "item": "minecraft:flint"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:chimney_brick",
+      "count": 1
+    }
+  }
+}

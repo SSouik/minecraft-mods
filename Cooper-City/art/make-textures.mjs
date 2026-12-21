@@ -1312,6 +1312,18 @@ function woodStoveIcon() {
 for (const [n, col] of Object.entries(FIREPLACES)) vi(`fireplace_${n}`, fireplaceIcon(col));
 vi("wood_stove", woodStoveIcon());
 
+function chimneyIcon(col, pipe) {
+  return icon((g) => {
+    if (pipe) { const k = VARIANTS.metals.black; rect(g, 3, 1, 10, 1, k); rect(g, 5, 0, 6, 1, k); rect(g, 6, 2, 4, 1, C.metalSilver); rect(g, 6, 3, 4, 13, k); rect(g, 6, 3, 1, 13, shade(k, 0.2)); return; }
+    rect(g, 2, 2, 12, 2, shade(col, -0.1)); rect(g, 3, 4, 10, 12, col);
+    for (const y of [6, 9, 12, 15]) rect(g, 3, y, 10, 1, shade(col, -0.2));
+    for (const [x, y] of [[7, 4], [5, 7], [10, 7], [7, 10], [5, 13], [10, 13]]) px(g, x, y, shade(col, -0.2));
+    rect(g, 6, 2, 4, 1, "#2a2522");
+  });
+}
+for (const [n, col] of Object.entries(FIREPLACES)) vi(`chimney_${n}`, chimneyIcon(col, false));
+vi("chimney_pipe", chimneyIcon(null, true));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));

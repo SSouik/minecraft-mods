@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:chimney_pipe",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:fireplaces"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_chimney_pipe"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:chimney_pipe.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:chimney_pipe",
+        "replace_block_item": true
+      }
+    }
+  }
+}

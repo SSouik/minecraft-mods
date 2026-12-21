@@ -1415,5 +1415,17 @@
   },
   "furn:wood_stove": {
     "sound": "metal"
+  },
+  "furn:chimney_stone": {
+    "sound": "stone"
+  },
+  "furn:chimney_brick": {
+    "sound": "stone"
+  },
+  "furn:chimney_white": {
+    "sound": "stone"
+  },
+  "furn:chimney_pipe": {
+    "sound": "metal"
   }
 }

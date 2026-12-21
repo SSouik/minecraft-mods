@@ -1417,6 +1417,18 @@
     },
     "furn_wood_stove": {
       "textures": "textures/items/wood_stove"
+    },
+    "furn_chimney_stone": {
+      "textures": "textures/items/chimney_stone"
+    },
+    "furn_chimney_brick": {
+      "textures": "textures/items/chimney_brick"
+    },
+    "furn_chimney_white": {
+      "textures": "textures/items/chimney_white"
+    },
+    "furn_chimney_pipe": {
+      "textures": "textures/items/chimney_pipe"
     }
   }
 }

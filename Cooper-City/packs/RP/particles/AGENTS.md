@@ -9,7 +9,7 @@
 | `shower_drops.json` | `furn:shower_drops` | Shower running (4 drops, radius 0.2); drops fall with gravity and vanish on contact |
 | `splash.json` | `furn:splash` | Toilet flush, bathtub filling |
 | `steam.json` | `furn:steam` | Full bathtub |
-| `chimney_smoke.json` | `furn:chimney_smoke` | Lit fireplace / wood stove: grey smoke rising from the chimney top and the firebox (steam copy, bigger, longer) |
+| `chimney_smoke.json` | `furn:chimney_smoke` | Lit fireplace / wood stove: grey smoke rising out of the chimney (above the roof when indoors) (steam copy, bigger, longer) |
 | `fire_flame.json` | `furn:fire_flame` | Lit fireplace: small flames in the firebox (vanilla flame sprite at uv 0,24) |
 
 Untested in game (2026-12-20).

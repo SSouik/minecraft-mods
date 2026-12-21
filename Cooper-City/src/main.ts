@@ -69,7 +69,13 @@ const FIRE_ON_SOUND = "fire.ignite";
 const FIRE_OFF_SOUND = "random.fizz";
 const CRACKLE_SOUND = "block.campfire.crackle";
 const CRACKLE_CHANCE = 0.3; // per tick of the block (every 10 game ticks)
-const FIREBOX_SMOKE_CHANCE = 0.35;
+/** Smoke goes up the chimney: it comes out above the roof (the highest block over the chimney), at most this many blocks up. */
+const CHIMNEY_MAX_RISE = 32;
+/** Roof chimneys (furn:chimney_*): smoke comes out of one placed on top of the column above the fireplace, or one block behind it. */
+const CHIMNEY_PREFIX = "furn:chimney_";
+const UNDER_STATE = "furn:under";
+/** How high above the chimney block the smoke starts (the stove pipe's rain cap is taller). */
+const CHIMNEY_SMOKE_UP: Record<string, number> = { "furn:chimney_pipe": 1.3 };
 const COOK_TICKS = 60;
 const COOK_START_SOUND = "random.fizz";
 const COOK_DONE_SOUND = "random.pop";
@@ -206,6 +212,10 @@ const MULTI_BLOCKS: [prefix: string, w: number, h: number, d: number][] = [
   ["furn:bunk_bed_", 1, 2, 2],
   ["furn:fireplace_", 2, 2, 1],
   ["furn:wood_stove", 1, 2, 1],
+  // Masonry roof chimneys are 2 wide like the fireplaces (the stove pipe is 1 block).
+  ["furn:chimney_stone", 2, 1, 1],
+  ["furn:chimney_brick", 2, 1, 1],
+  ["furn:chimney_white", 2, 1, 1],
 ];
 function bigTvShape(typeId: string): Shape | undefined {
   const mb = MULTI_BLOCKS.find(([p]) => typeId.startsWith(p));
@@ -276,10 +286,19 @@ function placeBigTv(block: Block): void {
   positions.forEach((pos, i) => {
     if (i > 0) block.dimension.getBlock(pos)?.setPermutation(withNum(perm, CELL_STATE, i));
   });
+  // Chimney stacks: crown only on the top.
+  for (const pos of positions) {
+    const b = block.dimension.getBlock(pos);
+    capChimney(b);
+    capChimney(b?.below());
+  }
 }
 
 function breakBigTv(dimension: Dimension, at: Vector3, perm: BlockPermutation): void {
-  for (const b of bigTvBlocks(dimension, at, perm)) b?.setType("minecraft:air");
+  const cells = bigTvBlocks(dimension, at, perm);
+  for (const b of cells) b?.setType("minecraft:air");
+  if (perm.type.id.startsWith(CHIMNEY_PREFIX))
+    system.run(() => safe("chimney uncap", () => (bigTvPositions(at, perm) ?? []).forEach((pos) => capChimney(dimension.getBlock({ ...pos, y: pos.y - 1 })))));
 }
 
 function toggleBigTv(block: Block): void {
@@ -372,7 +391,40 @@ function useFireplace(block: Block, player?: Player): void {
   for (const b of bigTvBlocks(block.dimension, block.location, block.permutation)) b?.setPermutation(withNum(b.permutation, POWER_STATE, on ? 0 : 1));
   block.dimension.playSound(on ? FIRE_OFF_SOUND : FIRE_ON_SOUND, block.center());
 }
-/** The anchor of a lit fire: flames and a wisp of smoke in the firebox, smoke from the chimney top, crackling. */
+/** Y of the highest block over the chimney (the roof, or a real chimney built above), else the fireplace's own top. */
+function roofAbove(dimension: Dimension, at: { x: number; z: number }, topY: number): number {
+  try {
+    const roof = dimension.getTopmostBlock(at, topY + CHIMNEY_MAX_RISE);
+    return roof && roof.location.y > topY ? roof.location.y : topY;
+  } catch {
+    return topY; // unloaded or outside the world
+  }
+}
+/** A roof chimney at the top of a column above the fireplace's top row (or one block further back). */
+function roofChimney(dimension: Dimension, topCells: Vector3[], back: Vector3, topY: number): { x: number; y: number; z: number; typeId: string } | undefined {
+  for (const k of [0, 1])
+    for (const c of topCells) {
+      try {
+        const b = dimension.getTopmostBlock({ x: c.x + back.x * k, z: c.z + back.z * k }, topY + CHIMNEY_MAX_RISE);
+        if (b && b.location.y > topY && b.typeId.startsWith(CHIMNEY_PREFIX)) {
+          // A 2-wide chimney smokes from its middle.
+          const all = bigTvPositions(b.location, b.permutation);
+          const mid = all ? rowCenter(all) : { x: b.location.x + 0.5, z: b.location.z + 0.5 };
+          return { x: mid.x - 0.5, y: b.location.y, z: mid.z - 0.5, typeId: b.typeId };
+        }
+      } catch {
+        // unloaded or outside the world
+      }
+    }
+  return undefined;
+}
+/** Stacked chimneys: only the top one shows its crown (furn:under 0). */
+function capChimney(block: Block | undefined): void {
+  if (!block?.typeId.startsWith(CHIMNEY_PREFIX)) return;
+  const under = block.above()?.typeId.startsWith(CHIMNEY_PREFIX) ? 1 : 0;
+  if (getNum(block.permutation, UNDER_STATE) !== under) block.setPermutation(withNum(block.permutation, UNDER_STATE, under));
+}
+/** The anchor of a lit fire: flames in the firebox, smoke out of the chimney (above the roof indoors), crackling. */
 function fireplaceTick(block: Block): void {
   const perm = block.permutation;
   if (getNum(perm, CELL_STATE) !== 0 || getNum(perm, POWER_STATE) !== 1) return;
@@ -386,8 +438,10 @@ function fireplaceTick(block: Block): void {
   const firebox = { x: bottom.x + back.x * fireBack, y: bottom.y + fireUp, z: bottom.z + back.z * fireBack };
   const dimension = block.dimension;
   dimension.spawnParticle("furn:fire_flame", firebox);
-  if (Math.random() < FIREBOX_SMOKE_CHANCE) dimension.spawnParticle("furn:chimney_smoke", { ...firebox, y: firebox.y + 0.4 });
-  dimension.spawnParticle("furn:chimney_smoke", { x: top.x + back.x * chimneyBack, y: top.y + 1.05, z: top.z + back.z * chimneyBack });
+  const chimney = { x: top.x + back.x * chimneyBack, z: top.z + back.z * chimneyBack };
+  const stack = roofChimney(dimension, cells.slice(-shape.w), back, top.y);
+  if (stack) dimension.spawnParticle("furn:chimney_smoke", { x: stack.x + 0.5, y: stack.y + (CHIMNEY_SMOKE_UP[stack.typeId] ?? 1.05), z: stack.z + 0.5 });
+  else dimension.spawnParticle("furn:chimney_smoke", { ...chimney, y: roofAbove(dimension, chimney, top.y) + 1.05 });
   if (Math.random() < CRACKLE_CHANCE) dimension.playSound(CRACKLE_SOUND, firebox, { volume: 0.6 });
 }
 
@@ -716,7 +770,8 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     ["furn:fridge", toggleFridge],
     ["furn:bed", useBed],
     ["furn:fireplace", useFireplace, fireplaceTick],
-  ] as [string, (block: Block, player?: Player) => void, ((block: Block) => void)?][]) {
+    ["furn:chimney_wide", undefined],
+  ] as [string, ((block: Block, player?: Player) => void) | undefined, ((block: Block) => void)?][]) {
     blockComponentRegistry.registerCustomComponent(name, {
       beforeOnPlayerPlace: (e) =>
         safe(`${name} check`, () => {
@@ -727,10 +782,18 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
         }),
       onPlace: ({ block }) => safe(`${name} place`, () => placeBigTv(block)),
       onBreak: ({ block, dimension, brokenBlockPermutation }) => safe(`${name} break`, () => breakBigTv(dimension, block.location, brokenBlockPermutation)),
-      onPlayerInteract: ({ block, player }) => safe(`${name} use`, () => interact(block, player)),
+      ...(interact ? { onPlayerInteract: ({ block, player }: { block: Block; player?: Player }) => safe(`${name} use`, () => interact(block, player)) } : {}),
       ...(tick ? { onTick: ({ block }: { block: Block }) => safe(`${name} tick`, () => tick(block)) } : {}),
     });
   }
+  blockComponentRegistry.registerCustomComponent("furn:chimney", {
+    onPlace: ({ block }) =>
+      safe("chimney place", () => {
+        capChimney(block);
+        capChimney(block.below());
+      }),
+    onBreak: ({ block }) => safe("chimney break", () => system.run(() => safe("chimney uncap", () => capChimney(block.below())))),
+  });
   blockComponentRegistry.registerCustomComponent("furn:clothes", {
     onPlayerInteract: ({ block, player }) => safe("clothes", () => nextClothes(block, player)),
   });

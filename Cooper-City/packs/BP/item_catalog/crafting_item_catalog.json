@@ -751,7 +751,11 @@
               "furn:fireplace_stone",
               "furn:fireplace_brick",
               "furn:fireplace_white",
-              "furn:wood_stove"
+              "furn:wood_stove",
+              "furn:chimney_stone",
+              "furn:chimney_brick",
+              "furn:chimney_white",
+              "furn:chimney_pipe"
             ]
           }
         ]

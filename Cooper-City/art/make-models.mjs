@@ -1599,6 +1599,22 @@ Object.assign(models, {
   wood_stove_top: geo("wood_stove_top", WOOD_STOVE[1]),
 });
 
+const WIDE_CHIMNEY = cutCells({
+  body: [[[8, 0, -5], [24, 16, 5], "*"], [[10, 16, -3.5], [22, 16.05, 3.5], "inside"]],
+  crown: [[[7, 12, -6], [25, 14, 6], "*"], [[7.5, 14, -5.5], [10, 15, 5.5], "*"], [[22, 14, -5.5], [24.5, 15, 5.5], "*"], [[10, 14, -5.5], [22, 15, -3.5], "*"], [[10, 14, 3.5], [22, 15, 5.5], "*"]],
+}, 2, 1);
+// Roof chimneys (stack them; the top one shows its crown / rain cap: bone "crown",
+// hidden by furn:under = 1). Materials: * stack, inside (soot flue), metal.
+Object.assign(models, {
+  // Masonry chimneys are 2 wide like the fireplaces (16 px stack centred on the seam), cut in two cells.
+  chimney_left: geo("chimney_left", WIDE_CHIMNEY[0]),
+  chimney_right: geo("chimney_right", WIDE_CHIMNEY[1]),
+  chimney_pipe: geo("chimney_pipe", [
+    bone("body", [box([-2, 0, -2], [2, 16, 2], "*"), box([-1.5, 16, -1.5], [1.5, 16.05, 1.5], "inside")]),
+    bone("crown", [box([-2.5, 9, -2.5], [2.5, 10, 2.5], "*"), ...[[-2, -2], [1.5, -2], [-2, 1.5], [1.5, 1.5]].map(([x, z]) => box([x, 16, z], [x + 0.5, 18, z + 0.5], "metal")), box([-3.5, 18, -3.5], [3.5, 19, 3.5], "*"), box([-2.5, 19, -2.5], [2.5, 20, 2.5], "*")]),
+  ]),
+});
+
 // ===== Multi-block TVs =====
 // A W x H TV is W x H blocks of the same type; state furn:cell says which
 // slice a block is. The whole TV is described in "TV space" (x 0..16W to the
