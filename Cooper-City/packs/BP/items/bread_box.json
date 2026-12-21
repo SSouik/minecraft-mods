@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:bread_box",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:counter_decor"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_bread_box"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:bread_box.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:bread_box",
+        "replace_block_item": true
+      }
+    }
+  }
+}

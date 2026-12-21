@@ -27,6 +27,10 @@ Couches and arm chairs come in every wool colour: white, light grey, grey, black
 | **Cooktop cabinet** | A kitchen cabinet with a glass cooktop. Top = burners, front = doors with pots and pans. 8 cabinet finishes. |
 | **Dishwasher** | Fits under the counter; the door folds down to show the plates. 7 colours. |
 | **Microwave** | Put it on a counter; tap to open, and it goes "ding" when you close it. 7 colours. |
+| **Bar stools** | Sit on them. Wooden in 8 finishes, or metal with a padded back in chrome, black or brass. |
+| **Coffee machine, toaster, blender** | Tap to start: coffee pours, the toast goes down, the blender whirrs. A few seconds later it's ready; tap again to drink or eat it. 7 colours each. |
+| **Counter decor** | Knife blocks (4 woods), fruit bowl, herb pots, flower vase, canisters, bread box, cake on a stand, paper towels, spice rack, cookbooks. |
+| **Kitchen utensils** | Cooking utensils, frying pan with eggs, cooking pot, kettle, cutting board, mixing bowl, dish rack, coffee mugs, stack of plates. Put a pot on the stove! |
 | **Garbage cans** | Kitchen can (7 colours) and outdoor wheelie can (grey, black, green, blue). Tap to open the lid. |
 | **Gaming PC** | Tap it: the game starts and the keyboard and case glow in rainbow colours. |
 | **Game Console** | Tap it: the blue light turns on. Comes with a controller. |
@@ -55,7 +59,7 @@ To stand up from a seat: **sneak**. To put a block next to furniture: **sneak an
 
 - **TVs:** black concrete, a glass pane, redstone (+ an iron ingot for the stand). **Small Ceiling TV:** a small wall TV + an iron ingot. **Bigger TVs:** two smaller TVs of the same kind + redstone (Medium = Small + Small, Large = Medium + Small, XL = Large + Medium).
 
-In the creative inventory everything with variants has its own group: TVs, Couches, Arm Chairs, Cabinets, Dining, Lights, Fridges, Showers, Sinks, Toilets, Bathtubs, Stoves and Cooktops, Dishwashers and Microwaves, Garbage Cans.
+In the creative inventory everything with variants has its own group: TVs, Couches, Arm Chairs, Cabinets, Dining, Lights, Fridges, Showers, Sinks, Toilets, Bathtubs, Stoves and Cooktops, Dishwashers and Microwaves, Garbage Cans, Bar Stools, Small Appliances, Counter Decor, Kitchen Utensils.
 - **Couches:** six wool of one colour and two planks, makes 2.
 - **Arm Chairs:** five wool of one colour and two planks.
 - **Table and chairs:** planks and sticks. **Other finishes:** a classic table or chair + planks or dye (like the cabinets; white dye for white).
@@ -63,6 +67,8 @@ In the creative inventory everything with variants has its own group: TVs, Couch
 - **Fridge (steel):** iron ingots around a block of ice. **Other colours:** steel fridge + a dye (charcoal: + charcoal).
 - **Stove (steel):** iron ingots around a furnace. **Dishwasher (steel):** iron around a bucket. **Microwave (steel):** `III / GRI / III` (glass pane, redstone). **Garbage can (steel):** iron in a ring with a gap in the middle. Other colours: the steel one + a dye.
 - **Cooktop cabinet:** a bathroom cabinet of the finish you want + a furnace. **Outdoor garbage can:** grey garbage can + minecart, then + dye.
+- **Bar stool (oak):** 3 oak planks over 4 sticks; other woods / colours: + planks or a dye. **Metal bar stool (chrome):** 3 leather over 2 iron ingots. **Coffee machine:** iron around cocoa beans. **Toaster:** iron and wheat. **Blender:** glass, iron and redstone. Other colours: + a dye.
+- **Decor and utensils:** two or three everyday items, e.g. bowl + apple = fruit bowl, iron ingot + egg = frying pan, bucket + iron nugget = kettle (full list in AGENTS.md).
 - **Gaming PC:** black concrete, glass pane, iron, redstone and glowstone dust.
 - **Game Console:** black concrete, redstone, stone buttons.
 - **iPad:** iron, glass pane, redstone. **iPhone:** black concrete, glass pane, redstone in a column.

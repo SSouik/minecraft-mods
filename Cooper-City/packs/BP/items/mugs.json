@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:mugs",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:utensils"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_mugs"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:mugs.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:mugs",
+        "replace_block_item": true
+      }
+    }
+  }
+}

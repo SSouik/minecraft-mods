@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:kettle",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:utensils"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_kettle"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:kettle.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:kettle",
+        "replace_block_item": true
+      }
+    }
+  }
+}

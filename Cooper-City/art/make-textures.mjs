@@ -882,6 +882,99 @@ for (const [f, col] of Object.entries(VARIANTS.appliances)) {
 for (const f of ["white", ...Object.keys(CABINET_FINISHES)]) vi(`cooktop_${f}`, cooktopIcon(finishColour(f)));
 for (const [c, col] of Object.entries(OUTDOOR_CANS)) vi(`outdoor_garbage_can_${c}`, outdoorIcon(col));
 
+// ===== Bar stools, small appliances, counter decor, utensils (2026-12-21) =====
+// No rand() here either. FOOD_COLOURS names match the material names in the
+// models and the block generator (texture colour_<name>).
+export const FOOD_COLOURS = {
+  red: "#d23a32", orange: "#f08a24", yellow: "#f4d03f", green: "#6cbf3c", leaf: "#3f8f3a", brown: "#6b4226",
+  pink: "#f29bb8", cream: "#f6ead0", blue: "#3f7fc4", terracotta: "#b8643c", coffee: "#4a2c1a", smoothie: "#e85a8a",
+  bread: "#e9c98a", toast: "#a86a2c",
+};
+function flat(base, dots = 0.12) {
+  const img = image(16, 16, base);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x * 7 + y * 13) % 11 === 0) px(img, x, y, shade(base, (x + y) % 2 ? dots : -dots));
+  return img;
+}
+for (const [n, c] of Object.entries(FOOD_COLOURS)) blocks[`colour_${n}`] = flat(c);
+{
+  const img = flat(FOOD_COLOURS.bread, 0.1);
+  for (let x = 0; x < 16; x++) { px(img, x, 0, "#b8863c"); px(img, 0, x, "#b8863c"); px(img, 15, x, "#b8863c"); }
+  blocks.colour_bread = img;
+}
+const ICON_METALS = { chrome: [C.metalSilver, "furn_cushion_red", "#c23a3d"], black: [VARIANTS.metals.black, "furn_cushion_black", "#2b2b30"], brass: [C.brass, "furn_cushion_brown", "#7a4a2a"] };
+export const STOOL_CUSHIONS = Object.fromEntries(Object.entries(ICON_METALS).map(([m, [, tex]]) => [m, tex]));
+const F = FOOD_COLOURS;
+function stoolIcon(col) {
+  return icon((g) => {
+    const d = shade(col, -0.2);
+    rect(g, 2, 3, 12, 2, col); rect(g, 2, 4, 12, 1, d);
+    rect(g, 3, 5, 1, 11, d); rect(g, 12, 5, 1, 11, d); rect(g, 6, 5, 1, 9, shade(col, -0.35)); rect(g, 9, 5, 1, 9, shade(col, -0.35));
+    rect(g, 3, 10, 10, 1, d);
+  });
+}
+function metalStoolIcon(m, cush) {
+  return icon((g) => {
+    rect(g, 4, 0, 8, 3, cush); rect(g, 4, 3, 1, 2, m); rect(g, 11, 3, 1, 2, m);
+    rect(g, 3, 5, 10, 2, cush); rect(g, 3, 7, 10, 1, m);
+    rect(g, 7, 8, 2, 7, m); rect(g, 4, 11, 8, 1, m); rect(g, 4, 15, 8, 1, m);
+  });
+}
+function coffeeIcon(body) {
+  return icon((g) => {
+    rect(g, 3, 1, 10, 4, body); rect(g, 9, 5, 4, 9, body); rect(g, 3, 14, 10, 2, body); rect(g, 3, 1, 10, 1, shade(body, 0.15));
+    rect(g, 4, 2, 4, 1, C.display); rect(g, 5, 5, 2, 1, C.metalSilver);
+    rect(g, 4, 10, 4, 4, C.porcelain); rect(g, 8, 11, 1, 2, C.porcelain); rect(g, 4, 10, 4, 1, F.coffee); rect(g, 5, 6, 1, 4, F.coffee);
+  });
+}
+function toasterIcon(body) {
+  return icon((g) => {
+    rect(g, 4, 3, 3, 4, F.toast); rect(g, 9, 3, 3, 4, F.toast);
+    rect(g, 1, 6, 14, 9, body); rect(g, 1, 6, 14, 1, shade(body, 0.15)); rect(g, 2, 7, 1, 8, shade(body, 0.1));
+    rect(g, 1, 15, 14, 1, shade(body, -0.3)); rect(g, 14, 8, 2, 1, C.metalSilver);
+  });
+}
+function blenderIcon(body) {
+  return icon((g) => {
+    rect(g, 4, 0, 8, 2, C.plasticBlack); rect(g, 4, 2, 8, 8, "#cfe6f0"); rect(g, 5, 5, 6, 5, F.smoothie); rect(g, 12, 3, 2, 5, C.plasticBlack);
+    rect(g, 3, 10, 10, 6, body); rect(g, 3, 10, 10, 1, shade(body, 0.15)); rect(g, 6, 13, 4, 1, C.metalSilver);
+  });
+}
+function knifeIcon(wood) {
+  return icon((g) => {
+    for (const [x, h] of [[4, 4], [7, 5], [10, 3]]) rect(g, x, 6 - h, 2, h, C.plasticBlack);
+    rect(g, 2, 6, 12, 10, wood); rect(g, 2, 6, 12, 1, shade(wood, 0.15)); rect(g, 3, 7, 1, 9, shade(wood, 0.08));
+  });
+}
+const STATIC_ICONS = {
+  fruit_bowl: (g) => { rect(g, 3, 4, 4, 4, F.red); rect(g, 8, 3, 4, 4, F.orange); rect(g, 6, 6, 4, 3, F.green); rect(g, 1, 8, 14, 2, F.yellow); rect(g, 1, 9, 14, 4, C.porcelain); rect(g, 3, 13, 10, 1, C.porcelainShade); rect(g, 6, 14, 4, 1, C.porcelain); },
+  herb_pots: (g) => { for (const x of [0, 6, 12]) { rect(g, x, 10, 4, 6, F.terracotta); rect(g, x, 10, 4, 1, shade(F.terracotta, 0.2)); } rect(g, 0, 4, 4, 6, F.leaf); rect(g, 6, 2, 4, 8, F.green); rect(g, 12, 6, 4, 4, F.leaf); },
+  flower_vase: (g) => { rect(g, 5, 10, 6, 6, C.mirror); rect(g, 6, 9, 4, 1, C.mirror); rect(g, 7, 3, 1, 7, F.leaf); rect(g, 4, 5, 1, 5, F.leaf); rect(g, 11, 6, 1, 4, F.leaf); rect(g, 6, 1, 3, 3, F.red); rect(g, 3, 3, 3, 3, F.pink); rect(g, 10, 4, 3, 3, F.yellow); },
+  canisters: (g) => { rect(g, 0, 4, 6, 12, C.porcelain); rect(g, 0, 3, 6, 2, C.woodLight); rect(g, 6, 7, 5, 9, C.porcelain); rect(g, 6, 6, 5, 2, C.woodLight); rect(g, 11, 10, 5, 6, C.porcelain); rect(g, 11, 9, 5, 2, C.woodLight); },
+  bread_box: (g) => { rect(g, 1, 5, 14, 10, C.woodLight); rect(g, 1, 5, 14, 2, shade(C.woodLight, 0.15)); rect(g, 2, 8, 12, 6, F.cream); rect(g, 6, 10, 4, 1, C.metalSilver); },
+  cake_stand: (g) => { rect(g, 3, 3, 10, 1, F.pink); for (const x of [4, 7, 10]) rect(g, x, 2, 2, 1, F.red); rect(g, 3, 4, 10, 6, F.cream); rect(g, 3, 6, 10, 1, F.pink); rect(g, 1, 10, 14, 1, C.porcelain); rect(g, 7, 11, 2, 4, C.porcelain); rect(g, 5, 15, 6, 1, C.porcelain); },
+  paper_towel_holder: (g) => { rect(g, 7, 0, 2, 2, C.metalSilver); rect(g, 4, 2, 8, 13, C.white); rect(g, 4, 2, 2, 13, "#e6e6e6"); rect(g, 3, 15, 10, 1, C.metalSilver); },
+  spice_rack: (g) => { rect(g, 1, 1, 14, 15, C.woodLight); for (const [y, r] of [[3, 0], [10, 1]]) for (let i = 0; i < 4; i++) { const x = 2 + i * 3; rect(g, x, y, 3, 4, "#cfe6f0"); rect(g, x, y, 3, 1, [F.red, F.yellow, F.green, F.brown][(i + r) % 4]); } rect(g, 1, 7, 14, 1, shade(C.woodLight, -0.2)); rect(g, 1, 14, 14, 1, shade(C.woodLight, -0.2)); },
+  cookbooks: (g) => { [[F.red, 7], [F.green, 6], [F.yellow, 7], [F.pink, 5], [F.brown, 8], [F.orange, 6]].forEach(([c, h], i) => rect(g, 1 + i * 2.4 | 0, 15 - h * 1.6 | 0, 2, h * 1.6 | 0, c)); },
+  utensil_holder: (g) => { rect(g, 4, 8, 8, 8, C.porcelain); rect(g, 4, 8, 8, 1, C.porcelainShade); rect(g, 5, 1, 2, 3, C.woodLight); rect(g, 5, 4, 1, 4, C.woodLight); rect(g, 8, 2, 3, 2, C.plasticBlack); rect(g, 9, 4, 1, 4, C.plasticBlack); rect(g, 7, 3, 1, 5, C.metalSilver); },
+  frying_pan: (g) => { rect(g, 0, 7, 11, 4, C.metalDark); rect(g, 1, 7, 9, 1, "#555960"); rect(g, 2, 6, 3, 1, C.white); rect(g, 3, 6, 1, 1, F.yellow); rect(g, 6, 6, 3, 1, C.white); rect(g, 7, 6, 1, 1, F.yellow); rect(g, 11, 8, 5, 1, C.plasticBlack); },
+  cooking_pot: (g) => { rect(g, 7, 3, 2, 1, C.plasticBlack); rect(g, 2, 4, 12, 1, C.metalSilver); rect(g, 3, 5, 10, 9, C.metalSilver); rect(g, 4, 5, 1, 9, C.metalShine); rect(g, 1, 6, 2, 1, C.plasticBlack); rect(g, 13, 6, 2, 1, C.plasticBlack); },
+  kettle: (g) => { rect(g, 5, 2, 6, 1, C.plasticBlack); rect(g, 5, 2, 1, 3, C.plasticBlack); rect(g, 10, 2, 1, 3, C.plasticBlack); rect(g, 4, 5, 8, 9, C.metalSilver); rect(g, 5, 5, 1, 9, C.metalShine); rect(g, 1, 7, 3, 1, C.metalSilver); rect(g, 0, 6, 1, 1, C.metalSilver); },
+  cutting_board: (g) => { rect(g, 0, 9, 13, 4, C.woodLight); rect(g, 13, 10, 3, 2, C.woodLight); rect(g, 1, 7, 6, 2, F.orange); rect(g, 0, 7, 1, 2, F.leaf); rect(g, 8, 8, 4, 1, C.metalSilver); rect(g, 6, 8, 2, 1, C.plasticBlack); },
+  mixing_bowl: (g) => { rect(g, 9, 1, 1, 5, C.plasticBlack); rect(g, 8, 5, 3, 3, C.metalSilver); rect(g, 1, 8, 14, 1, F.cream); rect(g, 1, 9, 14, 4, C.porcelain); rect(g, 3, 13, 10, 1, C.porcelainShade); },
+  dish_rack: (g) => { for (const x of [2, 4, 6, 8]) rect(g, x, 3, 1, 10, C.porcelain); rect(g, 10, 8, 4, 5, "#7ec8ff"); rect(g, 0, 12, 16, 2, C.metalSilver); },
+  mugs: (g) => { rect(g, 1, 6, 6, 7, F.red); rect(g, 7, 8, 1, 3, F.red); rect(g, 9, 7, 5, 7, C.porcelain); rect(g, 14, 9, 1, 3, C.porcelain); rect(g, 2, 6, 4, 1, F.coffee); rect(g, 10, 7, 3, 1, F.coffee); },
+  plate_stack: (g) => { for (let i = 0; i < 5; i++) rect(g, 1 + (i % 2), 13 - i * 2, 14, 2, i % 2 ? C.porcelain : F.blue); },
+};
+for (const f of ["white", ...Object.keys(CABINET_FINISHES)]) vi(`bar_stool_${f}`, stoolIcon(finishColour(f)));
+for (const [m, [col, , cush]] of Object.entries(ICON_METALS)) vi(`metal_bar_stool_${m}`, metalStoolIcon(col, cush));
+for (const [f, col] of Object.entries(VARIANTS.appliances)) {
+  vi(`coffee_machine_${f}`, coffeeIcon(col));
+  vi(`toaster_${f}`, toasterIcon(col));
+  vi(`blender_${f}`, blenderIcon(col));
+}
+for (const f of ["oak", "walnut", "birch", "charcoal"]) vi(`knife_block_${f}`, knifeIcon(finishColour(f)));
+for (const [id, draw] of Object.entries(STATIC_ICONS)) vi(id, icon(draw));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));

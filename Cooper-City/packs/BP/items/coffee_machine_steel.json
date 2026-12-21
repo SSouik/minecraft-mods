@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:coffee_machine_steel",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:small_appliances"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_coffee_machine_steel"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:coffee_machine_steel.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:coffee_machine_steel",
+        "replace_block_item": true
+      }
+    }
+  }
+}

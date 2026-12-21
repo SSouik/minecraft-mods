@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:herb_pots",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:counter_decor"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_herb_pots"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:herb_pots.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:herb_pots",
+        "replace_block_item": true
+      }
+    }
+  }
+}

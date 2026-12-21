@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:toaster_white",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:small_appliances"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_toaster_white"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:toaster_white.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:toaster_white",
+        "replace_block_item": true
+      }
+    }
+  }
+}

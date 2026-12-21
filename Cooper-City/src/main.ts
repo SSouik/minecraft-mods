@@ -11,6 +11,8 @@ const SEAT_HEIGHT: Record<string, number> = {
   modern_toilet: 0.35,
   bathtub: 0.1,
   clawfoot_bathtub: 0.2,
+  bar_stool: 0.55,
+  metal_bar_stool: 0.6,
 };
 const DEFAULT_SEAT_HEIGHT = 0.3;
 /** How often empty or orphaned seats are cleaned up (20 ticks = 1 second). */
@@ -42,6 +44,15 @@ const OPEN_SOUNDS: Record<string, [open: string, close: string]> = {
   "furn:garbage_can": ["open.iron_trapdoor", "close.iron_trapdoor"],
   "furn:outdoor_garbage_can": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
 };
+/**
+ * Coffee machine, toaster, blender (furn:step 0 ready -> 1 working -> 2 done).
+ * Tap to start; after `ticks` it is done; tap again to drink / eat it.
+ */
+const GADGETS: Record<string, { ticks: number; start: string; done: string; finish: string; message: string }> = {
+  coffee_machine: { ticks: 60, start: "bucket.empty_water", done: "random.orb", finish: "random.drink", message: "Ahh, fresh coffee!" },
+  toaster: { ticks: 80, start: "random.click", done: "random.pop", finish: "random.eat", message: "Crunchy toast!" },
+  blender: { ticks: 60, start: "block.grindstone.use", done: "random.click", finish: "random.drink", message: "Yummy smoothie!" },
+};
 /** Stove and cooktop burners: sounds when switched on / off. */
 const BURNER_SOUNDS: [on: string, off: string] = ["fire.ignite", "random.click"];
 /** The longest row of bathtubs that fills or drains together. */
@@ -67,7 +78,7 @@ const CELL_STATE = "furn:cell";
 const LAMP_OFF_STATE = "furn:off";
 
 /** Styles that come in several colours / finishes: furn:<style> or furn:<style>_<variant>. */
-const STYLES = ["dining_chair", "modern_toilet", "toilet", "clawfoot_bathtub", "bathtub", "vessel_sink", "wall_sink", "sink", "rain_shower", "handheld_shower", "shower_head"];
+const STYLES = ["metal_bar_stool", "bar_stool", "coffee_machine", "toaster", "blender", "dining_chair", "modern_toilet", "toilet", "clawfoot_bathtub", "bathtub", "vessel_sink", "wall_sink", "sink", "rain_shower", "handheld_shower", "shower_head"];
 function styleOf(typeId: string): string | undefined {
   return STYLES.find((st) => typeId === `furn:${st}` || typeId.startsWith(`furn:${st}_`));
 }
@@ -225,6 +236,36 @@ function useStove(block: Block, face: Direction): void {
   const on = getNum(perm, POWER_STATE) === 1 ? 0 : 1;
   block.setPermutation(withNum(perm, POWER_STATE, on));
   block.dimension.playSound(BURNER_SOUNDS[on ? 0 : 1], block.center());
+}
+
+const STEP_STATE = "furn:step";
+function useGadget(block: Block, player?: Player): void {
+  const g = GADGETS[styleOf(block.typeId) ?? ""];
+  if (!g) return;
+  const perm = block.permutation;
+  const step = getNum(perm, STEP_STATE);
+  if (step === 1) return; // still working
+  if (step === 2) {
+    block.setPermutation(withNum(perm, STEP_STATE, 0));
+    block.dimension.playSound(g.finish, block.center());
+    player?.onScreenDisplay.setActionBar(g.message);
+    return;
+  }
+  block.setPermutation(withNum(perm, STEP_STATE, 1));
+  block.dimension.playSound(g.start, block.center());
+  const { dimension, location, typeId } = block;
+  system.runTimeout(
+    () =>
+      safe("gadget done", () => {
+        const b = dimension.getBlock(location);
+        if (!b || b.typeId !== typeId || getNum(b.permutation, STEP_STATE) !== 1) return;
+        b.setPermutation(withNum(b.permutation, STEP_STATE, 2));
+        dimension.playSound(g.done, b.center());
+        if (typeId.startsWith("furn:blender")) return;
+        particle(b, "furn:steam", inBlock(b, 0, 0.45));
+      }),
+    g.ticks,
+  );
 }
 
 function togglePower(block: Block): void {
@@ -537,6 +578,9 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     onPlayerInteract: ({ block, player }) => safe("bathtub", () => useBathtub(block, player)),
     onTick: ({ block }) => safe("bathtub tick", () => bathtubTick(block)),
     onBreak: ({ block, dimension }) => safe("bathtub break", () => removeSeats(dimension, block)),
+  });
+  blockComponentRegistry.registerCustomComponent("furn:gadget", {
+    onPlayerInteract: ({ block, player }) => safe("gadget", () => useGadget(block, player)),
   });
   blockComponentRegistry.registerCustomComponent("furn:stove", {
     onPlayerInteract: ({ block, face }) => safe("stove", () => useStove(block, face)),

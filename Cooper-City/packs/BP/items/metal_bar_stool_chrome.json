@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:metal_bar_stool_chrome",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:bar_stools"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_metal_bar_stool_chrome"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:metal_bar_stool_chrome.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:metal_bar_stool_chrome",
+        "replace_block_item": true
+      }
+    }
+  }
+}

@@ -310,6 +310,48 @@
     },
     "furn_plastic_blue": {
       "textures": "textures/blocks/plastic_blue"
+    },
+    "furn_colour_red": {
+      "textures": "textures/blocks/colour_red"
+    },
+    "furn_colour_orange": {
+      "textures": "textures/blocks/colour_orange"
+    },
+    "furn_colour_yellow": {
+      "textures": "textures/blocks/colour_yellow"
+    },
+    "furn_colour_green": {
+      "textures": "textures/blocks/colour_green"
+    },
+    "furn_colour_leaf": {
+      "textures": "textures/blocks/colour_leaf"
+    },
+    "furn_colour_brown": {
+      "textures": "textures/blocks/colour_brown"
+    },
+    "furn_colour_pink": {
+      "textures": "textures/blocks/colour_pink"
+    },
+    "furn_colour_cream": {
+      "textures": "textures/blocks/colour_cream"
+    },
+    "furn_colour_blue": {
+      "textures": "textures/blocks/colour_blue"
+    },
+    "furn_colour_terracotta": {
+      "textures": "textures/blocks/colour_terracotta"
+    },
+    "furn_colour_coffee": {
+      "textures": "textures/blocks/colour_coffee"
+    },
+    "furn_colour_smoothie": {
+      "textures": "textures/blocks/colour_smoothie"
+    },
+    "furn_colour_bread": {
+      "textures": "textures/blocks/colour_bread"
+    },
+    "furn_colour_toast": {
+      "textures": "textures/blocks/colour_toast"
     }
   }
 }

@@ -735,6 +735,201 @@ Object.assign(models, {
   ]),
 });
 
+// ===== Bar stools, small appliances, counter decor, utensils (2026-12-21) =====
+// Counter pieces sit on the floor of their block (y 0), so they look right on
+// top of a cabinet, counter or stove. Small appliances use furn:step
+// 0 ready / 1 working / 2 done to show bones (see the block generator).
+const ring = (y, r, t, mat) => [
+  box([-r, y, -r], [r, y + t, -r + t], mat),
+  box([-r, y, r - t], [r, y + t, r], mat),
+  box([-r, y, -r + t], [-r + t, y + t, r - t], mat),
+  box([r - t, y, -r + t], [r, y + t, r - t], mat),
+];
+Object.assign(models, {
+  // Wooden bar stool. Materials: * finish.
+  bar_stool: geo("bar_stool", [
+    bone("legs", legs(4, 4, 11, "*", 1)),
+    bone("footrest", ring(4, 4.5, 0.75, "*")),
+    bone("seat", [box([-5.5, 11, -5.5], [5.5, 12.5, 5.5], "*")]),
+  ]),
+  // Metal bar stool on one pole, padded seat and a low back. Materials: * metal, cushion.
+  metal_bar_stool: geo("metal_bar_stool", [
+    bone("base", [box([-4, 0, -4], [4, 0.5, 4], "*"), box([-0.75, 0.5, -0.75], [0.75, 11, 0.75], "*"), ...ring(5, 4, 0.5, "*")]),
+    bone("seat", [box([-5, 11, -5], [5, 12, 5], "*"), box([-5, 12, -5], [5, 13.5, 5], "cushion")]),
+    bone("back", [box([-4.5, 13.5, 4], [-3.5, 17, 5], "*"), box([3.5, 13.5, 4], [4.5, 17, 5], "*"), box([-5, 16, 4], [5, 19, 5], "cushion")]),
+  ]),
+
+  // Coffee machine. Materials: * body, metal, display, cup, coffee.
+  // Bones: stream (step 1), coffee (step 1-2).
+  coffee_machine: geo("coffee_machine", [
+    bone("body", [
+      box([-4, 0, -3], [4, 1, 5], "*"),
+      box([-3, 1, -3], [3, 1.25, 0], "metal"),
+      box([-4, 1, 1], [4, 11, 5], "*"),
+      box([-4, 8, -3], [4, 11, 1], "*"),
+      box([-0.75, 7, -1.75], [0.75, 8, -0.25], "metal"),
+      box([-2, 9, -3.1], [2, 10.25, -3], "display"),
+      box([2.5, 9.25, -3.25], [3.25, 10, -3], "metal"),
+    ]),
+    bone("cup", [box([-1.5, 1.25, -2.5], [1.5, 4, 0.5], "cup"), box([1.5, 2, -1.5], [2.25, 3.5, -0.5], "cup")]),
+    bone("coffee", [box([-1.25, 4, -2.25], [1.25, 4.05, 0.25], "coffee")]),
+    bone("stream", [box([-0.25, 4, -1.25], [0.25, 7, -0.75], "coffee")]),
+  ]),
+  // Toaster, lever on the viewer's right. Materials: * body, slot, metal, bread, toast.
+  // Bones: bread (step 0), toast (step 2), lever_up (step 0 / 2), lever_down (step 1).
+  toaster: geo("toaster", [
+    bone("body", [
+      box([-4, 0, -2.5], [4, 6, 2.5], "*"),
+      box([-3, 6, -1.5], [3, 6.05, -0.5], "slot"),
+      box([-3, 6, 0.5], [3, 6.05, 1.5], "slot"),
+      box([4, 2.5, 1], [4.5, 3.5, 2], "metal"),
+    ]),
+    bone("lever_up", [box([4, 4.5, -0.5], [5, 5.5, 0.5], "metal")]),
+    bone("lever_down", [box([4, 1, -0.5], [5, 2, 0.5], "metal")]),
+    bone("bread", [box([-2.5, 6, -1.4], [2.5, 8.5, -0.6], "bread"), box([-2.5, 6, 0.6], [2.5, 8.5, 1.4], "bread")]),
+    bone("toast", [box([-2.5, 6, -1.4], [2.5, 9.5, -0.6], "toast"), box([-2.5, 6, 0.6], [2.5, 9.5, 1.4], "toast")]),
+  ]),
+  // Blender with a see-through jug. Materials: * base, metal, glass, lid, fruit, smoothie.
+  // Bones: fruit (step 0), smoothie (step 1-2).
+  blender: geo("blender", [
+    bone("base", [box([-2.5, 0, -2.5], [2.5, 3, 2.5], "*"), box([-1.5, 1, -2.6], [1.5, 2, -2.5], "metal")]),
+    bone("jug", [
+      box([-2, 3, -2], [2, 10, 2], "glass"),
+      box([-2.25, 10, -2.25], [2.25, 11, 2.25], "lid"),
+      box([2, 5, -0.5], [3, 9, 0.5], "lid"),
+    ]),
+    bone("fruit", [box([-1.5, 3, -1.5], [0, 4.5, 0], "fruit"), box([0.25, 3, -1], [1.5, 4, 0.5], "fruit"), box([-1, 4.25, 0], [0.5, 5.5, 1.5], "fruit")]),
+    bone("smoothie", [box([-1.75, 3, -1.75], [1.75, 7, 1.75], "smoothie")]),
+  ]),
+  // Knife block. Materials: * wood, handle, metal.
+  knife_block: geo("knife_block", [
+    bone("block", [box([-2.5, 0, -1.5], [2.5, 6, 3.5], "*")]),
+    bone("knives", [
+      ...[[-1.5, 3], [0, 3.5], [1.5, 2.5]].map(([x, h]) => box([x - 0.4, 6, -0.5], [x + 0.4, 6 + h, 0.5], "handle")),
+      ...[[-1, 2.5], [1, 2]].map(([x, h]) => box([x - 0.4, 6, 1.5], [x + 0.4, 6 + h, 2.5], "handle")),
+      box([2.5, 1, 0], [2.6, 5, 2], "metal"),
+    ]),
+  ]),
+
+  // ----- counter decor (static). Materials named after what they are. -----
+  fruit_bowl: geo("fruit_bowl", [
+    bone("bowl", [box([-2, 0, -2], [2, 0.5, 2], "bowl"), box([-4, 0.5, -4], [4, 2.5, 4], "bowl")]),
+    bone("fruit", [
+      box([-3, 2.5, -2.5], [-0.5, 5, 0], "red"),
+      box([0.5, 2.5, -2], [3, 5, 0.5], "orange"),
+      box([-2.5, 2.5, 0.5], [0, 4.5, 3], "green"),
+      box([-3.5, 2.5, 1.5], [3.5, 3.5, 2.5], "yellow"),
+      box([-0.5, 5, -1.75], [0, 5.75, -1.25], "brown"),
+    ]),
+  ]),
+  herb_pots: geo("herb_pots", [
+    bone("pots", [-4.5, 0, 4.5].map((x) => box([x - 2, 0, -2], [x + 2, 3.5, 2], "pot"))),
+    bone("leaves", [
+      box([-6, 3.5, -1.5], [-3, 7, 1.5], "leaf"),
+      box([-1.5, 3.5, -1.5], [1.5, 6, 1.5], "leaf"),
+      box([-0.5, 6, -0.5], [0.5, 8, 0.5], "leaf"),
+      box([3, 3.5, -1.5], [6, 5.5, 1.5], "leaf"),
+    ]),
+  ]),
+  flower_vase: geo("flower_vase", [
+    bone("vase", [box([-2, 0, -2], [2, 5, 2], "vase"), box([-1.5, 5, -1.5], [1.5, 6, 1.5], "vase")]),
+    bone("stems", [box([-0.25, 6, -0.25], [0.25, 11, 0.25], "leaf"), box([-1.75, 6, -0.25], [-1.25, 10, 0.25], "leaf"), box([1.25, 6, -0.25], [1.75, 9.5, 0.25], "leaf")]),
+    bone("flowers", [box([-1, 11, -1], [1, 13, 1], "red"), box([-2.75, 10, -1], [-0.75, 12, 1], "pink"), box([0.5, 9.5, -1], [2.5, 11.5, 1], "yellow")]),
+  ]),
+  canisters: geo("canisters", [
+    bone("jars", [box([-6, 0, -2], [-2, 7, 2], "jar"), box([-1.5, 0, -1.75], [2, 5.5, 1.75], "jar"), box([2.5, 0, -1.5], [5.5, 4, 1.5], "jar")]),
+    bone("lids", [box([-6.25, 7, -2.25], [-1.75, 8, 2.25], "wood"), box([-1.75, 5.5, -2], [2.25, 6.5, 2], "wood"), box([2.25, 4, -1.75], [5.75, 5, 1.75], "wood")]),
+  ]),
+  bread_box: geo("bread_box", [
+    bone("box", [box([-5, 0, -3], [5, 5, 4], "wood"), box([-5, 5, -2], [5, 6, 4], "wood"), box([-5, 6, 0], [5, 6.5, 4], "wood")]),
+    bone("front", [box([-4.5, 1, -3.1], [4.5, 4.5, -3], "cream"), box([-1.5, 2.5, -3.6], [1.5, 3, -3.1], "metal")]),
+  ]),
+  cake_stand: geo("cake_stand", [
+    bone("stand", [box([-1.5, 0, -1.5], [1.5, 0.5, 1.5], "plate"), box([-0.5, 0.5, -0.5], [0.5, 3, 0.5], "plate"), box([-4.5, 3, -4.5], [4.5, 3.5, 4.5], "plate")]),
+    bone("cake", [
+      box([-3.5, 3.5, -3.5], [3.5, 7.5, 3.5], "cream"),
+      box([-3.5, 7.5, -3.5], [3.5, 8, 3.5], "pink"),
+      ...[[-2, -2], [2, -2], [-2, 2], [2, 2], [0, 0]].map(([x, z]) => box([x - 0.5, 8, z - 0.5], [x + 0.5, 9, z + 0.5], "red")),
+    ]),
+  ]),
+  paper_towel_holder: geo("paper_towel_holder", [
+    bone("stand", [box([-2.5, 0, -2.5], [2.5, 0.5, 2.5], "metal"), box([-0.25, 0.5, -0.25], [0.25, 9, 0.25], "metal")]),
+    bone("roll", [box([-2, 0.5, -2], [2, 8, 2], "paper")]),
+  ]),
+  spice_rack: geo("spice_rack", [
+    bone("rack", [box([-6, 0, 2], [6, 9, 3], "wood"), box([-6, 0, -1], [6, 0.5, 2], "wood"), box([-6, 4.5, -1], [6, 5, 2], "wood"), box([-6.5, 0, -1], [-6, 9, 3], "wood"), box([6, 0, -1], [6.5, 9, 3], "wood")]),
+    bone("jars", [0.5, 5].flatMap((y, row) =>
+      [-4.75, -2.25, 0.25, 2.75].map((x, i) => [
+        box([x - 1, y, -0.5], [x + 1, y + 2.75, 1.5], "jar"),
+        box([x - 1, y + 2.75, -0.5], [x + 1, y + 3.5, 1.5], ["red", "yellow", "green", "brown"][(i + row) % 4]),
+      ]).flat())),
+  ]),
+  cookbooks: geo("cookbooks", [
+    bone("stand", [box([-6, 0, 1], [6, 6, 2], "wood"), box([-6.5, 0, -2.5], [-6, 7, 2], "wood"), box([6, 0, -2.5], [6.5, 7, 2], "wood")]),
+    bone("books", [
+      box([-6, 0, -2], [-4, 7, 1], "red"),
+      box([-4, 0, -2], [-2.5, 6, 1], "green"),
+      box([-2.5, 0, -2], [0, 6.5, 1], "yellow"),
+      box([0, 0, -2], [1.5, 5.5, 1], "pink"),
+      box([1.5, 0, -2], [3.5, 7, 1], "brown"),
+      box([3.5, 0, -2], [5.25, 6, 1], "orange"),
+    ]),
+  ]),
+
+  // ----- utensils (static) -----
+  utensil_holder: geo("utensil_holder", [
+    bone("crock", [box([-2.5, 0, -2.5], [2.5, 6, 2.5], "jar")]),
+    bone("tools", [
+      box([-1.5, 6, -1], [-1, 11, -0.5], "wood"), box([-2, 11, -1.25], [-0.5, 12.5, -0.25], "wood"),
+      box([0.5, 6, -1], [1, 10, -0.5], "handle"), box([0, 10, -1.25], [1.5, 12, -0.25], "handle"),
+      box([-0.25, 6, 0.75], [0.25, 9, 1.25], "metal"), box([-1, 9, 0.5], [1, 12, 1.5], "metal"),
+    ]),
+  ]),
+  frying_pan: geo("frying_pan", [
+    bone("pan", [box([-4, 0, -4], [4, 0.5, 4], "pan"), ...ring(0.5, 4, 0.5, "pan"), ...ring(1, 4, 0.5, "pan"), box([4, 0.75, -0.5], [8, 1.5, 0.5], "handle")]),
+    bone("eggs", [box([-3, 0.5, -2.5], [0, 0.75, 0.5], "white"), box([-2, 0.75, -1.5], [-1, 1.25, -0.5], "yellow"), box([0.5, 0.5, -0.5], [3, 0.75, 2.5], "white"), box([1.25, 0.75, 0.5], [2.25, 1.25, 1.5], "yellow")]),
+  ]),
+  cooking_pot: geo("cooking_pot", [
+    bone("pot", [box([-4, 0, -4], [4, 6, 4], "metal"), box([-5, 4.5, -0.75], [-4, 5.25, 0.75], "handle"), box([4, 4.5, -0.75], [5, 5.25, 0.75], "handle")]),
+    bone("lid", [box([-4.25, 6, -4.25], [4.25, 6.5, 4.25], "metal"), box([-0.75, 6.5, -0.75], [0.75, 7.25, 0.75], "handle")]),
+  ]),
+  kettle: geo("kettle", [
+    bone("body", [box([-3, 0, -3], [3, 5.5, 3], "metal"), box([-2, 5.5, -2], [2, 6.25, 2], "metal")]),
+    bone("spout", [box([-0.5, 2, -4.5], [0.5, 3, -3], "metal"), box([-0.5, 3, -5.25], [0.5, 4.5, -4.25], "metal")]),
+    bone("handle", [box([-0.5, 6.25, -2], [0.5, 8, -1], "handle"), box([-0.5, 6.25, 1], [0.5, 8, 2], "handle"), box([-0.5, 8, -2], [0.5, 8.75, 2], "handle")]),
+  ]),
+  cutting_board: geo("cutting_board", [
+    bone("board", [box([-6, 0, -3.5], [5, 0.75, 3.5], "wood"), box([5, 0, -1], [7, 0.75, 1], "wood")]),
+    bone("food", [
+      box([-5, 0.75, -2.5], [-1, 1.75, -1.5], "orange"), box([-1, 0.75, -2.25], [0, 1.5, -1.75], "orange"), box([-6, 0.9, -2.5], [-5, 1.6, -1.5], "leaf"),
+      box([-4.5, 0.75, 0.5], [-3, 1.25, 2], "orange"), box([-2.75, 0.75, 0.75], [-1.25, 1.25, 2.25], "orange"),
+      box([0.5, 0.75, 1], [4.5, 1, 1.75], "metal"), box([-1.5, 0.75, 1.1], [0.5, 1.25, 1.65], "handle"),
+    ]),
+  ]),
+  mixing_bowl: geo("mixing_bowl", [
+    bone("bowl", [box([-2, 0, -2], [2, 0.5, 2], "jar"), box([-4, 0.5, -4], [4, 3.5, 4], "jar")]),
+    bone("batter", [box([-3.5, 3.5, -3.5], [3.5, 3.55, 3.5], "cream")]),
+    bone("whisk", [box([1, 3.5, -0.5], [2, 6, 0.5], "metal"), box([1.25, 6, -0.25], [1.75, 9, 0.25], "handle")]),
+  ]),
+  dish_rack: geo("dish_rack", [
+    bone("rack", [box([-6, 0, -3.5], [6, 0.5, 3.5], "metal"), ...[-3.5, 3].map((z) => box([-6, 0.5, z], [6, 2.5, z + 0.5], "metal"))]),
+    bone("dishes", [
+      ...[-5, -3.5, -2, -0.5].map((x) => box([x - 0.25, 0.5, -3], [x + 0.25, 6, 3], "plate")),
+      box([1.5, 0.5, -2.5], [4.5, 3, 0], "cup"), box([2, 0.5, 0.5], [5, 2.5, 2.5], "jar"),
+    ]),
+  ]),
+  mugs: geo("mugs", [
+    bone("mugs", [
+      box([-5, 0, -2], [-1.5, 4, 1.5], "red"), box([-1.5, 1, -1], [-0.75, 3, 0.5], "red"),
+      box([1, 0, -1], [4.5, 4, 2.5], "cup"), box([4.5, 1, 0], [5.25, 3, 1.5], "cup"),
+      box([-4.5, 3.9, -1.5], [-2, 3.95, 1], "brown"), box([1.5, 3.9, -0.5], [4, 3.95, 2], "brown"),
+    ]),
+  ]),
+  plate_stack: geo("plate_stack", [
+    bone("plates", [0, 0.75, 1.5, 2.25, 3].map((y, i) => box([-4.5 + (i % 2) * 0.25, y, -4.5], [4.5 + (i % 2) * 0.25, y + 0.75, 4.5], i % 2 ? "plate" : "blue"))),
+  ]),
+});
+
 // ===== Multi-block TVs =====
 // A W x H TV is W x H blocks of the same type; state furn:cell says which
 // slice a block is. The whole TV is described in "TV space" (x 0..16W to the

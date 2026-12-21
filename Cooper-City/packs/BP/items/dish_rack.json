@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:dish_rack",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:utensils"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_dish_rack"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:dish_rack.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:dish_rack",
+        "replace_block_item": true
+      }
+    }
+  }
+}

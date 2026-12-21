@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:cake_stand",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:counter_decor"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_cake_stand"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:cake_stand.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:cake_stand",
+        "replace_block_item": true
+      }
+    }
+  }
+}

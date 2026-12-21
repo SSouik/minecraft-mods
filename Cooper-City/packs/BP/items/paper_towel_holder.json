@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:paper_towel_holder",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:counter_decor"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_paper_towel_holder"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:paper_towel_holder.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:paper_towel_holder",
+        "replace_block_item": true
+      }
+    }
+  }
+}

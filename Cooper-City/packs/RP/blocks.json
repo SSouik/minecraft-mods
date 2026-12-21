@@ -563,5 +563,167 @@
   },
   "furn:outdoor_garbage_can_blue": {
     "sound": "stone"
+  },
+  "furn:bar_stool_white": {
+    "sound": "wood"
+  },
+  "furn:bar_stool_oak": {
+    "sound": "wood"
+  },
+  "furn:bar_stool_walnut": {
+    "sound": "wood"
+  },
+  "furn:bar_stool_birch": {
+    "sound": "wood"
+  },
+  "furn:bar_stool_sage": {
+    "sound": "wood"
+  },
+  "furn:bar_stool_blue": {
+    "sound": "wood"
+  },
+  "furn:bar_stool_grey": {
+    "sound": "wood"
+  },
+  "furn:bar_stool_charcoal": {
+    "sound": "wood"
+  },
+  "furn:metal_bar_stool_chrome": {
+    "sound": "metal"
+  },
+  "furn:metal_bar_stool_black": {
+    "sound": "metal"
+  },
+  "furn:metal_bar_stool_brass": {
+    "sound": "metal"
+  },
+  "furn:coffee_machine_steel": {
+    "sound": "metal"
+  },
+  "furn:coffee_machine_black": {
+    "sound": "metal"
+  },
+  "furn:coffee_machine_grey": {
+    "sound": "metal"
+  },
+  "furn:coffee_machine_white": {
+    "sound": "metal"
+  },
+  "furn:coffee_machine_sage": {
+    "sound": "metal"
+  },
+  "furn:coffee_machine_blue": {
+    "sound": "metal"
+  },
+  "furn:coffee_machine_charcoal": {
+    "sound": "metal"
+  },
+  "furn:toaster_steel": {
+    "sound": "metal"
+  },
+  "furn:toaster_black": {
+    "sound": "metal"
+  },
+  "furn:toaster_grey": {
+    "sound": "metal"
+  },
+  "furn:toaster_white": {
+    "sound": "metal"
+  },
+  "furn:toaster_sage": {
+    "sound": "metal"
+  },
+  "furn:toaster_blue": {
+    "sound": "metal"
+  },
+  "furn:toaster_charcoal": {
+    "sound": "metal"
+  },
+  "furn:blender_steel": {
+    "sound": "metal"
+  },
+  "furn:blender_black": {
+    "sound": "metal"
+  },
+  "furn:blender_grey": {
+    "sound": "metal"
+  },
+  "furn:blender_white": {
+    "sound": "metal"
+  },
+  "furn:blender_sage": {
+    "sound": "metal"
+  },
+  "furn:blender_blue": {
+    "sound": "metal"
+  },
+  "furn:blender_charcoal": {
+    "sound": "metal"
+  },
+  "furn:knife_block_oak": {
+    "sound": "wood"
+  },
+  "furn:knife_block_walnut": {
+    "sound": "wood"
+  },
+  "furn:knife_block_birch": {
+    "sound": "wood"
+  },
+  "furn:knife_block_charcoal": {
+    "sound": "wood"
+  },
+  "furn:fruit_bowl": {
+    "sound": "stone"
+  },
+  "furn:herb_pots": {
+    "sound": "stone"
+  },
+  "furn:flower_vase": {
+    "sound": "stone"
+  },
+  "furn:canisters": {
+    "sound": "stone"
+  },
+  "furn:bread_box": {
+    "sound": "wood"
+  },
+  "furn:cake_stand": {
+    "sound": "stone"
+  },
+  "furn:paper_towel_holder": {
+    "sound": "stone"
+  },
+  "furn:spice_rack": {
+    "sound": "wood"
+  },
+  "furn:cookbooks": {
+    "sound": "wood"
+  },
+  "furn:utensil_holder": {
+    "sound": "stone"
+  },
+  "furn:frying_pan": {
+    "sound": "metal"
+  },
+  "furn:cooking_pot": {
+    "sound": "metal"
+  },
+  "furn:kettle": {
+    "sound": "metal"
+  },
+  "furn:cutting_board": {
+    "sound": "wood"
+  },
+  "furn:mixing_bowl": {
+    "sound": "stone"
+  },
+  "furn:dish_rack": {
+    "sound": "stone"
+  },
+  "furn:mugs": {
+    "sound": "stone"
+  },
+  "furn:plate_stack": {
+    "sound": "stone"
   }
 }

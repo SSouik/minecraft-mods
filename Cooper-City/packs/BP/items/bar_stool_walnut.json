@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:bar_stool_walnut",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:bar_stools"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_bar_stool_walnut"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:bar_stool_walnut.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:bar_stool_walnut",
+        "replace_block_item": true
+      }
+    }
+  }
+}

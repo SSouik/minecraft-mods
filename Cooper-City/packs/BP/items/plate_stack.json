@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:plate_stack",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:utensils"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_plate_stack"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:plate_stack.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:plate_stack",
+        "replace_block_item": true
+      }
+    }
+  }
+}

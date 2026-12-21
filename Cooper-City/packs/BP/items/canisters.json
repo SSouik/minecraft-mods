@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:canisters",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:counter_decor"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_canisters"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:canisters.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:canisters",
+        "replace_block_item": true
+      }
+    }
+  }
+}

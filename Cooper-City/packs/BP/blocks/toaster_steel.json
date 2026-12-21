@@ -1,0 +1,138 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:toaster_steel",
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "furn:step": {
+          "values": {
+            "min": 0,
+            "max": 2
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:toaster_steel.name",
+      "minecraft:geometry": {
+        "identifier": "geometry.furn_toaster",
+        "bone_visibility": {
+          "bread": "query.block_state('furn:step') == 0",
+          "toast": "query.block_state('furn:step') == 2",
+          "lever_up": "query.block_state('furn:step') != 1",
+          "lever_down": "query.block_state('furn:step') == 1"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_steel"
+        },
+        "slot": {
+          "texture": "furn_plastic_black"
+        },
+        "metal": {
+          "texture": "furn_metal_silver"
+        },
+        "bread": {
+          "texture": "furn_colour_bread"
+        },
+        "toast": {
+          "texture": "furn_colour_toast"
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -4,
+            0,
+            -2.5
+          ],
+          "size": [
+            9,
+            9.5,
+            5
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -4,
+          0,
+          -2.5
+        ],
+        "size": [
+          9,
+          9.5,
+          5
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#b9bec4",
+      "furn:gadget": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

@@ -297,6 +297,92 @@
               "furn:outdoor_garbage_can_green",
               "furn:outdoor_garbage_can_blue"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:bar_stool_oak",
+              "name": "furn:bar_stools"
+            },
+            "items": [
+              "furn:bar_stool_white",
+              "furn:bar_stool_oak",
+              "furn:bar_stool_walnut",
+              "furn:bar_stool_birch",
+              "furn:bar_stool_sage",
+              "furn:bar_stool_blue",
+              "furn:bar_stool_grey",
+              "furn:bar_stool_charcoal",
+              "furn:metal_bar_stool_chrome",
+              "furn:metal_bar_stool_black",
+              "furn:metal_bar_stool_brass"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:coffee_machine_steel",
+              "name": "furn:small_appliances"
+            },
+            "items": [
+              "furn:coffee_machine_steel",
+              "furn:coffee_machine_black",
+              "furn:coffee_machine_grey",
+              "furn:coffee_machine_white",
+              "furn:coffee_machine_sage",
+              "furn:coffee_machine_blue",
+              "furn:coffee_machine_charcoal",
+              "furn:toaster_steel",
+              "furn:toaster_black",
+              "furn:toaster_grey",
+              "furn:toaster_white",
+              "furn:toaster_sage",
+              "furn:toaster_blue",
+              "furn:toaster_charcoal",
+              "furn:blender_steel",
+              "furn:blender_black",
+              "furn:blender_grey",
+              "furn:blender_white",
+              "furn:blender_sage",
+              "furn:blender_blue",
+              "furn:blender_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:fruit_bowl",
+              "name": "furn:counter_decor"
+            },
+            "items": [
+              "furn:knife_block_oak",
+              "furn:knife_block_walnut",
+              "furn:knife_block_birch",
+              "furn:knife_block_charcoal",
+              "furn:fruit_bowl",
+              "furn:herb_pots",
+              "furn:flower_vase",
+              "furn:canisters",
+              "furn:bread_box",
+              "furn:cake_stand",
+              "furn:paper_towel_holder",
+              "furn:spice_rack",
+              "furn:cookbooks"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:frying_pan",
+              "name": "furn:utensils"
+            },
+            "items": [
+              "furn:utensil_holder",
+              "furn:frying_pan",
+              "furn:cooking_pot",
+              "furn:kettle",
+              "furn:cutting_board",
+              "furn:mixing_bowl",
+              "furn:dish_rack",
+              "furn:mugs",
+              "furn:plate_stack"
+            ]
           }
         ]
       }

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:utensil_holder",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:utensils"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_utensil_holder"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:utensil_holder.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:utensil_holder",
+        "replace_block_item": true
+      }
+    }
+  }
+}

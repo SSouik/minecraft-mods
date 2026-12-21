@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:toaster_blue",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:small_appliances"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_toaster_blue"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:toaster_blue.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:toaster_blue",
+        "replace_block_item": true
+      }
+    }
+  }
+}

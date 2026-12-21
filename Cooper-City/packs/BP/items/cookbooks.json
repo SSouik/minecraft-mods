@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:cookbooks",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:counter_decor"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_cookbooks"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:cookbooks.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:cookbooks",
+        "replace_block_item": true
+      }
+    }
+  }
+}

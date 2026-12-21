@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:cutting_board",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:utensils"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_cutting_board"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:cutting_board.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:cutting_board",
+        "replace_block_item": true
+      }
+    }
+  }
+}

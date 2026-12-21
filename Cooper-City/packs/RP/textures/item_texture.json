@@ -565,6 +565,168 @@
     },
     "furn_outdoor_garbage_can_blue": {
       "textures": "textures/items/outdoor_garbage_can_blue"
+    },
+    "furn_bar_stool_white": {
+      "textures": "textures/items/bar_stool_white"
+    },
+    "furn_bar_stool_oak": {
+      "textures": "textures/items/bar_stool_oak"
+    },
+    "furn_bar_stool_walnut": {
+      "textures": "textures/items/bar_stool_walnut"
+    },
+    "furn_bar_stool_birch": {
+      "textures": "textures/items/bar_stool_birch"
+    },
+    "furn_bar_stool_sage": {
+      "textures": "textures/items/bar_stool_sage"
+    },
+    "furn_bar_stool_blue": {
+      "textures": "textures/items/bar_stool_blue"
+    },
+    "furn_bar_stool_grey": {
+      "textures": "textures/items/bar_stool_grey"
+    },
+    "furn_bar_stool_charcoal": {
+      "textures": "textures/items/bar_stool_charcoal"
+    },
+    "furn_metal_bar_stool_chrome": {
+      "textures": "textures/items/metal_bar_stool_chrome"
+    },
+    "furn_metal_bar_stool_black": {
+      "textures": "textures/items/metal_bar_stool_black"
+    },
+    "furn_metal_bar_stool_brass": {
+      "textures": "textures/items/metal_bar_stool_brass"
+    },
+    "furn_coffee_machine_steel": {
+      "textures": "textures/items/coffee_machine_steel"
+    },
+    "furn_coffee_machine_black": {
+      "textures": "textures/items/coffee_machine_black"
+    },
+    "furn_coffee_machine_grey": {
+      "textures": "textures/items/coffee_machine_grey"
+    },
+    "furn_coffee_machine_white": {
+      "textures": "textures/items/coffee_machine_white"
+    },
+    "furn_coffee_machine_sage": {
+      "textures": "textures/items/coffee_machine_sage"
+    },
+    "furn_coffee_machine_blue": {
+      "textures": "textures/items/coffee_machine_blue"
+    },
+    "furn_coffee_machine_charcoal": {
+      "textures": "textures/items/coffee_machine_charcoal"
+    },
+    "furn_toaster_steel": {
+      "textures": "textures/items/toaster_steel"
+    },
+    "furn_toaster_black": {
+      "textures": "textures/items/toaster_black"
+    },
+    "furn_toaster_grey": {
+      "textures": "textures/items/toaster_grey"
+    },
+    "furn_toaster_white": {
+      "textures": "textures/items/toaster_white"
+    },
+    "furn_toaster_sage": {
+      "textures": "textures/items/toaster_sage"
+    },
+    "furn_toaster_blue": {
+      "textures": "textures/items/toaster_blue"
+    },
+    "furn_toaster_charcoal": {
+      "textures": "textures/items/toaster_charcoal"
+    },
+    "furn_blender_steel": {
+      "textures": "textures/items/blender_steel"
+    },
+    "furn_blender_black": {
+      "textures": "textures/items/blender_black"
+    },
+    "furn_blender_grey": {
+      "textures": "textures/items/blender_grey"
+    },
+    "furn_blender_white": {
+      "textures": "textures/items/blender_white"
+    },
+    "furn_blender_sage": {
+      "textures": "textures/items/blender_sage"
+    },
+    "furn_blender_blue": {
+      "textures": "textures/items/blender_blue"
+    },
+    "furn_blender_charcoal": {
+      "textures": "textures/items/blender_charcoal"
+    },
+    "furn_knife_block_oak": {
+      "textures": "textures/items/knife_block_oak"
+    },
+    "furn_knife_block_walnut": {
+      "textures": "textures/items/knife_block_walnut"
+    },
+    "furn_knife_block_birch": {
+      "textures": "textures/items/knife_block_birch"
+    },
+    "furn_knife_block_charcoal": {
+      "textures": "textures/items/knife_block_charcoal"
+    },
+    "furn_fruit_bowl": {
+      "textures": "textures/items/fruit_bowl"
+    },
+    "furn_herb_pots": {
+      "textures": "textures/items/herb_pots"
+    },
+    "furn_flower_vase": {
+      "textures": "textures/items/flower_vase"
+    },
+    "furn_canisters": {
+      "textures": "textures/items/canisters"
+    },
+    "furn_bread_box": {
+      "textures": "textures/items/bread_box"
+    },
+    "furn_cake_stand": {
+      "textures": "textures/items/cake_stand"
+    },
+    "furn_paper_towel_holder": {
+      "textures": "textures/items/paper_towel_holder"
+    },
+    "furn_spice_rack": {
+      "textures": "textures/items/spice_rack"
+    },
+    "furn_cookbooks": {
+      "textures": "textures/items/cookbooks"
+    },
+    "furn_utensil_holder": {
+      "textures": "textures/items/utensil_holder"
+    },
+    "furn_frying_pan": {
+      "textures": "textures/items/frying_pan"
+    },
+    "furn_cooking_pot": {
+      "textures": "textures/items/cooking_pot"
+    },
+    "furn_kettle": {
+      "textures": "textures/items/kettle"
+    },
+    "furn_cutting_board": {
+      "textures": "textures/items/cutting_board"
+    },
+    "furn_mixing_bowl": {
+      "textures": "textures/items/mixing_bowl"
+    },
+    "furn_dish_rack": {
+      "textures": "textures/items/dish_rack"
+    },
+    "furn_mugs": {
+      "textures": "textures/items/mugs"
+    },
+    "furn_plate_stack": {
+      "textures": "textures/items/plate_stack"
     }
   }
 }

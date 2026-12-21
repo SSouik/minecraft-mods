@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:mixing_bowl",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:utensils"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_mixing_bowl"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:mixing_bowl.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:mixing_bowl",
+        "replace_block_item": true
+      }
+    }
+  }
+}
