@@ -51,7 +51,7 @@ Kunai damage/speed/gravity: `packs/BP/entities/*_kunai.json`. Katana damage: `pa
 
 ## Notes
 
-- **Overlaps `Ink-Kunai/`** (`inkk:ink_kunai`, built by another session, untested and uncommitted). Ninja Pack's `ninja:ink_kunai` is the newer version of the same idea; decide with the user whether to keep both.
+- The standalone `Ink-Kunai` add-on (`inkk:ink_kunai`) was archived 2026-12-20 in favour of this pack's `ninja:ink_kunai`; it is in `99-Archive/02-Projects/Minecraft-Mods/Ink-Kunai/`.
 - **Untested assumptions** (check in the first game test):
   - Armor textures use the vanilla 64x32 humanoid armor layout (regions copied from `chain_1/2.png` and `iron_1/2.png`, see `packs/RP/textures/models/armor/AGENTS.md`). Eye slit position on the hood is a guess.
   - Kunai entity texture: pommel on the left, tip on the right of the 16x5 strip, same as vanilla `arrows.png` (verified against the file, not in game).
@@ -61,5 +61,5 @@ Kunai damage/speed/gravity: `packs/BP/entities/*_kunai.json`. Katana damage: `pa
 ## Related
 
 - `../AGENTS.md` — repo workflow and rules
-- `../Ink-Kunai/` — the earlier ink kunai
+- `../../../99-Archive/02-Projects/Minecraft-Mods/Ink-Kunai/` — the earlier, archived ink kunai
 - `../../../04-Reference/Minecraft-Bedrock/items-blocks-recipes.md` — throwables and wearables sections

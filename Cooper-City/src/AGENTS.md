@@ -1,0 +1,20 @@
+# Cooper-City/src
+
+**What:** TypeScript source of the Cooper City script. `main.ts` is the entry; compiled to `../build/main.js`, copied to `BP/scripts/main.js` at deploy.
+
+## Contents
+
+| File | What |
+|---|---|
+| `main.ts` | Tunables at the top; registers block custom components `furn:power` (on/off), `furn:device` (iPad/iPhone screens + chat message), `furn:seat` (sit via invisible `furn:seat` entity), `furn:couch_shape` (join couches); a `runInterval` that removes empty seats |
+
+## How to use
+
+- Change tunables, then `npm run deploy -- Cooper-City` in the repo root (agents: user's terminal), `/reload` in game.
+- Only `@minecraft/server` 2.12.0 stable APIs; verify names in `../../node_modules/@minecraft/server/index.d.ts`.
+- Custom block states are not in the vanilla state types: use `getNum` / `withNum`.
+
+## Related
+
+- `../packs/BP/blocks/` — where the components are attached
+- `../../../../04-Reference/Minecraft-Bedrock/scripting.md`

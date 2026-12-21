@@ -1,9 +1,0 @@
-{
-  "resource_pack_name": "inkk",
-  "texture_name": "atlas.items",
-  "texture_data": {
-    "inkk_ink_kunai": {
-      "textures": "textures/items/ink_kunai"
-    }
-  }
-}

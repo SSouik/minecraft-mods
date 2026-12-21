@@ -11,9 +11,8 @@ Claude acts as the **Minecraft manager** here: owns the add-ons, the workflow an
 |---|---|---|
 | `Starter-Addon/` | Leap Wand (`starter:`): the template for new add-ons | Works in game (2026-12-20) |
 | `Fish-Weapons/` | Five fish weapons with powers (`fishy:`), made with the kids | Converted to TypeScript 2026-12-20; needs an in-game retest |
-| `Ink-Kunai/` | Throwing kunai with ink tips that splatter ink on hit (`inkk:`), made for the kids | Works in game (2026-12-20) |
 | `Ninja-Pack/` | Ninja outfit (hood, gi, pants, tabi; full set gives speed and jump) plus kunai and katanas in ink, poison, fire and ice (`ninja:`); textures from `art/make-textures.mjs` | Works in game (2026-12-20) |
-| `Furniture/` | Placeable furniture blocks (`furn:`): TVs, couches, arm chair, dining table and chair, gaming PC, game console, iPad, iPhone; sit on seats, switch screens on | Works in game (2026-12-20) |
+| `Cooper-City/` | Cooper City (was Furniture): placeable furniture blocks (`furn:`): TVs, couches, arm chair, dining table and chair, gaming PC, game console, iPad, iPhone; sit on seats, switch screens on | Works in game (2026-12-20) |
 | `Aura-RNG/` | Aura RNG (named by the kids; was Elemental Powers): elemental super powers (`elem:`). Fire Power: hold for a flame stream, sneak + use for a fireball, hold jump to fly, fire trail; more elements later | Works in game (2026-12-20) |
 | `tools/` | Shared `build.mjs`, `deploy.mjs`, `package.mjs`, `version.mjs`, `check.mjs` (find add-ons automatically) | |
 | `.github/workflows/` | CI (`ci.yml`) and the release to the public repo (`release.yml`) | Working: CI passes; v0.0.1 released 2026-12-20 |
@@ -41,7 +40,7 @@ An add-on is any top-level folder containing `packs/BP/manifest.json`.
 | `npm run deploy -- Starter-Addon` | Build all, deploy just one |
 | `npm run check` | Strict JSON parse of every `.json` under each add-on's `packs/` |
 | `npm run package` | Build, check JSON and manifest versions, write `dist/<Addon>.mcaddon`, `dist/Family-Mods.mcaddon`, `dist/versions.json`, `dist/release-notes.md` |
-| `npm run package -- Ink-Kunai --out C:\temp\x` | Just some add-ons, other output folder |
+| `npm run package -- Ninja-Pack --out C:\temp\x` | Just some add-ons, other output folder |
 | `npm run package -- --check-against <url-or-file>` | Also fail unless the version is higher than that previous `versions.json` (what the release does) |
 | `npm run version:set -- patch` | Set the repo version (`patch`, `minor`, `major` or `x.y.z`) in `package.json`, `package-lock.json` and every manifest |
 
@@ -134,6 +133,7 @@ The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist
 
 - Retest Fish Weapons in game after the TypeScript conversion and 2.12.0 move.
 - **iPad distribution (2026-12-20):** working. First release **v0.0.1** published to `SSouik/minecraft-mods-releases` (Leap Wand, Fish Weapons, Ink Kunai, Ninja Pack, Furniture; Aura RNG, then called Elemental Powers, waited for its in-game test). `RELEASES_TOKEN` secret is set (fine-grained, Contents: Read and write on the releases repo; a 403 on "Create release" means that permission is missing). iPad install from the release link confirmed working 2026-12-20.
+- **2026-12-20:** standalone Ink Kunai archived to `../../99-Archive/02-Projects/Minecraft-Mods/Ink-Kunai/` (Ninja Pack has the same kunai); Furniture renamed Cooper City (folder `Cooper-City/`, same `furn:` namespace and UUIDs). Removing an add-on is a **major** bump at the next release. The iPad keeps the old Ink Kunai pack until it is deleted in Settings > Storage, The old `Furniture-BP`/`-RP` and `Ink-Kunai-BP`/`-RP` dev copies were moved to the Recycle Bin the same day (they shared UUIDs with the new folders). Cooper City retested in game after the rename.
 - VS Code Bedrock extensions (Blockception, Mojang debugger): suggested, not installed.
 - All 33 saved worlds (Bedrock, Preview, Java) were moved to the Recycle Bin on 2026-12-20 by the "fish-weapons-mod" session, at the user's request. Restorable only until the bin is emptied.
 - GitHub (since 2026-12-20, account `SSouik`): code in **private** `SSouik/minecraft-mods` (`origin`, push `main` after each commit); releases go to **public** `SSouik/minecraft-mods-releases` (first release v0.0.1). Never push code or docs to the public repo, only built `.mcaddon` files.
