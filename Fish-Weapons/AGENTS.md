@@ -2,6 +2,7 @@
 
 **What:** "Fish Weapons — Slap mobs with fish!": five fish-themed melee weapons (namespace `fishy`) with scripted powers.
 **Why:** Made with/for the kids on 2026-12-20 (session "fish-weapons-mod"); it's the add-on they play with.
+**Changelog:** `CHANGELOG.md`: what changed for players, per release. Every change to `packs/` or `src/` adds a line under `## Unreleased` (format and PR titles: "Commits, PR titles and changelogs" in `../AGENTS.md`).
 **Status:** active. Converted from plain JavaScript to the repo's TypeScript layout and `@minecraft/server` 2.12.0 on 2026-12-20, pack version 1.1.0. **Needs an in-game retest** after that conversion. The original 1.0.0 is the first commit that contains `Fish-Weapons/`.
 
 ## Weapons

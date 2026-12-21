@@ -1,0 +1,58 @@
+# Family Mods changelog
+
+Every add-on in one download: https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Family-Mods.mcaddon
+
+Each add-on keeps its own changelog (`<Add-on>/CHANGELOG.md`). This file collects them per release: one section per version, one `###` group per add-on that changed. `## Unreleased` here is only for news about the bundle itself (an add-on added, removed or renamed); add-on changes go in the add-on's own file. See "Commits, PR titles and changelogs" in `AGENTS.md`.
+
+## Unreleased
+
+### Added
+
+- Souls RNG, a new add-on: fourteen elemental super powers with capes, armour and weapons.
+
+### Changed
+
+- Furniture is now called Cooper City. Blocks you already placed stay where they are.
+
+### Removed
+
+- Ink Kunai as its own add-on. The Ninja Pack has the same Ink Kunai, so use that one. Delete the old Ink Kunai packs in Minecraft under Settings > Storage.
+
+## 0.0.1 - 2026-12-20
+
+### Family Mods
+
+#### Added
+
+- The first Family Mods release: Fish Weapons, Furniture, Ink Kunai, Ninja Pack and the Leap Wand (Starter Addon), each also as its own download.
+
+### Fish Weapons
+
+#### Added
+
+- Five fish weapons with powers: Cod Sword, Salmon Hammer, Pufferfish Mace, Tropical Dagger and Swordfish Blade.
+
+### Furniture
+
+#### Added
+
+- Furniture blocks: two TVs, couches in two colours, an arm chair, a dining table and chair, a gaming PC, a game console, a tablet and a phone. Sit on the seats and switch the screens on.
+
+### Ink Kunai
+
+#### Added
+
+- Throwing kunai that blind and slow mobs.
+
+### Ninja Pack
+
+#### Added
+
+- A ninja outfit (hood, gi, pants, tabi) that makes you faster and jump higher as a full set.
+- Kunai and katanas in ink, poison, fire and ice.
+
+### Starter Addon
+
+#### Added
+
+- The Leap Wand: leap where you look, then fall slowly.

@@ -9,6 +9,7 @@
 |---|---|
 | `fixture.mjs` | Builds a small valid add-on (`Test-Addon`, namespace `tst:`) in a temp folder; tests break one thing in it |
 | `xref.test.mjs` | Each kind of broken reference `xref.mjs` should report, plus what it should allow (vanilla IDs, listed game textures) |
+| `changelog.test.mjs` | Changelog format rules, the release step on temp changelogs (output still passes the format check), PR title / changelog-entry / one-add-on rules |
 | `check.test.mjs` | Strict JSON: trailing commas, comments, broken files rejected; a BOM allowed |
 | `package.test.mjs` | Packages the real Starter-Addon twice into temp folders: all files written, packs and compiled script inside, no `.md`, byte-identical output. Skipped if `Starter-Addon/build/` is missing |
 

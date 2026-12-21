@@ -2,6 +2,7 @@
 
 **What:** "Ninja Pack": a wearable ninja outfit, throwing kunai and katanas in four elements, ink, poison, fire and ice (namespace `ninja`), with scripted powers.
 **Why:** The user asked for a ninja pack for the kids on 2026-12-20: an outfit for the avatar, kunai with ink/poison/fire/ice, and a katana with the same abilities.
+**Changelog:** `CHANGELOG.md`: what changed for players, per release. Every change to `packs/` or `src/` adds a line under `## Unreleased` (format and PR titles: "Commits, PR titles and changelogs" in `../AGENTS.md`).
 **Status:** active. Works in game (2026-12-20).
 
 ## Items

@@ -9,7 +9,8 @@
     "check": "node tools/check.mjs",
     "test": "node --test \"tools/test/*.test.mjs\"",
     "package": "node tools/build.mjs && node tools/package.mjs",
-    "version:set": "node tools/version.mjs"
+    "version:set": "node tools/version.mjs",
+    "changelog:release": "node tools/changelog.mjs release"
   },
   "devDependencies": {
     "@minecraft/server": "2.12.0",

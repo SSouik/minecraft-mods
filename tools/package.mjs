@@ -18,6 +18,7 @@ import { join, resolve } from "node:path";
 import { deflateRawSync } from "node:zlib";
 import { repoRoot, selectAddons } from "./addons.mjs";
 import { checkJson } from "./check.mjs";
+import { bundleSection, displayName } from "./changelog.mjs";
 
 const RELEASES_REPO = "SSouik/minecraft-mods-releases";
 const IPAD_LINK = `https://github.com/${RELEASES_REPO}/releases/latest/download/Family-Mods.mcaddon`;
@@ -286,21 +287,34 @@ writeFileSync(join(outDir, "versions.json"), JSON.stringify(versions, null, 2) +
 const removed = compared && previous?.addons ? Object.keys(previous.addons).filter((a) => !addons.includes(a)) : [];
 
 // ---------- release notes ----------
+// What's new comes from CHANGELOG.md (built by `node tools/changelog.mjs release`). A real release
+// (--check-against) must have that section; a changed add-on without its own entry only warns.
+const whatsNew = bundleSection(version);
+if (compared && !whatsNew)
+  fail(`CHANGELOG.md has no "## ${version} - <date>" section. Run: node tools/changelog.mjs release   (moves every ## Unreleased into ${version}), commit, then tag.`);
+const inChangelog = new Set((whatsNew ?? []).filter((l) => l.startsWith("### ")).map((l) => l.slice(4).trim()));
+for (const r of rows)
+  if ((r.status === "new" || r.status === "changed") && !inChangelog.has(displayName(r.addon)))
+    console.warn(`Warning: ${r.addon} is ${r.status} since the last release but has no ${version} entry in CHANGELOG.md`);
+const download = (file) => `https://github.com/${RELEASES_REPO}/releases/download/v${version}/${file}`;
+const latest = (file) => `https://github.com/${RELEASES_REPO}/releases/latest/download/${file}`;
 const notes = [
-  `Family Mods ${version}: every add-on in one file.`,
+  `Family Mods ${version}: every add-on in one file: [Family-Mods.mcaddon](${download("Family-Mods.mcaddon")}).`,
   "",
-  "| Add-on | Version | Since last release |",
-  "|---|---|---|",
-  ...rows.map((r) => `| ${r.addon} | ${version} | ${r.status === "-" ? "not compared" : r.status} |`),
-  ...removed.map((a) => `| ${a} | - | removed |`),
+  "| Add-on | Download this version | Always the newest | Since last release |",
+  "|---|---|---|---|",
+  `| **Family Mods** (all of them) | [Family-Mods.mcaddon](${download("Family-Mods.mcaddon")}) | [link](${IPAD_LINK}) | |`,
+  ...rows.map((r) => `| ${displayName(r.addon)} | [${r.addon}.mcaddon](${download(`${r.addon}.mcaddon`)}) | [link](${latest(`${r.addon}.mcaddon`)}) | ${r.status === "-" ? "not compared" : r.status} |`),
+  ...removed.map((a) => `| ${displayName(a)} | - | - | removed |`),
   "",
+  ...(whatsNew ? ["## What's new", "", ...whatsNew, ""] : []),
   "## Install on the iPad",
   "",
   `1. In Safari, open ${IPAD_LINK} (bookmark it: it always points at the newest release).`,
   "2. Safari downloads it (tap **Download** if asked). Open the file from **Files > Downloads** and share or open it with **Minecraft**. Minecraft imports every pack.",
   "3. In Minecraft, edit the world (or create a new one) and turn on the packs under **Behavior Packs** and **Resource Packs**.",
   "",
-  "One add-on only: download its own `.mcaddon` from the list below instead.",
+  "One add-on only: download its own `.mcaddon` from the table above instead. Each \"Always the newest\" link can be bookmarked too.",
   "",
   "If Fish Weapons won't update: delete the old Fish Weapons packs in Minecraft (**Settings > Storage**), then import again; an old hand-made 1.0.0 copy counts as newer than this release.",
   "",

@@ -2,6 +2,7 @@
 
 **What:** Bedrock add-on that adds the **Leap Wand** (`starter:leap_wand`): use it to leap where you look, then fall slowly.
 **Why:** The first working add-on, and the template copied for every new one.
+**Changelog:** `CHANGELOG.md`: what changed for players, per release. Every change to `packs/` or `src/` adds a line under `## Unreleased` (format and PR titles: "Commits, PR titles and changelogs" in `../AGENTS.md`).
 **Status:** active, works in game (tested 2026-12-20 on PC).
 
 ## Facts

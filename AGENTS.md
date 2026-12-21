@@ -14,8 +14,9 @@ Claude acts as the **Minecraft manager** here: owns the add-ons, the workflow an
 | `Ninja-Pack/` | Ninja outfit (hood, gi, pants, tabi; full set gives speed and jump) plus kunai and katanas in ink, poison, fire and ice (`ninja:`); textures from `art/make-textures.mjs` | Works in game (2026-12-20) |
 | `Cooper-City/` | Cooper City (was Furniture): placeable furniture blocks (`furn:`): TVs in 4 sizes up to 4x3 blocks (on a stand, on the wall, from the ceiling), couches and arm chairs in 16 colours (grouped in the creative menu), dining tables and chairs in 9 finishes, lights (pendant, ceiling, chandelier, sconce), fridges (2 high, 7 colours), kitchen (stoves, cooktop cabinets, dishwashers, microwaves, kitchen and outdoor garbage cans, in colours and finishes; bar stools, working coffee machine, toaster and blender, counter decor and utensils; bathroom accessories, towels and mats, plants, spa), generic gaming gear (gaming PCs, laptops, desks, game / handheld / retro consoles, 2-high arcade machines, phones, tablets, gaming chairs, headsets, controllers, in colours; the iPad / iPhone blocks became `furn:tablet` / `furn:phone` 2026-12-21); living room decor (coffee tables, lamps, plants, indoor trees, flowers, pillows and blankets that sit on couches and coffee tables); bedroom (single / double / bunk beds 2 blocks long that you can sleep in, nightstands, dressers, 2-high wardrobes, clothes racks); fireplaces (stone, brick, white 2x2, wood stove 1x2: light them, cook raw food, smoke; roof chimneys the smoke comes out of; matching brick blocks, stairs, shingled roofs); windows (white vinyl, wood, black metal: 1x1, tall, sliding, picture); front doors (red, white, sage, oak with window, modern black; 2 high, swing open); kitchen base cabinets in the 8 finishes x 5 countertops (white / black marble, bamboo, solid white / black); sit on seats, switch screens on; couches join into rows and L/U corner sofas. Bathroom: toilets, sinks, bathtubs and showers in several styles and colours (toilets flush), shower tray and glass, bathroom, wall and mirror cabinets in 8 finishes (white, oak, walnut, birch, sage, blue, grey, charcoal), window | Works in game (2026-12-20), including the bathroom, corner sofas and the 16 colours; cabinet finishes and wall cabinet work in game; multi-block TVs work in game; lights, fridges, the 2026-12-21 variants and the kitchen work in game (2026-12-21); bar stools, small appliances, decor and utensils work in game (2026-12-21); bathroom accessories, towels, plants and spa work in game (2026-12-21); gaming gear works in game (2026-12-21); living room decor works in game (2026-12-21); bedroom works in game (2026-12-21); fireplaces work in game (2026-12-21); bricks and roofs work in game (2026-12-21); windows work in game (2026-12-21); front doors work in game (2026-12-21); kitchen cabinets work in game (2026-12-21) |
 | `Souls-RNG/` | Souls RNG (named by the kids; was Aura RNG, before that Elemental Powers): elemental super powers (`elem:`). Fourteen powers: Fire, Ice, Wind, Poison, Lightning, Water, Earth, Nature, Light, Shadow, Lava, Crystal, Void, Soul. Each: hold for a stream, sneak + use for a special (balls; wind's ball drops a tornado that pulls mobs in, spins them up and flings them out; lightning strikes where you look, earth raises stone pillars, light flashes around you, shadow's orb opens a black hole that pulls mobs in and collapses, lava erupts from the ground where you look, crystal's ball roots and cages mobs, void teleports: blink where you look or swap places with a mob, no fall damage; soul's stream drains health back and its special sends spirit wolves that hunt mobs), hold jump to fly (Shadow: invisible while flying), a landing splash in the element's look, a trail. Weapons that give the same powers as the power item and hit like a sword: the Fire Sword (`elem:fire_sword`, a gladius) the Icicle Spear (`elem:ice_spear`, a 3D held model like the trident) and the Wind Glaive (`elem:wind_glaive`, a staff glaive whose hits blow mobs back) so far. Wind is the flying expert: no fall damage, Jump Boost II, elytra-style gliding (let go of jump in the air, look down to dive, sneak to stop) and faster flying. Fourteen matching hooded capes (`elem:<element>_cape`, helmet slot since 2026-12-20; small fly/trail bonus with the matching power). Armour per element: `elem:<element>_chestplate`, `_pants`, `_boots` (iron-like; full set of the held power = Resistance I). Hoods draw glowing eyes in the colour of the held power. Optional block effects (world setting `blockeffects`, off by default): fire lights fires and melts snow/ice, ice makes frosted ice, poison leaves `elem:slime_puddle` blocks that dry up, wind blows plants and snow away, lightning makes glass, water cools lava, earth raises `elem:earth_pillar` blocks that crumble, nature grows plants and crops, light leaves invisible glowing `elem:light_spot` blocks that fade, the black hole tears up plants and snow, lava leaves glowing `elem:magma_pool` blocks that cool, crystal builds `elem:crystal_cage` blocks around rooted mobs that shatter and grows amethyst on stone, void blinks leave linked `elem:warp_pad` pairs that teleport players and pets, soul turns sand into soul sand and lights soul fire | Powers work in game (2026-12-20); capes work in game too (2026-12-20); helmet-slot move, armour, eyes and `/elem:suit` work in game (2026-12-21); `/elem:settings` world switches and block effects (fire, plants burning, ice, slime) work in game (2026-12-21); Earth, Nature and Light (added 2026-12-21) work in game (2026-12-21); Shadow, Lava and Crystal (added 2026-12-21) work in game (2026-12-21); Void (added 2026-12-21) works in game (2026-12-21); landing splashes and the wind tornado work in game (2026-12-21); Soul (added 2026-12-21) works in game (2026-12-21); the Fire Sword works in game (2026-12-21); Ice reworked to ice instead of snow (icicle throw), works in game (2026-12-21); the Icicle Spear works in game (2026-12-21); Wind's flying perks and the Wind Glaive work in game (2026-12-21) |
-| `tools/` | Shared `build.mjs`, `deploy.mjs`, `package.mjs`, `version.mjs`, `check.mjs`, `xref.mjs` (find add-ons automatically) | |
+| `tools/` | Shared `build.mjs`, `deploy.mjs`, `package.mjs`, `version.mjs`, `check.mjs`, `xref.mjs`, `changelog.mjs` (find add-ons automatically) | |
 | `.github/workflows/` | CI (`ci.yml`) and the release to the public repo (`release.yml`) | Working: CI passes; v0.0.1 released 2026-12-20 |
+| `CHANGELOG.md` | The **Family Mods** (bundle) changelog: bundle news in `## Unreleased`, and per release one section with a `###` group per add-on, assembled from the add-ons' own `CHANGELOG.md` files. See "Commits, PR titles and changelogs" | |
 | `package.json` | Shared dev dependencies (`typescript`, `@minecraft/server` types), npm scripts, and **the one version of every add-on** | |
 | `tsconfig.base.json` | Compiler settings every add-on's `tsconfig.json` extends | |
 
@@ -44,6 +45,8 @@ An add-on is any top-level folder containing `packs/BP/manifest.json`.
 | `npm run package -- Ninja-Pack --out C:\temp\x` | Just some add-ons, other output folder |
 | `npm run package -- --check-against <url-or-file>` | Also fail unless the version is higher than that previous `versions.json` (what the release does) |
 | `npm run version:set -- patch` | Set the repo version (`patch`, `minor`, `major` or `x.y.z`) in `package.json`, `package-lock.json` and every manifest |
+| `npm run changelog:release` | Move every `## Unreleased` into a `## <version> - <today>` section (version from `package.json`) and build the Family Mods section in the root `CHANGELOG.md`. Part of the release steps |
+| `node tools/changelog.mjs notes 1.0.0` | Print a release's Family Mods section (what the release notes show) |
 
 **Agents: run the deploy copy in the user's Terminal panel** (`run_in_terminal`), e.g. after building:
 `& 'C:\Program Files\nodejs\node.exe' 'C:\Users\essou\Documents\Workspace\02-Projects\Minecraft-Mods\tools\deploy.mjs'`
@@ -69,9 +72,9 @@ Releases go to the **public** repo `SSouik/minecraft-mods-releases` as `.mcaddon
 
 ### Release steps
 
-1. In a worktree on branch `release/v0.0.2` (off an up-to-date `main`): `npm run version:set -- patch` (or `minor` / `major`, see above).
+1. In a worktree on branch `release/v0.0.2` (off an up-to-date `main`): `npm run version:set -- patch` (or `minor` / `major`, see above), then `npm run changelog:release` (Unreleased -> `## 0.0.2 - <today>` in every changelog with entries, and the Family Mods section). Read the root `CHANGELOG.md` section: it becomes the release notes.
 2. `npm run build`, deploy, test in game (`npm run package` also runs the checks).
-3. Commit `Release v0.0.2`, push the branch, open a PR, wait for CI, merge it.
+3. Commit and title the PR `Release: v0.0.2`, push the branch, open the PR, wait for CI, merge it.
 4. Update `main` in the main checkout (`git pull`), then `git tag v0.0.2` on the merge commit.
 5. `git push origin v0.0.2`
 6. Watch: `gh run watch --repo SSouik/minecraft-mods` (or the Actions tab). The release appears at https://github.com/SSouik/minecraft-mods-releases/releases.
@@ -106,13 +109,54 @@ The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist
 
 ### New add-on
 
-1. Copy `Starter-Addon/` to `<Addon-Name>/` (skip `build/`). Folder name: `Title-Case-With-Dashes`; it becomes the deployed pack name.
+1. Copy `Starter-Addon/` to `<Addon-Name>/` (skip `build/`). Folder name: `Title-Case-With-Dashes`; it becomes the deployed pack name, and with dashes as spaces it is the add-on's name everywhere else (PR titles, changelogs, release notes).
+1. Replace the copied `CHANGELOG.md` with `# <Name> changelog`, a one-line description and download link, and `## Unreleased` / `### Added` / `- <what the add-on does>`. Add a `### Added` entry for the new add-on to the root `CHANGELOG.md` `## Unreleased` too (PR scope `Family Mods`).
 2. New UUIDs for every header and module (`[guid]::NewGuid()`); the RP header uuid also goes in the BP `dependencies`.
 3. Pick a namespace (short, lowercase) and replace `starter:` everywhere.
 4. Update names/descriptions in both manifests, README, AGENTS.md and every sub-folder AGENTS.md.
 5. `npm run build`, deploy, test in game, commit (`Add <Addon> add-on`) on its own branch and PR (see Branches, worktrees and PR stacks).
 6. Add a row to the Contents table above.
 
+### Commits, PR titles and changelogs (since 2026-12-21)
+
+**One name per add-on, everywhere:** the folder name with dashes as spaces. `Cooper-City/` is **Cooper City** in PR titles, commits, changelogs and release notes; its download is `Cooper-City.mcaddon`.
+
+**PR titles and commits:** `<Scope>: <summary>`. Squash merges make the PR title the one commit on `main`, so `git log` reads per add-on and CI checks it (`pr.yml`).
+
+| Scope | For | Example |
+|---|---|---|
+| `<Add-on name>` | Anything in one add-on's folder | `Cooper City: kitchen islands`, `Souls RNG: faster wind glide` |
+| `Family Mods` | The bundle itself: an add-on added, removed or renamed, or a change to several add-ons at once | `Family Mods: remove Ink Kunai` |
+| `Tools` / `CI` / `Docs` | `tools/`, `.github/`, docs only | `Tools: changelog check` |
+| `Release` | The release PR, exactly `Release: v<version>` | `Release: v1.0.0` |
+
+Summary: short (whole title 72 characters at most), no full stop, says what changes for players when it's an add-on ("add the Wind Glaive", "Ice is about ice instead of snow"). One add-on per PR; a change to two add-ons is two PRs, or `Family Mods`.
+
+**Changelogs:** every add-on has `<Addon>/CHANGELOG.md`; the root `CHANGELOG.md` is Family Mods. Same shape everywhere (`tools/changelog.mjs` checks it in `npm run check`):
+
+```
+# Cooper City changelog
+
+<one line: what it is, and its download link>
+
+## Unreleased
+
+### Added
+- Kitchen islands in the 8 finishes.
+
+### Changed
+### Fixed
+### Removed          (only the categories you need, in this order)
+
+## 1.0.0 - 2026-12-24
+...                  (released sections, newest first)
+```
+
+- **Every PR that changes an add-on's `packs/` or `src/` adds at least one line** under that add-on's `## Unreleased` (CI fails otherwise). Write for the players (the kids read the release notes): what they'll see or can do, not file names. Changes players can't notice (a refactor, a texture tidy-up): label the PR `no-changelog` instead.
+- Bundle news (an add-on added, removed or renamed) goes in the root `CHANGELOG.md` `## Unreleased`.
+- Nobody writes version sections by hand: `npm run changelog:release` makes them at release time. The root file then gets `## <version> - <date>` with a `### <Add-on name>` group per add-on that changed (categories become `####`), and that section is the "What's new" of the GitHub release.
+
+**Releases:** one bundle release per version on `SSouik/minecraft-mods-releases` (all add-ons share the version). Its notes list every add-on with two links: this version's `<Addon>.mcaddon`, and the always-newest `https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/<Addon>.mcaddon` (each add-on's changelog starts with that link). `Family-Mods.mcaddon` has them all. The release fails if the root `CHANGELOG.md` has no section for its version.
 ### Branches, worktrees and PR stacks (since 2026-12-21)
 
 Workspace rule (see `../../AGENTS.md`): every piece of work gets its own **git worktree** and branch; nothing is committed straight to `main`. Several things often run at once (fixes, new features, feature changes, other agent sessions), and separate worktrees keep them from touching each other's files.
@@ -121,7 +165,7 @@ Workspace rule (see `../../AGENTS.md`): every piece of work gets its own **git w
 - **Where:** `.worktrees/<branch with / as ->` inside this repo (git-ignored), e.g. `git worktree add .worktrees/cooper-city-kitchen-islands -b cooper-city/kitchen-islands main`. Agent sessions started in their own worktree can use that one instead.
 - **New worktree setup:** `npm install` in it (node_modules isn't shared), then build and deploy from **that** worktree: `& 'C:\Program Files\nodejs\node.exe' '<worktree>\tools\deploy.mjs' <Addon>`. Every worktree deploys to the same `<Addon>-BP` / `-RP` dev folders, so only the last deployed copy of an add-on is in the game: say which branch is deployed when asking the user to test.
 - **Stacks:** changes that build on each other (e.g. a new block set, then its recipes, then a tweak to it) are a stack, one PR per layer, with `gh stack` (installed: `github/gh-stack`): `gh stack init`, commit, `gh stack add <next-branch>`, commit, ..., `gh stack submit` (creates the PRs), `gh stack sync` / `rebase` after the bottom merges, `gh stack merge`. `gh stack --help` for the rest. Independent changes get their own branch and PR, not a stack.
-- **PRs:** base `main` (or the branch below in a stack); CI (`ci.yml`, jobs `build` and `test`) runs on every PR. Title like the commit ("Cooper City: kitchen islands"); body says what changed and that it was tested in game.
+- **PRs:** base `main` (or the branch below in a stack); CI (`ci.yml`, jobs `build` and `test`; `pr.yml`, job `conventions`) runs on every PR. Title in the pattern below ("Cooper City: kitchen islands"); body says what changed and that it was tested in game.
 - **Merging:** the repo allows **squash merges only** and **deletes the branch on GitHub after merge** (settings since 2026-12-21). Branch protection isn't available (private repo on the free plan), so nothing on GitHub enforces this: agents follow it.
 - **Agent flow (user decision 2026-12-21):** once a change is committed on its branch (add-on changes only after the user confirmed them in game), the agent pushes the branch, opens the PR, watches CI, and **squash-merges as soon as every check passes** (`gh pr checks <n> --watch`, then `gh pr merge <n> --squash`). CI fails: fix on the branch, push, wait again; never merge red. Stacks: merge bottom-up, `gh stack sync` between layers. Tags, releases and secrets still only when the user asks.
 - **After merge:** `git pull` in the main checkout (if it has no uncommitted work), `git worktree remove .worktrees/<name>`, `git branch -D <branch>` (GitHub already deleted the remote branch).
@@ -133,7 +177,7 @@ Workspace rule (see `../../AGENTS.md`): every piece of work gets its own **git w
 2. `npm run build`; fix type errors before deploying.
 3. Deploy (see Commands; agents use the user's terminal).
 4. In game: `/reload` for script changes; `/reload all` (or reopen the world) for JSON, model and texture changes. Still old? Restart Minecraft.
-5. User confirms it works -> commit on the branch, then PR (see above). Message names the add-on and the gameplay change ("Fish Weapons: longer Swordfish dash").
+5. User confirms it works -> add the player-facing entry to `<Addon>/CHANGELOG.md` `## Unreleased`, commit on the branch, then PR (see above). Message and PR title: `<Add-on name>: <change>` ("Fish Weapons: longer Swordfish dash").
 
 ### Rules
 
