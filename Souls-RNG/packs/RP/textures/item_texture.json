@@ -241,6 +241,9 @@
     },
     "elem_shadow_scythe": {
       "textures": "textures/items/shadow_scythe"
+    },
+    "elem_lava_greatsword": {
+      "textures": "textures/items/lava_greatsword"
     }
   }
 }

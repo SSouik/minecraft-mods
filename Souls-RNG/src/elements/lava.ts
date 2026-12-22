@@ -21,6 +21,14 @@ const LAVA_ERUPTION_PUSH = 0.4;
 /** Ticks between the rumble (smoke and a low sound) and the lava bursting out. */
 const LAVA_ERUPTION_DELAY_TICKS = 5;
 const LAVA_COOLDOWN_SECONDS = 3;
+// --- Magma Greatsword (elem:lava_greatsword): a melee hit sets the mob on fire (the sword damage itself is the item's minecraft:damage). ---
+/** How long a mob hit with the greatsword burns. Fire-immune mobs (blazes, magma cubes...) don't burn. */
+const MAGMA_GREATSWORD_BURN_SECONDS = 4;
+/** The lava pop / sizzle on a hit. */
+const MAGMA_GREATSWORD_SOUND_VOLUME = 0.7;
+const MAGMA_GREATSWORD_SOUND_PITCH = 0.9;
+/** Vanilla lava sparks thrown off the mob on a hit (with one elem:lava_burst splash). */
+const MAGMA_GREATSWORD_SPARKS = 3;
 // --- Block effects (world setting "blockeffects"). Never real lava: it would flow and spread fire. ---
 /** Stream: chance per hit to leave one magma pool where it lands, and snow layers / ice melted per hit. */
 const LAVA_STREAM_POOL_CHANCE = 0.4;
@@ -174,6 +182,25 @@ function eruption(player: Player): void {
   );
 }
 
+// ===== Magma Greatsword hit =====
+/** A melee hit with the Magma Greatsword: the mob catches fire, with a burst of embers and a lava pop. */
+function greatswordBurn(target: Entity): void {
+  try {
+    if (target.isValid) target.setOnFire(MAGMA_GREATSWORD_BURN_SECONDS, true);
+  } catch {
+    // Can't burn or vanished.
+  }
+  if (!target.isValid) return;
+  const dim = target.dimension;
+  const at = add(target.location, { x: 0, y: 0.8, z: 0 });
+  safe("greatsword embers", () => {
+    dim.spawnParticle(`${NS}:lava_burst`, at);
+    for (let i = 0; i < MAGMA_GREATSWORD_SPARKS; i++) dim.spawnParticle("minecraft:lava_particle", add(at, { x: Math.random() - 0.5, y: 0, z: Math.random() - 0.5 }));
+  });
+  playAt(dim, "liquid.lavapop", at, MAGMA_GREATSWORD_SOUND_VOLUME, MAGMA_GREATSWORD_SOUND_PITCH);
+  playAt(dim, "random.fizz", at, MAGMA_GREATSWORD_SOUND_VOLUME * 0.5, 1.4);
+}
+
 // ===== the element =====
 export const lava: Element = {
   label: "§cLava",
@@ -194,6 +221,9 @@ export const lava: Element = {
   flySound: "liquid.lavapop",
   // Same as fire: main.ts gives it only while the world setting "fireresistance" is on.
   holderEffect: "fire_resistance",
+  // Weapon: same powers as Lava Power, hits like a sword and sets mobs on fire.
+  weapon: `${NS}:lava_greatsword`,
+  weaponHit: greatswordBurn,
   // Magma pool block: burns mobs standing in it, cools away by itself.
   onStartup({ blockComponentRegistry }) {
     blockComponentRegistry.registerCustomComponent(MAGMA_POOL, {

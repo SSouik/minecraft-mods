@@ -314,3 +314,42 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+/** Fire ticks left on an entity (0 when not burning). */
+function fireTicks(entity: Entity): number {
+  if (!entity.isValid) return 0;
+  return entity.getComponent(EntityComponentTypes.OnFire)?.onFireTicksRemaining ?? 0;
+}
+
+gametest(
+  "souls-rng",
+  "magma_greatsword_sets_on_fire",
+  async (test) => {
+    const [sword, magma, blaze] = await Promise.all([
+      hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2),
+      hitMob(test, "elem:lava_greatsword", "minecraft:pig", 6),
+      hitMob(test, "elem:lava_greatsword", "minecraft:blaze", 10),
+    ]);
+    await test.idle(5);
+    const swordFire = fireTicks(sword.mob);
+    const magmaFire = fireTicks(magma.mob);
+    const blazeFire = fireTicks(blaze.mob);
+    // The burn afterwards: a pig keeps losing health, a blaze (fire immune) doesn't, even if it shows as burning.
+    const pigAt = healthOf(magma.mob);
+    const blazeAt = healthOf(blaze.mob);
+    await test.idle(60);
+    const pigBurn = pigAt - healthOf(magma.mob);
+    const blazeBurn = blazeAt - healthOf(blaze.mob);
+    note(
+      test,
+      "souls-rng:magma_greatsword_sets_on_fire",
+      `fire ticks left: iron sword on a pig ${swordFire}, Magma Greatsword on a pig ${magmaFire}, on a blaze ${blazeFire}; burn damage over 3 s: pig ${pigBurn}, blaze ${blazeBurn}`,
+    );
+    expect(swordFire === 0, `a pig hit with an iron sword is burning (${swordFire} ticks); the test can't tell anything`);
+    // MAGMA_GREATSWORD_BURN_SECONDS = 4 (80 ticks).
+    expect(magmaFire > 40, `a pig hit with the Magma Greatsword burns ${magmaFire} ticks, expected most of 4 s`);
+    expect(pigBurn >= 1, `a pig set on fire by the Magma Greatsword lost ${pigBurn} to the burn`);
+    expect(blazeBurn === 0, `a blaze (fire immune) lost ${blazeBurn} to the Magma Greatsword's burn`);
+  },
+  { maxTicks: 200 },
+);

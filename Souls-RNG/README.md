@@ -17,6 +17,7 @@
 - New (2026-12-21): the **Thorn Whip-Sword**, Nature's weapon: a sword of braided thorny vines whose hits root mobs and heal you a little. Not tried in the game yet.
 - New (2026-12-21): the **Sun Lance**, Light's weapon: a golden spear with a sun on it. Not tested in the game yet.
 - New (2026-12-21): the **Shadow Scythe**, Shadow's weapon: a reaper's scythe whose hits blind and weaken mobs. Not yet tested in the game.
+- New (2026-12-21): the **Magma Greatsword**, Lava's weapon: a big sword of volcanic rock whose hits set mobs on fire. Not tested in the game yet.
 - Goal: elemental super powers! Fourteen powers: **fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal, void and soul**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
@@ -107,6 +108,8 @@ The **Sun Lance** is a long golden spear: a bright gold shaft with white bands w
 
 The **Shadow Scythe** is a long reaper's scythe: a near-black staff with purple wraps, and at the top one big curved blade of dark steel with a glowing purple edge, wisps of shadow drifting off it. It hits like a sword (6 damage), **never breaks** and can be enchanted like a sword, and every hit **blinds and weakens** the mob in a puff of shadow. It **is** your Shadow Power too: the shadow smoke stream, the black hole, flying (invisible!) and the shadow trail.
 
+The **Magma Greatsword** is a big, broad two-handed sword of black volcanic rock with glowing orange cracks running through the blade and a red-hot glow along its edges, a dark stone crossguard and an ember in the pommel. It hits a bit harder than the others (7 damage), **never breaks** and can be enchanted like a sword, and every hit **sets the mob on fire** with a burst of embers (blazes and magma cubes don't burn). It **is** your Lava Power too: the lava stream, the eruption, flying, the ember trail and the suit bonus.
+
 More power weapons may come later.
 
 Craft them on a crafting table, all in the middle column:
@@ -123,6 +126,7 @@ Craft them on a crafting table, all in the middle column:
 | Thorn Whip-Sword | Nature Power | Diamond | Stick |
 | Sun Lance | Light Power | Diamond | Stick |
 | Shadow Scythe | Shadow Power | Diamond | Stick |
+| Magma Greatsword | Lava Power | Diamond | Stick |
 
 In Creative they're in the Equipment tab, in the **Souls Weapons** group.
 
@@ -181,7 +185,7 @@ In a world with cheats on, type in chat:
 /elem:suit fire
 ```
 
-You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear, Wind: the Wind Glaive, Poison: the Venom Dagger, Lightning: the Thunder Hammer, Water: the Tide Trident, Earth: the Boulder Axe, Nature: the Thorn Whip-Sword, Light: the Sun Lance, Shadow: the Shadow Scythe). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
+You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear, Wind: the Wind Glaive, Poison: the Venom Dagger, Lightning: the Thunder Hammer, Water: the Tide Trident, Earth: the Boulder Axe, Nature: the Thorn Whip-Sword, Light: the Sun Lance, Shadow: the Shadow Scythe, Lava: the Magma Greatsword). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
 
 ## Turn things on and off (grown-ups)
 
