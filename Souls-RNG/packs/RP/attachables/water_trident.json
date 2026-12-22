@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:attachable": {
+    "description": {
+      "identifier": "elem:water_trident",
+      "materials": {
+        "default": "entity_alphatest",
+        "enchanted": "entity_alphatest_glint"
+      },
+      "textures": {
+        "default": "textures/models/elem_water_trident",
+        "enchanted": "textures/misc/enchanted_item_glint"
+      },
+      "geometry": {
+        "default": "geometry.elem_water_trident"
+      },
+      "animations": {
+        "hold": "controller.animation.elem_weapon.hold_long",
+        "hold_first_person": "animation.elem_weapon.hold_long.first_person",
+        "hold_third_person": "animation.elem_weapon.hold_long.third_person"
+      },
+      "scripts": {
+        "animate": [
+          "hold"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.item_default"
+      ]
+    }
+  }
+}

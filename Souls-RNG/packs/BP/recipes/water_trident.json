@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:water_trident"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "P",
+      "D",
+      "S"
+    ],
+    "key": {
+      "P": {
+        "item": "elem:water_power"
+      },
+      "D": {
+        "item": "minecraft:diamond"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "elem:water_power"
+      }
+    ],
+    "result": {
+      "item": "elem:water_trident",
+      "count": 1
+    }
+  }
+}

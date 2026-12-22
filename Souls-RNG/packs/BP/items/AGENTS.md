@@ -19,7 +19,7 @@
 | `void_power.json` | `elem:void_power` | `void` | `elem_void_power` |
 | `soul_power.json` | `elem:soul_power` | `soul` | `elem_soul_power` |
 
-75 files in all: these fourteen plus the capes, armour, the Fire Sword, the Icicle Spear, the Wind Glaive, the Venom Dagger and the Thunder Hammer below (earth, nature, light, then shadow, lava, crystal, then void added 2026-12-21, all work in game; soul added 2026-12-21, not yet tested in game).
+76 files in all: these fourteen plus the capes, armour, the Fire Sword, the Icicle Spear, the Wind Glaive, the Venom Dagger, the Thunder Hammer and the Tide Trident below (earth, nature, light, then shadow, lava, crystal, then void added 2026-12-21, all work in game; soul added 2026-12-21, not yet tested in game).
 
 ## Capes (added 2026-12-20, work in game)
 
@@ -36,7 +36,7 @@
 - `minecraft:durability` 800; `minecraft:repairable` with the element's wool (+200). Tag `minecraft:is_armor`. Rarity rare, stack 1. No enchanting, no glint (like the capes).
 - Full set bonus (cape + all three of the held power's element: Resistance I) is in the script (`FULL_SET_BONUS`).
 
-## Weapons (added 2026-12-21; Fire Sword, Icicle Spear and Wind Glaive work in game, Venom Dagger and Thunder Hammer not yet tested)
+## Weapons (added 2026-12-21; Fire Sword, Icicle Spear and Wind Glaive work in game, Venom Dagger, Thunder Hammer and Tide Trident not yet tested)
 
 `fire_sword.json`: `elem:fire_sword` "Fire Sword", icon `elem_fire_sword`, format 1.26.70, Equipment tab, group `elem:weapons` (see `../item_catalog/`). Gives exactly the powers of Fire Power: the same `use_modifiers` and `"elem:power": { "element": "fire" }`, and the script maps the id to fire (`src/core/items.ts`, `weapon` in `src/elements/fire.ts`). Sword parts (like the Ninja Pack katanas): `hand_equipped` true, `minecraft:damage` 6, `can_destroy_in_creative` false, `enchantable` slot `sword` value 14, tag `minecraft:is_sword`. **No `minecraft:durability`**: it never breaks. Checklist for the next weapon: "Weapons" in `../../../AGENTS.md`.
 
@@ -47,6 +47,8 @@
 `poison_dagger.json` (2026-12-21, untested in game): `elem:poison_dagger` "Venom Dagger", icon `elem_poison_dagger`: a copy of `fire_sword.json` with `"elem:power": { "element": "poison" }` and `minecraft:damage` **5** (a quick light blade; the others 6), `enchantable` slot `sword` value 14, tag `minecraft:is_sword`, no durability. A short weapon: no attachable, the icon is held like a vanilla sword. A melee hit also poisons the mob (script, `weaponHit` in `src/elements/poison.ts`).
 
 `lightning_hammer.json` (2026-12-21, not yet tested in game): `elem:lightning_hammer` "Thunder Hammer", icon `elem_lightning_hammer`: a copy of `fire_sword.json` with `"elem:power": { "element": "lightning" }` and damage **7** (`enchantable` slot `sword` value 14, tag `minecraft:is_sword`, no durability). No attachable: held as the extruded icon like a vanilla tool. A melee hit is a thunder smack (stun, knock, sparks, soft thunder) and at most every 3 s calls down the lightning strike on the mob (script, `weaponHit` in `src/elements/lightning.ts`).
+
+`water_trident.json` (2026-12-21, not yet tested in game): `elem:water_trident` "Tide Trident", icon `elem_water_trident`: a copy of `wind_glaive.json` with `"elem:power": { "element": "water" }` (damage 6, `enchantable` slot `sword` value 14, tag `minecraft:is_sword`, no durability). **No** vanilla trident components (no throwing, riptide, `minecraft:projectile`): hold use stays the Water stream. Held as a 3D trident (`../../RP/attachables/water_trident.json`); a melee hit is a wave smack: splash, push, puts out fire, Slowness (script, `weaponHit` in `src/elements/water.ts`).
 
 ## How it works
 
