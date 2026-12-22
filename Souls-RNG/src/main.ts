@@ -113,6 +113,15 @@ const POWER_SLOT = 0;
 /** Hotbar slot the suit puts the element's weapon in, next to the power. */
 const WEAPON_SLOT = 1;
 
+// --- Random power (rollPower): a spin on a player's first join, and /reroll ---
+/** Give every player a random element's full set (like /power) the first time they join a world with Souls RNG. */
+const ROLL_ON_FIRST_JOIN = true;
+/** Wait this long after joining before the spin starts, so the world has loaded on the player's screen. */
+const ROLL_JOIN_DELAY_TICKS = 60;
+/** The spin: element names flash on screen this many times, one every ROLL_SPIN_EVERY_TICKS, slowing down at the end. */
+const ROLL_SPIN_STEPS = 14;
+const ROLL_SPIN_EVERY_TICKS = 2;
+
 // --- Holder effects (Element.holderEffect: Fire / Lava Fire Resistance, Water Breathing) ---
 /** Holder effects are given for this long and topped up every half second while held. Kept above 10 s so the effect
  *  never looks about to run out (no blinking timer); taken away as soon as you stop holding the item (only if it is
@@ -444,6 +453,74 @@ function equipSuit(player: Player, elementId: string): void {
   playAt(player.dimension, "random.levelup", player.location, 0.6, 1.4);
 }
 
+// ===== Random power: the RNG in Souls RNG =====
+/** Player dynamic property: the element the player last rolled (saved with the world). No property = never rolled. */
+const ROLLED_PROPERTY = `${NS}:rolled`;
+
+/** The element `player` last rolled, if any. */
+function rolledElement(player: Player): string | undefined {
+  const id = player.getDynamicProperty(ROLLED_PROPERTY);
+  return typeof id === "string" && ELEMENTS[id] ? id : undefined;
+}
+
+/** Takes away an element's whole set: its power item and weapon anywhere in the inventory, its cape and armour if worn. */
+function takeSet(player: Player, elementId: string): void {
+  const ids = new Set([powerItemId(elementId), ELEMENTS[elementId]?.weapon ?? "", ...SUIT_PIECES.map(([, piece]) => `${NS}:${elementId}_${piece}`)]);
+  const inv = player.getComponent("minecraft:inventory")?.container;
+  if (inv) for (let i = 0; i < inv.size; i++) if (ids.has(inv.getItem(i)?.typeId ?? "-")) inv.setItem(i, undefined);
+  const gear = player.getComponent("minecraft:equippable");
+  if (gear) for (const [slot] of SUIT_PIECES) if (ids.has(gear.getEquipment(slot)?.typeId ?? "-")) gear.setEquipment(slot, undefined);
+}
+
+/**
+ * Rolls a random element for `player`: element names flash on screen, slowing down, then it lands on one and they get its
+ * full set like /power. On a reroll the last rolled element's set is taken away first and the new roll is always a
+ * different element. The roll is saved straight away (ROLLED_PROPERTY), so joining twice quickly can't roll twice.
+ */
+function rollPower(player: Player, reroll: boolean): void {
+  const ids = Object.keys(ELEMENTS);
+  const before = rolledElement(player);
+  const choices = ids.length > 1 && before ? ids.filter((id) => id !== before) : ids;
+  const picked = choices[Math.floor(Math.random() * choices.length)];
+  player.setDynamicProperty(ROLLED_PROPERTY, picked);
+  let at = 0;
+  for (let step = 0; step < ROLL_SPIN_STEPS; step++) {
+    at += ROLL_SPIN_EVERY_TICKS * (1 + Math.floor(step / 4)); // slows down like a wheel
+    const shown = step === ROLL_SPIN_STEPS - 1 ? picked : ids[(Math.floor(Math.random() * ids.length) + step) % ids.length];
+    system.runTimeout(() => {
+      if (!player.isValid) return;
+      player.onScreenDisplay.setActionBar(`§l» ${ELEMENTS[shown].label} §r§l«`);
+      playAt(player.dimension, "random.click", player.location, 0.5, 1 + step / ROLL_SPIN_STEPS);
+    }, at);
+  }
+  system.runTimeout(() => {
+    safe("roll power", () => {
+      if (!player.isValid) return;
+      if (reroll && before) takeSet(player, before);
+      equipSuit(player, picked);
+      player.onScreenDisplay.setTitle(ELEMENTS[picked].label, { subtitle: "§7is your Souls power!", fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 15 });
+      world.sendMessage([{ text: `§e${player.name}§7 rolled ` }, { text: `${ELEMENTS[picked].label}§7!` }]);
+    });
+  }, at + ROLL_SPIN_EVERY_TICKS * 4);
+}
+
+/** Test servers only: while this scoreboard objective exists, the first-join roll skips players without the tag
+ *  ROLL_TEST_TAG (gametest/src/main.ts adds it, so simulated players in other tests keep their hotbar). */
+const NO_JOIN_ROLL_OBJECTIVE = "souls_no_join_roll";
+const ROLL_TEST_TAG = "souls_roll";
+
+// First join: a random power for every player who never rolled in this world.
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+  if (!ROLL_ON_FIRST_JOIN || !initialSpawn) return;
+  system.runTimeout(() => {
+    safe("first join roll", () => {
+      if (!player.isValid || rolledElement(player)) return;
+      if (world.scoreboard.getObjective(NO_JOIN_ROLL_OBJECTIVE) && !player.hasTag(ROLL_TEST_TAG)) return;
+      rollPower(player, false);
+    });
+  }, ROLL_JOIN_DELAY_TICKS);
+});
+
 /** Namespace of the chat commands: the add-on's name, so /souls:power reads well (items keep elem:). */
 const CMD_NS = "souls";
 
@@ -467,6 +544,23 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         for (const player of players) if (player.isValid) safe("suit command", () => equipSuit(player, element));
       });
       return { status: CustomCommandStatus.Success, message: `You have the ${element} power (${players.length} player${players.length === 1 ? "" : "s"})` };
+    },
+  );
+  customCommandRegistry.registerCommand(
+    {
+      name: `${CMD_NS}:reroll`,
+      description: "Souls RNG: spin for a new random power (your last rolled one is swapped for it), e.g. /reroll",
+      permissionLevel: CommandPermissionLevel.GameDirectors,
+      cheatsRequired: true,
+      optionalParameters: [{ name: "player", type: CustomCommandParamType.PlayerSelector }],
+    },
+    (origin, targets?: Player[]) => {
+      const players = targets ?? (origin.sourceEntity instanceof Player ? [origin.sourceEntity] : []);
+      if (players.length === 0) return { status: CustomCommandStatus.Failure, message: "No player to roll for: name one, e.g. /reroll @s" };
+      system.run(() => {
+        for (const player of players) if (player.isValid) safe("reroll command", () => rollPower(player, true));
+      });
+      return { status: CustomCommandStatus.Success, message: `Rolling a new power (${players.length} player${players.length === 1 ? "" : "s"})` };
     },
   );
 });

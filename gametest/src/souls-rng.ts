@@ -488,3 +488,70 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+// ===== Random power (rollPower in Souls-RNG/src/main.ts): a spin on first join, and /reroll =====
+const SUIT = [EquipmentSlot.Head, EquipmentSlot.Chest, EquipmentSlot.Legs, EquipmentSlot.Feet];
+/** The element of the power item in hotbar slot 0 (e.g. "fire"), or what is there instead. */
+function slot0Element(player: SimulatedPlayer): string {
+  const id = player.getComponent(EntityComponentTypes.Inventory)!.container.getItem(0)?.typeId ?? "empty";
+  return /^elem:(\w+)_power$/.exec(id)?.[1] ?? id;
+}
+/** How many items of `element` (any elem:<element>_ item, plus its weapon) the player has, inventory and worn. */
+function countOf(player: SimulatedPlayer, element: string, weapon: string): number {
+  const mine = (id?: string) => !!id && (id.startsWith(`elem:${element}_`) || id === weapon);
+  const inv = player.getComponent(EntityComponentTypes.Inventory)!.container;
+  const gear = player.getComponent(EntityComponentTypes.Equippable)!;
+  let n = 0;
+  for (let i = 0; i < inv.size; i++) if (mine(inv.getItem(i)?.typeId)) n++;
+  for (const s of SUIT) if (mine(gear.getEquipment(s)?.typeId)) n++;
+  return n;
+}
+/** Every worn piece is of `element`. */
+const wearsSetOf = (player: SimulatedPlayer, element: string) =>
+  SUIT.every((s) => player.getComponent(EntityComponentTypes.Equippable)!.getEquipment(s)?.typeId?.startsWith(`elem:${element}_`));
+/** The weapon item id of an element: the item in hotbar slot 1 right after a roll. */
+const slot1 = (player: SimulatedPlayer) => player.getComponent(EntityComponentTypes.Inventory)!.container.getItem(1)?.typeId ?? "empty";
+
+gametest(
+  "souls-rng",
+  "random_power_on_first_join",
+  async (test) => {
+    // Two players join: one with the test tag gets a roll, one without (like every other test's players) doesn't.
+    const player = test.spawnSimulatedPlayer({ x: 6, y: standY(test), z: 6 }, "first_join", GameMode.Survival);
+    player.addTag("souls_roll");
+    const other = test.spawnSimulatedPlayer({ x: 9, y: standY(test), z: 6 }, "no_roll", GameMode.Survival);
+    await test.idle(220); // join delay (60) + the spin (~70)
+    const element = slot0Element(player);
+    note(test, "souls-rng:random_power_on_first_join", `slot 0 ${element}, slot 1 ${slot1(player)}, selected ${player.selectedSlotIndex}, full set worn ${wearsSetOf(player, element)}; untagged player's slot 0 ${slot0Element(other)}`);
+    expect(!element.includes(":") && element !== "empty", `no power in slot 0 after joining (${element})`);
+    expect(player.selectedSlotIndex === 0, `slot ${player.selectedSlotIndex} is selected, expected 0 (the power)`);
+    expect(wearsSetOf(player, element), `not wearing the ${element} cape and armour after the roll`);
+    expect(slot0Element(other) === "empty", `a test player without the tag got a roll too (${slot0Element(other)})`);
+  },
+  { maxTicks: 300 },
+);
+
+gametest(
+  "souls-rng",
+  "reroll_swaps_the_power",
+  async (test) => {
+    const name = "reroller";
+    const player = test.spawnSimulatedPlayer({ x: 6, y: standY(test), z: 6 }, name, GameMode.Survival);
+    player.addTag("souls_roll");
+    await test.idle(220); // the first-join roll
+    const first = slot0Element(player);
+    const firstWeapon = slot1(player);
+    const result = test.getDimension().runCommand(`reroll "${name}"`);
+    await test.idle(120);
+    const second = slot0Element(player);
+    const left = countOf(player, first, firstWeapon);
+    note(test, "souls-rng:reroll_swaps_the_power", `command success ${result.successCount}; first ${first} (${firstWeapon}), then ${second}: slot 0 ${slot0Element(player)}, slot 1 ${slot1(player)}; ${left} ${first} items left`);
+    expect(result.successCount === 1, "/reroll failed");
+    expect(!first.includes(":") && first !== "empty", `no first roll to swap (slot 0 ${first})`);
+    expect(!second.includes(":") && second !== "empty", `no power in slot 0 after the reroll (${second})`);
+    expect(second !== first, `the reroll gave the same element again (${first})`);
+    expect(wearsSetOf(player, second), `not wearing the ${second} set after the reroll`);
+    expect(left === 0, `${left} items of the old ${first} set are still there`);
+  },
+  { maxTicks: 400 },
+);

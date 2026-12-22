@@ -201,6 +201,12 @@ You get the Fire Power in your first hotbar slot (in your hand) and its weapon, 
 
 The weapons: Fire Sword, Icicle Spear (ice), Wind Glaive, Venom Dagger (poison), Thunder Hammer (lightning), Tide Trident (water), Boulder Axe (earth), Thorn Whip-Sword (nature), Sun Lance (light), Shadow Scythe, Magma Greatsword (lava), Amethyst Blade (crystal), Rift Katana (void) and Soul Staff.
 
+## A random power when you join
+
+The first time you join a world with Souls RNG, the wheel spins: power names flash on your screen, slow down and land on one. You get that power, its weapon and its whole outfit, just like `/power`, and everyone sees in chat what you rolled. It happens once per player per world.
+
+Want another spin? Type `/reroll` (cheats on). Your last rolled set is swapped for a new, different power. `/reroll Steve` spins for someone else.
+
 ## Block effects
 
 The powers change the blocks they hit (always on since 2026-12-22):
