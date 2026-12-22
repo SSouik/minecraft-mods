@@ -9,10 +9,13 @@
     ],
     "ingredients": [
       {
-        "item": "furn:vanity_cabinet_walnut"
+        "item": "minecraft:chest"
       },
       {
         "item": "minecraft:furnace"
+      },
+      {
+        "item": "minecraft:dark_oak_planks"
       }
     ],
     "unlock": {

@@ -9,10 +9,13 @@
     ],
     "ingredients": [
       {
-        "item": "furn:vanity_cabinet_blue"
+        "item": "minecraft:chest"
       },
       {
         "item": "minecraft:polished_blackstone"
+      },
+      {
+        "item": "minecraft:blue_dye"
       }
     ],
     "unlock": {

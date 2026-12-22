@@ -1,0 +1,167 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "items",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "furn:vanity_cabinet_sage",
+              "name": "furn:cabinets"
+            },
+            "items": [
+              "furn:vanity_cabinet",
+              "furn:vanity_cabinet_oak",
+              "furn:vanity_cabinet_walnut",
+              "furn:vanity_cabinet_birch",
+              "furn:vanity_cabinet_sage",
+              "furn:vanity_cabinet_blue",
+              "furn:vanity_cabinet_grey",
+              "furn:vanity_cabinet_charcoal",
+              "furn:mirror_cabinet",
+              "furn:mirror_cabinet_oak",
+              "furn:mirror_cabinet_walnut",
+              "furn:mirror_cabinet_birch",
+              "furn:mirror_cabinet_sage",
+              "furn:mirror_cabinet_blue",
+              "furn:mirror_cabinet_grey",
+              "furn:mirror_cabinet_charcoal",
+              "furn:wall_cabinet",
+              "furn:wall_cabinet_oak",
+              "furn:wall_cabinet_walnut",
+              "furn:wall_cabinet_birch",
+              "furn:wall_cabinet_sage",
+              "furn:wall_cabinet_blue",
+              "furn:wall_cabinet_grey",
+              "furn:wall_cabinet_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:rain_shower_chrome",
+              "name": "furn:showers"
+            },
+            "items": [
+              "furn:shower_head",
+              "furn:shower_head_black",
+              "furn:shower_head_brass",
+              "furn:rain_shower_chrome",
+              "furn:rain_shower_black",
+              "furn:rain_shower_brass",
+              "furn:handheld_shower_chrome",
+              "furn:handheld_shower_black",
+              "furn:handheld_shower_brass"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:vessel_sink_oak",
+              "name": "furn:sinks"
+            },
+            "items": [
+              "furn:sink",
+              "furn:wall_sink_white",
+              "furn:sink_black",
+              "furn:wall_sink_black",
+              "furn:sink_grey",
+              "furn:wall_sink_grey",
+              "furn:vessel_sink_white",
+              "furn:vessel_sink_oak",
+              "furn:vessel_sink_walnut",
+              "furn:vessel_sink_birch",
+              "furn:vessel_sink_sage",
+              "furn:vessel_sink_blue",
+              "furn:vessel_sink_grey",
+              "furn:vessel_sink_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:toilet_gold",
+              "name": "furn:toilets"
+            },
+            "items": [
+              "furn:toilet",
+              "furn:toilet_black",
+              "furn:toilet_grey",
+              "furn:toilet_gold",
+              "furn:modern_toilet_white",
+              "furn:modern_toilet_black",
+              "furn:modern_toilet_grey"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:clawfoot_bathtub_white",
+              "name": "furn:bathtubs"
+            },
+            "items": [
+              "furn:bathtub",
+              "furn:bathtub_black",
+              "furn:bathtub_grey",
+              "furn:clawfoot_bathtub_white",
+              "furn:clawfoot_bathtub_black",
+              "furn:clawfoot_bathtub_pink"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:rubber_duck",
+              "name": "furn:bath_accessories"
+            },
+            "items": [
+              "furn:toilet_paper_holder_chrome",
+              "furn:toilet_paper_stand_chrome",
+              "furn:toilet_paper_holder_black",
+              "furn:toilet_paper_stand_black",
+              "furn:toilet_paper_holder_brass",
+              "furn:toilet_paper_stand_brass",
+              "furn:soap_set",
+              "furn:hamper",
+              "furn:bathroom_scale",
+              "furn:toilet_brush",
+              "furn:plunger",
+              "furn:rubber_duck"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:towel_bar_teal",
+              "name": "furn:towels"
+            },
+            "items": [
+              "furn:towel_bar_teal",
+              "furn:bath_mat_teal",
+              "furn:towel_bar_white",
+              "furn:bath_mat_white",
+              "furn:towel_bar_grey",
+              "furn:bath_mat_grey",
+              "furn:towel_bar_pink",
+              "furn:bath_mat_pink",
+              "furn:towel_bar_blue",
+              "furn:bath_mat_blue",
+              "furn:towel_bar_yellow",
+              "furn:bath_mat_yellow",
+              "furn:towel_stack"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:candles",
+              "name": "furn:spa"
+            },
+            "items": [
+              "furn:candles",
+              "furn:bath_salts",
+              "furn:spa_stones",
+              "furn:diffuser",
+              "furn:bath_bombs",
+              "furn:spa_tray"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

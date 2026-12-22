@@ -9,10 +9,13 @@
     ],
     "ingredients": [
       {
-        "item": "furn:vanity_cabinet_charcoal"
+        "item": "minecraft:chest"
       },
       {
         "item": "minecraft:quartz_block"
+      },
+      {
+        "item": "minecraft:black_dye"
       }
     ],
     "unlock": {
