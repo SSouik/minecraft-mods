@@ -1,5 +1,5 @@
 // Souls RNG behaviour with simulated players.
-import { Entity, EntityComponentTypes, GameMode, ItemStack, Vector3 } from "@minecraft/server";
+import { Entity, EntityComponentTypes, EquipmentSlot, GameMode, ItemStack, Vector3 } from "@minecraft/server";
 import { SimulatedPlayer, Test } from "@minecraft/server-gametest";
 import { expect, gametest, note, standY } from "./harness.js";
 
@@ -428,6 +428,35 @@ gametest(
     // SOUL_STAFF_DRAIN = 2: the mob loses 2 more after the hit, and the holder gets them back.
     expect(staffLost - staffHit >= swordLost - swordHit + 1.5, `after the hit the Soul Staff's turtle lost ${staffLost - staffHit} more, the sword's ${swordLost - swordHit}; expected the drain to take about 2`);
     expect(staffGain >= swordGain + 1.5, `the Soul Staff healed its holder ${staffGain}, an iron sword's holder ${swordGain}; expected about 2 more`);
+  },
+  { maxTicks: 200 },
+);
+
+gametest(
+  "souls-rng",
+  "water_gear_breathing",
+  async (test) => {
+    const y = standY(test);
+    // Empty hands: only the gear can give it.
+    const chest = test.spawnSimulatedPlayer({ x: 2, y, z: 3 }, "water_chestplate", GameMode.Survival);
+    const cape = test.spawnSimulatedPlayer({ x: 6, y, z: 3 }, "water_cape", GameMode.Survival);
+    const none = test.spawnSimulatedPlayer({ x: 10, y, z: 3 }, "no_gear", GameMode.Survival);
+    chest.getComponent(EntityComponentTypes.Equippable)!.setEquipment(EquipmentSlot.Chest, new ItemStack("elem:water_chestplate"));
+    cape.getComponent(EntityComponentTypes.Equippable)!.setEquipment(EquipmentSlot.Head, new ItemStack("elem:water_cape"));
+    await test.idle(30);
+    const left = (player: SimulatedPlayer) => player.getEffect("water_breathing")?.duration ?? 0;
+    const chestLeft = left(chest);
+    const capeLeft = left(cape);
+    const noneLeft = left(none);
+    // Take the chestplate off: the effect should go at the next half-second check.
+    chest.getComponent(EntityComponentTypes.Equippable)!.setEquipment(EquipmentSlot.Chest, undefined);
+    await test.idle(20);
+    const afterLeft = left(chest);
+    note(test, "souls-rng:water_gear_breathing", `water breathing ticks left: Water Chestplate ${chestLeft}, Water Cape ${capeLeft}, no gear ${noneLeft}; 1 s after taking the chestplate off ${afterLeft}`);
+    expect(noneLeft === 0, `a player with no gear has water breathing (${noneLeft} ticks); the test can't tell anything`);
+    expect(chestLeft > 200, `a player wearing the Water Chestplate (empty hand) has ${chestLeft} ticks of water breathing, expected more than 200`);
+    expect(capeLeft > 200, `a player wearing the Water Cape (empty hand) has ${capeLeft} ticks of water breathing, expected more than 200`);
+    expect(afterLeft === 0, `water breathing is still there (${afterLeft} ticks) after taking the Water Chestplate off`);
   },
   { maxTicks: 200 },
 );

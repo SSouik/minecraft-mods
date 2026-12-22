@@ -118,6 +118,9 @@ const WEAPON_SLOT = 1;
  *  never looks about to run out (no blinking timer); taken away as soon as you stop holding the item (only if it is
  *  ours: a longer potion effect is left alone), so it doesn't linger after letting go. */
 const HOLDER_EFFECT_SECONDS = 12;
+/** Wearing any Water gear piece (Water Cape in the helmet slot, Water Chestplate, Pants or Boots) gives Water Breathing,
+ *  whatever is held; given and taken away like the holder effects above. */
+const WATER_GEAR_BREATHING = true;
 
 // --- Element armour (on/off: FULL_SET_BONUS in core/settings.ts) ---
 /** Resistance level of the full set bonus (1 = Resistance I, 20% less damage). */
@@ -159,6 +162,13 @@ function wearsFullSet(player: Player, elementId: string): boolean {
   const gear = player.getComponent("minecraft:equippable");
   if (!gear) return false;
   return FULL_SET_PIECES.every(([slot, piece]) => gear.getEquipment(slot)?.typeId === `${NS}:${elementId}_${piece}`);
+}
+
+/** True when the player wears at least one piece of this element (cape, chestplate, pants or boots). */
+function wearsAnyPiece(player: Player, elementId: string): boolean {
+  const gear = player.getComponent("minecraft:equippable");
+  if (!gear) return false;
+  return FULL_SET_PIECES.some(([slot, piece]) => gear.getEquipment(slot)?.typeId === `${NS}:${elementId}_${piece}`);
 }
 
 // ===== flame stream =====
@@ -734,20 +744,27 @@ function handFlamesTick(): void {
   }
 }
 
-/** Player id -> the holder effect we last gave them (to take it away when they stop holding the item). */
-const holderGiven = new Map<string, string>();
+/** Player id -> the holder effects we last gave them (to take each away when it is no longer wanted). */
+const holderGiven = new Map<string, Set<string>>();
 
-/** Tops up the held element's effect (`wanted`), and removes the one given before when it is no longer wanted. */
-function holderEffectTick(player: Player, wanted: string | undefined): void {
-  const given = holderGiven.get(player.id);
-  if (given && given !== wanted) {
+/** The effects a player should have now: the held element's holder effect, and Water Breathing from Water gear. */
+function wantedHolderEffects(player: Player, element: Element | undefined): Set<string> {
+  const wanted = new Set<string>();
+  if (element?.holderEffect && (element.holderEffect !== "fire_resistance" || on("fireresistance"))) wanted.add(element.holderEffect);
+  if (WATER_GEAR_BREATHING && wearsAnyPiece(player, "water")) wanted.add("water_breathing");
+  return wanted;
+}
+
+/** Tops up every wanted effect, and removes the ones given before that are no longer wanted. */
+function holderEffectTick(player: Player, wanted: Set<string>): void {
+  for (const given of holderGiven.get(player.id) ?? []) {
+    if (wanted.has(given)) continue;
     const left = player.getEffect(given);
     if (left && left.duration <= HOLDER_EFFECT_SECONDS * TICKS) player.removeEffect(given);
   }
-  if (wanted) {
-    player.addEffect(wanted, HOLDER_EFFECT_SECONDS * TICKS, { showParticles: false });
-    holderGiven.set(player.id, wanted);
-  } else holderGiven.delete(player.id);
+  for (const effect of wanted) player.addEffect(effect, HOLDER_EFFECT_SECONDS * TICKS, { showParticles: false });
+  if (wanted.size) holderGiven.set(player.id, wanted);
+  else holderGiven.delete(player.id);
 }
 
 // Every half second: holder effects and the full set bonus. Every 5 seconds: stray power balls.
@@ -757,7 +774,7 @@ system.runInterval(() => {
       const elementId = heldElement(player);
       noteHeld(player, elementId); // backup for the no-fall-damage check (core/fall.ts)
       const element = elementId ? ELEMENTS[elementId] : undefined;
-      holderEffectTick(player, element?.holderEffect && (element.holderEffect !== "fire_resistance" || on("fireresistance")) ? element.holderEffect : undefined);
+      holderEffectTick(player, wantedHolderEffects(player, element));
       // Full set of the held power's element: Resistance while held (refreshed every half second, lasts 2 s).
       if (on("setbonus") && elementId && wearsFullSet(player, elementId))
         player.addEffect("resistance", 40, { amplifier: Math.max(0, FULL_SET_RESISTANCE_LEVEL - 1), showParticles: false });
