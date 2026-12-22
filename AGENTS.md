@@ -152,7 +152,7 @@ The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist
 2. New UUIDs for every header and module (`[guid]::NewGuid()`); the RP header uuid also goes in the BP `dependencies`.
 3. Pick a namespace (short, lowercase) and replace `starter:` everywhere.
 4. Update names/descriptions in both manifests, README, AGENTS.md and every sub-folder AGENTS.md.
-5. `npm run build`, deploy, test in game, commit (`Add <Addon> add-on`) on its own branch and PR (see Branches, worktrees and PR stacks).
+5. `npm run build`, `npm run gametest` (its items, blocks and entities are checked automatically; add `gametest/src/<addon>.ts` for its behaviour), deploy, test in game, commit (`Add <Addon> add-on`) on its own branch and PR (see Branches, worktrees and PR stacks).
 6. Add a row to the Contents table above.
 
 ### Commits, PR titles and changelogs (since 2026-12-21)
@@ -213,14 +213,15 @@ Workspace rule (see `../../AGENTS.md`): every piece of work gets its own **git w
 
 1. In the change's worktree (above), edit `<Addon>/src/` (TypeScript) or `<Addon>/packs/` (JSON, textures).
 2. `npm run build`; fix type errors before deploying.
-3. Deploy (see Commands; agents use the user's terminal).
-4. In game: `/reload` for script changes; `/reload all` (or reopen the world) for JSON, model and texture changes. Still old? Restart Minecraft.
-5. User confirms it works -> add the player-facing entry to `<Addon>/CHANGELOG.md` `## Unreleased`, commit on the branch, then PR (see above). Message and PR title: `<Add-on name>: <change>` ("Fish Weapons: longer Swordfish dash").
+3. **GameTest (since 2026-12-21):** for every change whose behaviour a script can check (a weapon's on-hit effect, damage, knockback, a power, fall damage, a block's states after placing or using it, sitting, doors), add or update a test in `gametest/src/<addon>.ts` in the same branch, prove it fails with the feature broken, then run `npm run gametest` until everything passes. See `gametest/AGENTS.md`. Skip only what a script can't see: textures, models, hold poses, particles, sounds, forms.
+4. Deploy (see Commands; agents use the user's terminal), or for a phone or iPad `npm run preview` after pushing (see "Preview builds").
+5. In game: `/reload` for script changes; `/reload all` (or reopen the world) for JSON, model and texture changes. Still old? Restart Minecraft.
+6. Ask the user to test, and say what the GameTests already confirmed (with the measured numbers) so the in-game check is about how it looks and feels. User confirms it works -> add the player-facing entry to `<Addon>/CHANGELOG.md` `## Unreleased`, commit on the branch, then PR (see above). Message and PR title: `<Add-on name>: <change>` ("Fish Weapons: longer Swordfish dash").
 
 ### Rules
 
 - Test in a throwaway world, never in the kids' worlds.
-- Agents can't see the game: ask the user to test and what they saw, including content-log errors.
+- Agents can't see the game: run `npm run gametest` first, then ask the user to test and what they saw, including content-log errors. A bug the user finds that a script could catch gets a GameTest in the fix.
 - Before sharing to the iPad: bump the repo version with `npm run version:set` (see Package and release). Never hand-edit one manifest's version.
 - Tunable numbers go in named constants at the top of `src/main.ts`.
 - New Bedrock knowledge (a fix, a gotcha, a version change) goes into `../../04-Reference/Minecraft-Bedrock/`.
