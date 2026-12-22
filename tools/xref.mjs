@@ -12,6 +12,10 @@
 //   - attachables, client entities and particles: textures, models, animations and render controllers exist
 //   - display names that are translation keys ("item.ns:x", "tile.ns:x.name") are in texts/en_US.lang
 //
+// An add-on can also use what the add-ons it depends on define (its BP manifest lists their BP uuid):
+// Cooper City rooms use Cooper City Core's block textures, shared models and blocks. Those are
+// loaded too, even when only the room is checked.
+//
 // References to the game's own content (minecraft:*, vanilla textures, models and animations) are
 // allowed: a model, animation or render controller counts as the add-on's own when its name contains
 // one of the add-on's namespaces (e.g. geometry.elem_cape, animation.elem_weapon.hold), and texture
@@ -84,8 +88,11 @@ function loadAddon(root, addon) {
   const files = (pack, sub) =>
     [...walkFiles(join(pack, sub), ".json")].map((f) => ({ file: rel(f), json: readJson(f) })).filter((f) => f.json);
 
+  const manifest = readJson(join(bp, "manifest.json"));
   const a = {
     name: addon,
+    uuid: manifest?.header?.uuid,
+    dependsOn: (manifest?.dependencies ?? []).map((d) => d.uuid).filter(Boolean),
     bp,
     rp,
     items: new Map(),
@@ -157,15 +164,46 @@ function imageExists(a, path) {
 }
 
 // root: the folder holding the add-on folders (the repo; tests pass a fixture folder).
+// Every add-on folder under root (the repo, or a test fixture folder).
+const addonsIn = (root) =>
+  readdirSync(root, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && existsSync(join(root, d.name, "packs", "BP", "manifest.json")))
+    .map((d) => d.name);
+
+const SHARED = ["itemTextures", "terrainTextures", "geometries", "animations", "renderControllers", "lang"];
+
 export function checkRefs(addonNames, root = repoRoot) {
   const addons = addonNames.map((name) => loadAddon(root, name));
+  // Add-ons the checked ones depend on (by BP uuid, transitively): for lookups, not checked themselves.
+  const byUuid = new Map();
+  const loaded = new Map(addons.map((a) => [a.name, a]));
+  const pool = () => [...loaded.values()];
+  for (const name of addonsIn(root)) {
+    const m = readJson(join(root, name, "packs", "BP", "manifest.json"));
+    if (m?.header?.uuid) byUuid.set(m.header.uuid, name);
+  }
+  const depsOf = (a, seen = new Set()) => {
+    for (const uuid of a.dependsOn) {
+      const name = byUuid.get(uuid);
+      if (!name || seen.has(name) || name === a.name) continue;
+      seen.add(name);
+      if (!loaded.has(name)) loaded.set(name, loadAddon(root, name));
+      depsOf(loaded.get(name), seen);
+    }
+    return [...seen].map((n) => loaded.get(n));
+  };
+  // What each checked add-on can see: its own definitions plus its dependencies'.
+  for (const a of addons) {
+    const deps = depsOf(a);
+    a.see = Object.fromEntries(SHARED.map((k) => [k, new Set([a, ...deps].flatMap((x) => [...x[k]]))]));
+  }
   const problems = [];
   let refs = 0;
   const report = (file, msg) => problems.push(`${file}: ${msg}`);
 
   // All custom namespaces in the repo: a reference to "fishy:x" from another add-on is still ours to check.
-  const allNamespaces = new Set(addons.flatMap((a) => [...a.namespaces]));
-  const defined = (kinds) => (id) => addons.some((a) => kinds.some((k) => a[k].has(id)));
+  const allNamespaces = new Set(pool().flatMap((a) => [...a.namespaces]));
+  const defined = (kinds) => (id) => pool().some((a) => kinds.some((k) => a[k].has(id)));
   const isItemOrBlock = defined(["items", "blocks"]);
   const isAnything = defined(["items", "blocks", "entities"]);
   const isCustomId = (s) => {
@@ -185,7 +223,7 @@ export function checkRefs(addonNames, root = repoRoot) {
     const langKey = (file, value) => {
       if (typeof value !== "string" || !/^(item|tile|entity|action|elem)\.[^ ]*:/.test(value)) return;
       refs++;
-      if (!a.lang.has(value) && !a.lang.has(`${value}.name`)) report(file, `translation key "${value}" is not in RP/texts/en_US.lang`);
+      if (!a.see.lang.has(value) && !a.see.lang.has(`${value}.name`)) report(file, `translation key "${value}" is not in RP/texts/en_US.lang`);
     };
     const ownRef = (file, what, name, known) => {
       if (typeof name !== "string" || name.startsWith("minecraft:")) return;
@@ -215,7 +253,7 @@ export function checkRefs(addonNames, root = repoRoot) {
       const iconKey = typeof icon === "string" ? icon : icon?.textures?.default ?? icon?.texture;
       if (typeof iconKey === "string") {
         refs++;
-        if (!a.itemTextures.has(iconKey)) report(file, `icon "${iconKey}" is not in RP/textures/item_texture.json`);
+        if (!a.see.itemTextures.has(iconKey)) report(file, `icon "${iconKey}" is not in RP/textures/item_texture.json`);
       }
       const dn = c["minecraft:display_name"];
       langKey(file, typeof dn === "string" ? dn : dn?.value);
@@ -232,12 +270,12 @@ export function checkRefs(addonNames, root = repoRoot) {
     // Blocks: geometry, material textures, translation keys (base components and every permutation).
     for (const { file, json } of a.files.blocks) {
       const block = json["minecraft:block"] ?? {};
-      for (const g of findKey(block, "minecraft:geometry")) ownRef(file, "geometry", typeof g === "string" ? g : g?.identifier, a.geometries);
+      for (const g of findKey(block, "minecraft:geometry")) ownRef(file, "geometry", typeof g === "string" ? g : g?.identifier, a.see.geometries);
       for (const mi of findKey(block, "minecraft:material_instances"))
         for (const inst of Object.values(mi ?? {})) {
           if (typeof inst?.texture !== "string") continue;
           refs++;
-          if (!a.terrainTextures.has(inst.texture)) report(file, `texture "${inst.texture}" is not in RP/textures/terrain_texture.json`);
+          if (!a.see.terrainTextures.has(inst.texture)) report(file, `texture "${inst.texture}" is not in RP/textures/terrain_texture.json`);
         }
       for (const dn of findKey(block, "minecraft:display_name")) langKey(file, typeof dn === "string" ? dn : dn?.value);
     }
@@ -252,7 +290,7 @@ export function checkRefs(addonNames, root = repoRoot) {
       if (!a.blocks.has(id)) report(blocksFile, `"${id}" is not a block defined in BP/blocks`);
       eachString(entry?.textures ?? {}, (t) => {
         refs++;
-        if (!a.terrainTextures.has(t)) report(blocksFile, `texture "${t}" (for ${id}) is not in RP/textures/terrain_texture.json`);
+        if (!a.see.terrainTextures.has(t)) report(blocksFile, `texture "${t}" (for ${id}) is not in RP/textures/terrain_texture.json`);
       });
     }
 
@@ -276,11 +314,11 @@ export function checkRefs(addonNames, root = repoRoot) {
       if (json["minecraft:attachable"] && isCustomId(d.identifier ?? "") && !isItemOrBlock(d.identifier))
         report(file, `attachable "${d.identifier}" is not a defined item`), refs++;
       eachString(d.textures ?? {}, (s) => texturePath(file, s));
-      eachString(d.geometry ?? {}, (s) => ownRef(file, "geometry", s, a.geometries));
-      eachString(d.animations ?? {}, (s) => ownRef(file, "animation", s, a.animations));
+      eachString(d.geometry ?? {}, (s) => ownRef(file, "geometry", s, a.see.geometries));
+      eachString(d.animations ?? {}, (s) => ownRef(file, "animation", s, a.see.animations));
       for (const rc of d.render_controllers ?? []) {
         const name = typeof rc === "string" ? rc : Object.keys(rc ?? {})[0];
-        ownRef(file, "render controller", name, a.renderControllers);
+        ownRef(file, "render controller", name, a.see.renderControllers);
       }
     }
 

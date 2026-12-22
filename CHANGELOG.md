@@ -9,9 +9,11 @@ Each add-on keeps its own changelog (`<Add-on>/CHANGELOG.md`). This file collect
 ### Added
 
 - Souls RNG, a new add-on: fourteen elemental super powers with capes, armour and weapons.
+- Cooper City Kitchen, a new add-on: the kitchen and dining room (fridges, stoves, dishwashers, microwaves, small appliances, kitchen cabinets, tables and chairs, bar stools). It needs Cooper City Core.
 
 ### Changed
 
+- Cooper City is now split into Cooper City add-ons, one per room. Cooper City Core holds what they share and the rooms not split yet; the kitchen is the first room with its own add-on, Cooper City Kitchen. Turn on Core and the rooms you want. Blocks you already placed stay where they are.
 - Furniture is now called Cooper City. Blocks you already placed stay where they are.
 
 ### Removed

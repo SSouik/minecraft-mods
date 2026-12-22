@@ -1,0 +1,19 @@
+# Cooper-City-Core/art
+
+**What:** Generator scripts for the add-on's art. Plain Node, no dependencies.
+**Why:** Every model and texture can be rebuilt and tweaked from code (colours and shapes as constants) instead of hand-editing PNGs and JSON.
+
+| File | Writes |
+|---|---|
+| `make-models.mjs` | `../packs/RP/models/blocks/*.geo.json` (the blocks share 20 models; colours and finishes are textures only) and `../packs/RP/models/entity/seat.geo.json`. Front = `-z`; `SCREEN_WINDOWS` = UV windows for screens |
+| `make-textures.mjs` | `../packs/RP/textures/{blocks,items,entity}/*.png`, both `pack_icon.png`, `../furniture_preview.png`. Colours in `C` at the top, couch / arm chair colours in `UPHOLSTERY`, cabinet finishes in `CABINET_FINISHES`; contains a tiny PNG encoder |
+
+## How to use
+
+- `node Cooper-City-Core/art/make-models.mjs` and/or `node Cooper-City-Core/art/make-textures.mjs` from the repo root (or any folder), then deploy and reopen the world.
+- Screen pictures are drawn inside the windows `WIN` in `make-textures.mjs`; keep them equal to `SCREEN_WINDOWS` in `make-models.mjs`.
+- New texture: add it to `blocks`/`icons`, then add it to `../packs/RP/textures/terrain_texture.json` or `item_texture.json`.
+
+## Related
+
+- `../packs/RP/` — the output; `../AGENTS.md` — what each block uses

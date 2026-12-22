@@ -1,0 +1,624 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "items",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "furn:large_wall_tv",
+              "name": "furn:tvs"
+            },
+            "items": [
+              "furn:flat_tv",
+              "furn:wall_tv",
+              "furn:small_ceiling_tv",
+              "furn:medium_stand_tv",
+              "furn:medium_wall_tv",
+              "furn:medium_ceiling_tv",
+              "furn:large_stand_tv",
+              "furn:large_wall_tv",
+              "furn:large_ceiling_tv",
+              "furn:xl_stand_tv",
+              "furn:xl_wall_tv",
+              "furn:xl_ceiling_tv"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:couch_red",
+              "name": "furn:couches"
+            },
+            "items": [
+              "furn:couch_white",
+              "furn:couch_light_grey",
+              "furn:couch_grey",
+              "furn:couch_black",
+              "furn:couch_brown",
+              "furn:couch_red",
+              "furn:couch_orange",
+              "furn:couch_yellow",
+              "furn:couch_lime",
+              "furn:couch_green",
+              "furn:couch_cyan",
+              "furn:couch_light_blue",
+              "furn:couch_blue",
+              "furn:couch_purple",
+              "furn:couch_magenta",
+              "furn:couch_pink"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:armchair",
+              "name": "furn:armchairs"
+            },
+            "items": [
+              "furn:armchair_white",
+              "furn:armchair_light_grey",
+              "furn:armchair_grey",
+              "furn:armchair_black",
+              "furn:armchair_brown",
+              "furn:armchair_red",
+              "furn:armchair_orange",
+              "furn:armchair_yellow",
+              "furn:armchair_lime",
+              "furn:armchair_green",
+              "furn:armchair_cyan",
+              "furn:armchair_light_blue",
+              "furn:armchair",
+              "furn:armchair_purple",
+              "furn:armchair_magenta",
+              "furn:armchair_pink"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:vanity_cabinet_sage",
+              "name": "furn:cabinets"
+            },
+            "items": [
+              "furn:vanity_cabinet",
+              "furn:vanity_cabinet_oak",
+              "furn:vanity_cabinet_walnut",
+              "furn:vanity_cabinet_birch",
+              "furn:vanity_cabinet_sage",
+              "furn:vanity_cabinet_blue",
+              "furn:vanity_cabinet_grey",
+              "furn:vanity_cabinet_charcoal",
+              "furn:mirror_cabinet",
+              "furn:mirror_cabinet_oak",
+              "furn:mirror_cabinet_walnut",
+              "furn:mirror_cabinet_birch",
+              "furn:mirror_cabinet_sage",
+              "furn:mirror_cabinet_blue",
+              "furn:mirror_cabinet_grey",
+              "furn:mirror_cabinet_charcoal",
+              "furn:wall_cabinet",
+              "furn:wall_cabinet_oak",
+              "furn:wall_cabinet_walnut",
+              "furn:wall_cabinet_birch",
+              "furn:wall_cabinet_sage",
+              "furn:wall_cabinet_blue",
+              "furn:wall_cabinet_grey",
+              "furn:wall_cabinet_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:pendant_light_brass",
+              "name": "furn:lights"
+            },
+            "items": [
+              "furn:pendant_light_chrome",
+              "furn:pendant_light_black",
+              "furn:pendant_light_brass",
+              "furn:ceiling_light_chrome",
+              "furn:ceiling_light_black",
+              "furn:ceiling_light_brass",
+              "furn:chandelier_chrome",
+              "furn:chandelier_black",
+              "furn:chandelier_brass",
+              "furn:wall_sconce_chrome",
+              "furn:wall_sconce_black",
+              "furn:wall_sconce_brass"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:rain_shower_chrome",
+              "name": "furn:showers"
+            },
+            "items": [
+              "furn:shower_head",
+              "furn:shower_head_black",
+              "furn:shower_head_brass",
+              "furn:rain_shower_chrome",
+              "furn:rain_shower_black",
+              "furn:rain_shower_brass",
+              "furn:handheld_shower_chrome",
+              "furn:handheld_shower_black",
+              "furn:handheld_shower_brass"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:vessel_sink_oak",
+              "name": "furn:sinks"
+            },
+            "items": [
+              "furn:sink",
+              "furn:wall_sink_white",
+              "furn:sink_black",
+              "furn:wall_sink_black",
+              "furn:sink_grey",
+              "furn:wall_sink_grey",
+              "furn:vessel_sink_white",
+              "furn:vessel_sink_oak",
+              "furn:vessel_sink_walnut",
+              "furn:vessel_sink_birch",
+              "furn:vessel_sink_sage",
+              "furn:vessel_sink_blue",
+              "furn:vessel_sink_grey",
+              "furn:vessel_sink_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:toilet_gold",
+              "name": "furn:toilets"
+            },
+            "items": [
+              "furn:toilet",
+              "furn:toilet_black",
+              "furn:toilet_grey",
+              "furn:toilet_gold",
+              "furn:modern_toilet_white",
+              "furn:modern_toilet_black",
+              "furn:modern_toilet_grey"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:clawfoot_bathtub_white",
+              "name": "furn:bathtubs"
+            },
+            "items": [
+              "furn:bathtub",
+              "furn:bathtub_black",
+              "furn:bathtub_grey",
+              "furn:clawfoot_bathtub_white",
+              "furn:clawfoot_bathtub_black",
+              "furn:clawfoot_bathtub_pink"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:rubber_duck",
+              "name": "furn:bath_accessories"
+            },
+            "items": [
+              "furn:toilet_paper_holder_chrome",
+              "furn:toilet_paper_stand_chrome",
+              "furn:toilet_paper_holder_black",
+              "furn:toilet_paper_stand_black",
+              "furn:toilet_paper_holder_brass",
+              "furn:toilet_paper_stand_brass",
+              "furn:soap_set",
+              "furn:hamper",
+              "furn:bathroom_scale",
+              "furn:toilet_brush",
+              "furn:plunger",
+              "furn:rubber_duck"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:towel_bar_teal",
+              "name": "furn:towels"
+            },
+            "items": [
+              "furn:towel_bar_teal",
+              "furn:bath_mat_teal",
+              "furn:towel_bar_white",
+              "furn:bath_mat_white",
+              "furn:towel_bar_grey",
+              "furn:bath_mat_grey",
+              "furn:towel_bar_pink",
+              "furn:bath_mat_pink",
+              "furn:towel_bar_blue",
+              "furn:bath_mat_blue",
+              "furn:towel_bar_yellow",
+              "furn:bath_mat_yellow",
+              "furn:towel_stack"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:monstera",
+              "name": "furn:plants"
+            },
+            "items": [
+              "furn:monstera",
+              "furn:snake_plant",
+              "furn:fern",
+              "furn:succulent",
+              "furn:orchid",
+              "furn:bamboo_vase",
+              "furn:hanging_plant",
+              "furn:fiddle_leaf_fig",
+              "furn:rubber_plant",
+              "furn:peace_lily",
+              "furn:cactus_plant",
+              "furn:areca_palm"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:candles",
+              "name": "furn:spa"
+            },
+            "items": [
+              "furn:candles",
+              "furn:bath_salts",
+              "furn:spa_stones",
+              "furn:diffuser",
+              "furn:bath_bombs",
+              "furn:spa_tray"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:gaming_pc_blue",
+              "name": "furn:gaming_pcs"
+            },
+            "items": [
+              "furn:gaming_pc",
+              "furn:gaming_pc_white",
+              "furn:gaming_pc_pink",
+              "furn:gaming_pc_blue",
+              "furn:gaming_pc_red",
+              "furn:gaming_pc_purple",
+              "furn:gaming_laptop_black",
+              "furn:gaming_laptop_silver",
+              "furn:gaming_laptop_red",
+              "furn:gaming_laptop_blue",
+              "furn:gaming_desk_black",
+              "furn:gaming_desk_white"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:handheld_console_red",
+              "name": "furn:consoles"
+            },
+            "items": [
+              "furn:game_console",
+              "furn:game_console_white",
+              "furn:game_console_red",
+              "furn:game_console_blue",
+              "furn:game_console_purple",
+              "furn:handheld_console_black",
+              "furn:handheld_console_red",
+              "furn:handheld_console_blue",
+              "furn:handheld_console_pink",
+              "furn:handheld_console_green",
+              "furn:retro_console_grey",
+              "furn:retro_console_black",
+              "furn:arcade_machine_red",
+              "furn:arcade_machine_blue",
+              "furn:arcade_machine_purple",
+              "furn:arcade_machine_black"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:phone_pink",
+              "name": "furn:phones_tablets"
+            },
+            "items": [
+              "furn:phone",
+              "furn:phone_white",
+              "furn:phone_pink",
+              "furn:phone_blue",
+              "furn:phone_red",
+              "furn:phone_purple",
+              "furn:phone_green",
+              "furn:tablet",
+              "furn:tablet_grey",
+              "furn:tablet_pink",
+              "furn:tablet_blue",
+              "furn:tablet_purple"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:gaming_chair_red",
+              "name": "furn:gaming_accessories"
+            },
+            "items": [
+              "furn:gaming_chair_black",
+              "furn:gaming_chair_red",
+              "furn:gaming_chair_blue",
+              "furn:gaming_chair_green",
+              "furn:gaming_chair_pink",
+              "furn:gaming_chair_purple",
+              "furn:gaming_chair_white",
+              "furn:gaming_headset_black",
+              "furn:gaming_headset_red",
+              "furn:gaming_headset_blue",
+              "furn:gaming_headset_pink",
+              "furn:controller_black",
+              "furn:controller_white",
+              "furn:controller_red",
+              "furn:controller_blue"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:coffee_table_oak",
+              "name": "furn:coffee_tables"
+            },
+            "items": [
+              "furn:coffee_table",
+              "furn:coffee_table_oak",
+              "furn:coffee_table_walnut",
+              "furn:coffee_table_birch",
+              "furn:coffee_table_white",
+              "furn:coffee_table_sage",
+              "furn:coffee_table_blue",
+              "furn:coffee_table_grey",
+              "furn:coffee_table_charcoal",
+              "furn:round_coffee_table_oak",
+              "furn:round_coffee_table_walnut",
+              "furn:round_coffee_table_white",
+              "furn:round_coffee_table_charcoal",
+              "furn:glass_coffee_table_chrome",
+              "furn:glass_coffee_table_black",
+              "furn:glass_coffee_table_brass"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:table_lamp_white",
+              "name": "furn:lamps"
+            },
+            "items": [
+              "furn:table_lamp_white",
+              "furn:table_lamp_light_grey",
+              "furn:table_lamp_black",
+              "furn:table_lamp_blue",
+              "furn:table_lamp_green",
+              "furn:table_lamp_pink",
+              "furn:table_lamp_yellow",
+              "furn:table_lamp_red",
+              "furn:desk_lamp_chrome",
+              "furn:floor_lamp_chrome",
+              "furn:arc_lamp_chrome",
+              "furn:desk_lamp_black",
+              "furn:floor_lamp_black",
+              "furn:arc_lamp_black",
+              "furn:desk_lamp_brass",
+              "furn:floor_lamp_brass",
+              "furn:arc_lamp_brass",
+              "furn:tripod_lamp_oak",
+              "furn:tripod_lamp_walnut",
+              "furn:tripod_lamp_white"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:lemon_tree",
+              "name": "furn:trees"
+            },
+            "items": [
+              "furn:olive_tree",
+              "furn:lemon_tree",
+              "furn:cherry_blossom_tree",
+              "furn:palm_tree",
+              "furn:money_tree",
+              "furn:bonsai"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:rose_vase_red",
+              "name": "furn:flowers"
+            },
+            "items": [
+              "furn:rose_vase_red",
+              "furn:rose_vase_pink",
+              "furn:rose_vase_white",
+              "furn:rose_vase_yellow",
+              "furn:tulip_vase_red",
+              "furn:tulip_vase_yellow",
+              "furn:tulip_vase_pink",
+              "furn:tulip_vase_purple",
+              "furn:tulip_vase_orange",
+              "furn:hydrangea_blue",
+              "furn:hydrangea_pink",
+              "furn:hydrangea_purple",
+              "furn:sunflower_vase",
+              "furn:lavender_pot",
+              "furn:daisy_pot",
+              "furn:bouquet"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:pillow_heart",
+              "name": "furn:pillows_blankets"
+            },
+            "items": [
+              "furn:pillow_white",
+              "furn:pillow_light_grey",
+              "furn:pillow_grey",
+              "furn:pillow_black",
+              "furn:pillow_brown",
+              "furn:pillow_red",
+              "furn:pillow_orange",
+              "furn:pillow_yellow",
+              "furn:pillow_lime",
+              "furn:pillow_green",
+              "furn:pillow_cyan",
+              "furn:pillow_light_blue",
+              "furn:pillow_blue",
+              "furn:pillow_purple",
+              "furn:pillow_magenta",
+              "furn:pillow_pink",
+              "furn:pillow_stripes",
+              "furn:pillow_check",
+              "furn:pillow_heart",
+              "furn:pillow_star",
+              "furn:blanket_cream",
+              "furn:blanket_grey",
+              "furn:blanket_red",
+              "furn:blanket_blue",
+              "furn:blanket_green",
+              "furn:blanket_pink",
+              "furn:blanket_plaid_red",
+              "furn:blanket_plaid_blue"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:single_bed_blue",
+              "name": "furn:beds"
+            },
+            "items": [
+              "furn:single_bed_white",
+              "furn:double_bed_white",
+              "furn:single_bed_grey",
+              "furn:double_bed_grey",
+              "furn:single_bed_blue",
+              "furn:double_bed_blue",
+              "furn:single_bed_light_blue",
+              "furn:double_bed_light_blue",
+              "furn:single_bed_pink",
+              "furn:double_bed_pink",
+              "furn:single_bed_purple",
+              "furn:double_bed_purple",
+              "furn:single_bed_green",
+              "furn:double_bed_green",
+              "furn:single_bed_red",
+              "furn:double_bed_red",
+              "furn:bunk_bed_oak",
+              "furn:bunk_bed_white",
+              "furn:bunk_bed_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:dresser_oak",
+              "name": "furn:bedroom"
+            },
+            "items": [
+              "furn:nightstand_white",
+              "furn:dresser_white",
+              "furn:nightstand_oak",
+              "furn:dresser_oak",
+              "furn:nightstand_walnut",
+              "furn:dresser_walnut",
+              "furn:nightstand_birch",
+              "furn:dresser_birch",
+              "furn:nightstand_sage",
+              "furn:dresser_sage",
+              "furn:nightstand_blue",
+              "furn:dresser_blue",
+              "furn:nightstand_grey",
+              "furn:dresser_grey",
+              "furn:nightstand_charcoal",
+              "furn:dresser_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:clothes_rack_chrome",
+              "name": "furn:closets"
+            },
+            "items": [
+              "furn:wardrobe_white",
+              "furn:wardrobe_oak",
+              "furn:wardrobe_walnut",
+              "furn:wardrobe_birch",
+              "furn:wardrobe_sage",
+              "furn:wardrobe_blue",
+              "furn:wardrobe_grey",
+              "furn:wardrobe_charcoal",
+              "furn:clothes_rack_chrome",
+              "furn:clothes_rack_black",
+              "furn:clothes_rack_oak"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:fireplace_brick",
+              "name": "furn:fireplaces"
+            },
+            "items": [
+              "furn:fireplace_stone",
+              "furn:fireplace_brick",
+              "furn:fireplace_white",
+              "furn:wood_stove",
+              "furn:chimney_stone",
+              "furn:chimney_brick",
+              "furn:chimney_white",
+              "furn:chimney_pipe"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:brick_roof",
+              "name": "furn:masonry"
+            },
+            "items": [
+              "furn:stone_masonry",
+              "furn:stone_masonry_stairs",
+              "furn:stone_roof",
+              "furn:brick_masonry",
+              "furn:brick_masonry_stairs",
+              "furn:brick_roof",
+              "furn:white_masonry",
+              "furn:white_masonry_stairs",
+              "furn:white_roof"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:tall_window_wood",
+              "name": "furn:windows"
+            },
+            "items": [
+              "furn:window_vinyl",
+              "furn:tall_window_vinyl",
+              "furn:wide_window_vinyl",
+              "furn:picture_window_vinyl",
+              "furn:window_wood",
+              "furn:tall_window_wood",
+              "furn:wide_window_wood",
+              "furn:picture_window_wood",
+              "furn:window_metal",
+              "furn:tall_window_metal",
+              "furn:wide_window_metal",
+              "furn:picture_window_metal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:front_door_red",
+              "name": "furn:doors"
+            },
+            "items": [
+              "furn:front_door_red",
+              "furn:front_door_white",
+              "furn:front_door_sage",
+              "furn:front_door_oak",
+              "furn:front_door_black"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

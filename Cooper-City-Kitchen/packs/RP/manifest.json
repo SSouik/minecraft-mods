@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Kitchen (Resources)",
+    "description": "Models, icons and names for the Cooper City Kitchen add-on.",
+    "uuid": "f035c436-18f8-45ff-8755-2219df4c1795",
+    "version": [0, 0, 1],
+    "min_engine_version": [1, 26, 70]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "78d886a5-5fd0-4931-b579-f594851d86ff",
+      "version": [0, 0, 1]
+    }
+  ]
+}

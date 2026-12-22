@@ -1,0 +1,283 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "items",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "furn:dining_table_oak",
+              "name": "furn:dining"
+            },
+            "items": [
+              "furn:dining_table",
+              "furn:dining_table_white",
+              "furn:dining_table_oak",
+              "furn:dining_table_walnut",
+              "furn:dining_table_birch",
+              "furn:dining_table_sage",
+              "furn:dining_table_blue",
+              "furn:dining_table_grey",
+              "furn:dining_table_charcoal",
+              "furn:dining_chair",
+              "furn:dining_chair_white",
+              "furn:dining_chair_oak",
+              "furn:dining_chair_walnut",
+              "furn:dining_chair_birch",
+              "furn:dining_chair_sage",
+              "furn:dining_chair_blue",
+              "furn:dining_chair_grey",
+              "furn:dining_chair_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:fridge_steel",
+              "name": "furn:fridges"
+            },
+            "items": [
+              "furn:fridge_steel",
+              "furn:fridge_black",
+              "furn:fridge_grey",
+              "furn:fridge_white",
+              "furn:fridge_sage",
+              "furn:fridge_blue",
+              "furn:fridge_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:stove_steel",
+              "name": "furn:stoves"
+            },
+            "items": [
+              "furn:stove_steel",
+              "furn:stove_black",
+              "furn:stove_grey",
+              "furn:stove_white",
+              "furn:stove_sage",
+              "furn:stove_blue",
+              "furn:stove_charcoal",
+              "furn:cooktop_white",
+              "furn:cooktop_oak",
+              "furn:cooktop_walnut",
+              "furn:cooktop_birch",
+              "furn:cooktop_sage",
+              "furn:cooktop_blue",
+              "furn:cooktop_grey",
+              "furn:cooktop_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:microwave_steel",
+              "name": "furn:kitchen"
+            },
+            "items": [
+              "furn:dishwasher_steel",
+              "furn:microwave_steel",
+              "furn:dishwasher_black",
+              "furn:microwave_black",
+              "furn:dishwasher_grey",
+              "furn:microwave_grey",
+              "furn:dishwasher_white",
+              "furn:microwave_white",
+              "furn:dishwasher_sage",
+              "furn:microwave_sage",
+              "furn:dishwasher_blue",
+              "furn:microwave_blue",
+              "furn:dishwasher_charcoal",
+              "furn:microwave_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:outdoor_garbage_can_green",
+              "name": "furn:garbage_cans"
+            },
+            "items": [
+              "furn:garbage_can_steel",
+              "furn:garbage_can_black",
+              "furn:garbage_can_grey",
+              "furn:garbage_can_white",
+              "furn:garbage_can_sage",
+              "furn:garbage_can_blue",
+              "furn:garbage_can_charcoal",
+              "furn:outdoor_garbage_can_grey",
+              "furn:outdoor_garbage_can_black",
+              "furn:outdoor_garbage_can_green",
+              "furn:outdoor_garbage_can_blue"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:bar_stool_oak",
+              "name": "furn:bar_stools"
+            },
+            "items": [
+              "furn:bar_stool_white",
+              "furn:bar_stool_oak",
+              "furn:bar_stool_walnut",
+              "furn:bar_stool_birch",
+              "furn:bar_stool_sage",
+              "furn:bar_stool_blue",
+              "furn:bar_stool_grey",
+              "furn:bar_stool_charcoal",
+              "furn:metal_bar_stool_chrome",
+              "furn:metal_bar_stool_black",
+              "furn:metal_bar_stool_brass"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:coffee_machine_steel",
+              "name": "furn:small_appliances"
+            },
+            "items": [
+              "furn:coffee_machine_steel",
+              "furn:coffee_machine_black",
+              "furn:coffee_machine_grey",
+              "furn:coffee_machine_white",
+              "furn:coffee_machine_sage",
+              "furn:coffee_machine_blue",
+              "furn:coffee_machine_charcoal",
+              "furn:toaster_steel",
+              "furn:toaster_black",
+              "furn:toaster_grey",
+              "furn:toaster_white",
+              "furn:toaster_sage",
+              "furn:toaster_blue",
+              "furn:toaster_charcoal",
+              "furn:blender_steel",
+              "furn:blender_black",
+              "furn:blender_grey",
+              "furn:blender_white",
+              "furn:blender_sage",
+              "furn:blender_blue",
+              "furn:blender_charcoal"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:fruit_bowl",
+              "name": "furn:counter_decor"
+            },
+            "items": [
+              "furn:knife_block_oak",
+              "furn:knife_block_walnut",
+              "furn:knife_block_birch",
+              "furn:knife_block_charcoal",
+              "furn:fruit_bowl",
+              "furn:herb_pots",
+              "furn:flower_vase",
+              "furn:canisters",
+              "furn:bread_box",
+              "furn:cake_stand",
+              "furn:paper_towel_holder",
+              "furn:spice_rack",
+              "furn:cookbooks"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:frying_pan",
+              "name": "furn:utensils"
+            },
+            "items": [
+              "furn:utensil_holder",
+              "furn:frying_pan",
+              "furn:cooking_pot",
+              "furn:kettle",
+              "furn:cutting_board",
+              "furn:mixing_bowl",
+              "furn:dish_rack",
+              "furn:mugs",
+              "furn:plate_stack"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:kitchen_cabinet_oak_white_marble",
+              "name": "furn:kitchen_white_marble"
+            },
+            "items": [
+              "furn:kitchen_cabinet_white_white_marble",
+              "furn:kitchen_cabinet_oak_white_marble",
+              "furn:kitchen_cabinet_walnut_white_marble",
+              "furn:kitchen_cabinet_birch_white_marble",
+              "furn:kitchen_cabinet_sage_white_marble",
+              "furn:kitchen_cabinet_blue_white_marble",
+              "furn:kitchen_cabinet_grey_white_marble",
+              "furn:kitchen_cabinet_charcoal_white_marble"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:kitchen_cabinet_oak_black_marble",
+              "name": "furn:kitchen_black_marble"
+            },
+            "items": [
+              "furn:kitchen_cabinet_white_black_marble",
+              "furn:kitchen_cabinet_oak_black_marble",
+              "furn:kitchen_cabinet_walnut_black_marble",
+              "furn:kitchen_cabinet_birch_black_marble",
+              "furn:kitchen_cabinet_sage_black_marble",
+              "furn:kitchen_cabinet_blue_black_marble",
+              "furn:kitchen_cabinet_grey_black_marble",
+              "furn:kitchen_cabinet_charcoal_black_marble"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:kitchen_cabinet_oak_bamboo",
+              "name": "furn:kitchen_bamboo"
+            },
+            "items": [
+              "furn:kitchen_cabinet_white_bamboo",
+              "furn:kitchen_cabinet_oak_bamboo",
+              "furn:kitchen_cabinet_walnut_bamboo",
+              "furn:kitchen_cabinet_birch_bamboo",
+              "furn:kitchen_cabinet_sage_bamboo",
+              "furn:kitchen_cabinet_blue_bamboo",
+              "furn:kitchen_cabinet_grey_bamboo",
+              "furn:kitchen_cabinet_charcoal_bamboo"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:kitchen_cabinet_oak_white",
+              "name": "furn:kitchen_white"
+            },
+            "items": [
+              "furn:kitchen_cabinet_white_white",
+              "furn:kitchen_cabinet_oak_white",
+              "furn:kitchen_cabinet_walnut_white",
+              "furn:kitchen_cabinet_birch_white",
+              "furn:kitchen_cabinet_sage_white",
+              "furn:kitchen_cabinet_blue_white",
+              "furn:kitchen_cabinet_grey_white",
+              "furn:kitchen_cabinet_charcoal_white"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:kitchen_cabinet_oak_black",
+              "name": "furn:kitchen_black"
+            },
+            "items": [
+              "furn:kitchen_cabinet_white_black",
+              "furn:kitchen_cabinet_oak_black",
+              "furn:kitchen_cabinet_walnut_black",
+              "furn:kitchen_cabinet_birch_black",
+              "furn:kitchen_cabinet_sage_black",
+              "furn:kitchen_cabinet_blue_black",
+              "furn:kitchen_cabinet_grey_black",
+              "furn:kitchen_cabinet_charcoal_black"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
