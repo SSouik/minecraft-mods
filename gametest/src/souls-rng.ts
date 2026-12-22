@@ -607,3 +607,32 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+// The crater on grassy ground (2026-12-22: it dug on the bare stone test floor but not in a real world): grass blocks
+// with short grass on top, aimed at the ground, no mob.
+gametest(
+  "souls-rng",
+  "earth_meteor_crater_in_grass",
+  async (test) => {
+    const y = standY(test);
+    for (let x = 0; x < 13; x++)
+      for (let z = 0; z < 13; z++) {
+        test.setBlockType("minecraft:grass_block", { x, y: y - 1, z });
+        if ((x + z) % 2 === 0) test.setBlockType("minecraft:short_grass", { x, y, z });
+      }
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "crater_maker", GameMode.Survival);
+    player.setItem(new ItemStack("elem:earth_power"), 0, true);
+    await test.idle(10);
+    player.lookAtBlock({ x: 8, y: y - 1, z: 6 });
+    player.isSneaking = true;
+    await test.idle(2);
+    expect(player.useItemInSlot(0), "using Earth Power didn't start");
+    await test.idle(3);
+    player.stopUsingItem();
+    await test.idle(40);
+    const crater = craterOf(test, y);
+    note(test, "souls-rng:earth_meteor_crater_in_grass", `crater dug ${crater.dug} grass blocks, ${crater.scorched} scorched`);
+    expect(crater.dug >= 5, `the meteor dug only ${crater.dug} grass blocks: no crater`);
+  },
+  { maxTicks: 200 },
+);
