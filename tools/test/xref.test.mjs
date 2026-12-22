@@ -2,6 +2,8 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import { checkRefs } from "../xref.mjs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { ADDON, makeFixture } from "./fixture.mjs";
 
 let fx;
@@ -112,5 +114,40 @@ describe("xref", () => {
   test("broken JSON is left to check.mjs, not reported twice", () => {
     fx.write("packs/BP/items/broken.json", "{ not json");
     assert.deepEqual(problems(), []);
+  });
+
+  // A second add-on that uses the fixture's texture, model and block through a pack dependency
+  // (like Cooper City Kitchen on Cooper City Core).
+  describe("dependencies", () => {
+    const ROOM = "Room-Addon";
+    const put = (rel, json) => {
+      const p = join(fx.root, ROOM, rel);
+      mkdirSync(dirname(p), { recursive: true });
+      writeFileSync(p, typeof json === "string" ? json : JSON.stringify(json));
+    };
+    const makeRoom = (deps) => {
+      put("packs/BP/manifest.json", { format_version: 2, header: { name: "Room", uuid: "00000000-0000-0000-0000-000000000003", version: [0, 0, 1] }, dependencies: deps });
+      put("packs/BP/blocks/shelf.json", {
+        format_version: "1.21.90",
+        "minecraft:block": {
+          description: { identifier: "tst:shelf" },
+          components: { "minecraft:display_name": "tile.tst:shelf.name", "minecraft:geometry": "geometry.tst_lamp", "minecraft:material_instances": { "*": { texture: "tst_lamp" } } },
+        },
+      });
+      put("packs/BP/recipes/shelf.json", { format_version: "1.21.90", "minecraft:recipe_shapeless": { description: { identifier: "tst:shelf_recipe" }, tags: ["crafting_table"], ingredients: [{ item: "tst:lamp" }], result: { item: "tst:shelf" } } });
+      put("packs/RP/texts/en_US.lang", "tile.tst:shelf.name=Shelf\n");
+    };
+
+    test("an add-on can use what the add-on it depends on defines", () => {
+      makeRoom([{ uuid: "00000000-0000-0000-0000-000000000001", version: [0, 0, 1] }]);
+      assert.deepEqual(checkRefs([ROOM], fx.root).problems, []);
+    });
+
+    test("without the dependency, the same references are missing", () => {
+      makeRoom([]);
+      const found = checkRefs([ROOM], fx.root).problems;
+      assert.ok(found.some((p) => p.includes('texture "tst_lamp"')), found.join("\n"));
+      assert.ok(found.some((p) => p.includes('"tst:lamp" is not a defined item or block')), found.join("\n"));
+    });
   });
 });
