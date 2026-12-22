@@ -238,6 +238,9 @@
     },
     "elem_light_lance": {
       "textures": "textures/items/light_lance"
+    },
+    "elem_shadow_scythe": {
+      "textures": "textures/items/shadow_scythe"
     }
   }
 }

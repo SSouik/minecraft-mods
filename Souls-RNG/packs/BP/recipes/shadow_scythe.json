@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:shadow_scythe"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "P",
+      "D",
+      "S"
+    ],
+    "key": {
+      "P": {
+        "item": "elem:shadow_power"
+      },
+      "D": {
+        "item": "minecraft:diamond"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "elem:shadow_power"
+      }
+    ],
+    "result": {
+      "item": "elem:shadow_scythe",
+      "count": 1
+    }
+  }
+}

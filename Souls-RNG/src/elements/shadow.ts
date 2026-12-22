@@ -1,4 +1,4 @@
-import { Direction, EntityDamageCause, system, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
+import { Direction, EntityDamageCause, MolangVariableMap, system, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
 import { blockEffects, changeBlocks, LOOSE_PLANTS } from "../core/blocks.js";
 import { add, areaEffect, canHurt, effect, hurt, length, NOT_TARGETS, NS, playAt, push, ringBurst, safe, scale, sub, TICKS } from "../core/helpers.js";
 import { on } from "../core/settings.js";
@@ -47,6 +47,14 @@ const SHADOW_INVISIBLE_TICKS = 15;
 const SHADOW_HOLE_BLOCK_RADIUS = 4;
 const SHADOW_HOLE_BLOCKS_PER_SECOND = 6;
 const SHADOW_HOLE_BLOCKS_MAX = 30;
+// --- Shadow Scythe (elem:shadow_scythe): a melee hit with it also blinds and weakens the mob (only mobs canHurt allows) ---
+const SHADOW_SCYTHE_BLIND_SECONDS = 3;
+const SHADOW_SCYTHE_WEAK_SECONDS = 2;
+/** Weakness level (1 = Weakness I). */
+const SHADOW_SCYTHE_WEAK_LEVEL = 1;
+/** The hit sound: a soft swoosh, quiet. */
+const SHADOW_SCYTHE_SOUND_VOLUME = 0.5;
+const SHADOW_SCYTHE_SOUND_PITCH = 1.3;
 
 // ===== shadow block effects =====
 /** Black hole: loose plants are torn out (they drop like when broken), snow layers vanish. Nothing else. */
@@ -214,6 +222,24 @@ function flyInvisible(player: Player): void {
   if (left <= SHADOW_INVISIBLE_TICKS) player.addEffect("invisibility", SHADOW_INVISIBLE_TICKS, { showParticles: false });
 }
 
+// ===== Shadow Scythe hit =====
+/** A melee hit with the Shadow Scythe: Blindness and Weakness on the mob, a puff of shadow smoke, a soft swoosh. */
+function scytheReap(target: Entity, player: Player): void {
+  effect(target, "blindness", SHADOW_SCYTHE_BLIND_SECONDS);
+  effect(target, "weakness", SHADOW_SCYTHE_WEAK_SECONDS, SHADOW_SCYTHE_WEAK_LEVEL);
+  safe("scythe smoke", () => {
+    const at = add(target.location, { x: 0, y: 0.8, z: 0 });
+    // shadow_smoke drifts along variable.stream.direction_*: away from the player, a little up.
+    const away = sub(target.location, player.location);
+    const flat = Math.hypot(away.x, away.z) || 1;
+    const vars = new MolangVariableMap();
+    vars.setSpeedAndDirection("variable.stream", 1, { x: away.x / flat, y: 0.3, z: away.z / flat });
+    target.dimension.spawnParticle(`${NS}:shadow_smoke`, at, vars);
+    target.dimension.spawnParticle(`${NS}:hand_shadow`, at);
+  });
+  playAt(target.dimension, "mob.phantom.swoop", target.location, SHADOW_SCYTHE_SOUND_VOLUME, SHADOW_SCYTHE_SOUND_PITCH);
+}
+
 // ===== the element =====
 export const shadow: Element = {
   label: "§5Shadow",
@@ -230,6 +256,8 @@ export const shadow: Element = {
   trailParticle: `${NS}:shadow_trail`,
   flySound: "mob.phantom.flap",
   holderTick: (player) => flyInvisible(player),
+  weapon: `${NS}:shadow_scythe`,
+  weaponHit: scytheReap,
   special: {
     projectile: `${NS}:shadow_orb`,
     projectileTrail: `${NS}:shadow_orb_trail`,

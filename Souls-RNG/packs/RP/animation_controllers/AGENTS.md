@@ -1,6 +1,6 @@
 # Souls-RNG/packs/RP/animation_controllers
 
-**What:** `elem_weapon.animation_controllers.json`: `controller.animation.elem_weapon.hold_long`, shared by every long held weapon (so far the Icicle Spear, `../attachables/ice_spear.json`). Added 2026-12-21, **not yet tested in game**.
+**What:** `elem_weapon.animation_controllers.json`: `controller.animation.elem_weapon.hold_long`, shared by every long held weapon (so far the Icicle Spear, `../attachables/ice_spear.json`, the Wind Glaive, the Tide Trident, the Sun Lance and the Shadow Scythe). Added 2026-12-21, **not yet tested in game**.
 **Why:** First and third person need different hold transforms. Like vanilla `controller.animation.trident.wield`, two states switch on `c.is_first_person` (works in an animation controller; it fails in a render controller, see `../render_controllers/AGENTS.md`).
 
 ## How it works
