@@ -1,6 +1,6 @@
 // Lava: colours and looks for art/make-textures.mjs, plus the magma pool block. Fields: see AGENTS.md in this folder.
 import path from "node:path";
-import { Img, RP, saveJson, savePng, smallIcon, speck } from "../lib.mjs";
+import { Img, RP, hex, saveJson, savePng, smallIcon, speck } from "../lib.mjs";
 
 // [outline, outer, middle, inner, core]: black crust -> dark red -> molten orange -> yellow-white core.
 const COLOURS = ["#140404", "#7a1606", "#ff4a00", "#ff9a1a", "#ffe08a"];
@@ -91,10 +91,88 @@ function magmaPoolGeometry() {
   };
 }
 
+// ===== Magma Greatsword (weapon icon, 16x16) =====
+// A big broad two-handed sword of black volcanic rock on the full diagonal, pommel bottom-left, tip top-right:
+// a basalt pommel with a glowing ember, a long wrapped grip, a wide dark basalt crossguard, then a broad blade of
+// black rock with glowing orange / yellow cracks through it and a red heat glow along both edges.
+// Drawn in blade coordinates: with Y = 15 - y (up), s = x + Y runs along the sword and d = x - Y across it.
+const GS = {
+  outline: "#0c0404",
+  rock: "#2a1814", rockDark: "#1a0c0a", rockLight: "#40261e",
+  edge: "#7a1606", edgeHot: "#d4380a",
+  crack: "#ff7a10", crackHot: "#ffb030", crackCore: "#ffe08a",
+  basalt: "#4e4850", basaltDark: "#2e2a30", basaltLight: "#7a727c",
+  grip: "#4a2c1c", gripDark: "#2c1a10",
+  ember: "#ff6a00",
+};
+/** Blade: s 10..28, half-width 3 (in d steps, about 4 px across), tapering to a point from s 24. */
+const GS_BLADE_START = 10;
+const GS_TIP = 28;
+const gsHalfWidth = (s) => Math.min(3, Math.floor((GS_TIP - s) / 1.5));
+/** Crack pixels as [s, d]: a main crack zigzagging up the middle, with branches out toward the edges. */
+const GS_CRACKS = new Map(
+  [
+    // main crack up the middle (one pixel per diagonal step)
+    [12, 0], [14, 0], [16, 0], [18, 0], [20, 0], [22, 0], [24, 0], [26, 0],
+    // branches forking out toward the edges
+    [13, -1], [14, -2],
+    [17, 1], [18, 2],
+    [21, -1], [22, -2],
+    [25, 1],
+  ].map(([s, d]) => [`${s},${d}`, true]),
+);
+/** The hottest spots (where cracks meet): yellow-white. */
+const GS_HOT = new Set(["14,0", "18,0", "22,0", "26,0"]);
+function magmaGreatswordIcon() {
+  const img = new Img(16, 16);
+  const filled = new Set();
+  const put = (x, y, c) => {
+    img.set(x, y, c);
+    filled.add(`${x},${y}`);
+  };
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const Y = 15 - y;
+      const s = x + Y;
+      const d = x - Y;
+      const a = Math.abs(d);
+      let c;
+      if (s >= GS_BLADE_START && s <= GS_TIP && a <= gsHalfWidth(s)) {
+        const key = `${s},${d}`;
+        if (GS_HOT.has(key)) c = GS.crackCore;
+        else if (GS_CRACKS.has(key)) c = s > 20 || a > 2 ? GS.crackHot : GS.crack;
+        else if (a === gsHalfWidth(s)) c = d > 0 ? GS.edgeHot : GS.edge; // heat glow along the edges
+        else if (s >= GS_TIP - 1) c = GS.edgeHot;
+        else c = speck(x, y, 3) % 5 === 0 ? GS.rockLight : speck(x, y, 7) % 4 === 0 ? GS.rockDark : GS.rock;
+      } else if ((s === 8 || s === 9) && a <= 5) {
+        // crossguard: wide basalt bar across the blade, lit on the top side
+        c = a === 5 ? GS.basaltDark : s === 9 ? GS.basaltLight : GS.basalt;
+        if (s === 9 && a === 1) c = GS.ember;
+      } else if (s >= 3 && s <= 7 && a <= 1) {
+        // grip: leather wrap in bands
+        c = s % 2 === 0 ? GS.grip : GS.gripDark;
+      } else if (s <= 2 && Math.abs(x - 1) + Math.abs(Y - 1) <= 1) {
+        // pommel: basalt knob with a glowing ember in the middle
+        c = x === 1 && Y === 1 ? GS.ember : GS.basaltLight;
+      }
+      if (c) put(x, y, c);
+    }
+  // dark outline round the whole sword
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      if (filled.has(`${x},${y}`)) continue;
+      if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => filled.has(`${x + dx},${y + dy}`))) img.set(x, y, GS.outline);
+    }
+  return img;
+}
+
 export default {
   id: "lava",
   colours: COLOURS,
   powerIcon: () => smallIcon(ICON, COLOURS),
+  // Weapon: item elem:lava_greatsword ("<id>_<weapon>"), icon textures/items/lava_greatsword.png.
+  weapon: "greatsword",
+  weaponIcon: magmaGreatswordIcon,
   cape: CAPE,
   // dark crust with glowing cracks, lava dripping up from a molten hem
   capePattern(x, y, c) {
