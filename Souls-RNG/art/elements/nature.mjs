@@ -1,6 +1,6 @@
 // Nature: colours and looks for art/make-textures.mjs, plus the seed ball texture. Fields: see AGENTS.md in this folder.
 import path from "node:path";
-import { Img, RP, savePng, smallIcon } from "../lib.mjs";
+import { fromGrid, Img, RP, savePng, smallIcon } from "../lib.mjs";
 
 // [outline, outer, middle, inner, core]
 const COLOURS = ["#173d0e", "#2e7a1c", "#4fb02c", "#8fde4a", "#d8ffa8"];
@@ -69,10 +69,41 @@ function seedBallTexture() {
   return img;
 }
 
+// Weapon icon (16x16): the Thorn Whip-Sword, held diagonally like vanilla swords. A small pink flower as the pommel
+// bottom-left, a wooden grip, a crossguard of two pointed leaves with light veins, then a blade of two green vines
+// braided together (light / mid / dark green bands twisting along it) with small pale thorns on both sides.
+// o outline, L / M / D vine light / mid / dark, W pale tip, t thorn, G / g leaf / leaf vein, b / B wood light / dark,
+// P / p petal / light petal, Y flower middle
+const SWORD = [
+  ".............oo.",
+  "...........toDWo",
+  "...........oLMo.",
+  "..........oMDot.",
+  "........toDDo...",
+  ".oo.....oDLo....",
+  ".oGo...oLMot....",
+  "..ogGooMDo......",
+  "...ogGDDo.......",
+  "....oGGo........",
+  "...obBGGo.......",
+  "..obBoogGo......",
+  ".obBo..oGo......",
+  "pPpo....oo......",
+  "PYPo............",
+  "pPp.............",
+];
+const SWORD_COLOURS = {
+  o: "#122d0a", L: "#8fde4a", M: "#3f9a24", D: "#1f5512", W: "#d8ffa8", t: "#f2f0c8",
+  G: "#4fb02c", g: "#8fde4a", b: "#9a6a3a", B: "#5e3a1c", P: PINK, p: PINK2, Y: YELLOW,
+};
+
 export default {
   id: "nature",
   colours: COLOURS,
   powerIcon,
+  // Weapon: item elem:nature_sword ("<id>_<weapon>"), icon textures/items/nature_sword.png.
+  weapon: "sword",
+  weaponIcon: () => fromGrid(SWORD, SWORD_COLOURS),
   cape: CAPE,
   // leafy green, a climbing vine with leaves, little flowers, a vine hem with leaf points
   capePattern(x, y, c) {

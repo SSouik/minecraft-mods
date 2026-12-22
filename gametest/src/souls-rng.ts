@@ -247,3 +247,27 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+gametest(
+  "souls-rng",
+  "thorn_sword_roots_and_heals",
+  async (test) => {
+    const [sword, thorn] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:nature_sword", "minecraft:pig", 8)]);
+    // Both players hurt to 10 right at the hit (same tick: the heal comes a tick later, WEAPON_HIT_DELAY_TICKS).
+    const swordHealth = sword.player.getComponent(EntityComponentTypes.Health)!;
+    const thornHealth = thorn.player.getComponent(EntityComponentTypes.Health)!;
+    swordHealth.setCurrentValue(10);
+    thornHealth.setCurrentValue(10);
+    await test.idle(5);
+    const swordGain = swordHealth.currentValue - 10;
+    const thornGain = thornHealth.currentValue - 10;
+    const swordSlow = effectLevel(sword.mob, "slowness");
+    const thornSlow = effectLevel(thorn.mob, "slowness");
+    note(test, "souls-rng:thorn_sword_roots_and_heals", `iron sword: slowness ${swordSlow}, holder healed ${swordGain}; Thorn Whip-Sword: slowness ${thornSlow}, holder healed ${thornGain}`);
+    expect(swordSlow === 0, `a pig hit with an iron sword is slowed (level ${swordSlow}); the test can't tell anything`);
+    expect(thornSlow === 5, `a pig hit with the Thorn Whip-Sword has slowness level ${thornSlow}, expected 5 (THORN_SWORD_ROOT_LEVEL)`);
+    // THORN_SWORD_HEAL = 2; the control shows what natural regeneration adds meanwhile.
+    expect(thornGain >= swordGain + 1.5, `the Thorn Whip-Sword healed its holder ${thornGain}, an iron sword's holder ${swordGain}; expected about 2 more`);
+  },
+  { maxTicks: 200 },
+);
