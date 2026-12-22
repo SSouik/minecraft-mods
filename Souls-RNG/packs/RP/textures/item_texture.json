@@ -250,6 +250,9 @@
     },
     "elem_void_katana": {
       "textures": "textures/items/void_katana"
+    },
+    "elem_soul_staff": {
+      "textures": "textures/items/soul_staff"
     }
   }
 }

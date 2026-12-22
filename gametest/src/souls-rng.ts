@@ -399,3 +399,35 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+gametest(
+  "souls-rng",
+  "soul_staff_drains_health",
+  async (test) => {
+    // Turtles (30 health): the hit and the drain never kill them, so the full drain shows.
+    const [sword, staff] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:turtle", 2), hitMob(test, "elem:soul_staff", "minecraft:turtle", 8)]);
+    // Both players hurt to 10 right at the hit; the drain comes about 12 ticks later.
+    const swordHealth = sword.player.getComponent(EntityComponentTypes.Health)!;
+    const staffHealth = staff.player.getComponent(EntityComponentTypes.Health)!;
+    swordHealth.setCurrentValue(10);
+    staffHealth.setCurrentValue(10);
+    await test.idle(5);
+    const swordHit = sword.health - healthOf(sword.mob);
+    const staffHit = staff.health - healthOf(staff.mob);
+    // SOUL_STAFF_DRAIN_DELAY_TICKS = 11 after the weapon hit; wait well past it.
+    await test.idle(20);
+    const swordLost = sword.health - healthOf(sword.mob);
+    const staffLost = staff.health - healthOf(staff.mob);
+    const swordGain = swordHealth.currentValue - 10;
+    const staffGain = staffHealth.currentValue - 10;
+    note(
+      test,
+      "souls-rng:soul_staff_drains_health",
+      `iron sword: turtle lost ${swordHit} then ${swordLost}, holder healed ${swordGain}; Soul Staff: turtle lost ${staffHit} then ${staffLost}, holder healed ${staffGain}`,
+    );
+    // SOUL_STAFF_DRAIN = 2: the mob loses 2 more after the hit, and the holder gets them back.
+    expect(staffLost - staffHit >= swordLost - swordHit + 1.5, `after the hit the Soul Staff's turtle lost ${staffLost - staffHit} more, the sword's ${swordLost - swordHit}; expected the drain to take about 2`);
+    expect(staffGain >= swordGain + 1.5, `the Soul Staff healed its holder ${staffGain}, an iron sword's holder ${swordGain}; expected about 2 more`);
+  },
+  { maxTicks: 200 },
+);

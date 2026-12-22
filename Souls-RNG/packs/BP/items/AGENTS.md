@@ -19,7 +19,7 @@
 | `void_power.json` | `elem:void_power` | `void` | `elem_void_power` |
 | `soul_power.json` | `elem:soul_power` | `soul` | `elem_soul_power` |
 
-83 files in all: these fourteen plus the capes, armour, the Fire Sword, the Icicle Spear, the Wind Glaive, the Venom Dagger, the Thunder Hammer, the Tide Trident, the Boulder Axe, the Thorn Whip-Sword, the Sun Lance, the Shadow Scythe, the Magma Greatsword, the Amethyst Blade and the Rift Katana below (earth, nature, light, then shadow, lava, crystal, then void added 2026-12-21, all work in game; soul added 2026-12-21, not yet tested in game).
+84 files in all: these fourteen plus the capes, armour, the Fire Sword, the Icicle Spear, the Wind Glaive, the Venom Dagger, the Thunder Hammer, the Tide Trident, the Boulder Axe, the Thorn Whip-Sword, the Sun Lance, the Shadow Scythe, the Magma Greatsword, the Amethyst Blade, the Rift Katana and the Soul Staff below (earth, nature, light, then shadow, lava, crystal, then void added 2026-12-21, all work in game; soul added 2026-12-21, not yet tested in game).
 
 ## Capes (added 2026-12-20, work in game)
 
@@ -36,7 +36,7 @@
 - `minecraft:durability` 800; `minecraft:repairable` with the element's wool (+200). Tag `minecraft:is_armor`. Rarity rare, stack 1. No enchanting, no glint (like the capes).
 - Full set bonus (cape + all three of the held power's element: Resistance I) is in the script (`FULL_SET_BONUS`).
 
-## Weapons (added 2026-12-21; Fire Sword, Icicle Spear and Wind Glaive work in game, Venom Dagger, Thunder Hammer, Tide Trident, Boulder Axe, Thorn Whip-Sword, Sun Lance, Shadow Scythe, Magma Greatsword, Amethyst Blade and Rift Katana not yet tested)
+## Weapons (added 2026-12-21; Fire Sword, Icicle Spear and Wind Glaive work in game, Venom Dagger, Thunder Hammer, Tide Trident, Boulder Axe, Thorn Whip-Sword, Sun Lance, Shadow Scythe, Magma Greatsword, Amethyst Blade, Rift Katana and Soul Staff not yet tested)
 
 `fire_sword.json`: `elem:fire_sword` "Fire Sword", icon `elem_fire_sword`, format 1.26.70, Equipment tab, group `elem:weapons` (see `../item_catalog/`). Gives exactly the powers of Fire Power: the same `use_modifiers` and `"elem:power": { "element": "fire" }`, and the script maps the id to fire (`src/core/items.ts`, `weapon` in `src/elements/fire.ts`). Sword parts (like the Ninja Pack katanas): `hand_equipped` true, `minecraft:damage` 6, `can_destroy_in_creative` false, `enchantable` slot `sword` value 14, tag `minecraft:is_sword`. **No `minecraft:durability`**: it never breaks. Checklist for the next weapon: "Weapons" in `../../../AGENTS.md`.
 
@@ -63,6 +63,8 @@
 `crystal_blade.json` (2026-12-21, not yet tested in game): `elem:crystal_blade` "Amethyst Blade", icon `elem_crystal_blade`: a copy of `fire_sword.json` with `"elem:power": { "element": "crystal" }` (damage 6, `enchantable` slot `sword` value 14, tag `minecraft:is_sword`, no durability). A short sword: icon only, no attachable. A melee hit also shatters crystal shards at the mob and slows it (script, `weaponHit` in `src/elements/crystal.ts`).
 
 `void_katana.json` (2026-12-21, not yet tested in game): `elem:void_katana` "Rift Katana", icon `elem_void_katana`: a copy of `fire_sword.json` with `"elem:power": { "element": "void" }` (damage 6, `enchantable` slot `sword` value 14, tag `minecraft:is_sword`, no durability). Icon only (no attachable). A melee hit sparks and, every 4 s per player, warps the mob 4 blocks away from you (script, `weaponHit` in `src/elements/void.ts`).
+
+`soul_staff.json` (2026-12-21, not yet tested in game): `elem:soul_staff` "Soul Staff", icon `elem_soul_staff`: a copy of `ice_spear.json` with `"elem:power": { "element": "soul" }` (damage 6, `enchantable` slot `sword` value 14, tag `minecraft:is_sword`, no durability). Held as a 3D staff with a bone claw round a soul flame (`../../RP/attachables/soul_staff.json`); a melee hit also drains health from the mob back to the holder (script, `weaponHit` in `src/elements/soul.ts`).
 
 ## How it works
 

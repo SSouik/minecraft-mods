@@ -51,6 +51,17 @@ const SOUL_WOLF_SCAN_EVERY_TICKS = 5;
 const SOUL_WOLF_TRAIL_EVERY_TICKS = 2;
 /** A new wolf grows from a puff of souls over this many ticks. */
 const SOUL_WOLF_APPEAR_TICKS = 6;
+// --- Soul Staff (weapon, elem:soul_staff): a melee hit drains health from the mob back to you. ---
+/** Extra magic damage the hit drains from the mob; you get back what it really took (never above max health). */
+const SOUL_STAFF_DRAIN = 2;
+/** The drain lands this many ticks after the hit, so the mob's hurt cooldown (10 ticks) doesn't swallow it. */
+const SOUL_STAFF_DRAIN_DELAY_TICKS = 11;
+/** Soul wisps that drift from the mob to you along the way, one every SOUL_STAFF_WISP_EVERY_TICKS. */
+const SOUL_STAFF_WISPS = 4;
+const SOUL_STAFF_WISP_EVERY_TICKS = 2;
+/** The soft soul / sculk sound of the drain (volume, pitch). */
+const SOUL_STAFF_SOUND_VOLUME = 0.8;
+const SOUL_STAFF_SOUND_PITCH = 0.8;
 // --- Block effects (world setting "blockeffects") ---
 /** Stream: at most this many blocks per hit: sand -> soul sand, soul fire on top of soul sand / soul soil (only into air). */
 const SOUL_STREAM_BLOCKS_MAX = 2;
@@ -82,6 +93,44 @@ function streamDrain(player: Player): void {
   const used = d && d.second === second ? d.amount : 0;
   const healed = heal(player, Math.min(SOUL_STREAM_DRAIN, SOUL_STREAM_DRAIN_MAX_PER_SECOND - used));
   drained.set(player.id, { second, amount: used + healed });
+}
+
+// ===== Soul Staff hit: drain =====
+/** Melee hit with the Soul Staff (main.ts checks canHurt): soul fire at the mob, then the drain a little later, with soul wisps
+ *  drifting from the mob to you and health back for what the drain really took. */
+function staffDrain(target: Entity, player: Player): void {
+  const dim = target.dimension;
+  safe("soul staff hit particles", () => dim.spawnParticle(`${NS}:soul_bite`, { x: target.location.x, y: target.location.y + 0.6, z: target.location.z }));
+  playAt(dim, "particle.soul_escape", target.location, SOUL_STAFF_SOUND_VOLUME, SOUL_STAFF_SOUND_PITCH);
+  system.runTimeout(
+    () =>
+      safe("soul staff drain", () => {
+        if (!target.isValid || !player.isValid || target.dimension.id !== player.dimension.id) return;
+        const health = target.getComponent("minecraft:health");
+        if (!health || health.currentValue <= 0) return;
+        const before = health.currentValue;
+        const from = { x: target.location.x, y: target.location.y + 0.8, z: target.location.z };
+        hurt(target, player, SOUL_STAFF_DRAIN, EntityDamageCause.magic);
+        const after = target.isValid ? health.currentValue : 0;
+        const taken = Math.min(SOUL_STAFF_DRAIN, Math.max(0, before - after));
+        dim.spawnParticle(`${NS}:soul_bite`, from);
+        playAt(dim, "charge.sculk", from, SOUL_STAFF_SOUND_VOLUME, SOUL_STAFF_SOUND_PITCH);
+        if (taken > 0) heal(player, taken);
+        // Wisps drift from the mob to you (spawned further along the line each time).
+        for (let i = 1; i <= SOUL_STAFF_WISPS; i++)
+          system.runTimeout(
+            () =>
+              safe("soul staff wisp", () => {
+                if (!player.isValid || player.dimension.id !== dim.id) return;
+                const t = i / (SOUL_STAFF_WISPS + 1);
+                const to = { x: player.location.x, y: player.location.y + 1, z: player.location.z };
+                dim.spawnParticle(`${NS}:soul_wisp`, { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t, z: from.z + (to.z - from.z) * t });
+              }),
+            i * SOUL_STAFF_WISP_EVERY_TICKS,
+          );
+      }),
+    SOUL_STAFF_DRAIN_DELAY_TICKS,
+  );
 }
 
 // ===== soul block effects =====
@@ -383,6 +432,8 @@ export const soul: Element = {
   flyParticle: `${NS}:fly_soul`,
   trailParticle: `${NS}:soul_trail`,
   flySound: "particle.soul_escape",
+  weapon: `${NS}:soul_staff`,
+  weaponHit: staffDrain,
   onStartup() {
     // A player who leaves: their pack fades, their drain count is forgotten.
     world.afterEvents.playerLeave.subscribe(({ playerId }) => {
