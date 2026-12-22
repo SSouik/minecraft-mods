@@ -8,11 +8,12 @@
 //    (written into level.dat), every add-on's BP and RP, and the test pack.
 // 4. Starts the server, runs `/gametest runset`, reads the [GT] lines the test harness prints
 //    (gametest/src/harness.ts), stops the server and prints the results. Exit code 1 on any failure.
-// --keep leaves the temp server folder for a look (path printed). Needs nothing but Node and
+// --keep: just prints the server folder (it stays until the next run anyway). The server runs from fixed
+// folders <cache>/<version>-run-1..3, so Windows Firewall asks at most once per folder. Needs nothing but Node and
 // (first time) internet. Downloading BDS means accepting Mojang's EULA and privacy policy.
 import { execFileSync, spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { homedir, platform, tmpdir } from "node:os";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { homedir, platform } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { findAddons, repoRoot } from "./addons.mjs";
@@ -162,13 +163,56 @@ function runServer(dir, { onLine, commandsAfterStart = [], timeoutMs }) {
   });
 }
 
+// ---------- fixed server folders ----------
+// The server always runs from the same few folders (<cache>/<version>-run-<n>), never a new temp folder:
+// Windows Firewall asks once per program path, so a new path every run meant a prompt every run.
+// Several runs at once (parallel worktrees) each take a free folder, guarded by a lock folder.
+const SLOTS = 3;
+
+function isAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code === "EPERM";
+  }
+}
+
+/** Takes a free run folder, fills it with a fresh copy of BDS and returns its path. */
+function acquireRunDir() {
+  for (let n = 1; n <= SLOTS; n++) {
+    const dir = join(cacheRoot, `${BDS_VERSION}-run-${n}`);
+    const lock = `${dir}.lock`;
+    try {
+      mkdirSync(lock);
+    } catch {
+      const pid = Number(existsSync(join(lock, "pid")) ? readFileSync(join(lock, "pid"), "utf8") : NaN);
+      if (pid ? isAlive(pid) : Date.now() - statSync(lock).mtimeMs < 60000) continue;
+      rmSync(lock, { recursive: true, force: true }); // left behind by a run that crashed
+      try {
+        mkdirSync(lock);
+      } catch {
+        continue;
+      }
+    }
+    writeFileSync(join(lock, "pid"), String(process.pid));
+    process.on("exit", () => rmSync(lock, { recursive: true, force: true }));
+    resetRunDir(dir);
+    return dir;
+  }
+  fail(`All ${SLOTS} test server folders in ${cacheRoot} are in use by other runs. Wait for one to finish.`);
+}
+
+function resetRunDir(dir) {
+  rmSync(dir, { recursive: true, force: true });
+  cpSync(bdsDir, dir, { recursive: true });
+}
+
 /** level.dat with Beta APIs on, a flat world, cheats on, no day cycle, weather or mob spawning. Made once by booting BDS. */
-async function templateLevelDat(port) {
+async function templateLevelDat(dir, port) {
   const cached = join(cacheRoot, `${BDS_VERSION}-level.dat`);
   if (existsSync(cached)) return readFileSync(cached);
   log("First run: creating the template world...");
-  const dir = mkdtempSync(join(tmpdir(), "mcmods-bds-init-"));
-  cpSync(bdsDir, dir, { recursive: true });
   setProperties(dir, port);
   await runServer(dir, { onLine: (line, { stop }) => /Server started\./.test(line) && stop(), timeoutMs: 120000 });
   const file = join(dir, "worlds", LEVEL, "level.dat");
@@ -183,7 +227,7 @@ async function templateLevelDat(port) {
   for (const k of ["dodaylightcycle", "doweathercycle", "domobspawning"]) m.set(k, tag.byte(0));
   const out = writeLevelDat(level);
   writeFileSync(cached, out);
-  rmSync(dir, { recursive: true, force: true });
+  resetRunDir(dir);
   return out;
 }
 
@@ -191,10 +235,9 @@ async function main() {
   await ensureBds();
   build();
   const port = 40000 + Math.floor(Math.random() * 10000) * 2;
-  const level = await templateLevelDat(port);
-
-  const dir = mkdtempSync(join(tmpdir(), "mcmods-gametest-"));
-  cpSync(bdsDir, dir, { recursive: true });
+  const dir = acquireRunDir();
+  for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(130));
+  const level = await templateLevelDat(dir, port);
   setProperties(dir, port);
 
   const worldBp = [];
@@ -263,7 +306,7 @@ async function main() {
   for (const p of problems) log(`server: ${p}`);
   if (problems.length) log("");
   if (!expected) {
-    if (!keep) rmSync(dir, { recursive: true, force: true });
+    if (keep) log(`Server folder kept until the next run: ${dir}`);
     fail("The test pack never reported READY: its script didn't load (see the server lines above).");
   }
   let failed = 0;
@@ -280,8 +323,7 @@ async function main() {
   }
   if (info.length) log(`\nMeasurements:\n${info.map((l) => `  ${l}`).join("\n")}`);
   log(`\n${expected.length - failed}/${expected.length} GameTests passed.`);
-  if (keep) log(`Server folder kept: ${dir}`);
-  else rmSync(dir, { recursive: true, force: true });
+  if (keep) log(`Server folder kept until the next run: ${dir}`);
   process.exit(failed ? 1 : 0);
 }
 
