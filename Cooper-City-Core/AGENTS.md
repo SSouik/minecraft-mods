@@ -65,7 +65,7 @@ Each room is its own add-on, `Cooper-City-<Room>/`, with blocks still in the `fu
 | Path | What |
 |---|---|
 | `src/main.ts` | Custom components `furn:big_tv` (multi-block TVs), `furn:fridge` (multi-block fridges), `furn:lamp`, `furn:bed` (multi-block bed: sleep / sit), `furn:fireplace` (multi-block fire: light, cook, flames and smoke on tick), `furn:chimney` (roof chimney stacks: crown on the top one), `furn:multi` (multi-block with no tap action: picture windows), `furn:clothes`, `furn:rest` (sink onto a couch seat / coffee table: `furn:low`, plus a playerBreakBlock handler that stands it back up), `furn:power`, `furn:device`, `furn:seat`, `furn:couch_shape`, `furn:join_shape`, `furn:tap`, `furn:shower`, `furn:bathtub`, `furn:stove`, `furn:gadget`, `furn:fun`, `furn:open`; seat cleanup (+ flush / drain) |
-| `art/` | `make-models.mjs` (geometry) and `make-textures.mjs` (PNGs) for every room, written into the add-on that owns each file (`route.mjs`); `move-to-room.mjs` moves blocks to a room; re-run after editing |
+| `art/` | `make-models.mjs` (geometry) and `make-textures.mjs` (PNGs) for every room, written into the add-on that owns each file (`route.mjs`); `pack-icons.mjs` the pack icons (Core: a dollhouse with every room); `move-to-room.mjs` moves blocks to a room; re-run after editing |
 | `packs/BP/` | manifest, `entities/seat.json`; `blocks/`, `items/`, `recipes/`, `item_catalog/` are empty landing places for newly generated blocks until they move to their room |
 | `packs/RP/` | manifest, `models/`, `entity/seat.entity.json`, `particles/` (water drops, splash, steam), `textures/`, `blocks.json` (sounds), `texts/` |
 | `furniture_preview.png` | All icons, materials and screens |

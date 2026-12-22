@@ -10,6 +10,7 @@
 //   furniture_preview.png            everything side by side, scaled up
 import { mkdirSync, writeFileSync } from "node:fs";
 import { rpPath } from "./route.mjs";
+import { corePackIcon } from "./pack-icons.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
@@ -1426,18 +1427,8 @@ for (const [n, img] of Object.entries(blocks)) writePng(join(RP, "textures", "bl
 for (const [n, img] of Object.entries(icons)) writePng(rpPath(`textures/items/${n}.png`), img);
 writePng(join(RP, "textures", "entity", "seat.png"), image(16, 16));
 
-// Pack icon: a cosy living room.
-function packIcon() {
-  const img = image(128, 128, C.wall);
-  for (let x = 0; x < 128; x += 16) rect(img, x, 0, 1, 96, shade(C.wall, -0.05));
-  for (let y = 96; y < 128; y++) rect(img, 0, y, 128, 1, y % 8 === 0 ? C.woodLightGrain : C.floor);
-  blit(img, icons.wall_tv, 32, -4, 4);
-  blit(img, icons.couch_red, 8, 48, 5);
-  blit(img, icons.phone, 92, 72, 2);
-  blit(img, icons.game_console, 88, 92, 2);
-  return img;
-}
-const pi = packIcon();
+// Pack icon: the dollhouse with every room (art/pack-icons.mjs).
+const pi = corePackIcon();
 writePng(join(BP, "pack_icon.png"), pi);
 writePng(join(RP, "pack_icon.png"), pi);
 
