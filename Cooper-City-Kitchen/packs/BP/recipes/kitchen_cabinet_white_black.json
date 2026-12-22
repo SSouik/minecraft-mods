@@ -9,7 +9,7 @@
     ],
     "ingredients": [
       {
-        "item": "furn:vanity_cabinet"
+        "item": "minecraft:chest"
       },
       {
         "item": "minecraft:black_concrete"

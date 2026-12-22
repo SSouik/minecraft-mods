@@ -9,6 +9,7 @@
 // room), the script (registers every furn: block behaviour) and the seat entity.
 //
 // Usage (from the repo root): node Cooper-City-Core/art/move-to-room.mjs <Target-Addon> <group> [group ...]
+//   A block that is in no creative group can be named by its ID instead of a group (furn:shower_tray).
 //   e.g.  node Cooper-City-Core/art/move-to-room.mjs Cooper-City-Kitchen furn:stoves furn:fridges
 // The target needs its manifests already (see "Rooms" in Cooper-City-Core/AGENTS.md).
 // Run make-models.mjs and make-textures.mjs afterwards: they route their output by these files.
@@ -58,7 +59,11 @@ for (const cat of coreCatalog["minecraft:crafting_items_catalog"].categories) {
     for (const item of g.items) ids.add(typeof item === "string" ? item : item.name);
   }
 }
-const missing = groups.filter((g) => !roomCatalog["minecraft:crafting_items_catalog"].categories.some((c) => c.groups.some((x) => x.group_identifier?.name === g)));
+// Items that are in no creative group (e.g. furn:shower_tray) can be named by their own ID.
+const coreItemIds = new Set(jsonFiles(pack(CORE, "BP", "items")).map((f) => read(pack(CORE, "BP", "items", f))["minecraft:item"]?.description?.identifier));
+const singles = groups.filter((g) => coreItemIds.has(g) && !ids.has(g));
+for (const id of singles) ids.add(id);
+const missing = groups.filter((g) => !singles.includes(g) && !roomCatalog["minecraft:crafting_items_catalog"].categories.some((c) => c.groups.some((x) => x.group_identifier?.name === g)));
 if (missing.length) {
   console.error(`Not in Core's item catalog: ${missing.join(", ")}`);
   process.exit(1);

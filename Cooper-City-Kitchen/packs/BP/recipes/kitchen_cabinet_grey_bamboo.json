@@ -9,10 +9,13 @@
     ],
     "ingredients": [
       {
-        "item": "furn:vanity_cabinet_grey"
+        "item": "minecraft:chest"
       },
       {
         "item": "minecraft:bamboo_planks"
+      },
+      {
+        "item": "minecraft:gray_dye"
       }
     ],
     "unlock": {

@@ -27,10 +27,10 @@ Cook, eat and do the dishes in your Minecraft house! Everything for the kitchen 
 - **Table and chairs:** planks and sticks. **Other finishes:** a classic table or chair + planks or dye (like the cabinets; white dye for white).
 - **Fridge (steel):** iron ingots around a block of ice. **Other colours:** steel fridge + a dye (charcoal: + charcoal).
 - **Stove (steel):** iron ingots around a furnace. **Dishwasher (steel):** iron around a bucket. **Microwave (steel):** `III / GRI / III` (glass pane, redstone). **Garbage can (steel):** iron in a ring with a gap in the middle. Other colours: the steel one + a dye.
-- **Cooktop cabinet:** a bathroom cabinet of the finish you want + a furnace. **Outdoor garbage can:** grey garbage can + minecart, then + dye.
+- **Cooktop cabinet:** a chest + a furnace, + planks or a dye for the finish (white: nothing more; oak, dark oak or birch planks; green, blue, gray or black dye). **Outdoor garbage can:** grey garbage can + minecart, then + dye.
 - **Bar stool (oak):** 3 oak planks over 4 sticks; other woods / colours: + planks or a dye. **Metal bar stool (chrome):** 3 leather over 2 iron ingots. **Coffee machine:** iron around cocoa beans. **Toaster:** iron and wheat. **Blender:** glass, iron and redstone. Other colours: + a dye.
 - **Decor and utensils:** two or three everyday items, e.g. bowl + apple = fruit bowl, iron ingot + egg = frying pan, bucket + iron nugget = kettle (full list in AGENTS.md).
-- **Kitchen cabinets:** a bathroom cabinet of the colour you want + quartz block (white marble), polished blackstone (black marble), bamboo planks, white concrete or black concrete.
+- **Kitchen cabinets:** a chest + the countertop, + planks or a dye for the colour (like the cooktop cabinet). Countertops: quartz block (white marble), polished blackstone (black marble), bamboo planks, white concrete or black concrete.
 
 Or find them all in the creative inventory (Items tab), in the kitchen groups.
 

@@ -1,0 +1,285 @@
+{
+  "format_version": "1.21.40",
+  "furn:toilet": {
+    "sound": "stone"
+  },
+  "furn:sink": {
+    "sound": "stone"
+  },
+  "furn:bathtub": {
+    "sound": "stone"
+  },
+  "furn:shower_head": {
+    "sound": "metal"
+  },
+  "furn:vanity_cabinet": {
+    "sound": "wood"
+  },
+  "furn:mirror_cabinet": {
+    "sound": "glass"
+  },
+  "furn:vanity_cabinet_oak": {
+    "sound": "wood"
+  },
+  "furn:vanity_cabinet_walnut": {
+    "sound": "wood"
+  },
+  "furn:vanity_cabinet_birch": {
+    "sound": "wood"
+  },
+  "furn:vanity_cabinet_sage": {
+    "sound": "wood"
+  },
+  "furn:vanity_cabinet_blue": {
+    "sound": "wood"
+  },
+  "furn:vanity_cabinet_grey": {
+    "sound": "wood"
+  },
+  "furn:vanity_cabinet_charcoal": {
+    "sound": "wood"
+  },
+  "furn:mirror_cabinet_oak": {
+    "sound": "glass"
+  },
+  "furn:mirror_cabinet_walnut": {
+    "sound": "glass"
+  },
+  "furn:mirror_cabinet_birch": {
+    "sound": "glass"
+  },
+  "furn:mirror_cabinet_sage": {
+    "sound": "glass"
+  },
+  "furn:mirror_cabinet_blue": {
+    "sound": "glass"
+  },
+  "furn:mirror_cabinet_grey": {
+    "sound": "glass"
+  },
+  "furn:mirror_cabinet_charcoal": {
+    "sound": "glass"
+  },
+  "furn:wall_cabinet_oak": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet_walnut": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet_birch": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet_sage": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet_blue": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet_grey": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet_charcoal": {
+    "sound": "wood"
+  },
+  "furn:wall_cabinet": {
+    "sound": "wood"
+  },
+  "furn:shower_head_black": {
+    "sound": "metal"
+  },
+  "furn:shower_head_brass": {
+    "sound": "metal"
+  },
+  "furn:rain_shower_chrome": {
+    "sound": "metal"
+  },
+  "furn:rain_shower_black": {
+    "sound": "metal"
+  },
+  "furn:rain_shower_brass": {
+    "sound": "metal"
+  },
+  "furn:handheld_shower_chrome": {
+    "sound": "metal"
+  },
+  "furn:handheld_shower_black": {
+    "sound": "metal"
+  },
+  "furn:handheld_shower_brass": {
+    "sound": "metal"
+  },
+  "furn:wall_sink_white": {
+    "sound": "stone"
+  },
+  "furn:sink_black": {
+    "sound": "stone"
+  },
+  "furn:wall_sink_black": {
+    "sound": "stone"
+  },
+  "furn:sink_grey": {
+    "sound": "stone"
+  },
+  "furn:wall_sink_grey": {
+    "sound": "stone"
+  },
+  "furn:vessel_sink_white": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_oak": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_walnut": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_birch": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_sage": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_blue": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_grey": {
+    "sound": "wood"
+  },
+  "furn:vessel_sink_charcoal": {
+    "sound": "wood"
+  },
+  "furn:toilet_black": {
+    "sound": "stone"
+  },
+  "furn:toilet_grey": {
+    "sound": "stone"
+  },
+  "furn:toilet_gold": {
+    "sound": "stone"
+  },
+  "furn:modern_toilet_white": {
+    "sound": "stone"
+  },
+  "furn:modern_toilet_black": {
+    "sound": "stone"
+  },
+  "furn:modern_toilet_grey": {
+    "sound": "stone"
+  },
+  "furn:bathtub_black": {
+    "sound": "stone"
+  },
+  "furn:bathtub_grey": {
+    "sound": "stone"
+  },
+  "furn:clawfoot_bathtub_white": {
+    "sound": "stone"
+  },
+  "furn:clawfoot_bathtub_black": {
+    "sound": "stone"
+  },
+  "furn:clawfoot_bathtub_pink": {
+    "sound": "stone"
+  },
+  "furn:toilet_paper_holder_chrome": {
+    "sound": "metal"
+  },
+  "furn:toilet_paper_stand_chrome": {
+    "sound": "metal"
+  },
+  "furn:toilet_paper_holder_black": {
+    "sound": "metal"
+  },
+  "furn:toilet_paper_stand_black": {
+    "sound": "metal"
+  },
+  "furn:toilet_paper_holder_brass": {
+    "sound": "metal"
+  },
+  "furn:toilet_paper_stand_brass": {
+    "sound": "metal"
+  },
+  "furn:towel_bar_teal": {
+    "sound": "cloth"
+  },
+  "furn:bath_mat_teal": {
+    "sound": "cloth"
+  },
+  "furn:towel_bar_white": {
+    "sound": "cloth"
+  },
+  "furn:bath_mat_white": {
+    "sound": "cloth"
+  },
+  "furn:towel_bar_grey": {
+    "sound": "cloth"
+  },
+  "furn:bath_mat_grey": {
+    "sound": "cloth"
+  },
+  "furn:towel_bar_pink": {
+    "sound": "cloth"
+  },
+  "furn:bath_mat_pink": {
+    "sound": "cloth"
+  },
+  "furn:towel_bar_blue": {
+    "sound": "cloth"
+  },
+  "furn:bath_mat_blue": {
+    "sound": "cloth"
+  },
+  "furn:towel_bar_yellow": {
+    "sound": "cloth"
+  },
+  "furn:bath_mat_yellow": {
+    "sound": "cloth"
+  },
+  "furn:towel_stack": {
+    "sound": "cloth"
+  },
+  "furn:soap_set": {
+    "sound": "stone"
+  },
+  "furn:hamper": {
+    "sound": "wood"
+  },
+  "furn:bathroom_scale": {
+    "sound": "stone"
+  },
+  "furn:toilet_brush": {
+    "sound": "stone"
+  },
+  "furn:plunger": {
+    "sound": "wood"
+  },
+  "furn:rubber_duck": {
+    "sound": "stone"
+  },
+  "furn:candles": {
+    "sound": "stone"
+  },
+  "furn:bath_salts": {
+    "sound": "stone"
+  },
+  "furn:spa_stones": {
+    "sound": "stone"
+  },
+  "furn:diffuser": {
+    "sound": "stone"
+  },
+  "furn:bath_bombs": {
+    "sound": "stone"
+  },
+  "furn:spa_tray": {
+    "sound": "wood"
+  },
+  "furn:shower_tray": {
+    "sound": "stone"
+  },
+  "furn:shower_glass": {
+    "sound": "glass"
+  },
+  "furn:bathroom_window": {
+    "sound": "glass"
+  }
+}

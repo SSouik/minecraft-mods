@@ -6,9 +6,6 @@ The heart of the Cooper City add-ons (`furn:`): the script that makes the furnit
 
 ### Added
 
-- Bathroom: toilets that flush, sinks, bathtubs and showers in several styles and colours, shower tray and glass, cabinets and a bathroom window.
-- Cabinets in 8 finishes, with a matching wall cabinet and mirror cabinet.
-- Bathroom accessories: towels and mats, toilet paper holders, soap, a laundry hamper, a rubber duck, plants and spa pieces.
 - Gaming gear: gaming PCs, laptops and desks, game, handheld and retro consoles, 2-high arcade machines, gaming chairs, headsets and controllers.
 - Bedroom: single, double and bunk beds you can sleep in, nightstands, dressers, wardrobes and clothes racks.
 - Bricks, stairs and shingled roofs to match the fireplaces.
@@ -18,6 +15,7 @@ The heart of the Cooper City add-ons (`furn:`): the script that makes the furnit
 ### Changed
 
 - Cooper City is now Cooper City Core, the part every Cooper City add-on needs. The kitchen and dining room moved to the new Cooper City Kitchen add-on; turn on both. Blocks you already placed stay where they are.
+- The bathroom (toilets, sinks, showers, bathtubs, bathroom cabinets, towels, accessories and spa) moved to the new Cooper City Bathroom add-on; turn it on too. Blocks you already placed stay where they are.
 - The living room (TVs, couches, arm chairs, coffee tables, lamps, lights, plants, trees, flowers, pillows and blankets, fireplaces and chimneys) moved to the new Cooper City Living Room add-on; turn it on too. Blocks you already placed stay where they are.
 - Furniture is now called Cooper City. Blocks you already placed keep working.
 - The iPad and iPhone blocks are now a tablet and a phone.
