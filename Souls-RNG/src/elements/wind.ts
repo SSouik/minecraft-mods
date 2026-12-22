@@ -79,7 +79,7 @@ const WIND_TORNADO_DUST_EVERY_TICKS = 2;
 const WIND_TORNADO_HOWL_EVERY_TICKS = 20;
 /** Touchdown pop (a smaller version of the old wind ball pop), and the puff when it ends. Looks only. */
 const WIND_TOUCHDOWN_RADIUS = 2;
-// --- Block effects (world setting "blockeffects") ---
+// --- Block effects (rule "blockeffects", always on) ---
 /** Wind: most plants / snow layers / fires blown away per stream hit. */
 const WIND_STREAM_BLOCKS_MAX = 2;
 /** Tornado: every WIND_TORNADO_BLOCKS_EVERY_TICKS it tears up plants, snow, fires and slime within this radius of its foot

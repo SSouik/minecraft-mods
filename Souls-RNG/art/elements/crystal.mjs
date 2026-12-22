@@ -43,7 +43,7 @@ function crystalBallTexture() {
   return img;
 }
 
-// ===== crystal cage block (Crystal Power, world setting "blockeffects") =====
+// ===== crystal cage block (Crystal Power, rule "blockeffects", always on) =====
 // See-through pink crystal (render_method "blend"): a darker frame, facet streaks and white glints, partly transparent.
 const CAGE_EDGE = [190, 70, 170, 235];
 const CAGE_BODY = [[255, 150, 225, 140], [240, 120, 215, 150], [220, 160, 255, 140]];

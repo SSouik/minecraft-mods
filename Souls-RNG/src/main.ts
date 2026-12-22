@@ -20,7 +20,7 @@ import { add, canHurt, dot, hand, length, NOT_TARGETS, NS, playAt, safe, scale, 
 import { anyFallRule, fallSafe, forgetHeld, noteHeld } from "./core/fall.js";
 import { glideTick, stopGlide } from "./core/glide.js";
 import { elementOfItemId, powerItemId, registerElementItems } from "./core/items.js";
-import { on, setSetting, SETTING_DEFAULTS, SETTING_HELP } from "./core/settings.js";
+import { on } from "./core/settings.js";
 import { isInstant, type BlockHit, type Element, type ProjectileSpecial } from "./core/types.js";
 import { ELEMENTS } from "./elements/index.js";
 
@@ -107,7 +107,7 @@ const CAPE_FLY_SPEED_BONUS = 1.15;
 /** Trail with the matching cape: a new bit every this many ticks (instead of FIRE_TRAIL_EVERY_TICKS; lower = thicker). */
 const CAPE_TRAIL_EVERY_TICKS = 1;
 
-// --- /elem:suit ---
+// --- /power (equipSuit) ---
 /** Hotbar slot (0 = first) the suit puts the power item in; it is selected. */
 const POWER_SLOT = 0;
 /** Hotbar slot the suit puts the element's weapon in, next to the power. */
@@ -380,7 +380,8 @@ function removeStrayShots(): void {
 }
 
 // ===== wiring =====
-// ===== /elem:suit <element> [player]: equip a whole aura set (cheats on) =====
+// ===== /power <element> [player] (registered as /souls:power; the namespace is optional when typing it): the power,
+// its weapon, the cape and the armour (cheats on). Was /elem:suit until 2026-12-22. =====
 const SUIT_PIECES: [EquipmentSlot, string][] = [
   [EquipmentSlot.Head, "cape"],
   [EquipmentSlot.Chest, "chestplate"],
@@ -443,50 +444,29 @@ function equipSuit(player: Player, elementId: string): void {
   playAt(player.dimension, "random.levelup", player.location, 0.6, 1.4);
 }
 
+/** Namespace of the chat commands: the add-on's name, so /souls:power reads well (items keep elem:). */
+const CMD_NS = "souls";
+
 system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
-  customCommandRegistry.registerEnum(`${NS}:setting`, Object.keys(SETTING_DEFAULTS));
+  customCommandRegistry.registerEnum(`${CMD_NS}:element`, Object.keys(ELEMENTS));
   customCommandRegistry.registerCommand(
     {
-      name: `${NS}:settings`,
-      description: "Souls RNG: list the world settings, or switch one on (true) or off (false)",
-      permissionLevel: CommandPermissionLevel.GameDirectors,
-      cheatsRequired: false,
-      optionalParameters: [
-        { name: `${NS}:setting`, type: CustomCommandParamType.Enum },
-        { name: "on", type: CustomCommandParamType.Boolean },
-      ],
-    },
-    (_origin, name?: string, value?: boolean) => {
-      if (name === undefined || value === undefined) {
-        const names = name !== undefined ? [name] : Object.keys(SETTING_DEFAULTS);
-        const lines = names.map((n) => `${on(n) ? "§aON " : "§cOFF"}§r ${n}: ${SETTING_HELP[n] ?? ""}`);
-        return { status: CustomCommandStatus.Success, message: `Souls RNG settings:\n${lines.join("\n")}` };
-      }
-      if (!(name in SETTING_DEFAULTS)) return { status: CustomCommandStatus.Failure, message: `Unknown setting: ${name}` };
-      // Commands run in read-only mode: save on the next tick.
-      system.run(() => safe("settings command", () => setSetting(name, value)));
-      return { status: CustomCommandStatus.Success, message: `Souls RNG: ${name} is now ${value ? "ON" : "OFF"}` };
-    },
-  );
-  customCommandRegistry.registerEnum(`${NS}:element`, Object.keys(ELEMENTS));
-  customCommandRegistry.registerCommand(
-    {
-      name: `${NS}:suit`,
-      description: "Souls RNG: put on a full element set (cape, chestplate, pants, boots) and get its power",
+      name: `${CMD_NS}:power`,
+      description: "Souls RNG: get an element's power and weapon and put on its cape and armour, e.g. /power fire",
       permissionLevel: CommandPermissionLevel.GameDirectors,
       cheatsRequired: true,
-      mandatoryParameters: [{ name: `${NS}:element`, type: CustomCommandParamType.Enum }],
+      mandatoryParameters: [{ name: `${CMD_NS}:element`, type: CustomCommandParamType.Enum }],
       optionalParameters: [{ name: "player", type: CustomCommandParamType.PlayerSelector }],
     },
     (origin, element: string, targets?: Player[]) => {
       const players = targets ?? (origin.sourceEntity instanceof Player ? [origin.sourceEntity] : []);
       if (!ELEMENTS[element]) return { status: CustomCommandStatus.Failure, message: `Unknown element: ${element}` };
-      if (players.length === 0) return { status: CustomCommandStatus.Failure, message: "No player to dress: name one, e.g. /elem:suit fire @s" };
+      if (players.length === 0) return { status: CustomCommandStatus.Failure, message: "No player to give it to: name one, e.g. /power fire @s" };
       // Commands run in read-only mode: change equipment on the next tick.
       system.run(() => {
         for (const player of players) if (player.isValid) safe("suit command", () => equipSuit(player, element));
       });
-      return { status: CustomCommandStatus.Success, message: `Suited up: ${element} (${players.length} player${players.length === 1 ? "" : "s"})` };
+      return { status: CustomCommandStatus.Success, message: `You have the ${element} power (${players.length} player${players.length === 1 ? "" : "s"})` };
     },
   );
 });

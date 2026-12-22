@@ -55,7 +55,7 @@ const KATANA_COLOURS = {
   p: "#241a2e", P: "#8a7a9a", S: "#ffffff", s: "#d070ff",
 };
 
-// ===== warp pad block (Void Power, world setting "blockeffects") =====
+// ===== warp pad block (Void Power, rule "blockeffects", always on) =====
 // A glowing teal swirl, 16x16, on the top face of a 1 px thin layer (geometry.elem_warp_pad). [r, g, b, alpha]: render_method "blend".
 const PAD_RING = [0, 184, 169, 230];
 const PAD_ARM = [40, 230, 214, 210];

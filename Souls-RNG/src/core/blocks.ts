@@ -2,7 +2,7 @@ import type { Block, Dimension, Vector3 } from "@minecraft/server";
 import { NS, safe } from "./helpers.js";
 import { on } from "./settings.js";
 
-// ===== block effects (only with the world setting "blockeffects") =====
+// ===== block effects (only with the rule "blockeffects", always on) =====
 // Each element only ever replaces air or the exact blocks listed (here or in its own file), and changes at most a few blocks per hit.
 // Shared here: what counts as ground, plants and fire, the block scan, and changes more than one element uses.
 // Element-only block changes (melting, frosting, glass, ...) live in src/elements/<id>.ts.
@@ -100,7 +100,7 @@ export function putOutFire(block: Block): boolean {
   return true;
 }
 
-/** Block effects of a special, only when the world setting is on. */
+/** Block effects of a special, only while the rule "blockeffects" is on (always, since 2026-12-22). */
 export function blockEffects(label: string, fn: () => void): void {
   if (on("blockeffects")) safe(label, fn);
 }

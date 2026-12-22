@@ -256,7 +256,7 @@ export function lanceModelPreview(scale = 8) {
   return { texture: tex, front: view };
 }
 
-// ===== light spot block (Light Power, world setting "blockeffects") =====
+// ===== light spot block (Light Power, rule "blockeffects", always on) =====
 // Invisible: a fully transparent texture (render_method "alpha_test" drops transparent pixels) on one tiny face.
 // The block only gives light; a faint mote particle shows where it is.
 function lightSpotGeometry() {

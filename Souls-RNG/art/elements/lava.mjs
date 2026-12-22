@@ -38,7 +38,7 @@ const HOT = new Set([[5, 4], [3, 4], [6, 7], [7, 2]].map(([x, y]) => `${x},${y}`
 // How far up each column the lava hem drips (rows from the bottom).
 const DRIP = [3, 2, 4, 2, 5, 3, 2, 4, 2, 3];
 
-// ===== magma pool block (Lava Power, world setting "blockeffects") =====
+// ===== magma pool block (Lava Power, rule "blockeffects", always on) =====
 // A glowing orange splat with dark crust flakes, 16x16, on the top face of a 1 px thin layer (geometry.elem_magma_pool).
 // [r, g, b, alpha]: the block uses render_method "blend".
 const POOL_EDGE = [150, 36, 8, 225];

@@ -32,7 +32,7 @@ const THORN_SWORD_ROOT_SECONDS = 1.5;
 const THORN_SWORD_ROOT_LEVEL = 5;
 /** Health given back to the holder per hit (half-hearts: 2 = 1 heart), never above their max health. */
 const THORN_SWORD_HEAL = 2;
-// --- Block effects (world setting "blockeffects") ---
+// --- Block effects (rule "blockeffects", always on) ---
 /** Stream: most blocks one hit changes; chance an open grass spot gets a plant; share of those plants that are flowers. */
 const NATURE_STREAM_BLOCKS_MAX = 2;
 const NATURE_STREAM_PLANT_CHANCE = 0.35;

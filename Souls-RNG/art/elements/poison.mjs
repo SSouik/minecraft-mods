@@ -23,7 +23,7 @@ const ICON = {
 // Extra cape colours: purple2 (hem), bubble.
 const CAPE = { base: "#3f8a16", shade: "#357512", lining: "#22400c", trim: "#7a2d9c", hi: "#b6f05a", hi2: "#efffd0", purple2: "#b35ad6", bubble: "#4f9c1e" };
 
-// ===== slime puddle block (Poison Power, world setting "blockeffects") =====
+// ===== slime puddle block (Poison Power, rule "blockeffects", always on) =====
 // A see-through green splat, 16x16, drawn on the top face of a 1 px thin layer (geometry.elem_slime_puddle).
 // [r, g, b, alpha]: alpha < 255 = see-through (the block uses render_method "blend").
 const PUDDLE_EDGE = [47, 110, 18, 215];

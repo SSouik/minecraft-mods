@@ -21,7 +21,7 @@ const EARTH_PILLAR_DAMAGE = 4;
 const EARTH_PILLAR_LIFT = 1.0;
 const EARTH_PILLAR_PUSH = 0.3;
 const EARTH_COOLDOWN_SECONDS = 2.5;
-// --- Block effects (world setting "blockeffects") ---
+// --- Block effects (rule "blockeffects", always on) ---
 /** Real stone pillars: 2 or 3 blocks tall, only into air, never inside a mob or player; they crumble after about EARTH_PILLAR_SECONDS (+-15%, top first). */
 const EARTH_PILLAR_MIN_HEIGHT = 2;
 const EARTH_PILLAR_MAX_HEIGHT = 3;
