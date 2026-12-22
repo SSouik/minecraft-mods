@@ -1,15 +1,16 @@
 // Souls RNG behaviour with simulated players.
 import { EntityComponentTypes, GameMode, ItemStack, Vector3 } from "@minecraft/server";
 import { Test } from "@minecraft/server-gametest";
-import { expect, gametest, note } from "./harness.js";
+import { expect, gametest, note, standY } from "./harness.js";
 
 const flat = (a: Vector3, b: Vector3) => Math.hypot(a.x - b.x, a.z - b.z);
 
 /** A player holding `item` hits a pig (no AI, so it doesn't walk) once; how far the hit moves the pig. */
 async function hitDistance(test: Test, item: string, row: number): Promise<number> {
-  const player = test.spawnSimulatedPlayer({ x: 3, y: 1, z: row }, `hit_${row}`, GameMode.Survival);
+  const y = standY(test);
+  const player = test.spawnSimulatedPlayer({ x: 3, y, z: row }, `hit_${row}`, GameMode.Survival);
   player.setItem(new ItemStack(item), 0, true);
-  const pig = test.spawnWithoutBehaviors("minecraft:pig", { x: 5, y: 1, z: row });
+  const pig = test.spawnWithoutBehaviors("minecraft:pig", { x: 5, y, z: row });
   await test.idle(10);
   player.lookAtEntity(pig);
   const start = pig.location;
@@ -25,7 +26,8 @@ gametest(
     const sword = await hitDistance(test, "minecraft:iron_sword", 2);
     const glaive = await hitDistance(test, "elem:wind_glaive", 8);
     note(test, "souls-rng:wind_glaive_blows_mobs_away", `iron sword ${sword.toFixed(2)} blocks, Wind Glaive ${glaive.toFixed(2)} blocks`);
-    // Measured 2026-12-21 (BDS 1.26.71.1, deterministic): sword 1.22, glaive 1.58. Without the gust the two are equal.
+    // Measured 2026-12-21 (BDS 1.26.71.1, deterministic, on the floor): sword 2.07, glaive 3.68 (2.48 before weapon hits
+    // waited a tick, see WEAPON_HIT_DELAY_TICKS in Souls-RNG/src/main.ts). Without the gust the two are equal.
     expect(glaive > sword + 0.2, `the Wind Glaive pushed ${glaive.toFixed(2)} blocks, a plain sword ${sword.toFixed(2)}; expected at least 0.2 more`);
   },
   { maxTicks: 200 },
@@ -33,12 +35,13 @@ gametest(
 
 /** A survival player holding `item` (or nothing) drops from 12 blocks up; health lost on landing. */
 async function fallDamage(test: Test, item: string | undefined, column: number): Promise<number> {
-  const player = test.spawnSimulatedPlayer({ x: column, y: 1, z: 6 }, `fall_${column}`, GameMode.Survival);
+  const y = standY(test);
+  const player = test.spawnSimulatedPlayer({ x: column, y, z: 6 }, `fall_${column}`, GameMode.Survival);
   if (item) player.setItem(new ItemStack(item), 0, true);
   await test.idle(15);
   const health = player.getComponent(EntityComponentTypes.Health)!;
   const before = health.currentValue;
-  player.teleport(test.worldLocation({ x: column + 0.5, y: 13, z: 6.5 }));
+  player.teleport(test.worldLocation({ x: column + 0.5, y: y + 12, z: 6.5 }));
   await test.idle(60);
   return before - health.currentValue;
 }
@@ -51,6 +54,27 @@ gametest(
     note(test, "souls-rng:wind_power_no_fall_damage", `empty hand lost ${none}, Wind power lost ${wind}`);
     expect(none > 0, `the control player took no fall damage (${none}); the test can't tell anything`);
     expect(wind === 0, `holding Wind still took ${wind} fall damage`);
+  },
+  { maxTicks: 200 },
+);
+
+gametest(
+  "souls-rng",
+  "wind_glaive_pushes_in_every_row",
+  async (test) => {
+    // The gust must add to the hit's own knockback wherever the mob stands. Before the fix (2026-12-21) it replaced it
+    // in some rows (the order the game handles the hit and our script in), and the pig flew less far than with a sword.
+    const glaiveRows = [2, 4, 6, 8, 10];
+    const [swordA, swordB, ...glaives] = await Promise.all([
+      hitDistance(test, "minecraft:iron_sword", 0),
+      hitDistance(test, "minecraft:iron_sword", 12),
+      ...glaiveRows.map((row) => hitDistance(test, "elem:wind_glaive", row)),
+    ]);
+    const sword = Math.max(swordA, swordB);
+    note(test, "souls-rng:wind_glaive_pushes_in_every_row", `iron sword ${swordA.toFixed(2)} / ${swordB.toFixed(2)}; Wind Glaive per row ${glaives.map((g) => g.toFixed(2)).join(", ")}`);
+    glaives.forEach((glaive, i) =>
+      expect(glaive > sword + 0.5, `row ${glaiveRows[i]}: the Wind Glaive pushed ${glaive.toFixed(2)} blocks, a plain sword ${sword.toFixed(2)}; expected at least 0.5 more`),
+    );
   },
   { maxTicks: 200 },
 );

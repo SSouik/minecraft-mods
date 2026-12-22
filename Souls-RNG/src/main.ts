@@ -95,6 +95,12 @@ const FIRE_TRAIL_EVERY_TICKS = 2;
 /** You must move at least this far per tick (blocks) for a trail; walking is about 0.2. */
 const FIRE_TRAIL_MIN_MOVE = 0.08;
 
+// --- Weapon hits (Element.weaponHit, e.g. the Wind Glaive's gust) ---
+/** Run the weapon's hit effect this many ticks after the hit. Run in the same tick, its push (applyKnockback) sometimes
+ *  replaced the hit's own knockback instead of adding to it, depending on the order the game handled the two in, and
+ *  the mob flew less far than with a plain sword. One tick later it always adds (gametest wind_glaive_pushes_in_every_row). */
+const WEAPON_HIT_DELAY_TICKS = 1;
+
 // --- Capes (wear one in the helmet slot; on/off: CAPE_MATCH_BONUS in core/settings.ts) ---
 /** Flying speed with the matching cape, times FLY_SPEED (1.15 = 15% faster). */
 const CAPE_FLY_SPEED_BONUS = 1.15;
@@ -535,7 +541,8 @@ world.afterEvents.projectileHitBlock.subscribe((event) => {
   });
 });
 
-// Melee hit with an element's weapon: the element's weaponHit (e.g. the Wind Glaive's gust), only on targets canHurt allows.
+// Melee hit with an element's weapon: the element's weaponHit (e.g. the Wind Glaive's gust), only on targets canHurt
+// allows, WEAPON_HIT_DELAY_TICKS later so its push adds to the hit's own knockback.
 world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
   if (!(damagingEntity instanceof Player)) return;
   safe("weapon hit", () => {
@@ -543,7 +550,12 @@ world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
     const elementId = elementOfItemId(typeId);
     const element = elementId ? ELEMENTS[elementId] : undefined;
     if (!element?.weaponHit || typeId !== element.weapon || !canHurt(hitEntity, damagingEntity)) return;
-    element.weaponHit(hitEntity, damagingEntity);
+    const weaponHit = element.weaponHit;
+    system.runTimeout(() => {
+      safe("weapon hit", () => {
+        if (hitEntity.isValid && damagingEntity.isValid && canHurt(hitEntity, damagingEntity)) weaponHit(hitEntity, damagingEntity);
+      });
+    }, WEAPON_HIT_DELAY_TICKS);
   });
 });
 

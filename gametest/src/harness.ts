@@ -47,6 +47,13 @@ export function note(test: Test, id: string, message: string): void {
   console.warn(`[GT] INFO ${id} :: ${message}`);
 }
 
+/** The y (relative to the test) to stand things on: just above the stone floor. On BDS 1.26.71 the floor block reads
+ *  as relative y = 1, not 0, and things spawned at y = 1 end up under it (in the flat world's air gap), where a mob
+ *  can't rise more than 0.1 and tall mobs suffocate. Checks the block, so it stays right if that ever changes. */
+export function standY(test: Test): number {
+  return test.getBlock({ x: 6, y: 1, z: 6 })?.typeId === "minecraft:stone" ? 2 : 1;
+}
+
 /** Throws (fails the test) unless ok. */
 export function expect(ok: boolean, message: string): void {
   if (!ok) throw new Error(message);
