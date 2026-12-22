@@ -1,0 +1,128 @@
+# Preview builds: put any branch on a phone or iPad without an official release.
+#   Run workflow (manual, pick a branch) or `npm run preview` -> build that branch and publish it as the
+#     pre-release "preview-<branch>" in SSouik/minecraft-mods-releases (replaces that branch's last preview).
+#   PR with the label "preview" -> same, on every push to the PR.
+#   PR closed (merged or not) -> its preview is deleted. Every day -> previews older than 7 days are deleted.
+# Preview packs have their own uuids and "[Preview]" names (package.mjs --preview), so they never
+# block or replace the released packs. They are pre-releases: releases/latest still points at the
+# newest real release. Needs the secret RELEASES_TOKEN (same as release.yml).
+name: Preview
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize, reopened, closed]
+  schedule:
+    - cron: "17 9 * * *"
+
+permissions:
+  contents: read
+
+env:
+  RELEASES_REPO: SSouik/minecraft-mods-releases
+  KEEP_DAYS: 7
+
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && github.event.action != 'closed' &&
+       contains(github.event.pull_request.labels.*.name, 'preview'))
+    runs-on: ubuntu-latest
+    concurrency:
+      group: preview-${{ github.head_ref || github.ref_name }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The branch itself, not GitHub's PR merge commit: the preview is what's on the branch.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Release token must exist
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Secret RELEASES_TOKEN is missing (see AGENTS.md, One-time setup)."
+            exit 1
+          fi
+
+      - run: npm ci
+
+      - name: Check JSON and cross-references in every pack
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+
+      - name: Name the preview
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          SLUG=$(printf '%s' "$BRANCH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
+          echo "TAG=preview-$SLUG" >> "$GITHUB_ENV"
+          echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
+          echo "SHORT=${SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Package the preview
+        run: node tools/package.mjs --preview "$TAG" --preview-ref "$BRANCH @ $SHORT"
+
+      - name: Publish (replaces this branch's last preview)
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          gh release delete "$TAG" --repo "$RELEASES_REPO" --cleanup-tag --yes 2>/dev/null || true
+          gh release create "$TAG" dist/*-Preview.mcaddon \
+            --repo "$RELEASES_REPO" \
+            --prerelease --latest=false \
+            --title "Preview: $BRANCH ($SHORT)" \
+            --notes-file dist/preview-notes.md
+          LINK="https://github.com/$RELEASES_REPO/releases/download/$TAG/Family-Mods-Preview.mcaddon"
+          PAGE="https://github.com/$RELEASES_REPO/releases/tag/$TAG"
+          echo "Preview: $LINK"
+          {
+            echo "### Preview of \`$BRANCH\` ($SHORT)"
+            echo ""
+            echo "- Everything: $LINK"
+            echo "- One add-on at a time: $PAGE"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  cleanup:
+    if: github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.action == 'closed')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: preview-cleanup
+      cancel-in-progress: false
+    steps:
+      - name: Delete this PR's preview
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          SLUG=$(printf '%s' "$BRANCH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
+          if gh release view "preview-$SLUG" --repo "$RELEASES_REPO" >/dev/null 2>&1; then
+            gh release delete "preview-$SLUG" --repo "$RELEASES_REPO" --cleanup-tag --yes
+            echo "Deleted preview-$SLUG"
+          else
+            echo "No preview for $BRANCH"
+          fi
+
+      - name: Delete previews older than ${{ env.KEEP_DAYS }} days
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          CUTOFF=$(date -u -d "-$KEEP_DAYS days" +%Y-%m-%dT%H:%M:%SZ)
+          gh release list --repo "$RELEASES_REPO" --limit 200 --json tagName,createdAt \
+            --jq ".[] | select(.tagName | startswith(\"preview-\")) | select(.createdAt < \"$CUTOFF\") | .tagName" |
+          while read -r TAG; do
+            gh release delete "$TAG" --repo "$RELEASES_REPO" --cleanup-tag --yes
+            echo "Deleted $TAG"
+          done
