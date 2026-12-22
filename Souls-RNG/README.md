@@ -219,7 +219,7 @@ The powers change the blocks they hit (always on since 2026-12-22):
 | **Wind** | Blows away grass, flowers and snow (you get the flowers back as items), and blows out fires. The tornado rips up grass and flowers along its path |
 | **Lightning** | Turns sand into glass and makes old green copper shiny again. The lightning strike starts a small fire |
 | **Water** | Puts out fires, turns lava into obsidian (or cobblestone) and makes farmland wet |
-| **Earth** | The meteor leaves a ring of rubble round its crater: real blocks you can stand on! They crumble away after about 6 seconds. The pebble blast turns sand into sandstone and mud into packed mud |
+| **Earth** | The meteor digs a real crater where it lands, with a glowing magma block in the middle (careful, it's hot!). It only digs natural ground like dirt, sand and stone, never your houses or anything you built. The pebble blast turns sand into sandstone and mud into packed mud |
 | **Nature** | Like bone meal: crops grow, dirt turns into grass, and grass and flowers pop up on grass blocks |
 | **Light** | Leaves glowing **light spots** that light up the dark (you can't see the spot itself, just a little sparkle). They fade after about 20 seconds |
 | **Shadow** | The black hole tears up grass, flowers and snow around it (you get the flowers back as items) |

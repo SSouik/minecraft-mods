@@ -461,7 +461,20 @@ gametest(
   { maxTicks: 200 },
 );
 
-// Block effects are always on since 2026-12-22 (no /elem:settings any more): Earth's special raises real stone pillars.
+/** Stone floor blocks of the test structure (at y - 1) that are gone, and scorched (blackstone / magma) ones: the meteor crater. */
+function craterOf(test: Test, y: number): { dug: number; scorched: number } {
+  let dug = 0;
+  let scorched = 0;
+  for (let x = 0; x < 13; x++)
+    for (let z = 0; z < 13; z++) {
+      const id = test.getBlock({ x, y: y - 1, z })?.typeId;
+      if (id === "minecraft:air") dug++;
+      else if (id === "minecraft:blackstone" || id === "minecraft:magma") scorched++;
+    }
+  return { dug, scorched };
+}
+
+// Block effects are always on since 2026-12-22 (no /elem:settings any more): Earth's meteor digs a real crater.
 gametest(
   "souls-rng",
   "block_effects_always_on",
@@ -475,16 +488,14 @@ gametest(
     player.isSneaking = true;
     await test.idle(2);
     expect(player.useItemInSlot(0), "using Earth Power didn't start");
-    let pillars = 0;
-    for (let t = 0; t < 30 && pillars === 0; t++) {
+    let dug = 0;
+    for (let t = 0; t < 40 && dug === 0; t++) {
       await test.idle(1);
       if (t === 3) player.stopUsingItem();
-      for (let x = 0; x < 13; x++)
-        for (let z = 0; z < 13; z++)
-          for (let dy = 0; dy < 5; dy++) if (test.getBlock({ x, y: y + dy, z })?.typeId === "elem:earth_pillar") pillars++;
+      dug = craterOf(test, y).dug;
     }
-    note(test, "souls-rng:block_effects_always_on", `Earth special: ${pillars} earth pillar blocks`);
-    expect(pillars > 0, "Earth's special raised no stone pillars: block effects are off");
+    note(test, "souls-rng:block_effects_always_on", `Earth special: crater dug ${dug} floor blocks`);
+    expect(dug > 0, "Earth's meteor dug no crater: block effects are off");
   },
   { maxTicks: 200 },
 );
@@ -576,7 +587,7 @@ gametest(
     let hitTick = -1;
     let burning = false;
     let rose = 0;
-    let rubble = 0;
+    const before = craterOf(test, y).dug;
     for (let t = 0; t < 40; t++) {
       await test.idle(1);
       if (t === 3) player.stopUsingItem();
@@ -585,15 +596,14 @@ gametest(
       if (turtle.getComponent(EntityComponentTypes.OnFire)) burning = true;
       rose = Math.max(rose, turtle.location.y - startY);
     }
-    for (let x = 0; x < 13; x++)
-      for (let z = 0; z < 13; z++) for (let dy = 0; dy < 4; dy++) if (test.getBlock({ x, y: y + dy, z })?.typeId === "elem:earth_pillar") rubble++;
+    const crater = craterOf(test, y);
     const lost = start - (turtle.isValid ? health.currentValue : 0);
-    note(test, "souls-rng:earth_meteor_falls_then_hits", `hit after ${hitTick} ticks, damage ${lost.toFixed(1)}, on fire ${burning}, thrown up ${rose.toFixed(2)}, rubble blocks ${rubble}`);
+    note(test, "souls-rng:earth_meteor_falls_then_hits", `hit after ${hitTick} ticks, damage ${lost.toFixed(1)}, on fire ${burning}, thrown up ${rose.toFixed(2)}, crater dug ${crater.dug - before} floor blocks, ${crater.scorched} scorched`);
     expect(hitTick >= 12, `the turtle was hurt after ${hitTick} ticks: the meteor should fall for about a second first`);
     expect(lost >= 6, `the meteor took only ${lost.toFixed(1)} health`);
     expect(burning, "the meteor didn't set the turtle on fire");
     expect(rose > 0.5, `the meteor threw the turtle up only ${rose.toFixed(2)}`);
-    expect(rubble > 0, "no crater rubble round the meteor");
+    expect(crater.dug - before >= 5, `the meteor dug only ${crater.dug - before} floor blocks: no crater`);
   },
   { maxTicks: 200 },
 );

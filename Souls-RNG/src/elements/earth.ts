@@ -1,5 +1,5 @@
 import { EntityDamageCause, MolangVariableMap, system, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
-import { blockEffects, changeBlocks, EARTH_PILLAR, groundUnder, REPLACEABLE_PLANTS } from "../core/blocks.js";
+import { blockEffects, changeBlocks, EARTH_PILLAR, LOOSE_PLANTS } from "../core/blocks.js";
 import { add, effect, hurt, length, NOT_TARGETS, NS, playAt, push, ringBurst, safe, scale, STREAM_BLOCK_RADIUS, sub, TICKS, canHurt } from "../core/helpers.js";
 import type { Element } from "../core/types.js";
 
@@ -25,18 +25,15 @@ const METEOR_LIFT = 0.9;
 const METEOR_PUSH = 0.8;
 const EARTH_COOLDOWN_SECONDS = 3;
 // --- Block effects (rule "blockeffects", always on) ---
-/** Meteor crater: a ring of rubble (the stone pillar block, 1 or 2 high, only into air, never inside a mob or player) round
- *  the impact; it crumbles after about EARTH_PILLAR_SECONDS (+-15%, top first). */
-const METEOR_RUBBLE_RING = 2.5;
-const METEOR_RUBBLE_PIECES = 8;
-const EARTH_PILLAR_MIN_HEIGHT = 1;
-const EARTH_PILLAR_MAX_HEIGHT = 2;
+/** Meteor crater (since 2026-12-22, the user's son's request; before, a ring of rubble): a bowl dug where it lands, this
+ *  wide (radius in blocks) and this deep in the middle, shallower towards the rim. It stays (like a TNT hole). */
+const METEOR_CRATER_RADIUS = 3.5;
+const METEOR_CRATER_DEPTH = 3;
+/** The crater floor is scorched: this block under each dug column, and a glowing magma block in the very middle. */
+const METEOR_CRATER_FLOOR = "minecraft:blackstone";
+const METEOR_CRATER_CORE = "minecraft:magma";
+/** Old stone pillar blocks (Earth's special before the meteor) still in a world crumble away after about this long. */
 const EARTH_PILLAR_SECONDS = 6;
-/** Ticks after the cast before the first block rises (the mob is already flying up), and between levels. */
-const EARTH_PILLAR_RISE_DELAY_TICKS = 3;
-const EARTH_PILLAR_LEVEL_TICKS = 2;
-/** true = a pillar may also replace a short plant (grass, small flowers) at its foot; false = only air, plants block it. */
-const EARTH_PILLAR_OVER_PLANTS = true;
 /** Pebble blast: most blocks packed per hit (sand -> sandstone, red sand -> red sandstone, mud -> packed mud). */
 const EARTH_STREAM_BLOCKS_MAX = 1;
 // --- Boulder Axe (elem:earth_axe, Earth's weapon): a melee hit is a ground slam ---
@@ -78,29 +75,33 @@ function crumble(block: Block): void {
   playAt(block.dimension, "dig.gravel", at, 0.6, 0.8);
 }
 
-/** Crumble delay: about EARTH_PILLAR_SECONDS, lower levels a bit later so a pillar crumbles from the top. */
-function scheduleCrumble(block: Block, level: number): void {
-  const base = EARTH_PILLAR_SECONDS * TICKS * (0.85 + Math.random() * 0.3);
-  block.scheduleNamedTick(PILLAR_CRUMBLE_TICK, Math.max(1, Math.round(base + (EARTH_PILLAR_MAX_HEIGHT - level) * 4)));
+/** Crumble delay: about EARTH_PILLAR_SECONDS (+-15%). */
+function scheduleCrumble(block: Block): void {
+  block.scheduleNamedTick(PILLAR_CRUMBLE_TICK, Math.max(1, Math.round(EARTH_PILLAR_SECONDS * TICKS * (0.85 + Math.random() * 0.3))));
 }
 
-/** True if a mob, player or item could be inside this block spot (feet up to 2 blocks below it, or in it). */
-function occupied(spot: Block): boolean {
-  const cx = spot.x + 0.5;
-  const cz = spot.z + 0.5;
-  for (const e of spot.dimension.getEntities({ location: spot.center(), maxDistance: 2.5 })) {
-    const p = e.location;
-    if (Math.abs(p.x - cx) < 0.85 && Math.abs(p.z - cz) < 0.85 && p.y < spot.y + 1 && p.y > spot.y - 2) return true;
-  }
-  return false;
+/** Natural ground the meteor may dig out. Never anything built (planks, bricks, glass, furniture...), ores or farmland,
+ *  so a crater next to a house leaves the house alone. Ids from vanilla mojang-blocks.json. */
+const CRATER_BLOCKS = new Set(
+  [
+    "grass_block", "dirt", "coarse_dirt", "podzol", "mycelium", "dirt_with_roots", "grass_path", "mud", "moss_block", "pale_moss_block",
+    "sand", "red_sand", "gravel", "clay", "snow", "snow_layer", "sandstone", "red_sandstone",
+    "stone", "granite", "diorite", "andesite", "deepslate", "tuff", "calcite", "netherrack", "soul_sand", "soul_soil", "end_stone",
+  ].map((id) => `minecraft:${id}`),
+);
+
+/** Air, or a loose plant (dug out with the ground under it). */
+function open(block: Block): boolean {
+  return block.isAir || LOOSE_PLANTS.has(block.typeId);
 }
 
-/** The open spot on the ground in the column at (x, z), searching around height y: air (or a short plant) on standable ground. */
-function groundSpot(dim: Dimension, x: number, y: number, z: number): Block | undefined {
-  for (let dy = 2; dy >= -4; dy--) {
+/** The top natural ground block of the column at (x, z) near height y (open above it), or undefined (built-on, or nothing). */
+function craterTop(dim: Dimension, x: number, y: number, z: number): Block | undefined {
+  for (let dy = 2; dy >= -3; dy--) {
     try {
-      const spot = dim.getBlock({ x, y: y + dy, z });
-      if (spot && groundUnder(spot)) return spot;
+      const block = dim.getBlock({ x, y: y + dy, z });
+      if (!block || open(block)) continue;
+      return CRATER_BLOCKS.has(block.typeId) ? block : undefined; // the first solid block decides
     } catch {
       // Unloaded or outside the world.
     }
@@ -108,23 +109,34 @@ function groundSpot(dim: Dimension, x: number, y: number, z: number): Block | un
   return undefined;
 }
 
-/** Rubble (the stone pillar block) rising level by level from `foot`, stopping at anything that isn't air or where a mob is. */
-function raisePillar(foot: Block): void {
-  const height = EARTH_PILLAR_MIN_HEIGHT + Math.floor(Math.random() * (EARTH_PILLAR_MAX_HEIGHT - EARTH_PILLAR_MIN_HEIGHT + 1));
-  const dim = foot.dimension;
-  const base = foot.location;
-  const rise = (level: number): void =>
-    safe("earth pillar blocks", () => {
-      const spot = dim.getBlock({ x: base.x, y: base.y + level, z: base.z });
-      if (!spot) return;
-      const free = spot.isAir || (level === 0 && EARTH_PILLAR_OVER_PLANTS && REPLACEABLE_PLANTS.has(spot.typeId));
-      if (!free || occupied(spot)) return; // stops the pillar here
-      spot.setType(EARTH_PILLAR);
-      scheduleCrumble(spot, level);
-      playAt(dim, "dig.stone", spot.center(), 0.8, 0.6 + level * 0.1);
-      if (level + 1 < height) system.runTimeout(() => rise(level + 1), EARTH_PILLAR_LEVEL_TICKS);
-    });
-  system.runTimeout(() => rise(0), EARTH_PILLAR_RISE_DELAY_TICKS);
+/** Digs a bowl-shaped crater round `at`: deepest in the middle, a scorched floor and a magma block at the centre. Returns how many blocks it dug. */
+function digCrater(dim: Dimension, at: Vector3): number {
+  let dug = 0;
+  const r = Math.ceil(METEOR_CRATER_RADIUS);
+  const cx = Math.floor(at.x);
+  const cz = Math.floor(at.z);
+  const y = Math.floor(at.y);
+  for (let dx = -r; dx <= r; dx++)
+    for (let dz = -r; dz <= r; dz++) {
+      const d = Math.hypot(dx, dz) / METEOR_CRATER_RADIUS;
+      if (d > 1) continue;
+      const depth = Math.round(METEOR_CRATER_DEPTH * (1 - d * d));
+      if (depth <= 0) continue;
+      const top = craterTop(dim, cx + dx, y, cz + dz);
+      if (!top) continue;
+      safe("meteor crater", () => {
+        const above = top.above();
+        if (above && LOOSE_PLANTS.has(above.typeId)) above.setType("minecraft:air");
+        let floor: Block | undefined = top;
+        for (let i = 0; i < depth && floor && CRATER_BLOCKS.has(floor.typeId); i++) {
+          floor.setType("minecraft:air");
+          dug++;
+          floor = floor.below();
+        }
+        if (floor && CRATER_BLOCKS.has(floor.typeId)) floor.setType(dx === 0 && dz === 0 ? METEOR_CRATER_CORE : METEOR_CRATER_FLOOR);
+      });
+    }
+  return dug;
 }
 
 // ===== the meteor (the special, no projectile entity) =====
@@ -184,7 +196,7 @@ function meteor(player: Player): void {
   system.runTimeout(() => safe("meteor impact", () => meteorImpact(player, dim, target)), METEOR_FALL_TICKS + 1);
 }
 
-/** The meteor lands: a blast, mobs near it hurt, burning and thrown, and a crater ring of rubble that crumbles. */
+/** The meteor lands: a blast, mobs near it hurt, burning and thrown, and a crater dug into the ground. */
 function meteorImpact(player: Player, dim: Dimension, at: Vector3): void {
   safe("meteor blast", () => {
     dim.spawnParticle("minecraft:huge_explosion_emitter", at);
@@ -209,11 +221,7 @@ function meteorImpact(player: Player, dim: Dimension, at: Vector3): void {
       push(target, sub(target.location, at), METEOR_PUSH, METEOR_LIFT);
     }
   blockEffects("meteor crater", () => {
-    for (let i = 0; i < METEOR_RUBBLE_PIECES; i++) {
-      const a = (i / METEOR_RUBBLE_PIECES) * Math.PI * 2 + Math.random() * 0.4;
-      const foot = groundSpot(dim, Math.floor(at.x + Math.cos(a) * METEOR_RUBBLE_RING), Math.floor(at.y), Math.floor(at.z + Math.sin(a) * METEOR_RUBBLE_RING));
-      if (foot) raisePillar(foot);
-    }
+    if (digCrater(dim, at) > 0) playAt(dim, "dig.gravel", at, 1, 0.6);
   });
 }
 
@@ -250,13 +258,13 @@ export const earth: Element = {
   flySound: "step.gravel",
   weapon: `${NS}:earth_axe`,
   weaponHit: boulderSlam,
-  // Stone pillar block: crumbles away by itself.
+  // Stone pillar block (Earth's old special; the meteor makes none): any left in a world crumble away by themselves.
   onStartup({ blockComponentRegistry }) {
     blockComponentRegistry.registerCustomComponent(EARTH_PILLAR, {
       // Backup (placed by /setblock, or the tick got lost): crumble later anyway.
       onTick: ({ block }) =>
         safe("earth pillar", () => {
-          if (block.getScheduledNamedTickCount() === 0) scheduleCrumble(block, 0);
+          if (block.getScheduledNamedTickCount() === 0) scheduleCrumble(block);
         }),
       onNamedTick: (event) =>
         safe("earth pillar crumbling", () => {
