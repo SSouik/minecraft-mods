@@ -7,7 +7,7 @@
 
 | Path | What |
 |---|---|
-| `workflows/` | CI, PR conventions, PR lifecycle (labels, `playtest` check), previews, the Release button and the release (see its AGENTS.md) |
+| `workflows/` | CI, PR conventions, PR lifecycle (labels, `playtest` check), betas, the Release button and the release (see its AGENTS.md) |
 
 ## How to use
 

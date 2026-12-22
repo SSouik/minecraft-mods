@@ -1,5 +1,5 @@
 // Packages add-ons as .mcaddon files for the iPad (and this repo's GitHub releases).
-// Usage: node tools/package.mjs [Addon-Name ...] [--check-against <url-or-path>] [--out <dir>] [--preview <tag>]
+// Usage: node tools/package.mjs [Addon-Name ...] [--check-against <url-or-path>] [--out <dir>] [--beta <tag>]
 //   (no names = all add-ons; default out = dist/ in the repo root)
 //
 // Writes to <out>/:
@@ -13,12 +13,12 @@
 // --check-against <previous versions.json>: fails unless the version is higher than the
 // previous one. HTTP 404 = first release. Per-add-on hashes say what changed.
 //
-// --preview <tag>: a test build for a phone or iPad, not a release (see preview.yml). Writes
-// <Addon>-Preview.mcaddon, Family-Mods-Preview.mcaddon and preview-notes.md instead. Every pack
-// gets its own uuid (derived from the real one), "[Preview] " before its name and a version from
+// --beta <tag>: a test build for a phone or iPad, not a release (see beta.yml). Writes
+// <Addon>-Beta.mcaddon, Family-Mods-Beta.mcaddon and beta-notes.md instead. Every pack
+// gets its own uuid (derived from the real one), "[Beta] " before its name and a version from
 // the current UTC time ([YYYY, MMDD, HHMM]), so it installs next to the released packs and each
-// new preview replaces the last one. <tag> is the release tag the files go to (download links).
-// --preview-version x.y.z fixes the version (tests). --preview-ref <text> names the source in notes.
+// new beta replaces the last one. <tag> is the release tag the files go to (download links).
+// --beta-version x.y.z fixes the version (tests). --beta-ref <text> names the source in notes.
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -39,24 +39,24 @@ function fail(lines) {
 const names = [];
 let checkAgainst = null;
 let outDir = join(repoRoot, "dist");
-let previewTag = null;
-let previewVersionText = null;
-let previewRef = null;
+let betaTag = null;
+let betaVersionText = null;
+let betaRef = null;
 const argv = process.argv.slice(2);
 for (let i = 0; i < argv.length; i++) {
   if (argv[i] === "--check-against") checkAgainst = argv[++i];
   else if (argv[i] === "--out") outDir = resolve(argv[++i] ?? "");
-  else if (argv[i] === "--preview") previewTag = argv[++i];
-  else if (argv[i] === "--preview-version") previewVersionText = argv[++i];
-  else if (argv[i] === "--preview-ref") previewRef = argv[++i];
+  else if (argv[i] === "--beta") betaTag = argv[++i];
+  else if (argv[i] === "--beta-version") betaVersionText = argv[++i];
+  else if (argv[i] === "--beta-ref") betaRef = argv[++i];
   else if (argv[i].startsWith("--")) fail(`Unknown option ${argv[i]}`);
   else names.push(argv[i]);
 }
 if (argv.includes("--check-against") && !checkAgainst) fail("--check-against needs a URL or file path");
-if (argv.includes("--preview") && !/^[a-z0-9][a-z0-9._-]*$/.test(previewTag ?? ""))
-  fail("--preview needs a release tag: lowercase letters, digits, dots and dashes (e.g. preview-souls-rng-wind-glaive)");
-if (previewTag && checkAgainst) fail("--preview and --check-against don't go together: a preview is not a release");
-if ((previewVersionText || previewRef) && !previewTag) fail("--preview-version and --preview-ref need --preview");
+if (argv.includes("--beta") && !/^[a-z0-9][a-z0-9._-]*$/.test(betaTag ?? ""))
+  fail("--beta needs a release tag: lowercase letters, digits, dots and dashes (e.g. beta-souls-rng-wind-glaive)");
+if (betaTag && checkAgainst) fail("--beta and --check-against don't go together: a beta is not a release");
+if ((betaVersionText || betaRef) && !betaTag) fail("--beta-version and --beta-ref need --beta");
 const addons = selectAddons(names);
 
 // ---------- version ----------
@@ -68,23 +68,24 @@ const version = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"))
 const versionArr = parseVersion(version);
 if (versionArr.length !== 3) fail(`package.json version "${version}" is not x.y.z`);
 
-// Preview version: given, or the current UTC time as [YYYY, MMDD, HHMM] (always goes up).
-let previewVersion = null;
-if (previewTag) {
-  if (previewVersionText) {
-    previewVersion = parseVersion(previewVersionText);
-    if (previewVersion.length !== 3) fail(`--preview-version "${previewVersionText}" is not x.y.z`);
+// Beta version: given, or the current UTC time as [YYYY, MMDD, HHMM] (always goes up).
+let betaVersion = null;
+if (betaTag) {
+  if (betaVersionText) {
+    betaVersion = parseVersion(betaVersionText);
+    if (betaVersion.length !== 3) fail(`--beta-version "${betaVersionText}" is not x.y.z`);
   } else {
     const d = new Date();
-    previewVersion = [d.getUTCFullYear(), (d.getUTCMonth() + 1) * 100 + d.getUTCDate(), d.getUTCHours() * 100 + d.getUTCMinutes()];
+    betaVersion = [d.getUTCFullYear(), (d.getUTCMonth() + 1) * 100 + d.getUTCDate(), d.getUTCHours() * 100 + d.getUTCMinutes()];
   }
 }
 
 // Name-based uuid (RFC 4122 version 5) in a fixed namespace: the same real uuid always gives the
-// same preview uuid, so a new preview updates the previous one on the device.
-const PREVIEW_NAMESPACE = "6f1d2c8e-3a57-4b0e-9d41-7c2b5e8a9f30";
-function previewUuid(uuid) {
-  const ns = Buffer.from(PREVIEW_NAMESPACE.replace(/-/g, ""), "hex");
+// same beta uuid, so a new beta updates the previous one on the device.
+// Unchanged since betas were called previews, so a beta replaces an old preview on the device.
+const BETA_NAMESPACE = "6f1d2c8e-3a57-4b0e-9d41-7c2b5e8a9f30";
+function betaUuid(uuid) {
+  const ns = Buffer.from(BETA_NAMESPACE.replace(/-/g, ""), "hex");
   const h = createHash("sha1").update(ns).update(String(uuid).toLowerCase()).digest().subarray(0, 16);
   h[6] = (h[6] & 0x0f) | 0x50;
   h[8] = (h[8] & 0x3f) | 0x80;
@@ -92,22 +93,22 @@ function previewUuid(uuid) {
   return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20)}`;
 }
 
-// The preview copy of a manifest: new uuids (header, modules, and dependencies on our own packs),
-// preview version everywhere a pack version was, "[Preview] " name, and the source in the description.
-function previewManifest(m, ownUuids) {
+// The beta copy of a manifest: new uuids (header, modules, and dependencies on our own packs),
+// beta version everywhere a pack version was, "[Beta] " name, and the source in the description.
+function betaManifest(m, ownUuids) {
   const out = structuredClone(m);
-  out.header.uuid = previewUuid(out.header.uuid);
-  out.header.version = previewVersion;
-  out.header.name = `[Preview] ${out.header.name}`;
-  if (previewRef) out.header.description = `Preview of ${previewRef}. ${out.header.description ?? ""}`.trim();
+  out.header.uuid = betaUuid(out.header.uuid);
+  out.header.version = betaVersion;
+  out.header.name = `[Beta] ${out.header.name}`;
+  if (betaRef) out.header.description = `Beta of ${betaRef}. ${out.header.description ?? ""}`.trim();
   for (const mod of out.modules ?? []) {
-    mod.uuid = previewUuid(mod.uuid);
-    mod.version = previewVersion;
+    mod.uuid = betaUuid(mod.uuid);
+    mod.version = betaVersion;
   }
   for (const dep of out.dependencies ?? [])
     if (dep.uuid && ownUuids.has(dep.uuid)) {
-      dep.uuid = previewUuid(dep.uuid);
-      dep.version = previewVersion;
+      dep.uuid = betaUuid(dep.uuid);
+      dep.version = betaVersion;
     }
   return out;
 }
@@ -173,10 +174,10 @@ function packFiles(addon) {
   const build = join(repoRoot, addon, "build");
   if (existsSync(build)) for (const f of walk(build, `${addon}-BP/scripts/`, false)) files.set(f.path, f.data);
   if (rpDir) for (const f of walk(rpDir, `${addon}-RP/`, true)) files.set(f.path, f.data);
-  if (previewVersion) {
+  if (betaVersion) {
     const own = new Set(Object.values(info).flatMap((x) => [x.bpUuid, x.rpUuid]).filter(Boolean));
     for (const p of [`${addon}-BP/manifest.json`, `${addon}-RP/manifest.json`])
-      if (files.has(p)) files.set(p, Buffer.from(JSON.stringify(previewManifest(readJson(join(p.endsWith("-BP/manifest.json") ? bpDir : rpDir, "manifest.json")), own), null, 2) + "\n"));
+      if (files.has(p)) files.set(p, Buffer.from(JSON.stringify(betaManifest(readJson(join(p.endsWith("-BP/manifest.json") ? bpDir : rpDir, "manifest.json")), own), null, 2) + "\n"));
   }
   return [...files].map(([path, data]) => ({ path, data })).sort((a, b) => (a.path < b.path ? -1 : 1));
 }
@@ -328,7 +329,7 @@ if (checkAgainst) {
 
 // ---------- write ----------
 mkdirSync(outDir, { recursive: true });
-const suffix = previewVersion ? "-Preview" : "";
+const suffix = betaVersion ? "-Beta" : "";
 const all = [];
 const versions = { version, addons: {} };
 const rows = [];
@@ -352,34 +353,34 @@ const family = zip(all);
 writeFileSync(join(outDir, `Family-Mods${suffix}.mcaddon`), family);
 const removed = compared && previous?.addons ? Object.keys(previous.addons).filter((a) => !addons.includes(a)) : [];
 
-// ---------- preview notes ----------
-if (previewVersion) {
-  const pv = previewVersion.join(".");
-  const url = (file) => `https://github.com/${RELEASES_REPO}/releases/download/${previewTag}/${file}`;
+// ---------- beta notes ----------
+if (betaVersion) {
+  const pv = betaVersion.join(".");
+  const url = (file) => `https://github.com/${RELEASES_REPO}/releases/download/${betaTag}/${file}`;
   const notes = [
-    `**Test build, not a release.** Preview ${pv}${previewRef ? ` of ${previewRef}` : ""}. Replaced by the next preview of the same branch and deleted after a while.`,
+    `**Test build, not a release.** Beta ${pv}${betaRef ? ` of ${betaRef}` : ""}. Replaced by the next beta of the same branch and deleted after a while.`,
     "",
-    `Everything: [Family-Mods-Preview.mcaddon](${url("Family-Mods-Preview.mcaddon")})`,
+    `Everything: [Family-Mods-Beta.mcaddon](${url("Family-Mods-Beta.mcaddon")})`,
     "",
     "| Add-on | Download |",
     "|---|---|",
-    ...rows.map((r) => `| ${displayName(r.addon)} | [${r.addon}-Preview.mcaddon](${url(`${r.addon}-Preview.mcaddon`)}) |`),
+    ...rows.map((r) => `| ${displayName(r.addon)} | [${r.addon}-Beta.mcaddon](${url(`${r.addon}-Beta.mcaddon`)}) |`),
     "",
     "## Install on a phone or iPad",
     "",
-    "1. Tap the link above in Safari (or Chrome on Android), then open the downloaded file with **Minecraft**. It imports packs named **[Preview] ...**.",
-    "2. Use a **test world**: edit it, and under **Behavior Packs** and **Resource Packs** turn on the [Preview] packs. Don't turn on the released pack of the same add-on in that world too (same items twice).",
-    "3. A newer preview of the same branch replaces this one when you import it (higher version, same preview pack id). Worlds keep the packs they had.",
+    "1. Tap the link above in Safari (or Chrome on Android), then open the downloaded file with **Minecraft**. It imports packs named **[Beta] ...**.",
+    "2. Use a **test world**: edit it, and under **Behavior Packs** and **Resource Packs** turn on the [Beta] packs. Don't turn on the released pack of the same add-on in that world too (same items twice).",
+    "3. A newer beta of the same branch replaces this one when you import it (higher version, same beta pack id). Worlds keep the packs they had.",
     "",
-    "Preview packs are separate packs from the released ones, so what an add-on saves in a world (like a rolled power) may not carry over between them.",
+    "Beta packs are separate packs from the released ones, so what an add-on saves in a world (like a rolled power) may not carry over between them.",
     "",
   ].join("\n");
-  writeFileSync(join(outDir, "preview-notes.md"), notes);
+  writeFileSync(join(outDir, "beta-notes.md"), notes);
   const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
-  console.log(`\nPackaged preview ${pv} (repo version ${version}) -> ${outDir}`);
-  for (const r of rows) console.log(`  ${r.addon}-Preview.mcaddon  ${kb(r.size)}`);
-  console.log(`  Family-Mods-Preview.mcaddon  ${kb(family.length)}`);
-  console.log(`Download after upload: ${url("Family-Mods-Preview.mcaddon")}`);
+  console.log(`\nPackaged beta ${pv} (repo version ${version}) -> ${outDir}`);
+  for (const r of rows) console.log(`  ${r.addon}-Beta.mcaddon  ${kb(r.size)}`);
+  console.log(`  Family-Mods-Beta.mcaddon  ${kb(family.length)}`);
+  console.log(`Download after upload: ${url("Family-Mods-Beta.mcaddon")}`);
   process.exit(0);
 }
 writeFileSync(join(outDir, "versions.json"), JSON.stringify(versions, null, 2) + "\n");

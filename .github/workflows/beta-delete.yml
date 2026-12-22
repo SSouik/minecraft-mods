@@ -1,0 +1,50 @@
+# Delete betas (manual): removes beta builds from the Releases page, with their tags.
+#   which = all (default)  -> every beta-* release and tag, and the old preview-* ones
+#   which = <branch name>  -> just that branch's beta (e.g. main, souls-rng/lava-volcano)
+# Also removes leftover beta-* / preview-* tags that have no release. Real releases (v*) are never touched.
+# Open PRs get a new beta on their next push; for main, run "Beta" again (or npm run beta -- main).
+name: Delete betas
+
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        description: "all, or one branch name"
+        required: true
+        default: all
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta-cleanup
+  cancel-in-progress: false
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      WHICH: ${{ inputs.which }}
+    steps:
+      - name: Delete
+        run: |
+          if [ "$WHICH" = "all" ]; then
+            PATTERN='^(beta|preview)-'
+          else
+            SLUG=$(printf '%s' "$WHICH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
+            PATTERN="^(beta|preview)-$SLUG\$"
+          fi
+          COUNT=0
+          for TAG in $(gh release list --repo "$GITHUB_REPOSITORY" --limit 500 --json tagName --jq '.[].tagName' | grep -E "$PATTERN" || true); do
+            gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --cleanup-tag --yes
+            echo "Deleted release $TAG"; COUNT=$((COUNT+1))
+          done
+          for REF in $(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/" --jq '.[].ref' | sed 's#^refs/tags/##' | grep -E "$PATTERN" || true); do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$REF"
+            echo "Deleted tag $REF"; COUNT=$((COUNT+1))
+          done
+          echo "Deleted $COUNT beta releases and tags ($WHICH)." | tee -a "$GITHUB_STEP_SUMMARY"

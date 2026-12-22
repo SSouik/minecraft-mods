@@ -1,5 +1,5 @@
 // Creates or updates one PR comment, found by a hidden marker, so a PR keeps a single
-// "preview" or "GameTests" comment instead of a new one per push.
+// Beta (marker "preview") or "GameTests" comment instead of a new one per push.
 // Usage (GitHub Actions): node tools/pr-comment.mjs <marker> <markdown-file>
 // Env: GH_TOKEN (pull-requests: write), REPO (owner/name), PR (number).
 import { execFileSync } from "node:child_process";
