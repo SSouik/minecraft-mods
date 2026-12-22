@@ -1,4 +1,4 @@
-import { EntityDamageCause, type Block, type Entity, type Player } from "@minecraft/server";
+import { EntityDamageCause, system, type Block, type Entity, type Player } from "@minecraft/server";
 import { blockEffects, changeBlocks, groundUnder, LIGHT_SPOT } from "../core/blocks.js";
 import { add, areaEffect, effect, hurt, NS, playAt, ringBurst, safe, STREAM_BLOCK_RADIUS, TICKS } from "../core/helpers.js";
 import type { Element } from "../core/types.js";
@@ -35,6 +35,14 @@ const LIGHT_FLASH_SPOT_RADIUS = 4;
 const LIGHT_FLASH_SPOTS = 6;
 /** Light spots fade after about this long. */
 const LIGHT_SPOT_SECONDS = 20;
+// --- Sun Lance (elem:light_lance), Light's weapon: a melee hit flashes, weakens the mob and burns undead extra ---
+/** Weakness on the mob hit, seconds and level. (Bedrock has no Glowing effect, so none is given.) */
+const SUN_LANCE_WEAKNESS_SECONDS = 3;
+const SUN_LANCE_WEAKNESS_LEVEL = 1;
+/** Extra (magic) damage to undead mobs on top of the lance's own 6 (4 = two hearts). */
+const SUN_LANCE_UNDEAD_BONUS = 4;
+/** The undead bonus lands this many ticks after the hit: a mob ignores smaller damage for 10 ticks after being hit. */
+const SUN_LANCE_UNDEAD_DELAY_TICKS = 10;
 
 /** Undead mobs (vanilla type family "undead": zombies, husks, drowned, skeletons, strays, phantoms, withers...). */
 const UNDEAD = { families: ["undead"] };
@@ -115,9 +123,31 @@ function radiantFlash(player: Player): void {
   blockEffects("light flash blocks", () => changeBlocks(dim, player.location, LIGHT_FLASH_SPOT_RADIUS, LIGHT_FLASH_SPOTS, true, (b) => placeSpot(b, true)));
 }
 
+// ===== Sun Lance hit =====
+/** A melee hit with the Sun Lance: a flash of light at the mob and a bright chime, Weakness, and undead get burnt extra. */
+function sunLanceHit(target: Entity, player: Player): void {
+  const dim = target.dimension;
+  const at = add(target.location, { x: 0, y: 1, z: 0 });
+  safe("sun lance flash", () => {
+    dim.spawnParticle(`${NS}:light_flash`, at);
+    dim.spawnParticle(`${NS}:light_glint`, at);
+  });
+  playAt(dim, "chime.amethyst_block", at, 1, 1.8);
+  playAt(dim, "random.orb", at, 0.5, 1.4);
+  effect(target, "weakness", SUN_LANCE_WEAKNESS_SECONDS, SUN_LANCE_WEAKNESS_LEVEL);
+  if (!isUndead(target)) return;
+  system.runTimeout(() => {
+    if (!target.isValid) return;
+    hurt(target, player.isValid ? player : undefined, SUN_LANCE_UNDEAD_BONUS, EntityDamageCause.magic);
+    safe("sun lance burn", () => target.dimension.spawnParticle(`${NS}:light_glint`, add(target.location, { x: 0, y: 1, z: 0 })));
+  }, SUN_LANCE_UNDEAD_DELAY_TICKS);
+}
+
 // ===== the element =====
 export const light: Element = {
   label: "§gLight",
+  weapon: `${NS}:light_lance`,
+  weaponHit: sunLanceHit,
   streamParticle: `${NS}:light_stream`,
   streamExtraParticle: `${NS}:light_glint`,
   streamStartSound: "block.enchanting_table.use",
