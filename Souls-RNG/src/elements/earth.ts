@@ -1,5 +1,5 @@
-import { EntityDamageCause, system, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
-import { blockEffects, changeBlocks, EARTH_PILLAR, groundUnder, REPLACEABLE_PLANTS } from "../core/blocks.js";
+import { EntityDamageCause, MolangVariableMap, system, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
+import { blockEffects, changeBlocks, EARTH_PILLAR, LOOSE_PLANTS } from "../core/blocks.js";
 import { add, effect, hurt, length, NOT_TARGETS, NS, playAt, push, ringBurst, safe, scale, STREAM_BLOCK_RADIUS, sub, TICKS, canHurt } from "../core/helpers.js";
 import type { Element } from "../core/types.js";
 
@@ -9,28 +9,31 @@ const EARTH_STREAM_RANGE = 6;
 const EARTH_STREAM_DAMAGE = 2;
 const EARTH_STREAM_PUSH = 0.6;
 const EARTH_STREAM_LIFT = 0.15;
-/** Stone pillars (sneak + use): burst from the ground where you look, up to this far away. No projectile. */
-const EARTH_PILLAR_RANGE = 16;
-/** How many pillars (1 = only where you look; 3 = one there plus one each side). */
-const EARTH_PILLARS = 3;
-/** Blocks between the middle pillar and the side pillars. */
-const EARTH_PILLAR_SPACING = 2;
-/** Mobs this close to a pillar are thrown up into the air and hurt (once per cast, even if near two pillars). */
-const EARTH_PILLAR_RADIUS = 1.6;
-const EARTH_PILLAR_DAMAGE = 4;
-const EARTH_PILLAR_LIFT = 1.0;
-const EARTH_PILLAR_PUSH = 0.3;
-const EARTH_COOLDOWN_SECONDS = 2.5;
+/** Meteor (sneak + use; was stone pillars until 2026-12-22): a burning rock falls from the sky onto where you look, up
+ *  to this far away. No projectile entity: the script moves it (particles) and does the impact. */
+const METEOR_RANGE = 24;
+/** It starts this high above the target and this far behind it (back towards you), so it streaks in at a slant... */
+const METEOR_START_HEIGHT = 24;
+const METEOR_START_BACK = 8;
+/** ...and takes this many ticks to land (20 = 1 second), speeding up as it falls. */
+const METEOR_FALL_TICKS = 18;
+/** Impact: mobs this close are hurt, set on fire, and thrown up and away. */
+const METEOR_RADIUS = 3.5;
+const METEOR_DAMAGE = 8;
+const METEOR_BURN_SECONDS = 3;
+const METEOR_LIFT = 0.9;
+const METEOR_PUSH = 0.8;
+const EARTH_COOLDOWN_SECONDS = 3;
 // --- Block effects (rule "blockeffects", always on) ---
-/** Real stone pillars: 2 or 3 blocks tall, only into air, never inside a mob or player; they crumble after about EARTH_PILLAR_SECONDS (+-15%, top first). */
-const EARTH_PILLAR_MIN_HEIGHT = 2;
-const EARTH_PILLAR_MAX_HEIGHT = 3;
+/** Meteor crater (since 2026-12-22, the user's son's request; before, a ring of rubble): a bowl dug where it lands, this
+ *  wide (radius in blocks) and this deep in the middle, shallower towards the rim. It stays (like a TNT hole). */
+const METEOR_CRATER_RADIUS = 3.5;
+const METEOR_CRATER_DEPTH = 3;
+/** The crater floor is scorched: this block under each dug column, and a glowing magma block in the very middle. */
+const METEOR_CRATER_FLOOR = "minecraft:blackstone";
+const METEOR_CRATER_CORE = "minecraft:magma";
+/** Old stone pillar blocks (Earth's special before the meteor) still in a world crumble away after about this long. */
 const EARTH_PILLAR_SECONDS = 6;
-/** Ticks after the cast before the first block rises (the mob is already flying up), and between levels. */
-const EARTH_PILLAR_RISE_DELAY_TICKS = 3;
-const EARTH_PILLAR_LEVEL_TICKS = 2;
-/** true = a pillar may also replace a short plant (grass, small flowers) at its foot; false = only air, plants block it. */
-const EARTH_PILLAR_OVER_PLANTS = true;
 /** Pebble blast: most blocks packed per hit (sand -> sandstone, red sand -> red sandstone, mud -> packed mud). */
 const EARTH_STREAM_BLOCKS_MAX = 1;
 // --- Boulder Axe (elem:earth_axe, Earth's weapon): a melee hit is a ground slam ---
@@ -72,29 +75,33 @@ function crumble(block: Block): void {
   playAt(block.dimension, "dig.gravel", at, 0.6, 0.8);
 }
 
-/** Crumble delay: about EARTH_PILLAR_SECONDS, lower levels a bit later so a pillar crumbles from the top. */
-function scheduleCrumble(block: Block, level: number): void {
-  const base = EARTH_PILLAR_SECONDS * TICKS * (0.85 + Math.random() * 0.3);
-  block.scheduleNamedTick(PILLAR_CRUMBLE_TICK, Math.max(1, Math.round(base + (EARTH_PILLAR_MAX_HEIGHT - level) * 4)));
+/** Crumble delay: about EARTH_PILLAR_SECONDS (+-15%). */
+function scheduleCrumble(block: Block): void {
+  block.scheduleNamedTick(PILLAR_CRUMBLE_TICK, Math.max(1, Math.round(EARTH_PILLAR_SECONDS * TICKS * (0.85 + Math.random() * 0.3))));
 }
 
-/** True if a mob, player or item could be inside this block spot (feet up to 2 blocks below it, or in it). */
-function occupied(spot: Block): boolean {
-  const cx = spot.x + 0.5;
-  const cz = spot.z + 0.5;
-  for (const e of spot.dimension.getEntities({ location: spot.center(), maxDistance: 2.5 })) {
-    const p = e.location;
-    if (Math.abs(p.x - cx) < 0.85 && Math.abs(p.z - cz) < 0.85 && p.y < spot.y + 1 && p.y > spot.y - 2) return true;
-  }
-  return false;
+/** Natural ground the meteor may dig out. Never anything built (planks, bricks, glass, furniture...), ores or farmland,
+ *  so a crater next to a house leaves the house alone. Ids from vanilla mojang-blocks.json. */
+const CRATER_BLOCKS = new Set(
+  [
+    "grass_block", "dirt", "coarse_dirt", "podzol", "mycelium", "dirt_with_roots", "grass_path", "mud", "moss_block", "pale_moss_block",
+    "sand", "red_sand", "gravel", "clay", "snow", "snow_layer", "sandstone", "red_sandstone",
+    "stone", "granite", "diorite", "andesite", "deepslate", "tuff", "calcite", "netherrack", "soul_sand", "soul_soil", "end_stone",
+  ].map((id) => `minecraft:${id}`),
+);
+
+/** Air, or a loose plant (dug out with the ground under it). */
+function open(block: Block): boolean {
+  return block.isAir || LOOSE_PLANTS.has(block.typeId);
 }
 
-/** The open spot on the ground in the column at (x, z), searching around height y: air (or a short plant) on standable ground. */
-function groundSpot(dim: Dimension, x: number, y: number, z: number): Block | undefined {
-  for (let dy = 2; dy >= -4; dy--) {
+/** The top natural ground block of the column at (x, z) near height y (open above it), or undefined (built-on, or nothing). */
+function craterTop(dim: Dimension, x: number, y: number, z: number): Block | undefined {
+  for (let dy = 2; dy >= -3; dy--) {
     try {
-      const spot = dim.getBlock({ x, y: y + dy, z });
-      if (spot && groundUnder(spot)) return spot;
+      const block = dim.getBlock({ x, y: y + dy, z });
+      if (!block || open(block)) continue;
+      return CRATER_BLOCKS.has(block.typeId) ? block : undefined; // the first solid block decides
     } catch {
       // Unloaded or outside the world.
     }
@@ -102,81 +109,120 @@ function groundSpot(dim: Dimension, x: number, y: number, z: number): Block | un
   return undefined;
 }
 
-/** Real pillar blocks rising level by level from `foot`, stopping at anything that isn't air or where a mob is. */
-function raisePillar(foot: Block): void {
-  const height = EARTH_PILLAR_MIN_HEIGHT + Math.floor(Math.random() * (EARTH_PILLAR_MAX_HEIGHT - EARTH_PILLAR_MIN_HEIGHT + 1));
-  const dim = foot.dimension;
-  const base = foot.location;
-  const rise = (level: number): void =>
-    safe("earth pillar blocks", () => {
-      const spot = dim.getBlock({ x: base.x, y: base.y + level, z: base.z });
-      if (!spot) return;
-      const free = spot.isAir || (level === 0 && EARTH_PILLAR_OVER_PLANTS && REPLACEABLE_PLANTS.has(spot.typeId));
-      if (!free || occupied(spot)) return; // stops the pillar here
-      spot.setType(EARTH_PILLAR);
-      scheduleCrumble(spot, level);
-      playAt(dim, "dig.stone", spot.center(), 0.8, 0.6 + level * 0.1);
-      if (level + 1 < height) system.runTimeout(() => rise(level + 1), EARTH_PILLAR_LEVEL_TICKS);
-    });
-  system.runTimeout(() => rise(0), EARTH_PILLAR_RISE_DELAY_TICKS);
+/** Digs a bowl-shaped crater round `at`: deepest in the middle, a scorched floor and a magma block at the centre. Returns how many blocks it dug. */
+function digCrater(dim: Dimension, at: Vector3): number {
+  let dug = 0;
+  const r = Math.ceil(METEOR_CRATER_RADIUS);
+  const cx = Math.floor(at.x);
+  const cz = Math.floor(at.z);
+  const y = Math.floor(at.y);
+  for (let dx = -r; dx <= r; dx++)
+    for (let dz = -r; dz <= r; dz++) {
+      const d = Math.hypot(dx, dz) / METEOR_CRATER_RADIUS;
+      if (d > 1) continue;
+      const depth = Math.round(METEOR_CRATER_DEPTH * (1 - d * d));
+      if (depth <= 0) continue;
+      const top = craterTop(dim, cx + dx, y, cz + dz);
+      if (!top) continue;
+      safe("meteor crater", () => {
+        const above = top.above();
+        if (above && LOOSE_PLANTS.has(above.typeId)) above.setType("minecraft:air");
+        let floor: Block | undefined = top;
+        for (let i = 0; i < depth && floor && CRATER_BLOCKS.has(floor.typeId); i++) {
+          floor.setType("minecraft:air");
+          dug++;
+          floor = floor.below();
+        }
+        if (floor && CRATER_BLOCKS.has(floor.typeId)) floor.setType(dx === 0 && dz === 0 ? METEOR_CRATER_CORE : METEOR_CRATER_FLOOR);
+      });
+    }
+  return dug;
 }
 
-// ===== stone pillars (the special, no projectile) =====
+// ===== the meteor (the special, no projectile entity) =====
 /** Where the player is looking: the first mob or block on the line of sight, else the ground below the far end. */
 function aimPoint(player: Player): Vector3 {
   const dim = player.dimension;
   const origin = player.getHeadLocation();
   const dir = player.getViewDirection();
-  let best = EARTH_PILLAR_RANGE;
+  let best = METEOR_RANGE;
   let point: Vector3 | undefined;
-  const wall = dim.getBlockFromRay(origin, dir, { maxDistance: EARTH_PILLAR_RANGE, includeLiquidBlocks: true, includePassableBlocks: false });
+  const wall = dim.getBlockFromRay(origin, dir, { maxDistance: METEOR_RANGE, includeLiquidBlocks: true, includePassableBlocks: false });
   if (wall) {
     point = add(wall.block.location, wall.faceLocation);
     best = length(sub(point, origin));
   }
-  for (const hit of dim.getEntitiesFromRay(origin, dir, { maxDistance: EARTH_PILLAR_RANGE, ...NOT_TARGETS })) {
+  for (const hit of dim.getEntitiesFromRay(origin, dir, { maxDistance: METEOR_RANGE, ...NOT_TARGETS })) {
     if (hit.entity.id === player.id || hit.distance >= best) continue;
     best = hit.distance;
     point = hit.entity.location;
   }
   if (point) return point;
   // Looking at the sky: the ground under the far end of the look.
-  const far = add(origin, scale(dir, EARTH_PILLAR_RANGE));
-  const ground = dim.getBlockFromRay(far, { x: 0, y: -1, z: 0 }, { maxDistance: EARTH_PILLAR_RANGE, includeLiquidBlocks: true, includePassableBlocks: false });
+  const far = add(origin, scale(dir, METEOR_RANGE));
+  const ground = dim.getBlockFromRay(far, { x: 0, y: -1, z: 0 }, { maxDistance: METEOR_RANGE, includeLiquidBlocks: true, includePassableBlocks: false });
   return ground ? add(ground.block.location, ground.faceLocation) : far;
 }
 
-function earthPillars(player: Player): void {
+/** Calls a meteor down on where the player looks: it streaks in from the sky behind them, then lands. */
+function meteor(player: Player): void {
   const dim = player.dimension;
-  const at = aimPoint(player);
+  const target = aimPoint(player);
   const view = player.getViewDirection();
   const flat = Math.hypot(view.x, view.z);
-  const side = flat > 0.01 ? { x: -view.z / flat, y: 0, z: view.x / flat } : { x: 1, y: 0, z: 0 };
-  const offsets = [0, -EARTH_PILLAR_SPACING, EARTH_PILLAR_SPACING].slice(0, Math.max(1, Math.min(3, EARTH_PILLARS as number)));
-  const thrown = new Set<string>();
-  playAt(dim, "mace.heavy_smash_ground", at, 1, 0.8);
-  for (const offset of offsets) {
-    const p = add(at, scale(side, offset));
-    const foot = groundSpot(dim, Math.floor(p.x), Math.floor(p.y), Math.floor(p.z));
-    // Where the pillar bursts: the ground spot, else the aim point itself (always particles and the throw, even with no ground).
-    const base: Vector3 = foot ? foot.bottomCenter() : p;
-    ringBurst(dim, base, 1.5, [`${NS}:earth_burst`], 4);
-    safe("earth pillar particles", () => dim.spawnParticle(`${NS}:earth_pillar`, base));
-    playAt(dim, "dig.deepslate", base, 1, 0.7);
-    safe("earth pillar throw", () => {
-      for (const target of dim.getEntities({ location: add(base, { x: 0, y: 0.5, z: 0 }), maxDistance: EARTH_PILLAR_RADIUS, ...NOT_TARGETS })) {
-        if (thrown.has(target.id) || !canHurt(target, player)) continue;
-        thrown.add(target.id);
-        throwUp(target, player, base);
-      }
-    });
-    if (foot) blockEffects("earth pillar blocks", () => raisePillar(foot));
+  const back = flat > 0.01 ? { x: -view.x / flat, y: 0, z: -view.z / flat } : { x: 0, y: 0, z: 0 };
+  const from = add(add(target, scale(back, METEOR_START_BACK)), { x: 0, y: METEOR_START_HEIGHT, z: 0 });
+  // lava_smoke drifts along variable.stream.direction (set by the lava stream; without it the game logs Molang errors):
+  // here back up along the path, so the smoke trails behind the rock.
+  const up = sub(from, target);
+  const smoke = new MolangVariableMap();
+  smoke.setSpeedAndDirection("variable.stream", 1, scale(up, 1 / Math.max(0.01, length(up))));
+  playAt(dim, "mob.blaze.shoot", player.location, 0.8, 0.5);
+  playAt(dim, "fire.ignite", target, 1, 0.5);
+  for (let t = 1; t <= METEOR_FALL_TICKS; t++) {
+    const k = (t / METEOR_FALL_TICKS) ** 1.6; // speeds up as it falls
+    const at = add(from, scale(sub(target, from), k));
+    system.runTimeout(
+      () =>
+        safe("meteor fall", () => {
+          dim.spawnParticle(`${NS}:meteor_rock`, at);
+          dim.spawnParticle(`${NS}:fireball_trail`, at);
+          dim.spawnParticle(`${NS}:lava_smoke`, at, smoke);
+          if (t % 6 === 0) playAt(dim, "mob.ghast.fireball", at, 1, 0.6);
+        }),
+      t,
+    );
   }
+  system.runTimeout(() => safe("meteor impact", () => meteorImpact(player, dim, target)), METEOR_FALL_TICKS + 1);
 }
 
-function throwUp(target: Entity, player: Player, from: Vector3): void {
-  hurt(target, player, EARTH_PILLAR_DAMAGE, EntityDamageCause.entityAttack);
-  push(target, sub(target.location, from), EARTH_PILLAR_PUSH, EARTH_PILLAR_LIFT);
+/** The meteor lands: a blast, mobs near it hurt, burning and thrown, and a crater dug into the ground. */
+function meteorImpact(player: Player, dim: Dimension, at: Vector3): void {
+  safe("meteor blast", () => {
+    dim.spawnParticle("minecraft:huge_explosion_emitter", at);
+    dim.spawnParticle(`${NS}:earth_crumble`, add(at, { x: 0, y: 0.5, z: 0 }));
+  });
+  ringBurst(dim, at, METEOR_RADIUS * 0.6, [`${NS}:earth_burst`], 8);
+  safe("meteor smoke", () => {
+    const rising = new MolangVariableMap();
+    rising.setSpeedAndDirection("variable.stream", 1, { x: 0, y: 1, z: 0 });
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      dim.spawnParticle(`${NS}:lava_smoke`, { x: at.x + Math.cos(a) * METEOR_RADIUS * 0.3, y: at.y + 0.5, z: at.z + Math.sin(a) * METEOR_RADIUS * 0.3 }, rising);
+    }
+  });
+  playAt(dim, "random.explode", at, 1.2, 0.7);
+  playAt(dim, "mace.heavy_smash_ground", at, 1, 0.6);
+  if (player.isValid)
+    for (const target of dim.getEntities({ location: at, maxDistance: METEOR_RADIUS, ...NOT_TARGETS })) {
+      if (!canHurt(target, player)) continue;
+      hurt(target, player, METEOR_DAMAGE, EntityDamageCause.entityAttack);
+      safe("meteor burn", () => target.setOnFire(METEOR_BURN_SECONDS, true));
+      push(target, sub(target.location, at), METEOR_PUSH, METEOR_LIFT);
+    }
+  blockEffects("meteor crater", () => {
+    if (digCrater(dim, at) > 0) playAt(dim, "dig.gravel", at, 1, 0.6);
+  });
 }
 
 // ===== Boulder Axe hit =====
@@ -212,13 +258,13 @@ export const earth: Element = {
   flySound: "step.gravel",
   weapon: `${NS}:earth_axe`,
   weaponHit: boulderSlam,
-  // Stone pillar block: crumbles away by itself.
+  // Stone pillar block (Earth's old special; the meteor makes none): any left in a world crumble away by themselves.
   onStartup({ blockComponentRegistry }) {
     blockComponentRegistry.registerCustomComponent(EARTH_PILLAR, {
       // Backup (placed by /setblock, or the tick got lost): crumble later anyway.
       onTick: ({ block }) =>
         safe("earth pillar", () => {
-          if (block.getScheduledNamedTickCount() === 0) scheduleCrumble(block, 0);
+          if (block.getScheduledNamedTickCount() === 0) scheduleCrumble(block);
         }),
       onNamedTick: (event) =>
         safe("earth pillar crumbling", () => {
@@ -228,6 +274,6 @@ export const earth: Element = {
   },
   special: {
     cooldownSeconds: EARTH_COOLDOWN_SECONDS,
-    cast: (player) => safe("earth pillars", () => earthPillars(player)),
+    cast: (player) => safe("earth meteor", () => meteor(player)),
   },
 };
