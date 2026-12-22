@@ -7,7 +7,7 @@
 
 | Path | What |
 |---|---|
-| `main.ts` | Entry. Shared tunables at the top (stream, fireball speed/cooldown/lifetime defaults, hand effects, flying, trail, cape and full-set numbers). Streams (`startStream`, `streamTick`, heat), specials (`launchSpecial`, `explode`, `shotsTick`, `removeStrayShots`), flying and trail (`moveTick`), hand effects (`handFlamesTick`), holder loop, `wearsMatchingCape` / `wearsFullSet`, `/elem:suit` (`equipSuit`) and `/elem:settings`, every event subscription |
+| `main.ts` | Entry. Shared tunables at the top (stream, fireball speed/cooldown/lifetime defaults, hand effects, flying, trail, cape and full-set numbers). Streams (`startStream`, `streamTick`, heat), specials (`launchSpecial`, `explode`, `shotsTick`, `removeStrayShots`), flying and trail (`moveTick`), hand effects (`handFlamesTick`), holder loop, `wearsMatchingCape` / `wearsFullSet` / `wearsAnyPiece` (Water gear breathing, `wantedHolderEffects`), `/elem:suit` (`equipSuit`) and `/elem:settings`, every event subscription |
 | `core/types.ts` | `Element`, `ProjectileSpecial`, `InstantSpecial`, `BlockHit`, `isInstant` |
 | `core/items.ts` | Which item gives which element (added 2026-12-21): `powerItemId`, `registerElementItems` (called once by `main.ts` with `ELEMENTS`), `elementOfItemId` (power items and weapons) |
 | `core/helpers.ts` | Shared tunables `BALL_COOLDOWN_SECONDS`, `STREAM_BLOCK_RADIUS`; `TICKS`, `NS`, `NOT_TARGETS`, `safe`, vector maths, `FACE_STEP`, `hand`, `sideHands`, `canHurt`, `burn`, `playAt`, `hurt`, `effect`, `push`, `douse`, `areaEffect`, `ringBurst` |
