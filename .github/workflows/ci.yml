@@ -1,5 +1,6 @@
 # Builds and packages every committed add-on on each push to main and each pull request (job "build"),
-# and runs the tool tests in tools/test/ (job "test").
+# runs the tool tests in tools/test/ (job "test"), and the in-game GameTests on a Bedrock Dedicated
+# Server (job "gametest", gametest/ and tools/gametest.mjs).
 # Fails on TypeScript errors, broken JSON, references to things that don't exist (items, textures,
 # models, translations: tools/xref.mjs), or manifests that don't match package.json's version.
 name: CI
@@ -62,3 +63,30 @@ jobs:
 
       - name: Test the tools (npm test)
         run: npm test
+
+  gametest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: BDS version
+        id: bds
+        run: echo "version=$(node -e "import('./tools/gametest.mjs').then((m) => console.log(m.BDS_VERSION))")" >> "$GITHUB_OUTPUT"
+
+      # BDS (about 90 MB) and the template world, keyed on BDS_VERSION in tools/gametest.mjs.
+      - name: Cache the Bedrock Dedicated Server
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/minecraft-bds
+          key: bds-${{ runner.os }}-${{ steps.bds.outputs.version }}
+
+      - name: GameTests on a Bedrock Dedicated Server (npm run gametest)
+        run: npm run gametest

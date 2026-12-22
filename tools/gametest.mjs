@@ -1,0 +1,288 @@
+// Runs the GameTests in gametest/ on a Bedrock Dedicated Server (BDS), headless.
+// Usage: npm run gametest [-- --keep] [-- --timeout <seconds>]
+//
+// 1. Downloads BDS (BDS_VERSION, same as the game) once into a cache folder
+//    (%LOCALAPPDATA%\minecraft-bds or ~/.cache/minecraft-bds; MCMODS_BDS_CACHE overrides).
+// 2. Builds every add-on and the test pack.
+// 3. Copies BDS into a fresh temp folder with a flat world that has the Beta APIs experiment on
+//    (written into level.dat), every add-on's BP and RP, and the test pack.
+// 4. Starts the server, runs `/gametest runset`, reads the [GT] lines the test harness prints
+//    (gametest/src/harness.ts), stops the server and prints the results. Exit code 1 on any failure.
+// --keep leaves the temp server folder for a look (path printed). Needs nothing but Node and
+// (first time) internet. Downloading BDS means accepting Mojang's EULA and privacy policy.
+import { execFileSync, spawn } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, platform, tmpdir } from "node:os";
+import { join } from "node:path";
+import { pathToFileURL } from "node:url";
+import { findAddons, repoRoot } from "./addons.mjs";
+import { readLevelDat, T, tag, write, writeLevelDat } from "./nbt.mjs";
+
+export const BDS_VERSION = "1.26.71.1";
+const WIN = platform() === "win32";
+const BDS_URL = `https://www.minecraft.net/bedrockdedicatedserver/bin-${WIN ? "win" : "linux"}/bedrock-server-${BDS_VERSION}.zip`;
+const LEVEL = "gametest";
+
+const args = process.argv.slice(2);
+const keep = args.includes("--keep");
+const timeoutArg = args.indexOf("--timeout");
+const TIMEOUT_S = timeoutArg >= 0 ? Number(args[timeoutArg + 1]) : 180;
+
+const log = (...m) => console.log(...m);
+function fail(msg) {
+  console.error(msg);
+  process.exit(1);
+}
+
+// ---------- 1. BDS ----------
+const cacheRoot = process.env.MCMODS_BDS_CACHE ?? (WIN ? join(process.env.LOCALAPPDATA ?? join(homedir(), "AppData", "Local"), "minecraft-bds") : join(homedir(), ".cache", "minecraft-bds"));
+const bdsDir = join(cacheRoot, BDS_VERSION);
+const exe = join(bdsDir, WIN ? "bedrock_server.exe" : "bedrock_server");
+
+async function ensureBds() {
+  if (existsSync(exe)) return;
+  mkdirSync(bdsDir, { recursive: true });
+  log(`Downloading Bedrock Dedicated Server ${BDS_VERSION} (about 90 MB, once)...`);
+  const res = await fetch(BDS_URL, { headers: { "User-Agent": "Mozilla/5.0 (minecraft-mods gametest)" } });
+  if (!res.ok) fail(`Download failed: HTTP ${res.status} ${BDS_URL}`);
+  const zip = join(cacheRoot, `bedrock-server-${BDS_VERSION}.zip`);
+  writeFileSync(zip, Buffer.from(await res.arrayBuffer()));
+  if (WIN) execFileSync("tar", ["-xf", zip, "-C", bdsDir]);
+  else execFileSync("unzip", ["-q", "-o", zip, "-d", bdsDir]);
+  rmSync(zip);
+  if (!WIN) execFileSync("chmod", ["+x", exe]);
+}
+
+// ---------- 2. build ----------
+function build() {
+  execFileSync(process.execPath, [join(repoRoot, "tools", "build.mjs")], { stdio: "inherit" });
+  const tsc = join(repoRoot, "node_modules", "typescript", "bin", "tsc");
+  execFileSync(process.execPath, [tsc, "-p", join(repoRoot, "gametest", "tsconfig.json")], { stdio: "inherit" });
+}
+
+// ---------- 3. stage ----------
+const readJson = (p) => JSON.parse(readFileSync(p, "utf8").replace(/^\uFEFF/, ""));
+
+/** Copies a folder without .md files. */
+function copyPack(from, to) {
+  cpSync(from, to, { recursive: true, filter: (src) => !src.toLowerCase().endsWith(".md") });
+}
+
+/** Custom identifiers an add-on defines, for the content tests. */
+function contentOf(addon) {
+  const ids = (dir, key) => {
+    const full = join(repoRoot, addon, "packs", "BP", dir);
+    if (!existsSync(full)) return [];
+    const out = [];
+    const walk = (d) => {
+      for (const e of readdirSync(d, { withFileTypes: true })) {
+        const p = join(d, e.name);
+        if (e.isDirectory()) walk(p);
+        else if (e.name.endsWith(".json")) {
+          try {
+            const id = readJson(p)?.[key]?.description?.identifier;
+            if (id) out.push(id);
+          } catch {
+            // npm run check reports broken JSON.
+          }
+        }
+      }
+    };
+    walk(full);
+    return out.sort();
+  };
+  return { items: ids("items", "minecraft:item"), blocks: ids("blocks", "minecraft:block"), entities: ids("entities", "minecraft:entity") };
+}
+
+/** A 13 x 8 x 13 structure: stone floor at y = 0, air above. */
+function floorStructure() {
+  const [sx, sy, sz] = [13, 8, 13];
+  const indices = [];
+  for (let x = 0; x < sx; x++) for (let y = 0; y < sy; y++) for (let z = 0; z < sz; z++) indices.push(y === 0 ? 0 : 1);
+  const block = (name) => tag.compound({ name: tag.string(name), states: tag.compound(), version: tag.int(18168865) }).value;
+  return write(
+    tag.compound({
+      format_version: tag.int(1),
+      size: tag.list(T.int, [sx, sy, sz]),
+      structure: tag.compound({
+        block_indices: tag.list(T.list, [{ type: T.int, items: indices }, { type: T.int, items: indices.map(() => -1) }]),
+        entities: tag.list(T.compound, []),
+        palette: tag.compound({
+          default: tag.compound({ block_palette: tag.list(T.compound, [block("minecraft:stone"), block("minecraft:air")]), block_position_data: tag.compound() }),
+        }),
+      }),
+      structure_world_origin: tag.list(T.int, [0, 0, 0]),
+    }),
+  );
+}
+
+function setProperties(dir, port) {
+  const file = join(dir, "server.properties");
+  const set = { "level-name": LEVEL, "server-port": port, "server-portv6": port + 1, "enable-lan-visibility": "false", "allow-list": "false", "content-log-console-output-enabled": "true", "online-mode": "true", "allow-cheats": "true" };
+  let text = readFileSync(file, "utf8");
+  for (const [k, v] of Object.entries(set)) {
+    const re = new RegExp(`^${k}=.*$`, "m");
+    text = re.test(text) ? text.replace(re, `${k}=${v}`) : `${text}\n${k}=${v}`;
+  }
+  writeFileSync(file, text);
+}
+
+/** Runs the server until `until(line)` is true or it exits; sends `commands` once started. */
+function runServer(dir, { onLine, commandsAfterStart = [], timeoutMs }) {
+  return new Promise((resolve) => {
+    const proc = spawn(join(dir, WIN ? "bedrock_server.exe" : "bedrock_server"), [], { cwd: dir, env: { ...process.env, LD_LIBRARY_PATH: dir } });
+    let buf = "";
+    let stopping = false;
+    const send = (c) => proc.stdin.write(`${c}\n`);
+    const stop = () => {
+      if (stopping) return;
+      stopping = true;
+      send("stop");
+      setTimeout(() => proc.kill(), 15000).unref();
+    };
+    const timer = setTimeout(() => {
+      log(`Timed out after ${timeoutMs / 1000}s.`);
+      stop();
+    }, timeoutMs);
+    proc.stdout.on("data", (d) => {
+      buf += d.toString();
+      let i;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).replace(/\r$/, "");
+        buf = buf.slice(i + 1);
+        if (/Server started\./.test(line)) for (const c of commandsAfterStart) send(c);
+        onLine(line, { send, stop });
+      }
+    });
+    proc.stderr.on("data", (d) => process.stderr.write(d));
+    proc.on("exit", (code) => {
+      clearTimeout(timer);
+      resolve(code);
+    });
+  });
+}
+
+/** level.dat with Beta APIs on, a flat world, cheats on, no day cycle, weather or mob spawning. Made once by booting BDS. */
+async function templateLevelDat(port) {
+  const cached = join(cacheRoot, `${BDS_VERSION}-level.dat`);
+  if (existsSync(cached)) return readFileSync(cached);
+  log("First run: creating the template world...");
+  const dir = mkdtempSync(join(tmpdir(), "mcmods-bds-init-"));
+  cpSync(bdsDir, dir, { recursive: true });
+  setProperties(dir, port);
+  await runServer(dir, { onLine: (line, { stop }) => /Server started\./.test(line) && stop(), timeoutMs: 120000 });
+  const file = join(dir, "worlds", LEVEL, "level.dat");
+  if (!existsSync(file)) fail("BDS didn't create a world; see its output above.");
+  const level = readLevelDat(readFileSync(file));
+  const m = level.root.value;
+  const exp = m.get("experiments")?.value ?? new Map();
+  for (const k of ["gametest", "experiments_ever_used", "saved_with_toggled_experiments"]) exp.set(k, tag.byte(1));
+  m.set("experiments", { type: T.compound, value: exp });
+  m.set("Generator", { type: T.int, value: 2 });
+  for (const k of ["commandsEnabled", "cheatsEnabled"]) m.set(k, tag.byte(1));
+  for (const k of ["dodaylightcycle", "doweathercycle", "domobspawning"]) m.set(k, tag.byte(0));
+  const out = writeLevelDat(level);
+  writeFileSync(cached, out);
+  rmSync(dir, { recursive: true, force: true });
+  return out;
+}
+
+async function main() {
+  await ensureBds();
+  build();
+  const port = 40000 + Math.floor(Math.random() * 10000) * 2;
+  const level = await templateLevelDat(port);
+
+  const dir = mkdtempSync(join(tmpdir(), "mcmods-gametest-"));
+  cpSync(bdsDir, dir, { recursive: true });
+  setProperties(dir, port);
+
+  const worldBp = [];
+  const worldRp = [];
+  const content = {};
+  for (const addon of findAddons()) {
+    const bp = join(repoRoot, addon, "packs", "BP");
+    const rp = join(repoRoot, addon, "packs", "RP");
+    const bpTo = join(dir, "behavior_packs", `${addon}-BP`);
+    copyPack(bp, bpTo);
+    if (existsSync(join(repoRoot, addon, "build"))) copyPack(join(repoRoot, addon, "build"), join(bpTo, "scripts"));
+    const bpm = readJson(join(bp, "manifest.json"));
+    worldBp.push({ pack_id: bpm.header.uuid, version: bpm.header.version });
+    if (existsSync(join(rp, "manifest.json"))) {
+      copyPack(rp, join(dir, "resource_packs", `${addon}-RP`));
+      const rpm = readJson(join(rp, "manifest.json"));
+      worldRp.push({ pack_id: rpm.header.uuid, version: rpm.header.version });
+    }
+    content[addon] = contentOf(addon);
+  }
+  // The test pack.
+  const testTo = join(dir, "behavior_packs", "GameTests-BP");
+  copyPack(join(repoRoot, "gametest", "pack"), testTo);
+  copyPack(join(repoRoot, "gametest", "build"), join(testTo, "scripts"));
+  writeFileSync(join(testTo, "scripts", "generated.js"), `export const CONTENT = ${JSON.stringify(content, null, 2)};\n`);
+  mkdirSync(join(testTo, "structures", "mcmods"), { recursive: true });
+  writeFileSync(join(testTo, "structures", "mcmods", "floor.mcstructure"), floorStructure());
+  const tm = readJson(join(repoRoot, "gametest", "pack", "manifest.json"));
+  worldBp.push({ pack_id: tm.header.uuid, version: tm.header.version });
+
+  const world = join(dir, "worlds", LEVEL);
+  mkdirSync(world, { recursive: true });
+  writeFileSync(join(world, "level.dat"), level);
+  writeFileSync(join(world, "levelname.txt"), LEVEL);
+  writeFileSync(join(world, "world_behavior_packs.json"), JSON.stringify(worldBp, null, 2));
+  writeFileSync(join(world, "world_resource_packs.json"), JSON.stringify(worldRp, null, 2));
+
+  // ---------- 4. run ----------
+  let expected = null;
+  const results = new Map();
+  const info = [];
+  const problems = [];
+  log(`Starting the server in ${dir} ...`);
+  await runServer(dir, {
+    timeoutMs: TIMEOUT_S * 1000,
+    commandsAfterStart: ["tickingarea add circle 0 0 0 4 gametest true"],
+    onLine: (line, { send, stop }) => {
+      const gt = /\[GT\] (READY|PASS|FAIL|INFO) (\S+)(?: (.*))?$/.exec(line);
+      if (gt) {
+        const [, kind, a, rest] = gt;
+        if (kind === "READY") {
+          expected = (rest ?? "").split(",").filter(Boolean);
+          log(`${a} tests registered. Running...`);
+          send("gametest runset mcmods");
+        } else if (kind === "INFO") info.push(`${a}  ${rest?.replace(/^:: /, "") ?? ""}`);
+        else results.set(a, { pass: kind === "PASS", message: rest?.replace(/^:: /, "") ?? "" });
+        if (expected && expected.every((n) => results.has(n))) stop();
+        return;
+      }
+      if (/\b(ERROR|WARN)\b/.test(line) && !/allowlist|telemetry/i.test(line)) problems.push(line);
+    },
+  });
+
+  // ---------- results ----------
+  log("");
+  for (const p of problems) log(`server: ${p}`);
+  if (problems.length) log("");
+  if (!expected) {
+    if (!keep) rmSync(dir, { recursive: true, force: true });
+    fail("The test pack never reported READY: its script didn't load (see the server lines above).");
+  }
+  let failed = 0;
+  for (const name of expected) {
+    const r = results.get(name);
+    if (!r) {
+      failed++;
+      log(`  TIMEOUT ${name}  (no result)`);
+    } else if (r.pass) log(`  pass    ${name}`);
+    else {
+      failed++;
+      log(`  FAIL    ${name}  ${r.message}`);
+    }
+  }
+  if (info.length) log(`\nMeasurements:\n${info.map((l) => `  ${l}`).join("\n")}`);
+  log(`\n${expected.length - failed}/${expected.length} GameTests passed.`);
+  if (keep) log(`Server folder kept: ${dir}`);
+  else rmSync(dir, { recursive: true, force: true });
+  process.exit(failed ? 1 : 0);
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();
