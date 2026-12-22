@@ -3,7 +3,7 @@
 // add-ons read as one family in the pack list. Used by make-textures.mjs.
 // Core (2026-12-22, picked by the kids): a dollhouse, front open, one room per add-on
 // (kitchen, bathroom, living room, bedroom, game room in the attic, brick chimney for Building).
-// Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night. Bathroom: bubble bath.
+// Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night. Bathroom: bubble bath. Bedroom: bunk beds.
 
 const hex = (c) => { if (Array.isArray(c)) return c; const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255]; };
 const shade = (c, f) => { const [r, g, b] = hex(c); const k = (v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); return [k(r), k(g), k(b), 255]; };
@@ -153,5 +153,40 @@ export function bathroomPackIcon() {
   for (const x of [14, 50]) { rect(g, x - 1, 48, 3, 3, "#c8a03a"); px(g, x - 2, 50, "#c8a03a"); px(g, x + 2, 50, "#c8a03a"); }
   for (const [x, y, r] of [[14, 29, 3], [19, 27, 4], [25, 28, 3], [31, 26, 4], [37, 28, 3], [44, 27, 4], [50, 29, 3], [22, 23, 2], [40, 22, 2], [33, 20, 1], [27, 18, 1]]) bubble(g, x, y, r);
   duck(g, 30, 22);
+  frame(g); return toImage(g);
+}
+
+// Bedroom (2026-12-22, picked by the kids): two kids asleep in bunk beds under a moon window.
+function nightWall(g, y1, c = "#3b3f73", dot = "#454a85") { rect(g, 0, 0, 64, y1, c); for (let y = 2; y < y1; y += 6) for (let x = (y % 12 ? 0 : 3); x < 64; x += 6) px(g, x, y, dot); }
+function moonWindow(g, x, y, w, h) {
+  rect(g, x - 1, y - 1, w + 2, h + 2, "#f7f7f2"); rect(g, x, y, w, h, "#1d2b5c");
+  disc(g, x + w - 5, y + 4, 3, "#fff3c4"); disc(g, x + w - 4, y + 3, 2, "#1d2b5c");
+  for (const [dx, dy] of [[2, 2], [4, h - 4], [w - 3, h - 3], [w >> 1, h >> 1]]) px(g, x + dx, y + dy, "#ffffff");
+  rect(g, x + (w >> 1), y, 1, h, "#f7f7f2");
+  rect(g, x - 3, y - 3, 3, h + 6, "#8a5fc8"); rect(g, x + w, y - 3, 3, h + 6, "#8a5fc8"); rect(g, x - 3, y - 3, w + 6, 2, "#6f47a8");
+}
+function zzz(g, x, y, c = "#ffffff") { const Z = (x, y, s) => { rect(g, x, y, s, 1, c); for (let i = 1; i < s - 1; i++) px(g, x + s - 1 - i, y + i, c); rect(g, x, y + s - 1, s, 1, c); }; Z(x, y + 8, 6); Z(x + 7, y + 3, 5); Z(x + 13, y, 4); }
+function head(g, x, y, hair) { disc(g, x, y, 3, "#f1c8a0"); rect(g, x - 3, y - 3, 7, 2, hair); px(g, x - 3, y - 1, hair); px(g, x + 3, y - 1, hair); px(g, x - 1, y, "#5b3a21"); px(g, x + 1, y, "#5b3a21"); }
+function nightLamp(g, x, y) { rect(g, x - 4, y + 6, 9, 12, "#6e472a"); rect(g, x - 4, y + 6, 9, 1, "#8a5f3a"); px(g, x, y + 11, GOLD);
+  rect(g, x - 1, y + 3, 3, 3, "#3a3d42"); for (let i = 0; i < 4; i++) rect(g, x - 2 - (i >> 1), y - 1 + i, 5 + (i >> 1) * 2, 1, "#ffe7a8");
+  for (const [dx, dy] of [[-6, 0], [6, 0], [-5, -3], [5, -3], [0, -4]]) px(g, x + dx, y + dy, "#fff3c4"); }
+function rug(g, cx, cy, rx, ry) { ell(g, cx, cy, rx, ry, "#f2a6c0"); ell(g, cx, cy, rx - 3, ry - 1, "#f7c6d8"); }
+export function bedroomPackIcon() {
+  const g = img();
+  nightWall(g, 50);
+  moonWindow(g, 42, 9, 13, 14);
+  for (let y = 50; y < 61; y++) rect(g, 0, y, 64, 1, (y - 50) % 4 === 0 ? "#7d5a35" : "#9c7446");
+  rug(g, 44, 56, 14, 3);
+  const W = "#b58a57", WD = "#8a5f3a";
+  rect(g, 6, 8, 3, 46, W); rect(g, 36, 8, 3, 46, W); rect(g, 6, 8, 1, 46, WD);
+  // top bunk
+  rect(g, 9, 21, 27, 3, WD); rect(g, 9, 17, 27, 4, "#c0403a"); rect(g, 9, 17, 27, 1, "#d8605a"); rect(g, 10, 15, 7, 3, "#ffffff"); head(g, 14, 14, "#f4d03f");
+  rect(g, 9, 11, 27, 1, W); for (let x = 12; x < 36; x += 6) rect(g, x, 11, 1, 6, W);
+  // bottom bunk
+  rect(g, 9, 46, 27, 3, WD); rect(g, 9, 41, 27, 5, "#3f6fb0"); rect(g, 9, 41, 27, 1, "#5f8fd0"); rect(g, 10, 39, 7, 3, "#ffffff"); head(g, 14, 38, "#5b3a21");
+  // ladder
+  for (let y = 26; y < 50; y += 5) rect(g, 30, y, 6, 1, W); rect(g, 30, 24, 1, 26, W);
+  zzz(g, 19, 0); zzz(g, 19, 24, "#cfe3ff");
+  nightLamp(g, 52, 30);
   frame(g); return toImage(g);
 }
