@@ -1,5 +1,5 @@
 // Lightning: colours and looks for art/make-textures.mjs. Fields: see AGENTS.md in this folder.
-import { smallIcon } from "../lib.mjs";
+import { fromGrid, smallIcon } from "../lib.mjs";
 
 // [outline, outer, middle, inner, core]
 const COLOURS = ["#6b4300", "#e0a000", "#ffd21f", "#fff27a", "#ffffff"];
@@ -19,6 +19,34 @@ const ICON = {
     ".3.....",
   ],
 };
+// Weapon icon (16x16): the Thunder Hammer, a war hammer held diagonally like vanilla tools. Wrapped leather handle
+// from the bottom-left (gold pommel, gold collar under the head), a chunky steel head across the top-right with
+// dark flat striking faces at both ends, a yellow lightning-bolt marking zig-zagging along it, a glowing
+// electric-blue core with a white-hot centre where the handle meets the head, and a few sparks around it.
+// o outline, S / s / d / D steel light / mid / dark / striking face, Y / y bolt yellow / light, C / W core blue / white,
+// g gold, w / B leather light / dark, p / q yellow / blue sparks
+const HAMMER = [
+  "......oso.......",
+  "...q.oDySo...p..",
+  "..p.oDsYSSo....p",
+  "...oDDsYYSSo....",
+  "....oddsCCSSo.q.",
+  ".....odCWWCSSo..",
+  "......odCCYsSSo.",
+  "......ogddsYYsso",
+  ".....owgoddsYso.",
+  "....oBBo.odDDo..",
+  "...owwo...oDo...",
+  "..oBBo.....o....",
+  ".owwo...........",
+  "oBBo............",
+  "wwo.............",
+  "go..............",
+];
+const HAMMER_COLOURS = {
+  o: "#1b1d26", S: "#eef2f8", s: "#aab3c0", d: "#6b7383", D: "#4a5060", Y: "#ffd21f", y: "#fff27a", C: "#3fc8ff",
+  W: "#e8fbff", g: "#e0a000", w: "#8a5028", B: "#5a3216", p: "#fff27a", q: "#7fe8ff",
+};
 // Navy cloth with gold trim.
 const CAPE = { base: "#1a2350", shade: "#141b40", lining: "#0b1028", trim: "#e0a000", hi: "#ffd21f", hi2: "#fff27a" };
 
@@ -26,6 +54,10 @@ export default {
   id: "lightning",
   colours: COLOURS,
   powerIcon: () => smallIcon(ICON, COLOURS),
+  // Weapon: item elem:lightning_hammer ("<id>_<weapon>"), icon textures/items/lightning_hammer.png. No attachable:
+  // a mid-length hammer looks right as the extruded icon held like a vanilla tool.
+  weapon: "hammer",
+  weaponIcon: () => fromGrid(HAMMER, HAMMER_COLOURS),
   cape: CAPE,
   // a big bolt in the middle, zig-zag hem
   capePattern(x, y, c) {
