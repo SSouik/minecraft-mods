@@ -30,6 +30,7 @@ import { repoRoot, selectAddons } from "./addons.mjs";
 // Vanilla texture paths the add-ons use, each confirmed in 04-Reference/Minecraft-Bedrock/vendor/bedrock-samples.
 // Add to this list when you point at a new game texture.
 const VANILLA_TEXTURES = new Set([
+  "textures/blocks/cobblestone",
   "textures/entity/wind_charge",
   "textures/items/amethyst_shard",
   "textures/items/fireball",
