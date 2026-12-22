@@ -1,6 +1,6 @@
 // Crystal: colours and looks for art/make-textures.mjs, plus the crystal ball and the crystal cage block. Fields: see AGENTS.md in this folder.
 import path from "node:path";
-import { Img, RP, savePng, smallIcon, speck } from "../lib.mjs";
+import { Img, RP, fromGrid, savePng, smallIcon, speck } from "../lib.mjs";
 
 // [outline, outer, middle, inner, core]: amethyst, magenta to pink-lilac to white
 const COLOURS = ["#4a1350", "#b4329e", "#e866c8", "#ffaee6", "#ffffff"];
@@ -66,10 +66,41 @@ function cageTexture() {
   return img;
 }
 
+// Weapon icon (16x16): the Amethyst Blade, held diagonally like vanilla swords. A faceted crystal blade (light, mid and dark
+// purple facets, white glints, a pinkish highlight near the lit edge, a pointed tip top-right), a silver crossguard with
+// small crystal points at both ends, a dark wrapped grip, a little crystal pommel bottom-left.
+// o outline, L light purple, M mid purple, D dark purple, N deepest facet, P pink highlight, W white glint,
+// s / S silver light / dark, g / b grip dark / wrap
+const BLADE = [
+  ".............ooP",
+  "...........ooPWo",
+  "..........oLLPo.",
+  ".........oLPMDo.",
+  "..o.....oMWMDo..",
+  ".oPo...oMLPDo...",
+  "..oso.oLLPDo....",
+  "...osoLPMDo.....",
+  "....osPMDo......",
+  "....obSDo.......",
+  "...obgoSo.......",
+  "..obgo.oSo......",
+  ".oPgo...oMo.....",
+  "oLMo.....o......",
+  "oDNo............",
+  ".oo.............",
+];
+const BLADE_COLOURS = {
+  o: "#2a0b3a", L: "#c99bf2", M: "#9a5ad6", D: "#5e2a96", N: "#3e1a6a", P: "#ffb3ea", W: "#ffffff",
+  s: "#f4f6fa", S: "#b4bccc", g: "#3a2c3c", b: "#5e4a5c",
+};
+
 export default {
   id: "crystal",
   colours: COLOURS,
   powerIcon: () => smallIcon(ICON, COLOURS),
+  // Weapon: item elem:crystal_blade ("<id>_<weapon>"), icon textures/items/crystal_blade.png.
+  weapon: "blade",
+  weaponIcon: () => fromGrid(BLADE, BLADE_COLOURS),
   cape: CAPE,
   // faceted crystal shapes with white glints, a jagged crystal hem
   capePattern(x, y, c) {

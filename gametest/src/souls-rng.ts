@@ -353,3 +353,18 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+gametest(
+  "souls-rng",
+  "amethyst_blade_slows",
+  async (test) => {
+    const [sword, blade] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:crystal_blade", "minecraft:pig", 8)]);
+    await test.idle(5);
+    const swordSlow = effectLevel(sword.mob, "slowness");
+    const bladeSlow = effectLevel(blade.mob, "slowness");
+    note(test, "souls-rng:amethyst_blade_slows", `slowness level: iron sword ${swordSlow}, Amethyst Blade ${bladeSlow}`);
+    expect(swordSlow === 0, `a pig hit with an iron sword is slowed (level ${swordSlow}); the test can't tell anything`);
+    expect(bladeSlow === 2, `a pig hit with the Amethyst Blade has slowness level ${bladeSlow}, expected 2 (CRYSTAL_BLADE_SLOW_LEVEL)`);
+  },
+  { maxTicks: 200 },
+);

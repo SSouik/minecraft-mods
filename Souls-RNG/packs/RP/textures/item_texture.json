@@ -244,6 +244,9 @@
     },
     "elem_lava_greatsword": {
       "textures": "textures/items/lava_greatsword"
+    },
+    "elem_crystal_blade": {
+      "textures": "textures/items/crystal_blade"
     }
   }
 }

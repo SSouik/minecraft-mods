@@ -18,6 +18,15 @@ const CRYSTAL_ROOT_SECONDS = 4;
 const CRYSTAL_ROOT_LEVEL = 7;
 /** A ring of crystal shards shows around each caged mob, renewed every this many ticks while it is rooted. */
 const CRYSTAL_RING_EVERY_TICKS = 20;
+/** Amethyst Blade (elem:crystal_blade): a melee hit shatters crystal shards at the mob and slows it (Slowness level, seconds), with a chime (volume, pitch). */
+const CRYSTAL_BLADE_SLOW_SECONDS = 2;
+const CRYSTAL_BLADE_SLOW_LEVEL = 2;
+const CRYSTAL_BLADE_CHIME_VOLUME = 0.8;
+const CRYSTAL_BLADE_CHIME_PITCH = 1.1;
+/** A soft shard-break crack under the chime (volume, pitch), and how high on the mob the shards pop out (blocks above its feet). */
+const CRYSTAL_BLADE_CRACK_VOLUME = 0.5;
+const CRYSTAL_BLADE_CRACK_PITCH = 1.2;
+const CRYSTAL_BLADE_SHARDS_HEIGHT = 0.9;
 // --- Block effects (world setting "blockeffects") ---
 /** Crystal ball: a real cage of see-through crystal blocks (elem:crystal_cage) around each rooted mob, only into air and never inside anyone. */
 const CRYSTAL_CAGE_TOP = true;
@@ -193,9 +202,24 @@ function growCrystal(dim: Dimension, at: Vector3): void {
   }
 }
 
+// ===== Amethyst Blade: melee hit =====
+function bladeShatter(target: Entity): void {
+  effect(target, "slowness", CRYSTAL_BLADE_SLOW_SECONDS, CRYSTAL_BLADE_SLOW_LEVEL);
+  if (!target.isValid) return;
+  safe("amethyst blade shards", () => {
+    const at = { x: target.location.x, y: target.location.y + CRYSTAL_BLADE_SHARDS_HEIGHT, z: target.location.z };
+    target.dimension.spawnParticle(`${NS}:crystal_shatter`, at);
+    target.dimension.spawnParticle(`${NS}:crystal_glint`, at);
+  });
+  playAt(target.dimension, "chime.amethyst_block", target.location, CRYSTAL_BLADE_CHIME_VOLUME, CRYSTAL_BLADE_CHIME_PITCH);
+  playAt(target.dimension, "break.amethyst_cluster", target.location, CRYSTAL_BLADE_CRACK_VOLUME, CRYSTAL_BLADE_CRACK_PITCH);
+}
+
 // ===== the element =====
 export const crystal: Element = {
   label: "§dCrystal",
+  weapon: `${NS}:crystal_blade`,
+  weaponHit: bladeShatter,
   streamParticle: `${NS}:crystal_stream`,
   streamExtraParticle: `${NS}:crystal_glint`,
   streamRange: CRYSTAL_STREAM_RANGE,
