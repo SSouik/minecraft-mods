@@ -1,4 +1,4 @@
-// Packages add-ons as .mcaddon files for the iPad (and the public releases repo).
+// Packages add-ons as .mcaddon files for the iPad (and this repo's GitHub releases).
 // Usage: node tools/package.mjs [Addon-Name ...] [--check-against <url-or-path>] [--out <dir>] [--preview <tag>]
 //   (no names = all add-ons; default out = dist/ in the repo root)
 //
@@ -27,7 +27,7 @@ import { repoRoot, selectAddons } from "./addons.mjs";
 import { checkJson } from "./check.mjs";
 import { bundleSection, displayName } from "./changelog.mjs";
 
-const RELEASES_REPO = "SSouik/minecraft-mods-releases";
+const RELEASES_REPO = "SSouik/minecraft-mods";
 const IPAD_LINK = `https://github.com/${RELEASES_REPO}/releases/latest/download/Family-Mods.mcaddon`;
 
 function fail(lines) {

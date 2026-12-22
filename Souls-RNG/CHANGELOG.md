@@ -1,6 +1,6 @@
 # Souls RNG changelog
 
-Elemental super powers (`elem:`). Download just this add-on: https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Souls-RNG.mcaddon
+Elemental super powers (`elem:`). Download just this add-on: https://github.com/SSouik/minecraft-mods/releases/latest/download/Souls-RNG.mcaddon
 
 ## Unreleased
 

@@ -1,13 +1,13 @@
 # Preview builds: put any branch on a phone or iPad without an official release.
 #   Run workflow (manual, pick a branch) or `npm run preview` -> build that branch and publish it as the
-#     pre-release "preview-<branch>" in SSouik/minecraft-mods-releases (replaces that branch's last preview).
+#     pre-release "preview-<branch>" in this repo (replaces that branch's last preview).
 #   PR that changes an add-on's packs/ or src/ (it needs a playtest, tools/lifecycle.mjs), or any PR
 #     with the label "preview" -> same, on every push, plus one PR comment with the link and how to
 #     approve, kept up to date (tools/pr-comment.mjs).
 #   PR closed (merged or not) -> its preview is deleted. Every day -> previews older than 7 days are deleted.
 # Preview packs have their own uuids and "[Preview]" names (package.mjs --preview), so they never
 # block or replace the released packs. They are pre-releases: releases/latest still points at the
-# newest real release. Needs the secret RELEASES_TOKEN (same as release.yml).
+# newest real release. Uses GITHUB_TOKEN only.
 name: Preview
 
 on:
@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 env:
-  RELEASES_REPO: SSouik/minecraft-mods-releases
+  RELEASES_REPO: ${{ github.repository }}
   KEEP_DAYS: 7
 
 jobs:
@@ -44,7 +44,7 @@ jobs:
 
   publish:
     needs: classify
-    # always(): manual runs skip classify. Fork PRs get no secrets, so no preview for them.
+    # always(): manual runs skip classify. Fork PRs get a read-only token, so no preview for them.
     if: >-
       always() && (
       github.event_name == 'workflow_dispatch' ||
@@ -56,8 +56,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: read
-      pull-requests: write
+      contents: write        # the preview pre-release
+      pull-requests: write   # the Preview comment
     concurrency:
       group: preview-${{ github.head_ref || github.ref_name }}
       cancel-in-progress: true
@@ -71,15 +71,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-
-      - name: Release token must exist
-        env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::error::Secret RELEASES_TOKEN is missing (see AGENTS.md, One-time setup)."
-            exit 1
-          fi
 
       - run: npm ci
 
@@ -98,17 +89,19 @@ jobs:
           echo "TAG=preview-$SLUG" >> "$GITHUB_ENV"
           echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
           echo "SHORT=${SHA::7}" >> "$GITHUB_ENV"
+          echo "SHA=$SHA" >> "$GITHUB_ENV"
 
       - name: Package the preview
         run: node tools/package.mjs --preview "$TAG" --preview-ref "$BRANCH @ $SHORT"
 
       - name: Publish (replaces this branch's last preview)
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete "$TAG" --repo "$RELEASES_REPO" --cleanup-tag --yes 2>/dev/null || true
           gh release create "$TAG" dist/*-Preview.mcaddon \
             --repo "$RELEASES_REPO" \
+            --target "$SHA" \
             --prerelease --latest=false \
             --title "Preview: $BRANCH ($SHORT)" \
             --notes-file dist/preview-notes.md
@@ -147,6 +140,8 @@ jobs:
           node tools/pr-comment.mjs preview comment.md
 
   cleanup:
+    permissions:
+      contents: write   # delete previews
     if: github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.action == 'closed')
     runs-on: ubuntu-latest
     concurrency:
@@ -156,7 +151,7 @@ jobs:
       - name: Delete this PR's preview
         if: github.event_name == 'pull_request'
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.head_ref }}
         run: |
           SLUG=$(printf '%s' "$BRANCH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
@@ -170,7 +165,7 @@ jobs:
       - name: Delete previews older than ${{ env.KEEP_DAYS }} days
         if: github.event_name == 'schedule'
         env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           CUTOFF=$(date -u -d "-$KEEP_DAYS days" +%Y-%m-%dT%H:%M:%SZ)
           gh release list --repo "$RELEASES_REPO" --limit 200 --json tagName,createdAt \

@@ -4,8 +4,9 @@ The short version is in `../AGENTS.md` under "Package and release"; how a PR get
 
 Consoles (Nintendo Switch 2, Xbox, PlayStation) can't import these files; they join a Realm or a hosted world instead: `../../../04-Reference/Minecraft-Bedrock/switch-and-consoles.md`.
 
-Releases go to the **public** repo `SSouik/minecraft-mods-releases` as `.mcaddon` files; no code goes there. The iPad bookmarks
-**https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Family-Mods.mcaddon** (always the newest release).
+Releases are GitHub releases of this (public) repo, `SSouik/minecraft-mods`, holding the `.mcaddon` files. The iPad bookmarks
+**https://github.com/SSouik/minecraft-mods/releases/latest/download/Family-Mods.mcaddon** (always the newest release).
+Until v0.0.1 they went to a separate repo, `SSouik/minecraft-mods-releases` (needed while this repo was private; archived after the first release here, its old downloads keep working). Since 2026-12-22 the workflows use GitHub's built-in token: no personal token or secret to look after.
 
 ## Versioning: one version for everything
 
@@ -23,7 +24,7 @@ Releases go to the **public** repo `SSouik/minecraft-mods-releases` as `.mcaddon
 1. **Samuel** (or an agent, only when Samuel asks in chat): GitHub -> Actions -> **Start a release** -> Run workflow on `main`. Version `auto` takes the suggestion (`node tools/changelog.mjs suggest`: any Removed -> major, any Added -> minor, else patch); or type `patch` / `minor` / `major` / `x.y.z`. Works from the phone.
 2. The workflow (`release-start.yml`) makes branch `release/v<version>` off `main`: `npm run version:set`, `npm run changelog:release` (folds `changes/*.md` in), `npm run check`; then opens the PR **`Release: v<version>`** with the release notes, labelled `needs-playtest`, and starts its CI checks and a **preview** of the whole release.
 3. Samuel installs that preview on the iPad, tries it in a test world, approves with **`playtest-ok`** and merges (or turns on auto-merge). An agent may add the label and merge only when Samuel tells it to in chat. Wrong version: close the PR, delete the branch, run the button again with a version.
-4. The merge publishes it (`release.yml`, on the push to `main`): build, package, the GitHub release in `SSouik/minecraft-mods-releases`, then the tag `v<version>` on the merge commit. Watch it under Actions -> **Release**.
+4. The merge publishes it (`release.yml`, on the push to `main`): build, package, the GitHub release with its tag `v<version>` on the merge commit. Watch it under Actions -> **Release**.
 
 By hand (if Actions can't open the PR): the same steps in a worktree on `release/v<version>`, PR titled `Release: v<version>`; merging it publishes the same way. Pushing a tag `v<version>` by hand still works too.
 
@@ -35,18 +36,15 @@ Agents never create tags, releases, tokens or secrets, never run **Start a relea
 
 **Why:** to play a change on another device before it is merged or released, without a version bump or an official release.
 
-- **How:** push the branch, then `npm run preview` in its worktree (or Actions -> **Preview** -> Run workflow -> pick the branch, or add the label **`preview`** to its PR: then every push to the PR republishes). PRs that change an add-on's `packs/` or `src/` get a preview on every push automatically, with a **Preview** comment on the PR holding the link (`lifecycle.yml` / `preview.yml`, since 2026-12-22). The workflow (`preview.yml`) checks and builds the branch, packages it with `package.mjs --preview`, and publishes the **pre-release** `preview-<branch>` (e.g. `preview-souls-rng-wind-glaive`) in `SSouik/minecraft-mods-releases`, replacing that branch's last preview.
-- **Link for the device:** `https://github.com/SSouik/minecraft-mods-releases/releases/download/preview-<branch>/Family-Mods-Preview.mcaddon` (single add-ons on the release page). The run summary and `npm run preview` print it. Open it on the device, open the file with Minecraft.
+- **How:** push the branch, then `npm run preview` in its worktree (or Actions -> **Preview** -> Run workflow -> pick the branch, or add the label **`preview`** to its PR: then every push to the PR republishes). PRs that change an add-on's `packs/` or `src/` get a preview on every push automatically, with a **Preview** comment on the PR holding the link (`lifecycle.yml` / `preview.yml`, since 2026-12-22). The workflow (`preview.yml`) checks and builds the branch, packages it with `package.mjs --preview`, and publishes the **pre-release** `preview-<branch>` (e.g. `preview-souls-rng-wind-glaive`) in this repo, replacing that branch's last preview (it shows on the Releases page as a pre-release).
+- **Link for the device:** `https://github.com/SSouik/minecraft-mods/releases/download/preview-<branch>/Family-Mods-Preview.mcaddon` (single add-ons on the release page). The run summary and `npm run preview` print it. Open it on the device, open the file with Minecraft.
 - **Separate packs:** every preview pack has its own uuid (derived from the real one, so it stays the same for every preview), a **`[Preview]`** name and the build time as version (`[YYYY, MMDD, HHMM]`, UTC). So a preview never blocks or replaces the released pack, and each new preview updates the last one on the device. Turn on the [Preview] packs in a **test world**, not together with the released pack of the same add-on (same items twice). What a pack saves in a world (e.g. a rolled power) may not carry over between preview and released packs.
 - **Ephemeral:** deleted when the PR closes (merged or not), and every day any preview older than 7 days. They are pre-releases, so `releases/latest` (the bookmarked iPad link) still means the newest real release.
-- **Agents** may publish previews without asking each time when the user wants to try a branch on a device ("put it on my iPad"); tell the user the link and which branch and commit it is. Only pushed commits are built. Still public like the releases: only built `.mcaddon` files go there.
+- **Agents** may publish previews without asking each time when the user wants to try a branch on a device ("put it on my iPad"); tell the user the link and which branch and commit it is. Only pushed commits are built. Public like the releases.
 
-## One-time setup (user only; agents never see or handle the token)
+## Setup
 
-1. github.com -> Settings -> Developer settings -> Personal access tokens -> **Fine-grained tokens** -> Generate new token.
-2. Resource owner `SSouik`; Repository access: **Only select repositories** -> `SSouik/minecraft-mods-releases`; Permissions -> Repository -> **Contents: Read and write** (Metadata: read-only is added automatically). Pick an expiry; note it.
-3. In a terminal: `gh secret set RELEASES_TOKEN --repo SSouik/minecraft-mods` and paste the token when prompted.
-4. When the token expires, the release fails at "Release token must exist" or at "Create release"; make a new one and repeat step 3.
+Nothing to set up: `release.yml` and `preview.yml` write releases with GitHub's built-in token (`contents: write`). The repo setting "Allow GitHub Actions to create and approve pull requests" must stay on for the Release button.
 
 ## Known issue: old Cooper City worlds after the room split
 

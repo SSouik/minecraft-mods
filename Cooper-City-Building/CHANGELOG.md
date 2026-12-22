@@ -1,6 +1,6 @@
 # Cooper City Building changelog
 
-Building parts for Cooper City (`furn:`): bricks, stairs, roofs, windows and front doors. Needs Cooper City Core. Download just this add-on: https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Cooper-City-Building.mcaddon
+Building parts for Cooper City (`furn:`): bricks, stairs, roofs, windows and front doors. Needs Cooper City Core. Download just this add-on: https://github.com/SSouik/minecraft-mods/releases/latest/download/Cooper-City-Building.mcaddon
 
 ## Unreleased
 

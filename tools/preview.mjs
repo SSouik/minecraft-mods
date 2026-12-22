@@ -6,7 +6,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { repoRoot } from "./addons.mjs";
 
-const RELEASES_REPO = "SSouik/minecraft-mods-releases";
+const RELEASES_REPO = "SSouik/minecraft-mods";
 const WORKFLOW = "preview.yml";
 
 const run = (cmd, args) => execFileSync(cmd, args, { cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();

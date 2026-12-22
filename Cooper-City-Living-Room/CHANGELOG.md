@@ -1,6 +1,6 @@
 # Cooper City Living Room changelog
 
-The living room for Cooper City (`furn:`): TVs, couches, arm chairs, lamps, plants, pillows and fireplaces. Needs Cooper City Core. Download just this add-on: https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Cooper-City-Living-Room.mcaddon
+The living room for Cooper City (`furn:`): TVs, couches, arm chairs, lamps, plants, pillows and fireplaces. Needs Cooper City Core. Download just this add-on: https://github.com/SSouik/minecraft-mods/releases/latest/download/Cooper-City-Living-Room.mcaddon
 
 ## Unreleased
 

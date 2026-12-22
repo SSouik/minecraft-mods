@@ -1,6 +1,6 @@
 # Cooper City Core changelog
 
-The heart of the Cooper City add-ons (`furn:`): the script that makes the furniture of every room work, and the shared textures. Every Cooper City add-on needs it. Download just this add-on: https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Cooper-City-Core.mcaddon
+The heart of the Cooper City add-ons (`furn:`): the script that makes the furniture of every room work, and the shared textures. Every Cooper City add-on needs it. Download just this add-on: https://github.com/SSouik/minecraft-mods/releases/latest/download/Cooper-City-Core.mcaddon
 
 ## Unreleased
 

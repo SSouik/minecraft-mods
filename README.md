@@ -19,6 +19,6 @@ Open a terminal in this folder:
 
 ## Share to the iPad
 
-`npm run package` writes `.mcaddon` files to `dist/`. Releases: bump with `npm run version:set -- patch`, commit, `git tag v<version>`, `git push origin main --tags`; GitHub publishes them to the public releases repo. The iPad downloads https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Family-Mods.mcaddon
+`npm run package` writes `.mcaddon` files to `dist/`. Releases: Actions -> **Start a release** opens a Release PR; merging it publishes the `.mcaddon` files as a GitHub release of this repo (see `docs/releases.md`). The iPad downloads https://github.com/SSouik/minecraft-mods/releases/latest/download/Family-Mods.mcaddon
 
 How to start a new add-on, and everything else: `AGENTS.md`.

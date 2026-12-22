@@ -1,7 +1,7 @@
 # Minecraft-Mods/.github
 
 **What:** GitHub settings for the code repo `SSouik/minecraft-mods` (public since 2026-12-22). Only `workflows/` so far.
-**Why:** CI checks every push; the release workflow publishes `.mcaddon` files to the public repo `SSouik/minecraft-mods-releases` for the iPad.
+**Why:** CI checks every push; the release workflow publishes `.mcaddon` files as GitHub releases of this repo for the iPad.
 
 ## Contents
 
@@ -12,7 +12,7 @@
 ## How to use
 
 - Nothing here runs locally; GitHub runs it after a push. The same commands work locally: `npm run check`, `npm run build`, `npm run package`.
-- Release steps and the one-time token setup: `../docs/releases.md`. How PRs move through labels and checks: `../docs/pr-lifecycle.md`.
+- Release steps: `../docs/releases.md`. How PRs move through labels and checks: `../docs/pr-lifecycle.md`.
 
 ## Related
 
