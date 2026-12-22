@@ -68,6 +68,7 @@ item.elem:lava_chestplate=Lava Chestplate
 item.elem:lava_pants=Lava Pants
 item.elem:lava_boots=Lava Boots
 tile.elem:magma_pool.name=Magma Pool
+tile.elem:volcano_rock.name=Volcano Rock
 item.elem:crystal_power=Crystal Power
 entity.elem:crystal_ball.name=Crystal Ball
 item.elem:crystal_cape=Crystal Cape
