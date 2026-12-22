@@ -1,6 +1,6 @@
-import { EntityDamageCause, type Block, type Player, type Vector3 } from "@minecraft/server";
+import { EntityDamageCause, system, type Block, type Entity, type Player, type Vector3 } from "@minecraft/server";
 import { blockEffects, changeBlocks, lightFire } from "../core/blocks.js";
-import { add, areaEffect, hurt, length, NOT_TARGETS, NS, playAt, ringBurst, safe, scale, STREAM_BLOCK_RADIUS, sub } from "../core/helpers.js";
+import { add, areaEffect, effect, hurt, length, NOT_TARGETS, NS, playAt, push, ringBurst, safe, scale, STREAM_BLOCK_RADIUS, sub, TICKS } from "../core/helpers.js";
 import { on } from "../core/settings.js";
 import type { Element } from "../core/types.js";
 
@@ -22,6 +22,21 @@ const LIGHTNING_STREAM_BLOCKS_MAX = 1;
 const LIGHTNING_BLOCK_RADIUS = 2;
 const LIGHTNING_BLOCKS_MAX = 12;
 const LIGHTNING_FIRES = 2;
+// --- Thunder Hammer (elem:lightning_hammer): a melee hit with it is a thunder smack (only mobs canHurt allows) ---
+/** Stunned: Slowness on the hit mob for this long, at this level. */
+const THUNDER_HAMMER_STUN_SECONDS = 1.5;
+const THUNDER_HAMMER_STUN_LEVEL = 2;
+/** The smack knocks the mob a little away from the player and up. */
+const THUNDER_HAMMER_HIT_PUSH = 0.4;
+const THUNDER_HAMMER_HIT_LIFT = 0.35;
+/** Soft thunder crack on every hit (the full bolt sound is only for the strike). */
+const THUNDER_HAMMER_SOUND_VOLUME = 0.35;
+const THUNDER_HAMMER_SOUND_PITCH = 1.5;
+/** At most one lightning strike (the special's strike, on the hit mob) per player this often. */
+const THUNDER_HAMMER_BOLT_COOLDOWN_SECONDS = 3;
+/** Wait this many ticks after the hit before the bolt comes down, so the mob's hurt-flash after the hammer
+ *  doesn't swallow the strike's damage (and it looks like the hammer called it down). */
+const THUNDER_HAMMER_BOLT_DELAY_TICKS = 10;
 
 // ===== lightning block effects =====
 /** Lightning scrapes old copper back one stage, like a real lightning strike. */
@@ -69,8 +84,13 @@ function strikePoint(player: Player): Vector3 {
 }
 
 function lightningStrike(player: Player): void {
+  strikeAt(player, strikePoint(player));
+}
+
+/** The lightning strike at one point: bolt, burst, sounds, the real bolt only with "reallightning", damage to every
+ *  mob canHurt allows around it (never the player who called it), block effects. Used by the special and the Thunder Hammer. */
+function strikeAt(player: Player, at: Vector3): void {
   const dim = player.dimension;
-  const at = strikePoint(player);
   // The bolt: a jagged column of bright segments from the sky down to the target.
   safe("lightning bolt particles", () => {
     let x = 0;
@@ -96,6 +116,31 @@ function lightningStrike(player: Player): void {
   });
 }
 
+// ===== Thunder Hammer hit =====
+/** Player id -> the tick their Thunder Hammer may call down the next bolt. */
+const hammerBoltReady = new Map<string, number>();
+
+/** A melee hit with the Thunder Hammer: sparks, a short stun, a small knock up and away, a soft thunder crack, and
+ *  at most every THUNDER_HAMMER_BOLT_COOLDOWN_SECONDS the special's lightning strike on the mob. */
+function thunderSmack(target: Entity, player: Player): void {
+  effect(target, "slowness", THUNDER_HAMMER_STUN_SECONDS, THUNDER_HAMMER_STUN_LEVEL);
+  push(target, sub(target.location, player.location), THUNDER_HAMMER_HIT_PUSH, THUNDER_HAMMER_HIT_LIFT);
+  safe("hammer sparks", () => {
+    const at = add(target.location, { x: 0, y: 0.8, z: 0 });
+    target.dimension.spawnParticle(`${NS}:spark_pop`, at);
+    target.dimension.spawnParticle(`${NS}:hand_spark`, at);
+  });
+  playAt(target.dimension, "ambient.weather.lightning.impact", target.location, THUNDER_HAMMER_SOUND_VOLUME, THUNDER_HAMMER_SOUND_PITCH);
+  const now = system.currentTick;
+  if (now < (hammerBoltReady.get(player.id) ?? 0)) return;
+  hammerBoltReady.set(player.id, now + Math.round(THUNDER_HAMMER_BOLT_COOLDOWN_SECONDS * TICKS));
+  system.runTimeout(() => {
+    safe("hammer bolt", () => {
+      if (target.isValid && player.isValid) strikeAt(player, target.location);
+    });
+  }, THUNDER_HAMMER_BOLT_DELAY_TICKS);
+}
+
 // ===== the element =====
 export const lightning: Element = {
   label: "§eLightning",
@@ -116,6 +161,8 @@ export const lightning: Element = {
   flyParticle: `${NS}:fly_sparks`,
   trailParticle: `${NS}:spark_trail`,
   flySound: "block.copper_bulb.turn_off",
+  weapon: `${NS}:lightning_hammer`,
+  weaponHit: thunderSmack,
   special: {
     cooldownSeconds: LIGHTNING_COOLDOWN_SECONDS,
     cast: (player) => lightningStrike(player),

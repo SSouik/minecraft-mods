@@ -223,6 +223,9 @@
     },
     "elem_poison_dagger": {
       "textures": "textures/items/poison_dagger"
+    },
+    "elem_lightning_hammer": {
+      "textures": "textures/items/lightning_hammer"
     }
   }
 }

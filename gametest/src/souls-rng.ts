@@ -132,3 +132,35 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+gametest(
+  "souls-rng",
+  "thunder_hammer_stuns_and_strikes",
+  async (test) => {
+    // Turtles: 30 health, plenty for the hammer plus its bolt.
+    const [sword, hammer] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:turtle", 2), hitMob(test, "elem:lightning_hammer", "minecraft:turtle", 8)]);
+    await test.idle(5);
+    const swordSlow = effectLevel(sword.mob, "slowness");
+    const hammerSlow = effectLevel(hammer.mob, "slowness");
+    const swordHit = sword.health - healthOf(sword.mob);
+    const hammerHit = hammer.health - healthOf(hammer.mob);
+    // The bolt comes 10 ticks after the hit (THUNDER_HAMMER_BOLT_DELAY_TICKS); wait well past it.
+    await test.idle(25);
+    const swordLost = sword.health - healthOf(sword.mob);
+    const hammerLost = hammer.health - healthOf(hammer.mob);
+    const swordPush = flat(sword.start, sword.mob.location);
+    const hammerPush = flat(hammer.start, hammer.mob.location);
+    note(
+      test,
+      "souls-rng:thunder_hammer_stuns_and_strikes",
+      `iron sword: slowness ${swordSlow}, lost ${swordHit} then ${swordLost}, pushed ${swordPush.toFixed(2)}; Thunder Hammer: slowness ${hammerSlow}, lost ${hammerHit} then ${hammerLost}, pushed ${hammerPush.toFixed(2)}`,
+    );
+    expect(swordSlow === 0, `a turtle hit with an iron sword is slowed (level ${swordSlow}); the test can't tell anything`);
+    expect(hammerSlow >= 1, "a turtle hit with the Thunder Hammer isn't stunned (no slowness)");
+    // Measured 2026-12-21: sword 7 (all at the hit); hammer 8 at the hit, then the bolt 8 more (LIGHTNING_STRIKE_DAMAGE).
+    // The smack's push adds to the hit's knockback (never less than a plain sword).
+    expect(hammerPush >= swordPush, `the Thunder Hammer pushed ${hammerPush.toFixed(2)} blocks, an iron sword ${swordPush.toFixed(2)}; expected at least as far`);
+    expect(hammerLost >= swordLost + 6, `the Thunder Hammer took ${hammerLost} health, an iron sword ${swordLost}; expected the bolt to add at least 6`);
+  },
+  { maxTicks: 200 },
+);
