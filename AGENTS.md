@@ -40,6 +40,7 @@ An add-on is any top-level folder containing `packs/BP/manifest.json`.
 | `npm run deploy` | Build, then copy every add-on to Minecraft's development folders as `<Addon>-BP` / `<Addon>-RP` |
 | `npm run deploy -- Starter-Addon` | Build all, deploy just one |
 | `npm run check` | Strict JSON parse of every `.json` under each add-on's `packs/`, then the cross-reference check (`tools/xref.mjs`: missing items, textures, models, translations). CI runs it on every PR |
+| `npm run size` | Size report per add-on (blocks, block variants, ticking blocks, items, entities, model cubes, textures, files) and for all together, with budgets; over budget is a warning (also on the PR in CI), never a failure. `npm run check` prints it too. Budgets and why: `tools/size.mjs`; keep each add-on under them, split or slim it instead |
 | `npm test` | Run the tool tests in `tools/test/` (run `npm run build` first). CI runs them on every PR |
 | `npm run package` | Build, check JSON and manifest versions, write `dist/<Addon>.mcaddon`, `dist/Family-Mods.mcaddon`, `dist/versions.json`, `dist/release-notes.md` |
 | `npm run package -- Ninja-Pack --out C:\temp\x` | Just some add-ons, other output folder |

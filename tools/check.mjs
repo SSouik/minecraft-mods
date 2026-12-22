@@ -1,7 +1,8 @@
 // Checks that every .json file under each add-on's packs/ parses as strict JSON
 // (no comments, no trailing commas). Minecraft is more forgiving, but strict JSON
 // keeps the tools able to read the files and catches typos before the game does.
-// Then runs the cross-reference check in xref.mjs (missing items, textures, models, translations).
+// Then runs the cross-reference check in xref.mjs (missing items, textures, models, translations),
+// the changelog check, and prints the size report (size.mjs; over budget is a warning, not a failure).
 // Usage: node tools/check.mjs [Addon-Name ...]   (no names = all add-ons)
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -9,6 +10,7 @@ import { pathToFileURL } from "node:url";
 import { repoRoot, selectAddons } from "./addons.mjs";
 import { checkRefs } from "./xref.mjs";
 import { lintAll } from "./changelog.mjs";
+import { printReport, sizeReport } from "./size.mjs";
 
 function* jsonFiles(dir) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -66,4 +68,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     process.exit(1);
   }
   console.log("Changelog check: OK");
+
+  // Last, the size report (tools/size.mjs): warnings only, never fails the check.
+  printReport(sizeReport(addons));
 }
