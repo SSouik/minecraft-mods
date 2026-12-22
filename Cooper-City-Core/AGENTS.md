@@ -5,7 +5,7 @@
 **What:** Bedrock add-on (`furn:`) that makes the Cooper City furniture work: the script with every custom component (`furn:seat`, `furn:open`, `furn:on`, `furn:big_tv`, `furn:fridge`, `furn:bed`, `furn:fireplace`, `furn:gadget`, ...), the invisible seat entity, the water / splash / steam / smoke particles, every block texture, and the generators for every model, icon and texture of every room (`art/`). Rooms have blocks, items, recipes, creative groups, models, icons and names, no script.
 **Why:** The kids asked for a furniture mod to build houses with. Private family add-on. Everything is generic: no real brand names or logos (the iPad / iPhone blocks became `furn:tablet` / `furn:phone` on 2026-12-21; placed old ones vanish from worlds, part of the 1.0.0 major release).
 **Changelog:** `CHANGELOG.md`: what changed for players, per release. Every change to `packs/` or `src/` adds a line under `## Unreleased` (format and PR titles: "Commits, PR titles and changelogs" in `../AGENTS.md`).
-**Status:** active. The furniture works in game (2026-12-20 / 21; see each room). The split into Core plus six rooms (2026-12-21) needs its in-game test; the numbered assumptions below are details not checked one by one.
+**Status:** active. The furniture works in game (2026-12-20 / 21; see each room). The split into Core plus six rooms (2026-12-21) works in game (2026-12-21); the numbered assumptions below are details not checked one by one.
 **Name:** Cooper City Core (since 2026-12-21: Cooper City was split into Core plus one add-on per room; before 2026-12-20 it was Furniture). The namespace stays `furn:` and the pack UUIDs are unchanged, so blocks already placed in worlds keep working and installs update in place.
 
 ## Facts
