@@ -1,0 +1,129 @@
+# The Release button: Actions -> "Start a release" -> Run workflow (works from the phone too).
+#   1. Picks the version: "auto" reads what's waiting (changes/*.md and every "## Unreleased";
+#      Removed -> major, Added -> minor, else patch), or type patch / minor / major / x.y.z.
+#   2. Branch release/v<version> off main: npm run version:set, npm run changelog:release
+#      (folds changes/*.md in), npm run check, commit, push.
+#   3. Opens the PR "Release: v<version>" with the release notes, labels it needs-playtest, and
+#      starts its checks and a preview build (see below).
+# Merging that PR publishes the release (release.yml, on the push to main).
+#
+# Pushes and PRs made with GITHUB_TOKEN don't start other workflows, so this one starts them with
+# workflow_dispatch (the one event GITHUB_TOKEN may trigger): CI and PR conventions report their
+# checks on the release commit, and Preview builds it for the iPad. The "playtest" check appears
+# when Samuel adds playtest-ok.
+name: Start a release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "auto (suggested from the changelogs), patch, minor, major, or x.y.z"
+        default: auto
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-start
+  cancel-in-progress: false
+
+jobs:
+  start:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write        # push the release branch
+      pull-requests: write   # open the PR, labels
+      actions: write         # start CI, PR conventions and Preview on it
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Pick the version
+        id: v
+        env:
+          WANT: ${{ inputs.version }}
+        run: |
+          node tools/changelog.mjs suggest "$WANT" | tee -a "$GITHUB_OUTPUT"
+
+      - name: No release PR for this version yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          if git ls-remote --exit-code --heads origin "release/v$VERSION" >/dev/null; then
+            echo "::error::Branch release/v$VERSION already exists. Merge or close its PR (and delete the branch) first."
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "v$VERSION" >/dev/null; then
+            echo "::error::v$VERSION is already released."
+            exit 1
+          fi
+
+      - name: Bump the version and release the changelogs
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          git switch -c "release/v$VERSION"
+          npm run version:set -- "$VERSION"
+          npm run changelog:release
+          npm run check
+          node tools/changelog.mjs notes "$VERSION" > notes.md
+
+      - name: Commit and push
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- . ':!notes.md'
+          git commit -q -m "Release: v$VERSION"
+          git push -q origin "release/v$VERSION"
+
+      - name: Open the Release PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+          BUMP: ${{ steps.v.outputs.bump }}
+          WHY: ${{ steps.v.outputs.why }}
+          RELEASES_REPO: SSouik/minecraft-mods-releases
+        run: |
+          SLUG=$(printf 'release/v%s' "$VERSION" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
+          PREVIEW="https://github.com/$RELEASES_REPO/releases/download/preview-$SLUG/Family-Mods-Preview.mcaddon"
+          {
+            echo "Release **v$VERSION** ($BUMP${WHY:+: $WHY})."
+            echo ""
+            echo "**Before merging:** install the preview on the iPad (ready a few minutes after this PR opens): [Family-Mods-Preview.mcaddon]($PREVIEW). Try it in a test world, then add the label \`playtest-ok\` and merge (or turn on auto-merge)."
+            echo "**Merging publishes the release:** tag \`v$VERSION\` and the downloads on $RELEASES_REPO; the iPad's usual link then gets this version."
+            echo "Wrong version? Close this PR, delete the branch, and run **Start a release** again with patch / minor / major / x.y.z."
+            echo ""
+            echo "## What's new"
+            echo ""
+            cat notes.md
+          } > body.md
+          gh pr create --base main --head "release/v$VERSION" --title "Release: v$VERSION" --body-file body.md
+          gh pr edit "release/v$VERSION" --add-label needs-playtest
+          {
+            echo "### Release PR for v$VERSION opened"
+            echo ""
+            echo "$(gh pr view "release/v$VERSION" --json url --jq .url)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Start its checks and preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          gh workflow run ci.yml --ref "release/v$VERSION"
+          gh workflow run pr.yml --ref "release/v$VERSION" -f title="Release: v$VERSION"
+          gh workflow run preview.yml --ref "release/v$VERSION"

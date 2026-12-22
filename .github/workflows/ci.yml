@@ -12,6 +12,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The Release PR (release-start.yml) is opened with GITHUB_TOKEN, which starts no pull_request
+  # runs; that workflow starts this one on the release branch instead. No base there: everything runs.
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, test } from "node:test";
-import { checkPr, displayName, lint, lintAll, parse, release } from "../changelog.mjs";
+import { checkPr, displayName, lint, lintAll, nextVersion, parse, pending, release, suggestBump } from "../changelog.mjs";
 
 const ADDON_LOG = `# Test Addon changelog
 
@@ -144,6 +144,45 @@ describe("release", () => {
     assert.throws(() => release("1.2.0", "2026-12-26", root, ["Quiet-Addon", "Test-Addon"]), /Nothing to release/);
   });
 
+  test("folds change files into the changelogs, in category order, and lists them for removal", () => {
+    write("changes/test-addon-boots.md", "# Test Addon\n\n### Added\n- Boots.\n\n### Removed\n- The old hat.\n");
+    write("changes/quiet-addon-fix.md", "# Quiet Addon\n\n### Fixed\n- No more crash.\n");
+    write("changes/AGENTS.md", "# not a change file\n");
+    const r = apply("2.0.0");
+    assert.deepEqual(r.consumed, ["changes/quiet-addon-fix.md", "changes/test-addon-boots.md"]);
+    assert.deepEqual(r.changed, ["Family Mods", "Quiet Addon", "Test Addon"]);
+    const addon = parse(read("Test-Addon/CHANGELOG.md")).sections[1].lines.join("\n");
+    assert.match(addon, /### Added\n\n- A wand\.\n- A lamp\n  that glows\.\n- Boots\.\n\n### Fixed\n\n- The wand no longer breaks\.\n\n### Removed\n\n- The old hat\./);
+    assert.match(parse(read("Quiet-Addon/CHANGELOG.md")).sections[1].lines.join("\n"), /### Fixed\n\n- No more crash\./);
+    assert.deepEqual(lintAll(root, ["Quiet-Addon", "Test-Addon"]).filter((p) => !p.startsWith("changes/")), []);
+  });
+
+  test("change files are checked, and an unknown add-on is refused at release", () => {
+    write("changes/bad.md", "# Nope Addon\n\n### Bugs\n- x\n");
+    const problems = lintAll(root, ["Quiet-Addon", "Test-Addon"]);
+    assert.ok(problems.some((p) => p.includes('"# Nope Addon" is not an add-on')), problems.join("\n"));
+    assert.ok(problems.some((p) => p.includes('"### Bugs" is not a category')), problems.join("\n"));
+    assert.throws(() => release("2.0.0", "2026-12-25", root, ["Quiet-Addon", "Test-Addon"]), /not an add-on/);
+  });
+
+  test("suggests the next version from what's pending", () => {
+    // Bundle: Removed -> major.
+    assert.equal(suggestBump(pending(root, ["Quiet-Addon", "Test-Addon"])).bump, "major");
+    write("CHANGELOG.md", BUNDLE_LOG.replace("### Removed\n\n- Old Add-on.\n", ""));
+    assert.equal(suggestBump(pending(root, ["Quiet-Addon", "Test-Addon"])).bump, "minor"); // Test Addon: Added
+    write("Test-Addon/CHANGELOG.md", ADDON_LOG.replace(/### Added\n\n- A wand\.\n- A lamp\n  that glows\.\n\n/, ""));
+    const s = suggestBump(pending(root, ["Quiet-Addon", "Test-Addon"]));
+    assert.deepEqual(s, { bump: "patch", why: ["Test Addon: Fixed"] });
+    write("Test-Addon/CHANGELOG.md", "# Test Addon changelog\n\n## Unreleased\n");
+    assert.equal(suggestBump(pending(root, ["Quiet-Addon", "Test-Addon"])), null);
+    write("changes/x.md", "# Quiet Addon\n\n### Added\n- New.\n");
+    assert.equal(suggestBump(pending(root, ["Quiet-Addon", "Test-Addon"])).bump, "minor");
+    assert.equal(nextVersion("0.0.1", "major"), "1.0.0");
+    assert.equal(nextVersion("1.2.3", "minor"), "1.3.0");
+    assert.equal(nextVersion("1.2.3", "patch"), "1.2.4");
+    assert.equal(nextVersion("1.2.3", "2.0.0"), "2.0.0");
+  });
+
   test("lintAll reports an add-on without a changelog", () => {
     mkdirSync(join(root, "New-Addon"));
     assert.ok(lintAll(root, ["New-Addon"]).some((p) => p.startsWith("New-Addon/CHANGELOG.md: missing")));
@@ -152,7 +191,7 @@ describe("release", () => {
 
 describe("PR check", () => {
   const addons = ["Cooper-City", "Souls-RNG"];
-  const pr = (title, files, opts = {}) => checkPr({ title, files, addons, unreleased: () => opts.entry ?? true, noChangelog: opts.noChangelog, version: "1.0.0" });
+  const pr = (title, files, opts = {}) => checkPr({ title, files, addons, unreleased: () => opts.entry ?? true, changes: opts.changes, noChangelog: opts.noChangelog, version: "1.0.0" });
 
   test("an add-on change with its changelog entry passes", () => {
     assert.deepEqual(pr("Cooper City: kitchen islands", ["Cooper-City/packs/BP/blocks/island.json", "Cooper-City/CHANGELOG.md"]), []);
@@ -178,9 +217,23 @@ describe("PR check", () => {
 
   test("gameplay change without a changelog entry fails, unless labelled no-changelog", () => {
     const files = ["Souls-RNG/src/main.ts"];
-    assert.ok(pr("Souls RNG: faster wind", files).some((p) => p.includes("Souls-RNG/CHANGELOG.md has no new")));
+    assert.ok(pr("Souls RNG: faster wind", files).some((p) => p.includes("Souls-RNG changed") && p.includes("changes/<branch>.md")));
     assert.ok(pr("Souls RNG: faster wind", [...files, "Souls-RNG/CHANGELOG.md"], { entry: false }).length === 1);
     assert.deepEqual(pr("Souls RNG: faster wind", files, { noChangelog: true }), []);
+  });
+
+  test("a change file for the add-on counts as its changelog entry", () => {
+    const files = ["Souls-RNG/src/main.ts", "changes/souls-rng-wind.md"];
+    const good = [{ title: "Souls RNG", lines: ["### Changed", "- Faster wind."] }];
+    assert.deepEqual(pr("Souls RNG: faster wind", files, { entry: false, changes: good }), []);
+    const other = [{ title: "Cooper City", lines: ["### Changed", "- x"] }];
+    assert.equal(pr("Souls RNG: faster wind", files, { entry: false, changes: other }).length, 1);
+    const empty = [{ title: "Souls RNG", lines: ["### Changed"] }];
+    assert.equal(pr("Souls RNG: faster wind", files, { entry: false, changes: empty }).length, 1);
+  });
+
+  test("the Release PR needs no new entries", () => {
+    assert.deepEqual(pr("Release: v1.0.0", ["Souls-RNG/packs/BP/manifest.json", "Souls-RNG/CHANGELOG.md"], { entry: false }), []);
   });
 
   test("docs-only change to an add-on needs no changelog entry", () => {
