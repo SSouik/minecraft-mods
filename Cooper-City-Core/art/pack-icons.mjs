@@ -3,7 +3,7 @@
 // add-ons read as one family in the pack list. Used by make-textures.mjs.
 // Core (2026-12-22, picked by the kids): a dollhouse, front open, one room per add-on
 // (kitchen, bathroom, living room, bedroom, game room in the attic, brick chimney for Building).
-// Kitchen (2026-12-22, picked by the kids): the big frying pan.
+// Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night.
 
 const hex = (c) => { if (Array.isArray(c)) return c; const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255]; };
 const shade = (c, f) => { const [r, g, b] = hex(c); const k = (v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); return [k(r), k(g), k(b), 255]; };
@@ -94,5 +94,36 @@ export function kitchenPackIcon() {
   bigEgg(22, 32); bigEgg(32, 38);
   for (const [x, y] of [[12, 20], [44, 18], [40, 52], [14, 46], [47, 30], [9, 33]]) { px(g, x, y, "#ffd86a"); px(g, x + 1, y - 1, "#fff3c4"); }
   for (const [x, y] of [[20, 13], [30, 11], [40, 13]]) { disc(g, x, y, 3, "#e6e8ec"); disc(g, x - 1, y - 1, 2, "#ffffff"); }
+  frame(g); return toImage(g);
+}
+
+// Living Room (2026-12-22, picked by the kids): movie night, the TV on, the red couch from behind, popcorn.
+function wallpaper(g, y1, c = "#e9dcc3", stripe = "#e0d0b2") { rect(g, 0, 0, 64, y1, c); for (let x = 2; x < 64; x += 6) rect(g, x, 0, 2, y1, stripe); }
+function woodFloor(g, y0, y1) { for (let y = y0; y < y1; y++) rect(g, 0, y, 64, 1, (y - y0) % 4 === 0 ? "#7d5a35" : "#9c7446"); for (let y = y0; y < y1; y += 4) for (let x = ((y >> 2) * 13) % 20; x < 64; x += 20) px(g, x, y + 2, "#7d5a35"); }
+function tv(g, x, y, w, h, on = true) {
+  rect(g, x, y, w, h, "#1d1d23");
+  if (on) { rect(g, x + 1, y + 1, w - 2, h - 2, "#63b9ff"); rect(g, x + 1, y + 1 + Math.round((h - 2) * 0.6), w - 2, Math.round((h - 2) * 0.4), "#4caf3c"); disc(g, x + w - 6, y + 4, 2, "#ffe04a");
+    rect(g, x + (w >> 1) - 3, y + Math.round(h * 0.45), 5, 3, "#f4a3b4"); px(g, x + (w >> 1) + 2, y + Math.round(h * 0.45) + 1, "#d9788f"); px(g, x + (w >> 1) - 2, y + Math.round(h * 0.45) + 3, "#d9788f"); px(g, x + (w >> 1) + 1, y + Math.round(h * 0.45) + 3, "#d9788f"); }
+}
+function plant(g, x, y) { rect(g, x - 3, y + 6, 6, 5, "#c0603a"); rect(g, x - 4, y + 6, 8, 1, "#d97a4f"); for (const [dx, dy, r] of [[0, 2, 3], [-3, 4, 2], [3, 3, 2], [0, -1, 2]]) disc(g, x + dx, y + dy, r, "#3f8f3a"); for (const [dx, dy] of [[-1, 1], [2, 2], [0, -2]]) px(g, x + dx, y + dy, "#5fb24e"); }
+function lamp(g, x, y, h, shadeC = "#ffe7a8", on = true) {
+  for (let i = 0; i < 5; i++) rect(g, x - 2 - (i >> 1), y + i, 5 + (i >> 1) * 2, 1, shadeC);
+  rect(g, x, y + 5, 1, h, "#3a3d42"); rect(g, x - 2, y + 5 + h, 5, 1, "#3a3d42");
+  if (on) for (const [dx, dy] of [[-5, 6], [5, 6], [-6, 9], [6, 9]]) px(g, x + dx, y + dy, "#fff3c4");
+}
+export function livingRoomPackIcon() {
+  const g = img();
+  wallpaper(g, 44, "#e9dcc3", "#e0d0b2");
+  rect(g, 14, 40, 36, 6, "#5b3a21"); rect(g, 14, 40, 36, 1, "#6e472a"); rect(g, 17, 42, 8, 3, "#4a2e19"); rect(g, 39, 42, 8, 3, "#4a2e19"); // TV stand
+  tv(g, 12, 13, 40, 26);
+  plant(g, 7, 30);
+  lamp(g, 56, 20, 22);
+  woodFloor(g, 46, 61);
+  // couch back, close to the viewer
+  rect(g, 4, 48, 56, 13, "#a3282c"); rect(g, 4, 48, 56, 2, "#c23a3d"); rect(g, 4, 48, 3, 13, "#8a2024"); rect(g, 57, 48, 3, 13, "#8a2024");
+  // two heads watching
+  disc(g, 22, 46, 4, "#2b1a10"); disc(g, 40, 46, 4, "#f4d03f"); rect(g, 36, 44, 1, 2, "#e0b82f");
+  // popcorn bucket
+  rect(g, 29, 42, 6, 6, "#ffffff"); for (let x = 29; x < 35; x += 2) rect(g, x, 42, 1, 6, "#d6312b"); for (const [dx, dy] of [[0, -1], [2, -2], [4, -1], [1, -3], [3, -1], [5, -2]]) px(g, 29 + dx, 42 + dy, "#fff3c4");
   frame(g); return toImage(g);
 }
