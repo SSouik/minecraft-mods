@@ -1,6 +1,7 @@
 // Cooper City: the room add-ons have no script of their own; Core's script must drive their blocks
 // (one custom component registration for every pack, since the room split 2026-12-21).
-import { EntityComponentTypes, EntityRidingComponent, GameMode, Vector3 } from "@minecraft/server";
+import { BlockPermutation, Direction, Entity, EntityComponentTypes, EntityRidingComponent, GameMode, ItemStack, Player, Vector3, world } from "@minecraft/server";
+import { SimulatedPlayer, Test } from "@minecraft/server-gametest";
 import { expect, gametest, note } from "./harness.js";
 
 /** One block per room add-on whose tap flips a state (an empty-handed tap). */
@@ -55,3 +56,385 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+// ===== helpers =====
+// Relative coordinates: the structure's stone floor is at y = 1 (GameTest counts from one block below
+// the structure), so furniture stands at y = 2. ground() checks that instead of trusting it.
+type Facing = "north" | "south" | "east" | "west";
+const at = (x: number, z: number, up = 0): Vector3 => ({ x, y: 2 + up, z });
+const ANCHOR = at(6, 6);
+const num = (test: Test, p: Vector3, state: string): number => {
+  const v = test.getBlock(p).permutation.getState(state as never) as unknown;
+  return typeof v === "number" ? v : -1;
+};
+function ground(test: Test): void {
+  expect(test.getBlock({ x: 6, y: 1, z: 6 }).typeId === "minecraft:stone" && test.getBlock(ANCHOR).isAir, "the test floor isn't at relative y = 1");
+}
+
+/** A creative player standing south of the anchor (z = 10), so the front of furniture facing south is towards it. */
+async function helper(test: Test, name: string, x = 6, z = 10): Promise<SimulatedPlayer> {
+  ground(test);
+  const player = test.spawnSimulatedPlayer(at(x, z), name, GameMode.Creative);
+  await test.idle(5);
+  return player;
+}
+
+/** Sets a block facing a way, as a player would place it (Core's onPlace runs for script placement too). */
+async function put(test: Test, id: string, p: Vector3, facing: Facing = "south"): Promise<void> {
+  let perm = BlockPermutation.resolve(id);
+  if (perm.getState("minecraft:cardinal_direction" as never) !== undefined) perm = perm.withState("minecraft:cardinal_direction" as never, facing as never);
+  test.setBlockPermutation(perm, p);
+  await test.idle(3);
+}
+
+async function tap(test: Test, player: SimulatedPlayer, p: Vector3, face?: Direction): Promise<void> {
+  player.lookAtBlock(p);
+  await test.idle(2);
+  player.interactWithBlock(p, face);
+  await test.idle(3);
+}
+
+/** Every block of this type in the test area. */
+function cellsOf(test: Test, id: string): Vector3[] {
+  const found: Vector3[] = [];
+  for (let x = 0; x < 13; x++)
+    for (let y = 2; y < 9; y++)
+      for (let z = 0; z < 13; z++) if (test.getBlock({ x, y, z }).typeId === id) found.push({ x, y, z });
+  return found;
+}
+
+const ridingOn = (player: Player): Entity | undefined => (player.getComponent(EntityComponentTypes.Riding) as EntityRidingComponent | undefined)?.entityRidingOn;
+
+/** Stand up from a seat (what sneaking does). */
+function standUp(player: Player): void {
+  ridingOn(player)?.getComponent(EntityComponentTypes.Rideable)?.ejectRiders();
+}
+
+function seatsIn(test: Test): Entity[] {
+  return test.getDimension().getEntities({ type: "furn:seat", location: test.worldLocation({ x: 6.5, y: 2, z: 6.5 }), maxDistance: 9 });
+}
+
+function count(player: Player, id: string): number {
+  const inv = player.getComponent(EntityComponentTypes.Inventory)!.container!;
+  let n = 0;
+  for (let i = 0; i < inv.size; i++) {
+    const it = inv.getItem(i);
+    if (it?.typeId === id) n += it.amount;
+  }
+  return n;
+}
+
+// ===== multi-block furniture: placing fills every cell, a tap reaches every cell, breaking one removes all =====
+const MULTI: { id: string; room: string; cells: number; toggle?: string }[] = [
+  { id: "furn:medium_stand_tv", room: "Living Room", cells: 2, toggle: "furn:on" },
+  { id: "furn:large_wall_tv", room: "Living Room", cells: 6, toggle: "furn:on" },
+  { id: "furn:xl_ceiling_tv", room: "Living Room", cells: 12, toggle: "furn:on" },
+  { id: "furn:fireplace_stone", room: "Living Room", cells: 4, toggle: "furn:on" },
+  { id: "furn:wood_stove", room: "Living Room", cells: 2, toggle: "furn:on" },
+  { id: "furn:chimney_brick", room: "Living Room", cells: 2 },
+  { id: "furn:fridge_steel", room: "Kitchen", cells: 2, toggle: "furn:open" },
+  { id: "furn:arcade_machine_red", room: "Game Room", cells: 2, toggle: "furn:on" },
+  { id: "furn:wardrobe_oak", room: "Bedroom", cells: 2, toggle: "furn:open" },
+  { id: "furn:single_bed_blue", room: "Bedroom", cells: 2 },
+  { id: "furn:double_bed_blue", room: "Bedroom", cells: 4 },
+  { id: "furn:bunk_bed_oak", room: "Bedroom", cells: 4 },
+  { id: "furn:tall_window_vinyl", room: "Building", cells: 2, toggle: "furn:open" },
+  { id: "furn:wide_window_wood", room: "Building", cells: 2, toggle: "furn:open" },
+  { id: "furn:picture_window_metal", room: "Building", cells: 4 },
+  { id: "furn:front_door_red", room: "Building", cells: 2, toggle: "furn:open" },
+];
+
+for (const m of MULTI) {
+  const name = `multi_block_${m.id.slice(5)}`;
+  gametest(
+    "cooper-city",
+    name,
+    async (test) => {
+      const player = await helper(test, `mb_${m.id.slice(5, 20)}`);
+      // A ceiling TV hangs down from its anchor: place it high enough.
+      const anchor = m.id.includes("ceiling") ? at(6, 6, 3) : ANCHOR;
+      await put(test, m.id, anchor);
+      const placed = cellsOf(test, m.id);
+      note(test, `cooper-city:${name}`, `${m.room}: ${placed.length}/${m.cells} cells`);
+      expect(placed.length === m.cells, `${m.id}: placed ${placed.length} cells, expected ${m.cells}`);
+      expect(new Set(placed.map((p) => num(test, p, "furn:cell"))).size === m.cells, `${m.id}: the cells don't each have their own furn:cell`);
+      if (m.toggle) {
+        await tap(test, player, anchor);
+        const off = placed.filter((p) => num(test, p, m.toggle!) !== 1);
+        expect(off.length === 0, `${m.id}: a tap left ${off.length} of ${m.cells} cells without ${m.toggle} = 1`);
+      }
+      // Break a cell that isn't the anchor: the whole piece goes.
+      const other = placed.find((p) => p.x !== anchor.x || p.y !== anchor.y || p.z !== anchor.z)!;
+      player.breakBlock(other);
+      await test.idle(5);
+      const left = cellsOf(test, m.id).length;
+      expect(left === 0, `${m.id}: breaking one cell left ${left} cells standing`);
+    },
+    { maxTicks: 200 },
+  );
+}
+
+gametest(
+  "cooper-city",
+  "multi_block_needs_room",
+  async (test) => {
+    // A player places a fridge (2 high) under a block: it doesn't fit, so nothing is placed. Control: in the open it is.
+    const player = await helper(test, "no_room");
+    test.setBlockType("minecraft:stone", at(4, 6, 1));
+    player.setItem(new ItemStack("furn:fridge_steel", 2), 0, true);
+    for (const x of [8, 4]) { // the open one first; a use straight after another is ignored
+      player.lookAtBlock({ x, y: 1, z: 6 });
+      await test.idle(2);
+      player.useItemInSlotOnBlock(0, { x, y: 1, z: 6 }, Direction.Up);
+      await test.idle(20);
+    }
+    const low = [at(4, 6), at(4, 6, 1)].filter((p) => test.getBlock(p).typeId === "furn:fridge_steel").length;
+    const open = [at(8, 6), at(8, 6, 1)].filter((p) => test.getBlock(p).typeId === "furn:fridge_steel").length;
+    note(test, "cooper-city:multi_block_needs_room", `fridge cells under a low ceiling: ${low}; in the open: ${open}`);
+    expect(open === 2, `control: a fridge placed in the open should have 2 cells (got ${open})`);
+    expect(low === 0, `a fridge was placed with no room above it (${low} cells)`);
+    expect(test.getBlock(at(4, 6, 1)).typeId === "minecraft:stone", "the block above was replaced");
+  },
+  { maxTicks: 100 },
+);
+
+// ===== couches and bathtubs =====
+gametest(
+  "cooper-city",
+  "couches_join_into_a_row",
+  async (test) => {
+    const player = await helper(test, "couch_row");
+    for (const x of [5, 6, 7]) await put(test, "furn:couch_red", at(x, 6));
+    const sides = (x: number) => [num(test, at(x, 6), "furn:join_left"), num(test, at(x, 6), "furn:join_right")];
+    const row = [5, 6, 7].map((x) => sides(x).join("")).join(" ");
+    note(test, "cooper-city:couches_join_into_a_row", `join left/right per couch: ${row}`);
+    expect(sides(6)[0] === 1 && sides(6)[1] === 1, `the middle couch didn't join on both sides (${row})`);
+    expect(sides(5)[0] + sides(5)[1] === 1 && sides(7)[0] + sides(7)[1] === 1, `each end couch should join on one side (${row})`);
+    player.breakBlock(at(6, 6));
+    await test.idle(5);
+    const after = [5, 7].map((x) => sides(x)[0] + sides(x)[1]);
+    expect(after[0] === 0 && after[1] === 0, `after breaking the middle couch the ends stayed joined (${after.join(",")})`);
+  },
+  { maxTicks: 200 },
+);
+
+gametest(
+  "cooper-city",
+  "couch_corner",
+  async (test) => {
+    // A faces south; B stands in front of A facing sideways (east): A becomes a corner, B joins it. Control: B facing south.
+    await helper(test, "corner");
+    await put(test, "furn:couch_blue", at(6, 5), "south");
+    await put(test, "furn:couch_blue", at(6, 6), "east");
+    const corner = num(test, at(6, 5), "furn:corner");
+    await put(test, "furn:couch_blue", at(9, 5), "south");
+    await put(test, "furn:couch_blue", at(9, 6), "south");
+    const control = num(test, at(9, 5), "furn:corner");
+    note(test, "cooper-city:couch_corner", `furn:corner with a sideways couch in front ${corner}; with one facing the same way ${control}`);
+    expect(corner === 1 || corner === 2, `the couch with a sideways couch in front didn't become a corner (${corner})`);
+    expect(control === 0, `a couch with a same-facing couch in front became a corner (${control})`);
+  },
+  { maxTicks: 150 },
+);
+
+gametest(
+  "cooper-city",
+  "bathtub_fill_bathe_drain",
+  async (test) => {
+    const player = await helper(test, "bather");
+    for (const x of [6, 7]) await put(test, "furn:bathtub", at(x, 6));
+    const water = () => [num(test, at(6, 6), "furn:water"), num(test, at(7, 6), "furn:water")];
+    expect(num(test, ANCHOR, "furn:join_left") + num(test, ANCHOR, "furn:join_right") === 1, "two bathtubs side by side didn't join");
+    await tap(test, player, ANCHOR);
+    const filled = water().join(",");
+    expect(filled === "1,1", `one tap should fill the whole row (water ${filled})`);
+    await tap(test, player, ANCHOR);
+    await test.idle(5);
+    expect(ridingOn(player)?.typeId === "furn:seat", "a second tap on a full tub didn't put the player in it");
+    standUp(player);
+    await test.idle(25);
+    note(test, "cooper-city:bathtub_fill_bathe_drain", `water: filled ${filled}, after getting out ${water().join(",")}`);
+    expect(water().every((w) => w === 0), "getting out didn't drain the row");
+  },
+  { maxTicks: 200 },
+);
+
+gametest(
+  "cooper-city",
+  "toilet_stand_up_clears_seat",
+  async (test) => {
+    // Standing up is what flushes (the flush itself is a sound and a splash: in-game check).
+    const player = await helper(test, "toilet");
+    await put(test, "furn:toilet", ANCHOR);
+    await tap(test, player, ANCHOR);
+    await test.idle(5);
+    expect(ridingOn(player)?.typeId === "furn:seat", "tapping a toilet didn't seat the player");
+    standUp(player);
+    await test.idle(25);
+    const seats = seatsIn(test).length;
+    note(test, "cooper-city:toilet_stand_up_clears_seat", `seats left after standing up: ${seats}`);
+    expect(seats === 0, `the empty seat wasn't cleaned up (${seats} left)`);
+  },
+  { maxTicks: 150 },
+);
+
+// ===== bedroom =====
+gametest(
+  "cooper-city",
+  "bed_sit_by_day_sleep_at_night",
+  async (test) => {
+    const player = await helper(test, "sleeper");
+    await put(test, "furn:single_bed_blue", ANCHOR);
+    world.setTimeOfDay(6000);
+    await tap(test, player, ANCHOR);
+    await test.idle(5);
+    const sat = ridingOn(player)?.typeId;
+    standUp(player);
+    await test.idle(15);
+    world.setTimeOfDay(18000);
+    await tap(test, player, ANCHOR);
+    const t = world.getTimeOfDay();
+    note(test, "cooper-city:bed_sit_by_day_sleep_at_night", `by day riding ${sat ?? "nothing"}; time after sleeping at 18000: ${t}`);
+    expect(sat === "furn:seat", "by day, tapping a bed should sit the player on it");
+    expect(t < 1000, `sleeping at night didn't skip to morning (time ${t})`);
+    expect(player.getSpawnPoint() !== undefined, "the bed didn't set the spawn point");
+  },
+  { maxTicks: 200 },
+);
+
+gametest(
+  "cooper-city",
+  "clothes_rack_and_tablet_cycle",
+  async (test) => {
+    const player = await helper(test, "cycler");
+    await put(test, "furn:clothes_rack_oak", at(5, 6));
+    await put(test, "furn:tablet", at(7, 6));
+    const seen: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      await tap(test, player, at(5, 6));
+      await tap(test, player, at(7, 6));
+      seen.push(`${num(test, at(5, 6), "furn:clothes")}/${num(test, at(7, 6), "furn:screen")}`);
+    }
+    note(test, "cooper-city:clothes_rack_and_tablet_cycle", `clothes/screen after each tap: ${seen.join(" ")}`);
+    expect(seen.join(" ") === "1/1 2/2 3/3 0/0", `expected 1/1 2/2 3/3 0/0, got ${seen.join(" ")}`);
+  },
+  { maxTicks: 200 },
+);
+
+// ===== living room =====
+gametest(
+  "cooper-city",
+  "fireplace_cooks_food",
+  async (test) => {
+    const player = await helper(test, "cook");
+    await put(test, "furn:fireplace_stone", ANCHOR);
+    await tap(test, player, ANCHOR); // light it, empty-handed
+    expect(num(test, ANCHOR, "furn:on") === 1, "the fireplace didn't light");
+    player.setItem(new ItemStack("minecraft:beef", 2), 0, true);
+    await tap(test, player, ANCHOR); // cook one
+    const raw = count(player, "minecraft:beef");
+    await test.idle(70);
+    note(test, "cooper-city:fireplace_cooks_food", `raw beef 2 -> ${raw}; cooked after 70 ticks: ${count(player, "minecraft:cooked_beef")}`);
+    expect(raw === 1, `cooking should take one raw beef (left ${raw})`);
+    expect(count(player, "minecraft:cooked_beef") === 1, "no cooked beef came back");
+    expect(num(test, ANCHOR, "furn:on") === 1, "cooking put the fire out");
+  },
+  { maxTicks: 200 },
+);
+
+gametest(
+  "cooper-city",
+  "chimney_stack_crown_on_top",
+  async (test) => {
+    await helper(test, "chimney");
+    await put(test, "furn:chimney_stone", ANCHOR);
+    await put(test, "furn:chimney_stone", at(6, 6, 1));
+    const low = num(test, ANCHOR, "furn:under"), high = num(test, at(6, 6, 1), "furn:under");
+    const cells = cellsOf(test, "furn:chimney_stone").length;
+    note(test, "cooper-city:chimney_stack_crown_on_top", `${cells} cells; furn:under bottom ${low}, top ${high}`);
+    expect(cells === 4, `two 2-wide chimneys should make 4 cells (got ${cells})`);
+    expect(low === 1 && high === 0, `only the top chimney should show its crown (under: bottom ${low}, top ${high})`);
+  },
+  { maxTicks: 150 },
+);
+
+gametest(
+  "cooper-city",
+  "pillow_rests_on_couch",
+  async (test) => {
+    const player = await helper(test, "pillows");
+    await put(test, "furn:couch_red", ANCHOR);
+    await put(test, "furn:pillow_blue", at(6, 6, 1));
+    await put(test, "furn:pillow_blue", at(4, 6)); // control: on the floor
+    const onCouch = num(test, at(6, 6, 1), "furn:low"), onFloor = num(test, at(4, 6), "furn:low");
+    player.breakBlock(ANCHOR); // the couch goes: the pillow stands up again
+    await test.idle(5);
+    const after = num(test, at(6, 6, 1), "furn:low");
+    note(test, "cooper-city:pillow_rests_on_couch", `furn:low on the couch ${onCouch}, on the floor ${onFloor}, after the couch broke ${after}`);
+    expect(onCouch === 1, `a pillow on a couch should sit low (furn:low ${onCouch})`);
+    expect(onFloor === 0, `a pillow on the floor should stand normally (furn:low ${onFloor})`);
+    expect(after === 0, `the pillow stayed low after its couch was broken (${after})`);
+  },
+  { maxTicks: 150 },
+);
+
+// ===== bathroom =====
+gametest(
+  "cooper-city",
+  "sink_fills_bucket_shower_runs",
+  async (test) => {
+    const player = await helper(test, "washer");
+    await put(test, "furn:sink", at(5, 6));
+    await put(test, "furn:shower_head", at(7, 6));
+    player.setItem(new ItemStack("minecraft:bucket"), 0, true);
+    await tap(test, player, at(5, 6));
+    const held = player.getComponent(EntityComponentTypes.Inventory)!.container!.getItem(0)?.typeId;
+    const tapOn = num(test, at(5, 6), "furn:on");
+    player.setItem(new ItemStack("minecraft:stick"), 0, true);
+    await tap(test, player, at(7, 6));
+    const shower = num(test, at(7, 6), "furn:on");
+    note(test, "cooper-city:sink_fills_bucket_shower_runs", `bucket -> ${held}, tap on ${tapOn}, shower on ${shower}`);
+    expect(held === "minecraft:water_bucket", `a bucket at the sink should fill (holding ${held})`);
+    expect(tapOn === 0, "filling a bucket shouldn't turn the tap on");
+    expect(shower === 1, "the shower didn't turn on");
+  },
+  { maxTicks: 150 },
+);
+
+// ===== kitchen =====
+gametest(
+  "cooper-city",
+  "stove_top_burners_front_oven",
+  async (test) => {
+    const player = await helper(test, "chef");
+    await put(test, "furn:stove_steel", ANCHOR);
+    await tap(test, player, ANCHOR, Direction.Up);
+    const on = num(test, ANCHOR, "furn:on"), open1 = num(test, ANCHOR, "furn:open");
+    await tap(test, player, ANCHOR, Direction.South);
+    const open2 = num(test, ANCHOR, "furn:open");
+    note(test, "cooper-city:stove_top_burners_front_oven", `top tap: on ${on} open ${open1}; front tap: open ${open2}`);
+    expect(on === 1 && open1 === 0, "tapping the top should light the burners only");
+    expect(open2 === 1, "tapping the front should open the oven");
+  },
+  { maxTicks: 150 },
+);
+
+for (const [gadget, ticks] of [["coffee_machine", 60], ["toaster", 80], ["blender", 60]] as const) {
+  gametest(
+    "cooper-city",
+    `${gadget}_start_done_serve`,
+    async (test) => {
+      const player = await helper(test, gadget.slice(0, 12));
+      await put(test, `furn:${gadget}_steel`, ANCHOR);
+      await tap(test, player, ANCHOR);
+      const started = num(test, ANCHOR, "furn:step");
+      await test.idle(ticks + 10);
+      const done = num(test, ANCHOR, "furn:step");
+      await tap(test, player, ANCHOR);
+      const served = num(test, ANCHOR, "furn:step");
+      note(test, `cooper-city:${gadget}_start_done_serve`, `steps ${started} -> ${done} -> ${served}`);
+      expect(started === 1 && done === 2 && served === 0, `expected steps 1 -> 2 -> 0, got ${started} -> ${done} -> ${served}`);
+    },
+    { maxTicks: 200 },
+  );
+}
