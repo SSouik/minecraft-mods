@@ -2,24 +2,24 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "furn:coffee_table_charcoal"
+      "identifier": "furn:coffee_table_grey"
     },
     "tags": [
       "crafting_table"
     ],
     "ingredients": [
       {
-        "item": "furn:dining_table_charcoal"
+        "item": "furn:coffee_table"
       },
       {
-        "item": "minecraft:stick"
+        "item": "minecraft:gray_dye"
       }
     ],
     "unlock": {
       "context": "AlwaysUnlocked"
     },
     "result": {
-      "item": "furn:coffee_table_charcoal",
+      "item": "furn:coffee_table_grey",
       "count": 1
     }
   }

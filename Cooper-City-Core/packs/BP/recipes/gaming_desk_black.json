@@ -1,23 +1,28 @@
 {
   "format_version": "1.20.10",
-  "minecraft:recipe_shapeless": {
+  "minecraft:recipe_shaped": {
     "description": {
       "identifier": "furn:gaming_desk_black"
     },
     "tags": [
       "crafting_table"
     ],
-    "ingredients": [
-      {
-        "item": "furn:dining_table"
+    "pattern": [
+      "BBB",
+      "SRS",
+      "S S"
+    ],
+    "key": {
+      "B": {
+        "item": "minecraft:black_concrete"
       },
-      {
+      "R": {
         "item": "minecraft:redstone"
       },
-      {
-        "item": "minecraft:black_dye"
+      "S": {
+        "item": "minecraft:stick"
       }
-    ],
+    },
     "unlock": {
       "context": "AlwaysUnlocked"
     },

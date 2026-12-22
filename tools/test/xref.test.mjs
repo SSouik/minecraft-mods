@@ -149,5 +149,11 @@ describe("xref", () => {
       assert.ok(found.some((p) => p.includes('texture "tst_lamp"')), found.join("\n"));
       assert.ok(found.some((p) => p.includes('"tst:lamp" is not a defined item or block')), found.join("\n"));
     });
+
+    test("a recipe can't use another add-on's item without depending on it, even when both are checked", () => {
+      makeRoom([]);
+      const found = checkRefs([ADDON, ROOM], fx.root).problems;
+      assert.ok(found.some((p) => p.includes("recipes") && p.includes('"tst:lamp" is in another add-on')), found.join("\n"));
+    });
   });
 });

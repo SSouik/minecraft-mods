@@ -32,8 +32,9 @@ Pretend-life add-ons for the kids (furniture, decorating, cooking, driving, role
 |---|---|---|
 | `Cooper-City-Core/` | The one script (every `furn:` block behaviour), block textures, art generators; rooms not split off yet | Was Cooper City; rooms move out one by one (rules: "Rooms" in its AGENTS.md) |
 | `Cooper-City-Kitchen/` | Kitchen and dining room | Split off 2026-12-21 |
-| Cooper City Living Room | TVs, couches, arm chairs, coffee tables, lamps, lights, trees, flowers, pillows, fireplaces and chimneys | Next room to split (still in Core) |
-| Cooper City Bathroom | Toilets, sinks, showers, bathtubs, bathroom cabinets, accessories, towels, plants, spa | To split (still in Core) |
+| `Cooper-City-Living-Room/` | Cooper City Living Room (2026-12-21, split out of Cooper City Core): the living room, 162 `furn:` blocks: TVs in 4 sizes (on a stand, on the wall, from the ceiling), couches and arm chairs in 16 colours (couches join into rows and L / U corner sofas), lights (pendant, ceiling, chandelier, sconce), coffee tables, lamps, house plants, indoor trees, flowers, pillows and blankets that sit on couches and coffee tables, fireplaces and wood stove you light and cook on, and roof chimneys the smoke comes out of. No script: needs Cooper City Core (BP dependency) | Split 2026-12-21; needs an in-game test |
+| `Cooper-City-Living-Room/` | TVs, couches, arm chairs, coffee tables, lamps, lights, house plants, trees, flowers, pillows, fireplaces and chimneys | Split off 2026-12-21 |
+| Cooper City Bathroom | Toilets, sinks, showers, bathtubs, bathroom cabinets, accessories, towels, spa | To split (still in Core) |
 | Cooper City Bedroom | Beds, nightstands, dressers, wardrobes, clothes racks | To split (still in Core) |
 | Cooper City Game Room | Gaming PCs, laptops, desks, consoles, arcade machines, phones and tablets, gaming chairs, headsets, controllers | To split (still in Core) |
 | Cooper City Building | Bricks, stairs, roofs, windows, front doors; later floors, walls, garage doors, fences | To split (still in Core) |

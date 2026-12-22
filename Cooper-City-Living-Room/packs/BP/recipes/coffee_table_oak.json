@@ -2,24 +2,24 @@
   "format_version": "1.20.10",
   "minecraft:recipe_shapeless": {
     "description": {
-      "identifier": "furn:coffee_table_walnut"
+      "identifier": "furn:coffee_table_oak"
     },
     "tags": [
       "crafting_table"
     ],
     "ingredients": [
       {
-        "item": "furn:dining_table_walnut"
+        "item": "furn:coffee_table"
       },
       {
-        "item": "minecraft:stick"
+        "item": "minecraft:oak_planks"
       }
     ],
     "unlock": {
       "context": "AlwaysUnlocked"
     },
     "result": {
-      "item": "furn:coffee_table_walnut",
+      "item": "furn:coffee_table_oak",
       "count": 1
     }
   }
