@@ -1,14 +1,14 @@
-# Preview builds: put any branch on a phone or iPad without an official release.
-#   Run workflow (manual, pick a branch) or `npm run preview` -> build that branch and publish it as the
-#     pre-release "preview-<branch>" in this repo (replaces that branch's last preview).
+# Beta builds: put any branch on a phone or iPad without an official release.
+#   Run workflow (manual, pick a branch) or `npm run beta` -> build that branch and publish it as the
+#     pre-release "beta-<branch>" in this repo (replaces that branch's last beta).
 #   PR that changes an add-on's packs/ or src/ (it needs a playtest, tools/lifecycle.mjs), or any PR
-#     with the label "preview" -> same, on every push, plus one PR comment with the link and how to
+#     with the label "beta" -> same, on every push, plus one PR comment with the link and how to
 #     approve, kept up to date (tools/pr-comment.mjs).
-#   PR closed (merged or not) -> its preview is deleted. Every day -> previews older than 7 days are deleted.
-# Preview packs have their own uuids and "[Preview]" names (package.mjs --preview), so they never
+#   PR closed (merged or not) -> its beta is deleted. Every day -> betas older than 7 days are deleted.
+# Beta packs have their own uuids and "[Beta]" names (package.mjs --beta), so they never
 # block or replace the released packs. They are pre-releases: releases/latest still points at the
 # newest real release. Uses GITHUB_TOKEN only.
-name: Preview
+name: Beta
 
 on:
   workflow_dispatch:
@@ -44,27 +44,27 @@ jobs:
 
   publish:
     needs: classify
-    # always(): manual runs skip classify. Fork PRs get a read-only token, so no preview for them.
+    # always(): manual runs skip classify. Fork PRs get a read-only token, so no beta for them.
     if: >-
       always() && (
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'pull_request' && github.event.action != 'closed' &&
        github.event.pull_request.head.repo.full_name == github.repository &&
-       (github.event.action != 'labeled' || github.event.label.name == 'preview') &&
+       (github.event.action != 'labeled' || github.event.label.name == 'beta') &&
        (needs.classify.outputs.playtest == 'true' ||
-        contains(github.event.pull_request.labels.*.name, 'preview'))))
+        contains(github.event.pull_request.labels.*.name, 'beta'))))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write        # the preview pre-release
-      pull-requests: write   # the Preview comment
+      contents: write        # the beta pre-release
+      pull-requests: write   # the Beta comment
     concurrency:
-      group: preview-${{ github.head_ref || github.ref_name }}
+      group: beta-${{ github.head_ref || github.ref_name }}
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
         with:
-          # The branch itself, not GitHub's PR merge commit: the preview is what's on the branch.
+          # The branch itself, not GitHub's PR merge commit: the beta is what's on the branch.
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - uses: actions/setup-node@v7
@@ -80,36 +80,36 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Name the preview
+      - name: Name the beta
         env:
           BRANCH: ${{ github.head_ref || github.ref_name }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           SLUG=$(printf '%s' "$BRANCH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
-          echo "TAG=preview-$SLUG" >> "$GITHUB_ENV"
+          echo "TAG=beta-$SLUG" >> "$GITHUB_ENV"
           echo "BRANCH=$BRANCH" >> "$GITHUB_ENV"
           echo "SHORT=${SHA::7}" >> "$GITHUB_ENV"
           echo "SHA=$SHA" >> "$GITHUB_ENV"
 
-      - name: Package the preview
-        run: node tools/package.mjs --preview "$TAG" --preview-ref "$BRANCH @ $SHORT"
+      - name: Package the beta
+        run: node tools/package.mjs --beta "$TAG" --beta-ref "$BRANCH @ $SHORT"
 
-      - name: Publish (replaces this branch's last preview)
+      - name: Publish (replaces this branch's last beta)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete "$TAG" --repo "$RELEASES_REPO" --cleanup-tag --yes 2>/dev/null || true
-          gh release create "$TAG" dist/*-Preview.mcaddon \
+          gh release create "$TAG" dist/*-Beta.mcaddon \
             --repo "$RELEASES_REPO" \
             --target "$SHA" \
             --prerelease --latest=false \
-            --title "Preview: $BRANCH ($SHORT)" \
-            --notes-file dist/preview-notes.md
-          LINK="https://github.com/$RELEASES_REPO/releases/download/$TAG/Family-Mods-Preview.mcaddon"
+            --title "Beta: $BRANCH ($SHORT)" \
+            --notes-file dist/beta-notes.md
+          LINK="https://github.com/$RELEASES_REPO/releases/download/$TAG/Family-Mods-Beta.mcaddon"
           PAGE="https://github.com/$RELEASES_REPO/releases/tag/$TAG"
-          echo "Preview: $LINK"
+          echo "Beta: $LINK"
           {
-            echo "### Preview of \`$BRANCH\` ($SHORT)"
+            echo "### Beta of \`$BRANCH\` ($SHORT)"
             echo ""
             echo "- Everything: $LINK"
             echo "- One add-on at a time: $PAGE"
@@ -125,51 +125,52 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: |
           {
-            echo "### Preview for the phone or iPad"
+            echo "### Beta for the phone or iPad"
             echo ""
-            echo "**Everything:** [Family-Mods-Preview.mcaddon]($LINK) · one add-on at a time: [release page]($PAGE)"
+            echo "**Everything:** [Family-Mods-Beta.mcaddon]($LINK) · one add-on at a time: [release page]($PAGE)"
             echo ""
-            echo "Built from \`$BRANCH\` at $SHORT. Every push updates this preview and this comment."
+            echo "Built from \`$BRANCH\` at $SHORT. Every push updates this beta and this comment."
             echo ""
-            echo "**To try it:** open the link on the device, open the file with Minecraft, turn on the **[Preview]** packs in a test world (not together with the released pack of the same add-on)."
+            echo "**To try it:** open the link on the device, open the file with Minecraft, turn on the **[Beta]** packs in a test world (not together with the released pack of the same add-on)."
             echo ""
             echo "**After playing, add a label to this PR:**"
             echo "- \`playtest-ok\`: works and feels right. The PR merges by itself once every check is green."
-            echo "- \`changes-requested\`: something's off. Say what in a comment; the agent fixes it and the preview updates."
+            echo "- \`changes-requested\`: something's off. Say what in a comment; the agent fixes it and the beta updates."
           } > comment.md
-          node tools/pr-comment.mjs preview comment.md
+          node tools/pr-comment.mjs preview comment.md   # marker from before the rename: open PRs keep one comment
 
   cleanup:
     permissions:
-      contents: write   # delete previews
+      contents: write   # delete betas
     if: github.event_name == 'schedule' || (github.event_name == 'pull_request' && github.event.action == 'closed')
     runs-on: ubuntu-latest
     concurrency:
-      group: preview-cleanup
+      group: beta-cleanup
       cancel-in-progress: false
     steps:
-      - name: Delete this PR's preview
+      # Betas were called previews until 2026-12-22: old "preview-" tags are cleaned up the same way.
+      - name: Delete this PR's beta
         if: github.event_name == 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.head_ref }}
         run: |
           SLUG=$(printf '%s' "$BRANCH" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
-          if gh release view "preview-$SLUG" --repo "$RELEASES_REPO" >/dev/null 2>&1; then
-            gh release delete "preview-$SLUG" --repo "$RELEASES_REPO" --cleanup-tag --yes
-            echo "Deleted preview-$SLUG"
-          else
-            echo "No preview for $BRANCH"
-          fi
+          for TAG in "beta-$SLUG" "preview-$SLUG"; do
+            if gh release view "$TAG" --repo "$RELEASES_REPO" >/dev/null 2>&1; then
+              gh release delete "$TAG" --repo "$RELEASES_REPO" --cleanup-tag --yes
+              echo "Deleted $TAG"
+            fi
+          done
 
-      - name: Delete previews older than ${{ env.KEEP_DAYS }} days
+      - name: Delete betas older than ${{ env.KEEP_DAYS }} days
         if: github.event_name == 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           CUTOFF=$(date -u -d "-$KEEP_DAYS days" +%Y-%m-%dT%H:%M:%SZ)
           gh release list --repo "$RELEASES_REPO" --limit 200 --json tagName,createdAt \
-            --jq ".[] | select(.tagName | startswith(\"preview-\")) | select(.createdAt < \"$CUTOFF\") | .tagName" |
+            --jq ".[] | select(.tagName | startswith(\"beta-\") or startswith(\"preview-\")) | select(.createdAt < \"$CUTOFF\") | .tagName" |
           while read -r TAG; do
             gh release delete "$TAG" --repo "$RELEASES_REPO" --cleanup-tag --yes
             echo "Deleted $TAG"

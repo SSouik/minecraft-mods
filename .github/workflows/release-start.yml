@@ -4,12 +4,12 @@
 #   2. Branch release/v<version> off main: npm run version:set, npm run changelog:release
 #      (folds changes/*.md in), npm run check, commit, push.
 #   3. Opens the PR "Release: v<version>" with the release notes, labels it needs-playtest, and
-#      starts its checks and a preview build (see below).
+#      starts its checks and a beta build (see below).
 # Merging that PR publishes the release (release.yml, on the push to main).
 #
 # Pushes and PRs made with GITHUB_TOKEN don't start other workflows, so this one starts them with
 # workflow_dispatch (the one event GITHUB_TOKEN may trigger): CI and PR conventions report their
-# checks on the release commit, and Preview builds it for the iPad. The "playtest" check appears
+# checks on the release commit, and Beta builds it for the iPad. The "playtest" check appears
 # when Samuel adds playtest-ok.
 name: Start a release
 
@@ -36,7 +36,7 @@ jobs:
     permissions:
       contents: write        # push the release branch
       pull-requests: write   # open the PR, labels
-      actions: write         # start CI, PR conventions and Preview on it
+      actions: write         # start CI, PR conventions and Beta on it
     steps:
       - uses: actions/checkout@v7
         with:
@@ -99,11 +99,11 @@ jobs:
           RELEASES_REPO: ${{ github.repository }}
         run: |
           SLUG=$(printf 'release/v%s' "$VERSION" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
-          PREVIEW="https://github.com/$RELEASES_REPO/releases/download/preview-$SLUG/Family-Mods-Preview.mcaddon"
+          BETA="https://github.com/$RELEASES_REPO/releases/download/beta-$SLUG/Family-Mods-Beta.mcaddon"
           {
             echo "Release **v$VERSION** ($BUMP${WHY:+: $WHY})."
             echo ""
-            echo "**Before merging:** install the preview on the iPad (ready a few minutes after this PR opens): [Family-Mods-Preview.mcaddon]($PREVIEW). Try it in a test world, then add the label \`playtest-ok\` and merge (or turn on auto-merge)."
+            echo "**Before merging:** install the beta on the iPad (ready a few minutes after this PR opens): [Family-Mods-Beta.mcaddon]($BETA). Try it in a test world, then add the label \`playtest-ok\` and merge (or turn on auto-merge)."
             echo "**Merging publishes the release:** tag \`v$VERSION\` and the downloads on $RELEASES_REPO; the iPad's usual link then gets this version."
             echo "Wrong version? Close this PR, delete the branch, and run **Start a release** again with patch / minor / major / x.y.z."
             echo ""
@@ -119,11 +119,11 @@ jobs:
             echo "$(gh pr view "release/v$VERSION" --json url --jq .url)"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Start its checks and preview
+      - name: Start its checks and beta
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.v.outputs.version }}
         run: |
           gh workflow run ci.yml --ref "release/v$VERSION"
           gh workflow run pr.yml --ref "release/v$VERSION" -f title="Release: v$VERSION"
-          gh workflow run preview.yml --ref "release/v$VERSION"
+          gh workflow run beta.yml --ref "release/v$VERSION"

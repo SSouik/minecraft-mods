@@ -1,4 +1,4 @@
-# Package, release and preview builds
+# Package, release and beta builds
 
 The short version is in `../AGENTS.md` under "Package and release"; how a PR gets here: `pr-lifecycle.md`.
 
@@ -22,29 +22,30 @@ Until v0.0.1 they went to a separate repo, `SSouik/minecraft-mods-releases` (nee
 ## Release steps (the Release button, since 2026-12-22)
 
 1. **Samuel** (or an agent, only when Samuel asks in chat): GitHub -> Actions -> **Start a release** -> Run workflow on `main`. Version `auto` takes the suggestion (`node tools/changelog.mjs suggest`: any Removed -> major, any Added -> minor, else patch); or type `patch` / `minor` / `major` / `x.y.z`. Works from the phone.
-2. The workflow (`release-start.yml`) makes branch `release/v<version>` off `main`: `npm run version:set`, `npm run changelog:release` (folds `changes/*.md` in), `npm run check`; then opens the PR **`Release: v<version>`** with the release notes, labelled `needs-playtest`, and starts its CI checks and a **preview** of the whole release.
-3. Samuel installs that preview on the iPad, tries it in a test world, approves with **`playtest-ok`** and merges (or turns on auto-merge). An agent may add the label and merge only when Samuel tells it to in chat. Wrong version: close the PR, delete the branch, run the button again with a version.
+2. The workflow (`release-start.yml`) makes branch `release/v<version>` off `main`: `npm run version:set`, `npm run changelog:release` (folds `changes/*.md` in), `npm run check`; then opens the PR **`Release: v<version>`** with the release notes, labelled `needs-playtest`, and starts its CI checks and a **beta** of the whole release.
+3. Samuel installs that beta on the iPad, tries it in a test world, approves with **`playtest-ok`** and merges (or turns on auto-merge). An agent may add the label and merge only when Samuel tells it to in chat. Wrong version: close the PR, delete the branch, run the button again with a version.
 4. The merge publishes it (`release.yml`, on the push to `main`): build, package, the GitHub release with its tag `v<version>` on the merge commit. Watch it under Actions -> **Release**.
 
 By hand (if Actions can't open the PR): the same steps in a worktree on `release/v<version>`, PR titled `Release: v<version>`; merging it publishes the same way. Pushing a tag `v<version>` by hand still works too.
 
 CI only sees add-ons **merged into `main`**; anything untested and uncommitted is not released. A manual "Run workflow" of **Release** is a dry run: it builds and packages and attaches the files to the run, no release (it still fails if the version wasn't bumped since the last release).
 
-Agents never create tags, releases, tokens or secrets, never run **Start a release** and never merge a Release PR, unless the user asks in chat for that step. Preview builds (below) are the exception.
+Agents never create tags, releases, tokens or secrets, never run **Start a release** and never merge a Release PR, unless the user asks in chat for that step. Beta builds (below) are the exception.
 
-## Preview builds: try a branch on a phone or iPad (since 2026-12-21)
+## Beta builds: try a branch on a phone or iPad (since 2026-12-21)
 
 **Why:** to play a change on another device before it is merged or released, without a version bump or an official release.
 
-- **How:** push the branch, then `npm run preview` in its worktree (or Actions -> **Preview** -> Run workflow -> pick the branch, or add the label **`preview`** to its PR: then every push to the PR republishes). PRs that change an add-on's `packs/` or `src/` get a preview on every push automatically, with a **Preview** comment on the PR holding the link (`lifecycle.yml` / `preview.yml`, since 2026-12-22). The workflow (`preview.yml`) checks and builds the branch, packages it with `package.mjs --preview`, and publishes the **pre-release** `preview-<branch>` (e.g. `preview-souls-rng-wind-glaive`) in this repo, replacing that branch's last preview (it shows on the Releases page as a pre-release).
-- **Link for the device:** `https://github.com/SSouik/minecraft-mods/releases/download/preview-<branch>/Family-Mods-Preview.mcaddon` (single add-ons on the release page). The run summary and `npm run preview` print it. Open it on the device, open the file with Minecraft.
-- **Separate packs:** every preview pack has its own uuid (derived from the real one, so it stays the same for every preview), a **`[Preview]`** name and the build time as version (`[YYYY, MMDD, HHMM]`, UTC). So a preview never blocks or replaces the released pack, and each new preview updates the last one on the device. Turn on the [Preview] packs in a **test world**, not together with the released pack of the same add-on (same items twice). What a pack saves in a world (e.g. a rolled power) may not carry over between preview and released packs.
-- **Ephemeral:** deleted when the PR closes (merged or not), and every day any preview older than 7 days. They are pre-releases, so `releases/latest` (the bookmarked iPad link) still means the newest real release.
-- **Agents** may publish previews without asking each time when the user wants to try a branch on a device ("put it on my iPad"); tell the user the link and which branch and commit it is. Only pushed commits are built. Public like the releases.
+- **How:** push the branch, then `npm run beta` in its worktree (or Actions -> **Beta** -> Run workflow -> pick the branch, or add the label **`beta`** to its PR: then every push to the PR republishes). PRs that change an add-on's `packs/` or `src/` get a beta on every push automatically, with a **Beta** comment on the PR holding the link (`lifecycle.yml` / `beta.yml`, since 2026-12-22). The workflow (`beta.yml`) checks and builds the branch, packages it with `package.mjs --beta`, and publishes the **pre-release** `beta-<branch>` (e.g. `beta-souls-rng-wind-glaive`) in this repo, replacing that branch's last beta (it shows on the Releases page as a pre-release).
+- **Link for the device:** `https://github.com/SSouik/minecraft-mods/releases/download/beta-<branch>/Family-Mods-Beta.mcaddon` (single add-ons on the release page). The run summary and `npm run beta` print it. Open it on the device, open the file with Minecraft.
+- **Separate packs:** every beta pack has its own uuid (derived from the real one, so it stays the same for every beta), a **`[Beta]`** name and the build time as version (`[YYYY, MMDD, HHMM]`, UTC). So a beta never blocks or replaces the released pack, and each new beta updates the last one on the device. Turn on the [Beta] packs in a **test world**, not together with the released pack of the same add-on (same items twice). What a pack saves in a world (e.g. a rolled power) may not carry over between beta and released packs.
+- **Ephemeral:** deleted when the PR closes (merged or not), and every day any beta older than 7 days. They are pre-releases, so `releases/latest` (the bookmarked iPad link) still means the newest real release. To clear them by hand: Actions -> **Delete betas** (`beta-delete.yml`; `all`, or one branch name).
+- **Called previews until 2026-12-22:** same thing, renamed. Beta packs keep the preview pack ids, so importing a beta replaces an old `[Preview]` pack on the device; old `preview-*` releases are cleaned up like betas.
+- **Agents** may publish betas without asking each time when the user wants to try a branch on a device ("put it on my iPad"); tell the user the link and which branch and commit it is. Only pushed commits are built. Public like the releases.
 
 ## Setup
 
-Nothing to set up: `release.yml` and `preview.yml` write releases with GitHub's built-in token (`contents: write`). The repo setting "Allow GitHub Actions to create and approve pull requests" must stay on for the Release button.
+Nothing to set up: `release.yml` and `beta.yml` write releases with GitHub's built-in token (`contents: write`). The repo setting "Allow GitHub Actions to create and approve pull requests" must stay on for the Release button.
 
 ## Known issue: old Cooper City worlds after the room split
 

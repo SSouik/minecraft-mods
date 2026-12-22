@@ -61,38 +61,38 @@ describe("package", { skip: !existsSync(join(repoRoot, ADDON, "build")) && "run 
   });
 });
 
-describe("package --preview", { skip: !existsSync(join(repoRoot, ADDON, "build")) && "run npm run build first" }, () => {
-  const out = mkdtempSync(join(tmpdir(), "mcmods-preview-"));
+describe("package --beta", { skip: !existsSync(join(repoRoot, ADDON, "build")) && "run npm run build first" }, () => {
+  const out = mkdtempSync(join(tmpdir(), "mcmods-beta-"));
   outs.push(out);
-  const args = [join(repoRoot, "tools", "package.mjs"), ADDON, "--out", out, "--preview", "preview-test", "--preview-version", "2026.1221.1900", "--preview-ref", "test/branch @ abc1234"];
+  const args = [join(repoRoot, "tools", "package.mjs"), ADDON, "--out", out, "--beta", "beta-test", "--beta-version", "2026.1221.1900", "--beta-ref", "test/branch @ abc1234"];
   execFileSync(process.execPath, args, { cwd: repoRoot, stdio: "pipe" });
   const real = (pack) => JSON.parse(readFileSync(join(repoRoot, ADDON, "packs", pack, "manifest.json"), "utf8"));
   const inZip = (name) => {
-    const buf = readFileSync(join(out, `${ADDON}-Preview.mcaddon`));
+    const buf = readFileSync(join(out, `${ADDON}-Beta.mcaddon`));
     assert.ok(zipEntries(buf).includes(name), `missing ${name}`);
     return name;
   };
 
-  test("writes -Preview files and preview notes, no release files", () => {
-    for (const f of [`${ADDON}-Preview.mcaddon`, "Family-Mods-Preview.mcaddon", "preview-notes.md"]) assert.ok(existsSync(join(out, f)), `missing ${f}`);
+  test("writes -Beta files and beta notes, no release files", () => {
+    for (const f of [`${ADDON}-Beta.mcaddon`, "Family-Mods-Beta.mcaddon", "beta-notes.md"]) assert.ok(existsSync(join(out, f)), `missing ${f}`);
     for (const f of [`${ADDON}.mcaddon`, "Family-Mods.mcaddon", "versions.json", "release-notes.md"]) assert.ok(!existsSync(join(out, f)), `unexpected ${f}`);
-    const notes = readFileSync(join(out, "preview-notes.md"), "utf8");
-    assert.match(notes, /releases\/download\/preview-test\/Family-Mods-Preview\.mcaddon/);
+    const notes = readFileSync(join(out, "beta-notes.md"), "utf8");
+    assert.match(notes, /releases\/download\/beta-test\/Family-Mods-Beta\.mcaddon/);
     assert.match(notes, /test\/branch @ abc1234/);
   });
 
-  test("preview packs get new uuids, the preview version and a [Preview] name", () => {
+  test("beta packs get new uuids, the beta version and a [Beta] name", () => {
     inZip(`${ADDON}-BP/manifest.json`);
-    const buf = readFileSync(join(out, `${ADDON}-Preview.mcaddon`));
+    const buf = readFileSync(join(out, `${ADDON}-Beta.mcaddon`));
     const manifests = {};
     for (const pack of ["BP", "RP"]) manifests[pack] = JSON.parse(readEntry(buf, `${ADDON}-${pack}/manifest.json`));
     const bp = real("BP"), rp = real("RP");
     assert.notEqual(manifests.BP.header.uuid, bp.header.uuid);
     assert.notEqual(manifests.RP.header.uuid, rp.header.uuid);
     assert.deepEqual(manifests.BP.header.version, [2026, 1221, 1900]);
-    assert.ok(manifests.BP.header.name.startsWith("[Preview] "));
+    assert.ok(manifests.BP.header.name.startsWith("[Beta] "));
     const dep = manifests.BP.dependencies.find((d) => d.uuid === manifests.RP.header.uuid);
-    assert.ok(dep, "BP must depend on the preview RP");
+    assert.ok(dep, "BP must depend on the beta RP");
     assert.deepEqual(dep.version, [2026, 1221, 1900]);
     assert.ok(manifests.BP.dependencies.some((d) => d.module_name === "@minecraft/server"), "API dependency kept");
   });
