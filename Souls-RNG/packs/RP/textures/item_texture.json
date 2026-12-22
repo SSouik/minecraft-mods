@@ -247,6 +247,9 @@
     },
     "elem_crystal_blade": {
       "textures": "textures/items/crystal_blade"
+    },
+    "elem_void_katana": {
+      "textures": "textures/items/void_katana"
     }
   }
 }

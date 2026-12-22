@@ -368,3 +368,34 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+/** Watches mobs for `ticks` ticks; the biggest distance each moved in one tick (a teleport shows as a jump). */
+async function biggestStep(test: Test, hits: WeaponHit[], ticks: number): Promise<number[]> {
+  const steps = hits.map(() => 0);
+  let last = hits.map((hit) => hit.start);
+  for (let t = 0; t < ticks; t++) {
+    await test.idle(1);
+    const now = hits.map((hit, i) => (hit.mob.isValid ? hit.mob.location : last[i]));
+    now.forEach((at, i) => (steps[i] = Math.max(steps[i], flat(at, last[i]))));
+    last = now;
+  }
+  return steps;
+}
+
+gametest(
+  "souls-rng",
+  "rift_katana_warps_mobs_away",
+  async (test) => {
+    const [sword, katana] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:void_katana", "minecraft:pig", 8)]);
+    const [swordStep, katanaStep] = await biggestStep(test, [sword, katana], 20);
+    const swordMoved = flat(sword.start, sword.mob.location);
+    const katanaMoved = flat(katana.start, katana.mob.location);
+    note(test, "souls-rng:rift_katana_warps_mobs_away", `iron sword: moved ${swordMoved.toFixed(2)}, biggest step ${swordStep.toFixed(2)}; Rift Katana: moved ${katanaMoved.toFixed(2)}, biggest step ${katanaStep.toFixed(2)}`);
+    expect(swordStep < 1, `a pig hit with an iron sword jumped ${swordStep.toFixed(2)} blocks in one tick; the test can't tell anything`);
+    // VOID_KATANA_WARP_DISTANCE = 4: a jump of several blocks in one tick, and it ends beyond a sword's knockback
+    // (measured 2026-12-21: 4.00 vs 2.07; the teleport stops the knockback).
+    expect(katanaStep > 2, `a pig hit with the Rift Katana moved at most ${katanaStep.toFixed(2)} blocks in one tick; expected a warp of more than 2`);
+    expect(katanaMoved > swordMoved + 1, `the Rift Katana moved a pig ${katanaMoved.toFixed(2)} blocks, an iron sword ${swordMoved.toFixed(2)}; expected at least 1 more`);
+  },
+  { maxTicks: 200 },
+);
