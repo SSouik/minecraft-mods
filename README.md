@@ -19,6 +19,10 @@ Open a terminal in this folder:
 
 ## Share to the iPad
 
-`npm run package` writes `.mcaddon` files to `dist/`. Releases: Actions -> **Start a release** opens a Release PR; merging it publishes the `.mcaddon` files as a GitHub release of this repo (see `docs/releases.md`). The iPad downloads https://github.com/SSouik/minecraft-mods/releases/latest/download/Family-Mods.mcaddon
+**Newest release** (from v1.0.0 on): https://github.com/SSouik/minecraft-mods/releases/latest/download/Family-Mods.mcaddon. Open it in Safari on the iPad, then open the file with Minecraft. Until v1.0.0 is out this link gives a 404 page: releases moved into this repo on 2026-12-22, and v0.0.1 is still in the archived [minecraft-mods-releases](https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Family-Mods.mcaddon).
+
+**Before a release**, try `main` or any branch with a preview build: Actions -> **Preview** -> Run workflow (or `npm run preview`). For `main` the link is https://github.com/SSouik/minecraft-mods/releases/download/preview-main/Family-Mods-Preview.mcaddon. Previews are separate `[Preview]` packs and are deleted after 7 days.
+
+**Releasing:** Actions -> **Start a release** opens a Release PR; merging it publishes the `.mcaddon` files as a GitHub release of this repo. `npm run package` builds the same files locally in `dist/`. Details: `docs/releases.md`.
 
 How to start a new add-on, and everything else: `AGENTS.md`.
