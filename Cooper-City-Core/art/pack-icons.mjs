@@ -3,7 +3,7 @@
 // add-ons read as one family in the pack list. Used by make-textures.mjs.
 // Core (2026-12-22, picked by the kids): a dollhouse, front open, one room per add-on
 // (kitchen, bathroom, living room, bedroom, game room in the attic, brick chimney for Building).
-// Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night.
+// Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night. Bathroom: bubble bath.
 
 const hex = (c) => { if (Array.isArray(c)) return c; const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255]; };
 const shade = (c, f) => { const [r, g, b] = hex(c); const k = (v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); return [k(r), k(g), k(b), 255]; };
@@ -125,5 +125,33 @@ export function livingRoomPackIcon() {
   disc(g, 22, 46, 4, "#2b1a10"); disc(g, 40, 46, 4, "#f4d03f"); rect(g, 36, 44, 1, 2, "#e0b82f");
   // popcorn bucket
   rect(g, 29, 42, 6, 6, "#ffffff"); for (let x = 29; x < 35; x += 2) rect(g, x, 42, 1, 6, "#d6312b"); for (const [dx, dy] of [[0, -1], [2, -2], [4, -1], [1, -3], [3, -1], [5, -2]]) px(g, 29 + dx, 42 + dy, "#fff3c4");
+  frame(g); return toImage(g);
+}
+
+// Bathroom (2026-12-22, picked by the kids): a bubble bath with a rubber duck in a clawfoot tub.
+const ell = (g, cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x * x) / (rx * rx) + (y * y) / (ry * ry) <= 1.05) px(g, cx + x, cy + y, c); };
+function bathTiles(g, y1, c = "#9fd3e6", line = "#7fb8cf") { rect(g, 0, 0, 64, y1, c); for (let y = 0; y < y1; y += 5) rect(g, 0, y, 64, 1, line); for (let x = 0; x < 64; x += 5) rect(g, x, 0, 1, y1, line); }
+function bubble(g, x, y, r) { disc(g, x, y, r, "#ffffff"); px(g, x - (r >> 1), y - (r >> 1), "#cfeeff"); if (r > 1) px(g, x + r - 1, y + 1, "#e3f4ff"); }
+function duck(g, x, y, s = 1) { // s = scale
+  const R = (dx, dy, w, h, c) => rect(g, x + dx * s, y + dy * s, w * s, h * s, c);
+  R(0, 3, 8, 4, "#f4d03f"); R(1, 7, 6, 1, "#e0b82f"); R(5, 0, 4, 4, "#f4d03f"); R(9, 2, 2, 1, "#ff8a2a"); R(9, 3, 2, 1, "#e0701a"); R(7, 1, 1, 1, "#1d1d23"); R(1, 3, 1, 1, "#ffe27a"); R(-1, 2, 2, 2, "#f4d03f");
+}
+export function bathroomPackIcon() {
+  const g = img();
+  bathTiles(g, 42);
+  // shower head and drops
+  rect(g, 50, 4, 2, 10, "#c3c7cc"); rect(g, 44, 12, 9, 2, "#c3c7cc"); rect(g, 43, 14, 5, 1, "#9aa0a8");
+  for (const [x, y] of [[44, 18], [46, 21], [45, 25], [47, 17], [43, 23]]) { px(g, x, y, "#3d8fe0"); px(g, x, y + 1, "#6fb4f5"); }
+  // towel on a rail
+  rect(g, 8, 10, 14, 1, "#c3c7cc"); rect(g, 10, 11, 10, 14, "#f4d03f"); rect(g, 10, 21, 10, 1, "#ffffff"); rect(g, 10, 23, 10, 1, "#ffffff");
+  // floor
+  for (let y = 50; y < 61; y++) for (let x = 0; x < 64; x++) px(g, x, y, ((x >> 2) + (y >> 2)) % 2 ? "#d8c8e8" : "#b8a6cc");
+  // clawfoot tub
+  ell(g, 32, 41, 25, 9, "#9aa6b0"); rect(g, 7, 31, 50, 9, "#9aa6b0");
+  ell(g, 32, 40, 24, 9, "#f8f8f6"); rect(g, 8, 31, 48, 9, "#f8f8f6"); ell(g, 32, 31, 24, 3, "#e3e8ec"); ell(g, 32, 31, 22, 2, "#6fb4f5");
+  ell(g, 32, 44, 22, 5, "#e3e8ec"); ell(g, 32, 43, 22, 5, "#f8f8f6");
+  for (const x of [14, 50]) { rect(g, x - 1, 48, 3, 3, "#c8a03a"); px(g, x - 2, 50, "#c8a03a"); px(g, x + 2, 50, "#c8a03a"); }
+  for (const [x, y, r] of [[14, 29, 3], [19, 27, 4], [25, 28, 3], [31, 26, 4], [37, 28, 3], [44, 27, 4], [50, 29, 3], [22, 23, 2], [40, 22, 2], [33, 20, 1], [27, 18, 1]]) bubble(g, x, y, r);
+  duck(g, 30, 22);
   frame(g); return toImage(g);
 }

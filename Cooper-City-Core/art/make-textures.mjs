@@ -10,7 +10,7 @@
 //   furniture_preview.png            everything side by side, scaled up
 import { mkdirSync, writeFileSync } from "node:fs";
 import { rpPath } from "./route.mjs";
-import { corePackIcon, kitchenPackIcon, livingRoomPackIcon } from "./pack-icons.mjs";
+import { corePackIcon, kitchenPackIcon, livingRoomPackIcon, bathroomPackIcon } from "./pack-icons.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
@@ -1432,7 +1432,7 @@ const pi = corePackIcon();
 writePng(join(BP, "pack_icon.png"), pi);
 writePng(join(RP, "pack_icon.png"), pi);
 // Room add-ons get their own picture in the same frame.
-const ROOM_ICONS = { "Cooper-City-Kitchen": kitchenPackIcon, "Cooper-City-Living-Room": livingRoomPackIcon };
+const ROOM_ICONS = { "Cooper-City-Kitchen": kitchenPackIcon, "Cooper-City-Living-Room": livingRoomPackIcon, "Cooper-City-Bathroom": bathroomPackIcon };
 for (const [room, draw] of Object.entries(ROOM_ICONS)) {
   const icon = draw();
   for (const pack of ["BP", "RP"]) writePng(join(ROOT, "..", room, "packs", pack, "pack_icon.png"), icon);
