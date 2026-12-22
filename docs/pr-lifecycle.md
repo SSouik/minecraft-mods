@@ -57,6 +57,10 @@ PRs that change no add-on (tools, CI, tests, docs) pass the `playtest` check by 
 
 - **Agents never add `playtest-ok`**, not even when Samuel says in chat that it works. Ask him to add the label instead (it is one tap on the PR).
 - A new push removes `playtest-ok`: Samuel always approves the build he played.
+- **Every add-on PR needs `playtest-ok`** (Samuel's choice 2026-12-22, kept at least until the v1.0.0 Christmas release; afterwards maybe opt-in playtests, where small tweaks merge on green CI). Keep it light for him:
+  - **Stacks: one playtest for all layers.** The top PR's preview contains every layer below it. Hand Samuel that one link, list what each layer adds, and ask him to add `playtest-ok` to every PR of the stack after playing it.
+  - **Small, GameTested changes** (a number tweak, a texture fix): say so and give the measured numbers; Samuel may approve without playing. The label means "Samuel approves", not "Samuel played it".
+  - The label is one tap in the GitHub app on his phone: always send the PR link.
 
 ## 6. When Samuel asks for changes
 
