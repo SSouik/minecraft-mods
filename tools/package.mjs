@@ -414,7 +414,7 @@ const notes = [
   "",
   "One add-on only: download its own `.mcaddon` from the table above instead. Each \"Always the newest\" link can be bookmarked too.",
   "",
-  "If Fish Weapons won't update: delete the old Fish Weapons packs in Minecraft (**Settings > Storage**), then import again; an old hand-made 1.0.0 copy counts as newer than this release.",
+  "Fish Weapons is no longer part of Family Mods (it will come back in a Fisherman add-on): you can delete its old packs in Minecraft (**Settings > Storage**).",
   "",
 ].join("\n");
 writeFileSync(join(outDir, "release-notes.md"), notes);

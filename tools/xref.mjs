@@ -201,7 +201,7 @@ export function checkRefs(addonNames, root = repoRoot) {
   let refs = 0;
   const report = (file, msg) => problems.push(`${file}: ${msg}`);
 
-  // All custom namespaces in the repo: a reference to "fishy:x" from another add-on is still ours to check.
+  // All custom namespaces in the repo: a reference to "ninja:x" from another add-on is still ours to check.
   const allNamespaces = new Set(pool().flatMap((a) => [...a.namespaces]));
   const defined = (kinds) => (id) => pool().some((a) => kinds.some((k) => a[k].has(id)));
   const isItemOrBlock = defined(["items", "blocks"]);
