@@ -22,7 +22,7 @@ Releases go to the **public** repo `SSouik/minecraft-mods-releases` as `.mcaddon
 
 1. **Samuel** (or an agent, only when Samuel asks in chat): GitHub -> Actions -> **Start a release** -> Run workflow on `main`. Version `auto` takes the suggestion (`node tools/changelog.mjs suggest`: any Removed -> major, any Added -> minor, else patch); or type `patch` / `minor` / `major` / `x.y.z`. Works from the phone.
 2. The workflow (`release-start.yml`) makes branch `release/v<version>` off `main`: `npm run version:set`, `npm run changelog:release` (folds `changes/*.md` in), `npm run check`; then opens the PR **`Release: v<version>`** with the release notes, labelled `needs-playtest`, and starts its CI checks and a **preview** of the whole release.
-3. Samuel installs that preview on the iPad, tries it in a test world, adds **`playtest-ok`** and merges (or turns on auto-merge). Wrong version: close the PR, delete the branch, run the button again with a version.
+3. Samuel installs that preview on the iPad, tries it in a test world, approves with **`playtest-ok`** and merges (or turns on auto-merge). An agent may add the label and merge only when Samuel tells it to in chat. Wrong version: close the PR, delete the branch, run the button again with a version.
 4. The merge publishes it (`release.yml`, on the push to `main`): build, package, the GitHub release in `SSouik/minecraft-mods-releases`, then the tag `v<version>` on the merge commit. Watch it under Actions -> **Release**.
 
 By hand (if Actions can't open the PR): the same steps in a worktree on `release/v<version>`, PR titled `Release: v<version>`; merging it publishes the same way. Pushing a tag `v<version>` by hand still works too.

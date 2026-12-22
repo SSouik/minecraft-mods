@@ -4,7 +4,7 @@
 #   no player-visible change (tools, tests, CI, docs)     -> passes
 #   add-on packs/ or src/ changed                          -> passes only with the label playtest-ok
 # Labels: needs-playtest (set when the PR is ready), changes-requested and playtest-ok (Samuel sets
-# them, from the phone too). A new commit removes playtest-ok. With auto-merge on, adding
+# them, from the phone too, or tells an agent in chat to; playtest-ok is his approval record). A new commit removes playtest-ok. With auto-merge on, adding
 # playtest-ok is what merges the PR once the other checks are green.
 # Labels set here by GITHUB_TOKEN don't start other workflows, so there are no loops.
 name: PR lifecycle

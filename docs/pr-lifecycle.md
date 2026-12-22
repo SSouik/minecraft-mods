@@ -50,17 +50,21 @@ PRs that change no add-on (tools, CI, tests, docs) pass the `playtest` check by 
 | Label | Set by | Means |
 |---|---|---|
 | `needs-playtest` | automation when the PR is ready; the agent when handing back a fix | Samuel's turn: play the preview |
-| `playtest-ok` | **Samuel only** | Played it and happy. The required check `playtest` turns green and auto-merge merges |
+| `playtest-ok` | Samuel, or an agent **with his approval in chat** | Samuel approves the PR. The required check `playtest` turns green and auto-merge merges. It is the PR's approval record |
 | `changes-requested` | Samuel | Something's off; what, is in a PR comment or the chat. The agent's turn |
 | `preview` | anyone | Preview builds for a PR that wouldn't get them otherwise |
 | `no-changelog` | the agent | Players can't notice the change: no change file needed |
 
-- **Agents never add `playtest-ok`**, not even when Samuel says in chat that it works. Ask him to add the label instead (it is one tap on the PR).
+- **`playtest-ok` is Samuel's approval** of the PR, for the agent and as the audit trail on GitHub (Samuel's decision 2026-12-22). He adds it himself, or tells an agent in chat to add it. An agent adds it **only** when Samuel approves that PR in chat in so many words ("approve it", "looks good, merge it", "ship the stack"); praise for a feature, silence, or approval of a different PR or an older build is not approval. Then:
+  1. Comment on the PR first, so the record says why: `gh pr comment <n> --body "playtest-ok on Samuel's approval in chat: \"<his words>\" (commit <short sha>)"`.
+  2. `gh pr edit <n> --add-label playtest-ok`.
+  - The approval covers the commit he was shown. Pushing anything afterwards removes the label; ask again.
+  - "Approve the stack": every PR of the stack, each with its own comment and label.
 - A new push removes `playtest-ok`: Samuel always approves the build he played.
 - **Every add-on PR needs `playtest-ok`** (Samuel's choice 2026-12-22, kept at least until the v1.0.0 Christmas release; afterwards maybe opt-in playtests, where small tweaks merge on green CI). Keep it light for him:
-  - **Stacks: one playtest for all layers.** The top PR's preview contains every layer below it. Hand Samuel that one link, list what each layer adds, and ask him to add `playtest-ok` to every PR of the stack after playing it.
+  - **Stacks: one playtest for all layers.** The top PR's preview contains every layer below it. Hand Samuel that one link, list what each layer adds, and ask him to approve the stack (he labels the PRs, or tells you to).
   - **Small, GameTested changes** (a number tweak, a texture fix): say so and give the measured numbers; Samuel may approve without playing. The label means "Samuel approves", not "Samuel played it".
-  - The label is one tap in the GitHub app on his phone: always send the PR link.
+  - Always send the PR link: approving is one tap in the GitHub app, or one line in chat.
 
 ## 6. When Samuel asks for changes
 

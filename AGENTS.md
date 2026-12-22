@@ -149,7 +149,7 @@ Summary: short (whole title 72 characters at most), no full stop, says what chan
 1. One **git worktree** and branch per change (`.worktrees/<branch with / as ->`, branch `<addon>/<change>`), off `origin/main`; `npm install` in it. Changes that build on each other are a `gh stack`.
 2. Build and GameTest, then push early as a **draft PR**. Every push brings `kind:` / `addon:` labels, a **Preview** comment with the iPad link (add-on PRs) and a **GameTests** comment.
 3. Done and green: add the change file `changes/<branch>.md`, `gh pr ready <n>`, `gh pr merge <n> --squash --auto`, and tell Samuel the preview link and what the GameTests measured. Add-on PRs get `needs-playtest`.
-4. Samuel plays it and labels **`playtest-ok`** (it merges by itself) or **`changes-requested`** (fix, push, `gh pr edit <n> --add-label needs-playtest`). **Agents never add `playtest-ok`.** PRs that change no add-on skip this and merge when CI is green.
+4. Samuel plays it and approves with **`playtest-ok`** (it merges by itself) or asks for **`changes-requested`** (fix, push, `gh pr edit <n> --add-label needs-playtest`). `playtest-ok` is his approval record: an agent adds it **only when Samuel approves that PR in chat**, with a PR comment quoting him (see `docs/pr-lifecycle.md`, step 5). PRs that change no add-on skip this and merge when CI is green.
 5. Required checks: `build`, `test`, `gametest`, `conventions`, `playtest`; squash only; never merge red. After merge: `git pull` in the main checkout, remove the worktree and the local branch.
 
 The root AGENTS.md Contents table is a shared file: change only your add-on's row on your branch; on a conflict keep every session's row.

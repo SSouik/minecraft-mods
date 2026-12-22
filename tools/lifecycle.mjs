@@ -7,7 +7,7 @@
 // Playtest labels (only one at a time):
 //   needs-playtest     ready for review, waiting for Samuel     (set automatically)
 //   changes-requested  Samuel found something; the agent's turn (Samuel sets it)
-//   playtest-ok        Samuel played it and is happy            (Samuel sets it; never an agent)
+//   playtest-ok        Samuel approves the PR                   (Samuel, or an agent on his say-so in chat)
 // A new commit removes playtest-ok: Samuel approves what he played, not what came after.
 // The "playtest" check passes for PRs without player-visible changes, or with playtest-ok.
 //
@@ -69,7 +69,7 @@ export function nextLabels({ action, label = "", draft, labels, playtest }) {
 /** The "playtest" check's result for a PR's labels (after nextLabels). */
 export function playtestStatus({ playtest, labels }) {
   if (!playtest) return { ok: true, message: "No player-visible changes: no playtest needed." };
-  if (labels.includes("playtest-ok")) return { ok: true, message: "Samuel playtested it (playtest-ok)." };
+  if (labels.includes("playtest-ok")) return { ok: true, message: "Approved by Samuel (playtest-ok)." };
   if (labels.includes("changes-requested")) return { ok: false, message: "Changes requested after the playtest: the agent's turn." };
   return { ok: false, message: "Waiting for Samuel's playtest: install the preview (see the PR comment), then add the label playtest-ok or changes-requested." };
 }
