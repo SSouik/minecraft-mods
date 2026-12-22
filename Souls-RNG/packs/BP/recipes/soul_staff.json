@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:soul_staff"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "P",
+      "D",
+      "S"
+    ],
+    "key": {
+      "P": {
+        "item": "elem:soul_power"
+      },
+      "D": {
+        "item": "minecraft:diamond"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "elem:soul_power"
+      }
+    ],
+    "result": {
+      "item": "elem:soul_staff",
+      "count": 1
+    }
+  }
+}

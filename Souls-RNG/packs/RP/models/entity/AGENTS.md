@@ -42,6 +42,10 @@ Our own bone names (`elem_cape`, `elem_hood`) on purpose: the player already has
 
 `geometry.elem_shadow_scythe` (format 1.16.0, texture 64x64 `textures/models/elem_shadow_scythe`), used by `../../attachables/shadow_scythe.json`. **Generated** by `art/elements/shadow.mjs` (`SCYTHE_ROUND`, `SCYTHE_BLADE`, `SCYTHE_WISPS`, `scytheLayout`, `scytheGeometry`): bone `weapon` in the trident frame (pivot 0, 24, 0, `binding` `q.item_slot_to_bone_name(c.item_slot)`, no cubes) and its child `turn` (same pivot) holding every cube: pointed butt y -8, staff y -5..26, grip y 2..10, band y 15..17, collar y 25..31, a flat blade of 1 px columns x 0..19 (y 20..33, out sideways toward +x, tip hooking down), six flat wisp bits; 39 px tall. Edit the generator, not this file.
 
+## Soul Staff held model: `elem_soul_staff.geo.json` (2026-12-21, not yet tested in game)
+
+`geometry.elem_soul_staff` (format 1.16.0, texture 64x128 `textures/models/elem_soul_staff`), used by `../../attachables/soul_staff.json`. **Generated** by `art/elements/soul.mjs` (`STAFF_ROUND`, `STAFF_PRONG`, `FLAME_*`, `staffLayout`, `staffGeometry`): one bone `weapon` in the trident frame (pivot 0, 24, 0, `binding` `q.item_slot_to_bone_name(c.item_slot)`), bone butt y -7..-4, dark wood staff y -4..24, wrapped grip y 2..10, three bands, bone collar and cup y 21..24, a claw of four prongs (cubes with `rotation` [0, 45/135/225/315, 0] and `pivot` on the staff's axis) curling in up to y 32, and a flame of two crossed zero-thickness planes y 24..34 with only their two big faces in the UV (cut-out alpha). 41 px. Edit the generator, not this file.
+
 ## Related
 
 - `../../textures/models/armor/` — the textures (UV map there)

@@ -20,6 +20,7 @@
 - New (2026-12-21): the **Magma Greatsword**, Lava's weapon: a big sword of volcanic rock whose hits set mobs on fire. Not tested in the game yet.
 - New (2026-12-21): the **Amethyst Blade**, Crystal's weapon: a sword with a sparkling purple crystal blade.
 - New (2026-12-21): the **Rift Katana**, Void's weapon: every few seconds a hit warps the mob away from you. Not yet tested in the game.
+- New (2026-12-21): the **Soul Staff**, Soul's weapon: a long staff with a bone claw holding a blue soul flame. Its hits drain health from mobs back to you. Not tried in the game yet.
 - Goal: elemental super powers! Fourteen powers: **fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal, void and soul**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
@@ -116,6 +117,8 @@ The **Amethyst Blade** is a sword whose blade is one long purple crystal, cut in
 
 The **Rift Katana** is a slim katana with a black blade and a glowing magenta edge, a small round guard and a dark purple wrapped grip, with little stars sparkling beside it. It hits like a sword (6 damage), **never breaks** and can be enchanted like a sword. Every hit throws purple void sparks, and every few seconds a hit **warps the mob away**: it vanishes and pops up about 4 blocks further away from you (never inside walls, and never your friends or pets). It **is** your Void Power too: the rift beam, blink and swap, warp pads and no fall damage.
 
+The **Soul Staff** is a long staff of dark wood wrapped in glowing blue soul fire, with a pale bone claw at the top holding a blue soul flame (white in the middle, like the soul fire in the Nether). It hits like a sword (6 damage), **never breaks** and can be enchanted like a sword, and every hit **drains** the mob: half a second later it loses a bit more health, and you get that health back, with soul wisps drifting from the mob to you. It **is** your Soul Power too: the soul fire stream, the spirit wolves, flying and the soul flame trail.
+
 More power weapons may come later.
 
 Craft them on a crafting table, all in the middle column:
@@ -135,6 +138,7 @@ Craft them on a crafting table, all in the middle column:
 | Magma Greatsword | Lava Power | Diamond | Stick |
 | Amethyst Blade | Crystal Power | Diamond | Stick |
 | Rift Katana | Void Power | Diamond | Stick |
+| Soul Staff | Soul Power | Diamond | Stick |
 
 In Creative they're in the Equipment tab, in the **Souls Weapons** group.
 
@@ -193,7 +197,7 @@ In a world with cheats on, type in chat:
 /elem:suit fire
 ```
 
-You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear, Wind: the Wind Glaive, Poison: the Venom Dagger, Lightning: the Thunder Hammer, Water: the Tide Trident, Earth: the Boulder Axe, Nature: the Thorn Whip-Sword, Light: the Sun Lance, Shadow: the Shadow Scythe, Lava: the Magma Greatsword, Crystal: the Amethyst Blade, Void: the Rift Katana). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
+You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear, Wind: the Wind Glaive, Poison: the Venom Dagger, Lightning: the Thunder Hammer, Water: the Tide Trident, Earth: the Boulder Axe, Nature: the Thorn Whip-Sword, Light: the Sun Lance, Shadow: the Shadow Scythe, Lava: the Magma Greatsword, Crystal: the Amethyst Blade, Void: the Rift Katana, Soul: the Soul Staff). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
 
 ## Turn things on and off (grown-ups)
 
