@@ -1,7 +1,7 @@
 // Void: colours and looks for art/make-textures.mjs, plus the warp pad block. Fields: see AGENTS.md in this folder.
 // Starry black with teal / cyan glows (an End gateway). Dark icons get a light teal outline so they show on the dark inventory.
 import path from "node:path";
-import { Img, RP, saveJson, savePng, smallIcon, speck } from "../lib.mjs";
+import { Img, RP, fromGrid, saveJson, savePng, smallIcon, speck } from "../lib.mjs";
 
 // [outline, outer, middle, inner, core]: light teal outline, deep teal, teal, bright cyan, near black
 const COLOURS = ["#7ff5e8", "#0b4f4a", "#00b8a9", "#5ff8ea", "#020a0c"];
@@ -25,6 +25,34 @@ const ICON = {
     "...12221...",
     "..........3",
   ],
+};
+
+// ===== weapon icon (16x16): the Rift Katana, a slim katana held diagonally like vanilla swords =====
+// Dark metal pommel bottom-left, a dark purple wrapped grip, a small round guard (tsuba) with a teal glint in the middle, then a thin
+// black blade with a glowing magenta edge line on its lower side, bending back toward the tip, and star sparks beside it.
+// o dim violet rim on the blade's back, k black blade, e magenta edge, E bright pink-white edge glint, w / W grip wrap dark / light purple, t / T tsuba dark /
+// light, q teal glint, p / P pommel dark / light, S star centre, s star arm (soft magenta)
+const KATANA = [
+  "................",
+  "............okE.",
+  "...........oke..",
+  "...s......oke...",
+  "..sSs....oke....",
+  "...s.....oke....",
+  "........oke...s.",
+  ".......oke...sSs",
+  ".....TTke.....s.",
+  "....TtqT........",
+  "....TttT........",
+  "...WwTT.........",
+  "..Ww............",
+  ".wW.............",
+  "Pp..............",
+  "p...............",
+];
+const KATANA_COLOURS = {
+  o: "#4a2470", k: "#0d0614", e: "#e23cff", E: "#ffd6ff", w: "#3a1458", W: "#7a3aa8", t: "#2c1a3c", T: "#6e5a86", q: "#5ff8ea",
+  p: "#241a2e", P: "#8a7a9a", S: "#ffffff", s: "#d070ff",
 };
 
 // ===== warp pad block (Void Power, world setting "blockeffects") =====
@@ -88,6 +116,9 @@ export default {
   id: "void",
   colours: COLOURS,
   powerIcon: () => smallIcon(ICON, COLOURS),
+  // Weapon: item elem:void_katana ("<id>_<weapon>"), icon textures/items/void_katana.png.
+  weapon: "katana",
+  weaponIcon: () => fromGrid(KATANA, KATANA_COLOURS),
   cape: CAPE,
   // teal stars on black, a swirling galaxy hem
   capePattern(x, y, c) {

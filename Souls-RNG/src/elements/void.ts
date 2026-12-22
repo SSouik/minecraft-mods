@@ -38,6 +38,16 @@ const VOID_PAD_ARRIVAL_COOLDOWN_SECONDS = 1.5;
 const VOID_PAD_PAIRS_PER_PLAYER = 3;
 /** Chance per pad tick (every 4 ticks) that a linked pad sends up a little sparkle. */
 const VOID_PAD_MOTE_CHANCE = 0.35;
+// --- Rift Katana (elem:void_katana): every hit throws void sparks; now and then a hit warps the mob away from you. ---
+/** Seconds between two katana warps, per player (hits in between only spark). */
+const VOID_KATANA_WARP_COOLDOWN_SECONDS = 4;
+/** How far (blocks, sideways) the mob is warped straight away from the player; shorter if a wall is in the way. */
+const VOID_KATANA_WARP_DISTANCE = 4;
+/** Closer than this, the warp isn't worth it (the mob stays and the cooldown isn't used). */
+const VOID_KATANA_WARP_MIN_DISTANCE = 1.5;
+/** Search step back toward the mob for a safe spot, and how far up or down the landing spot may be. */
+const VOID_KATANA_WARP_SEARCH_STEP = 0.5;
+const VOID_KATANA_WARP_UP_DOWN = 2;
 
 /** Never blinked or swapped: bosses. */
 const NO_TELEPORT = new Set(["minecraft:ender_dragon", "minecraft:wither"]);
@@ -131,6 +141,56 @@ function blinkMob(target: Entity): void {
   if (!to) return;
   warpFx(dim, from, 1.4);
   if (teleportTo(target, to)) warpFx(dim, to, 1.6);
+}
+
+// ===== Rift Katana hit =====
+/** Tick of the last katana warp per player. */
+const lastKatanaWarpTick = new Map<string, number>();
+
+/** A safe spot (body fits, solid floor) up to VOID_KATANA_WARP_DISTANCE straight away from the player, not through walls. */
+function spotAwayFrom(dim: Dimension, from: Vector3, player: Player): Vector3 | undefined {
+  const away = sub(from, player.location);
+  const flat = Math.hypot(away.x, away.z);
+  if (flat < 0.01) return undefined;
+  const dir = { x: away.x / flat, y: 0, z: away.z / flat };
+  // Stop before a wall at the mob's middle height.
+  const eye = add(from, { x: 0, y: 0.5, z: 0 });
+  const wall = dim.getBlockFromRay(eye, dir, { maxDistance: VOID_KATANA_WARP_DISTANCE, includeLiquidBlocks: true, includePassableBlocks: false });
+  let far = wall ? length(sub(add(wall.block.location, wall.faceLocation), eye)) - VOID_BLINK_WALL_GAP : VOID_KATANA_WARP_DISTANCE;
+  far = Math.min(far, VOID_KATANA_WARP_DISTANCE);
+  for (let d = far; d >= VOID_KATANA_WARP_MIN_DISTANCE; d -= VOID_KATANA_WARP_SEARCH_STEP) {
+    const x = Math.floor(from.x + dir.x * d);
+    const z = Math.floor(from.z + dir.z * d);
+    const y0 = Math.floor(from.y);
+    // Same height first, then a little up or down (steps, slopes).
+    for (const dy of [0, 1, -1, 2, -2].filter((v) => Math.abs(v) <= VOID_KATANA_WARP_UP_DOWN)) {
+      const feet = { x, y: y0 + dy, z };
+      if (bodyFits(dim, feet) && solidFloor(blockAt(dim, { x, y: feet.y - 1, z }))) return { x: x + 0.5, y: feet.y, z: z + 0.5 };
+    }
+  }
+  return undefined;
+}
+
+/** A melee hit with the Rift Katana (main.ts already checked canHurt): sparks, and on cooldown a warp away from the player. */
+function katanaHit(target: Entity, player: Player): void {
+  if (!target.isValid) return;
+  const dim = target.dimension;
+  safe("rift katana sparks", () => {
+    const at = add(target.location, { x: 0, y: 0.9, z: 0 });
+    dim.spawnParticle(`${NS}:void_specks`, at);
+    dim.spawnParticle(`${NS}:hand_void`, at);
+  });
+  // Never players or pets (canHurt lets them through with pvp on / sparepets off), never bosses.
+  if (target instanceof Player || target.hasComponent("minecraft:is_tamed") || NO_TELEPORT.has(target.typeId)) return;
+  const now = system.currentTick;
+  if (now - (lastKatanaWarpTick.get(player.id) ?? -100000) < VOID_KATANA_WARP_COOLDOWN_SECONDS * TICKS) return;
+  const from = target.location;
+  const to = spotAwayFrom(dim, from, player);
+  if (!to) return;
+  warpFx(dim, from, 1.4);
+  if (!teleportTo(target, to)) return;
+  lastKatanaWarpTick.set(player.id, now);
+  warpFx(dim, to, 1.6);
 }
 
 // ===== warp pads =====
@@ -355,6 +415,8 @@ export const voidElement: Element = {
   flyParticle: `${NS}:fly_void`,
   trailParticle: `${NS}:void_trail`,
   flySound: "note.chime",
+  weapon: `${NS}:void_katana`,
+  weaponHit: (target, player) => safe("rift katana hit", () => katanaHit(target, player)),
   noFallDamage: VOID_NO_FALL_DAMAGE,
   fallSafe: (player) => VOID_NO_FALL_DAMAGE && blinkedRecently(player),
   onStartup({ blockComponentRegistry }) {
