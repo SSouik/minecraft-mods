@@ -3,7 +3,7 @@
 // add-ons read as one family in the pack list. Used by make-textures.mjs.
 // Core (2026-12-22, picked by the kids): a dollhouse, front open, one room per add-on
 // (kitchen, bathroom, living room, bedroom, game room in the attic, brick chimney for Building).
-// Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night. Bathroom: bubble bath. Bedroom: bunk beds.
+// Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night. Bathroom: bubble bath. Bedroom: bunk beds. Game Room: arcade corner.
 
 const hex = (c) => { if (Array.isArray(c)) return c; const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255]; };
 const shade = (c, f) => { const [r, g, b] = hex(c); const k = (v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); return [k(r), k(g), k(b), 255]; };
@@ -188,5 +188,30 @@ export function bedroomPackIcon() {
   for (let y = 26; y < 50; y += 5) rect(g, 30, y, 6, 1, W); rect(g, 30, 24, 1, 26, W);
   zzz(g, 19, 0); zzz(g, 19, 24, "#cfe3ff");
   nightLamp(g, 52, 30);
+  frame(g); return toImage(g);
+}
+
+// Game Room (2026-12-22, picked by the kids): three glowing arcade machines in a neon room.
+const NEON_PINK = "#ff4f9a", NEON_BLUE = "#38d8ff", NEON_PURPLE = "#a35cff", NEON_GREEN = "#5dff8a";
+function neonRoom(g, y1) { rect(g, 0, 0, 64, y1, "#1e1838"); for (let y = 0; y < y1; y += 8) rect(g, 0, y, 64, 1, "#251e45"); rect(g, 0, 6, 64, 1, NEON_PURPLE); for (let x = 0; x < 64; x++) px(g, x, 5, (x >> 2) % 2 ? "#5a2f9a" : "#3b2470");
+  for (let y = y1; y < 61; y++) for (let x = 0; x < 64; x++) px(g, x, y, ((x >> 2) + (y >> 2)) % 2 ? "#2b2b4a" : "#22223c"); }
+function arcade(g, x, y, body, glow) {
+  rect(g, x, y, 14, 34, body); rect(g, x, y, 14, 1, shade(body, 0.3)); rect(g, x + 13, y, 1, 34, shade(body, -0.3));
+  rect(g, x + 1, y + 2, 12, 4, glow); rect(g, x + 3, y + 3, 8, 2, "#ffffff"); // marquee
+  rect(g, x + 2, y + 8, 10, 9, "#0f161d"); rect(g, x + 3, y + 9, 8, 7, "#14233a");
+  rect(g, x + 4, y + 14, 2, 1, NEON_GREEN); rect(g, x + 7, y + 11, 2, 2, NEON_PINK); px(g, x + 9, y + 14, "#ffe04a"); px(g, x + 5, y + 10, "#ffffff");
+  rect(g, x - 1, y + 18, 16, 4, shade(body, -0.2)); px(g, x + 3, y + 18, "#ff3b3b"); px(g, x + 3, y + 17, "#ff3b3b"); disc(g, x + 8, y + 19, 0, "#ffe04a"); px(g, x + 10, y + 19, NEON_BLUE); px(g, x + 12, y + 19, NEON_GREEN);
+  rect(g, x + 4, y + 25, 6, 3, "#0f161d"); px(g, x + 6, y + 26, "#ffe04a");
+  for (let i = 0; i < 3; i++) px(g, x - 2, y + 4 + i * 10, glow);
+}
+export function gameRoomPackIcon() {
+  const g = img();
+  neonRoom(g, 50);
+  for (let i = 0; i < 18; i++) px(g, 4 + ((i * 37) % 56), 9 + ((i * 23) % 14), i % 2 ? "#3b2f6a" : "#4a3a80");
+  arcade(g, 8, 18, "#c8302c", NEON_PINK);
+  arcade(g, 28, 14, "#2d5fa8", NEON_BLUE);
+  arcade(g, 46, 20, "#7a3fb8", NEON_PURPLE);
+  for (let x = 4; x < 60; x++) px(g, x, 51, x % 3 ? "#7a2f5a" : NEON_PINK);
+  rect(g, 0, 52, 64, 1, "#3a2a6a");
   frame(g); return toImage(g);
 }
