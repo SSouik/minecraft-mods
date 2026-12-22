@@ -271,3 +271,31 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+gametest(
+  "souls-rng",
+  "sun_lance_weakens_and_burns_undead",
+  async (test) => {
+    // Husks: undead that don't burn in daylight, so only the hits count.
+    const [swordHusk, lanceHusk, lancePig] = await Promise.all([
+      hitMob(test, "minecraft:iron_sword", "minecraft:husk", 2),
+      hitMob(test, "elem:light_lance", "minecraft:husk", 6),
+      hitMob(test, "elem:light_lance", "minecraft:pig", 10),
+    ]);
+    await test.idle(5);
+    const weak = effectLevel(lancePig.mob, "weakness");
+    const swordWeak = effectLevel(swordHusk.mob, "weakness");
+    // The undead bonus comes SUN_LANCE_UNDEAD_DELAY_TICKS (10) after the hit; wait well past it.
+    await test.idle(20);
+    const swordLost = swordHusk.health - healthOf(swordHusk.mob);
+    const lanceLost = lanceHusk.health - healthOf(lanceHusk.mob);
+    const pigLost = lancePig.health - healthOf(lancePig.mob);
+    note(test, "souls-rng:sun_lance_weakens_and_burns_undead", `husk: iron sword lost ${swordLost}, Sun Lance lost ${lanceLost}; pig: Sun Lance lost ${pigLost}, weakness ${weak} (sword on husk: ${swordWeak})`);
+    expect(swordWeak === 0, `a husk hit with an iron sword is weakened (level ${swordWeak}); the test can't tell anything`);
+    expect(weak >= 1, "a pig hit with the Sun Lance isn't weakened");
+    // SUN_LANCE_UNDEAD_BONUS = 4 (magic, armour doesn't stop it).
+    expect(lanceLost >= swordLost + 3, `the Sun Lance took ${lanceLost} from a husk, an iron sword ${swordLost}; expected the undead bonus to add about 4`);
+    expect(lanceLost >= pigLost + 3, `the Sun Lance took ${lanceLost} from a husk but ${pigLost} from a pig; expected undead to lose about 4 more`);
+  },
+  { maxTicks: 200 },
+);

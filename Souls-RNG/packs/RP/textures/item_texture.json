@@ -235,6 +235,9 @@
     },
     "elem_nature_sword": {
       "textures": "textures/items/nature_sword"
+    },
+    "elem_light_lance": {
+      "textures": "textures/items/light_lance"
     }
   }
 }
