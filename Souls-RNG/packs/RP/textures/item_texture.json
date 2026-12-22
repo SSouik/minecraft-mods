@@ -229,6 +229,9 @@
     },
     "elem_water_trident": {
       "textures": "textures/items/water_trident"
+    },
+    "elem_earth_axe": {
+      "textures": "textures/items/earth_axe"
     }
   }
 }

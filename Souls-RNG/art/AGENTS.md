@@ -18,7 +18,7 @@
 | Output | From |
 |---|---|
 | `../packs/RP/textures/items/<id>_power.png` | 16x16, the element's `powerIcon()` (fire: `SMALL_FLAME`; others: a grid through `smallIcon`; `water_power.png` is also the water ball look) |
-| `../packs/RP/textures/items/<id>_<weapon>.png` | 16x16 weapon icon, only for elements whose spec has `weapon` + `weaponIcon()` (so far `fire_sword.png`, a gladius, `ice_spear.png`, the Icicle Spear, `wind_glaive.png`, the Wind Glaive, `poison_dagger.png`, the Venom Dagger, `lightning_hammer.png`, the Thunder Hammer, and `water_trident.png`, the Tide Trident, 2026-12-21) |
+| `../packs/RP/textures/items/<id>_<weapon>.png` | 16x16 weapon icon, only for elements whose spec has `weapon` + `weaponIcon()` (so far `fire_sword.png`, a gladius, `ice_spear.png`, the Icicle Spear, `wind_glaive.png`, the Wind Glaive, `poison_dagger.png`, the Venom Dagger, `lightning_hammer.png`, the Thunder Hammer, `water_trident.png`, the Tide Trident, and `earth_axe.png`, the Boulder Axe, 2026-12-21) |
 | `../packs/RP/textures/items/<id>_cape.png`, `<id>_chestplate.png`, `<id>_pants.png`, `<id>_boots.png` | 16x16 icons (`capeIcon`, `armorIcon`) |
 | `../packs/RP/textures/models/armor/<id>_cape.png` | 64x64 worn cape (`capeTexture`) |
 | `../packs/RP/textures/models/armor/<id>_armor_1.png`, `_armor_2.png` | 64x32 armour layers (`armorLayer1`, `armorLayer2`) |
