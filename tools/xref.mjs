@@ -237,13 +237,17 @@ export function checkRefs(addonNames, root = repoRoot) {
         report(file, `texture "${path}" has no image file in RP (if it's a game texture, add it to VANILLA_TEXTURES in tools/xref.mjs)`);
     };
 
-    // Recipes and the crafting item catalog: every custom ID must be an item or block.
+    // Recipes and the crafting item catalog: every custom ID must be an item or block, from this add-on or one it depends on.
+    const usable = new Set([a, ...depsOf(a)].flatMap((x) => [...x.items.keys(), ...x.blocks.keys()]));
+    const canUse = (id) => usable.has(id);
     for (const { file, json } of [...a.files.recipes, ...a.files.catalog])
       eachString(json, (s, key, path) => {
         if (key === "identifier" || key === "name" || path.includes("tags")) return; // the recipe's own ID, catalog group names
         if (!isCustomId(s)) return;
         refs++;
         if (!isItemOrBlock(s)) report(file, `"${s}" is not a defined item or block`);
+        else if (!canUse(s))
+          report(file, `"${s}" is in another add-on that this one doesn't depend on (it fails to load when that add-on is off)`);
       });
 
     // Items.

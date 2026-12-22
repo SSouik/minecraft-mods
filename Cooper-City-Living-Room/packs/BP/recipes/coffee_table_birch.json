@@ -9,10 +9,10 @@
     ],
     "ingredients": [
       {
-        "item": "furn:dining_table_birch"
+        "item": "furn:coffee_table"
       },
       {
-        "item": "minecraft:stick"
+        "item": "minecraft:birch_planks"
       }
     ],
     "unlock": {

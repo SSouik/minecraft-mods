@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Living Room (Resources)",
+    "description": "Models, icons and names for the Cooper City Living Room add-on.",
+    "uuid": "2248058d-f203-48f0-9564-fbc5dae6022c",
+    "version": [
+      0,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "715ad135-a7ae-4573-b4cf-e471c47d1084",
+      "version": [
+        0,
+        0,
+        1
+      ]
+    }
+  ]
+}
