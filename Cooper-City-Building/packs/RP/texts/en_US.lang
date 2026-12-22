@@ -1,12 +1,15 @@
 tile.furn:stone_masonry.name=Fieldstone
 tile.furn:stone_masonry_stairs.name=Fieldstone Stairs
 tile.furn:stone_roof.name=Fieldstone Roof
+tile.furn:stone_roof_block.name=Fieldstone Roof Block
 tile.furn:brick_masonry.name=Red Brick
 tile.furn:brick_masonry_stairs.name=Red Brick Stairs
 tile.furn:brick_roof.name=Red Brick Roof
+tile.furn:brick_roof_block.name=Red Brick Roof Block
 tile.furn:white_masonry.name=White Brick
 tile.furn:white_masonry_stairs.name=White Brick Stairs
 tile.furn:white_roof.name=White Brick Roof
+tile.furn:white_roof_block.name=White Brick Roof Block
 furn:masonry=Bricks and Roofs
 tile.furn:window_vinyl.name=White Vinyl Window
 tile.furn:tall_window_vinyl.name=White Vinyl Tall Window

@@ -14,12 +14,15 @@
               "furn:stone_masonry",
               "furn:stone_masonry_stairs",
               "furn:stone_roof",
+              "furn:stone_roof_block",
               "furn:brick_masonry",
               "furn:brick_masonry_stairs",
               "furn:brick_roof",
+              "furn:brick_roof_block",
               "furn:white_masonry",
               "furn:white_masonry_stairs",
-              "furn:white_roof"
+              "furn:white_roof",
+              "furn:white_roof_block"
             ]
           },
           {

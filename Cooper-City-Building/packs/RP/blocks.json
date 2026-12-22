@@ -77,5 +77,14 @@
   },
   "furn:front_door_black": {
     "sound": "metal"
+  },
+  "furn:stone_roof_block": {
+    "sound": "stone"
+  },
+  "furn:brick_roof_block": {
+    "sound": "stone"
+  },
+  "furn:white_roof_block": {
+    "sound": "stone"
   }
 }

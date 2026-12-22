@@ -1343,6 +1343,7 @@ function masonryIcon(kind, tex) {
       let src = null;
       if (kind === "block") src = t;
       else if (kind === "stairs") src = y >= 8 || x >= 8 ? t : null;
+      else if (kind === "roof_block") src = y < 2 ? sh : t; // shingles on top
       else src = y >= 15 - x ? (y <= 16 - x ? sh : t) : null; // slope up to the right
       if (src) px(g, x, y, get(src, x, y));
     }
@@ -1352,6 +1353,7 @@ for (const n of Object.keys(FIREPLACES)) {
   vi(`${n}_masonry`, masonryIcon("block", `fireplace_${n}`));
   vi(`${n}_masonry_stairs`, masonryIcon("stairs", `fireplace_${n}`));
   vi(`${n}_roof`, masonryIcon("roof", `fireplace_${n}`));
+  vi(`${n}_roof_block`, masonryIcon("roof_block", `fireplace_${n}`));
 }
 
 // Windows: icons per material and size.

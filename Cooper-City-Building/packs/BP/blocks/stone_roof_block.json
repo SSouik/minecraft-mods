@@ -1,0 +1,27 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:stone_roof_block"
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:stone_roof_block.name",
+      "minecraft:geometry": "geometry.furn_masonry_roof_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_fireplace_stone"
+        },
+        "shingles": {
+          "texture": "furn_shingles"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 2
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:map_color": "#4a4f57"
+    }
+  }
+}
