@@ -1,4 +1,4 @@
-import { EntityDamageCause, system, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
+import { EntityDamageCause, MolangVariableMap, system, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
 import { blockEffects, changeBlocks, EARTH_PILLAR, groundUnder, REPLACEABLE_PLANTS } from "../core/blocks.js";
 import { add, effect, hurt, length, NOT_TARGETS, NS, playAt, push, ringBurst, safe, scale, STREAM_BLOCK_RADIUS, sub, TICKS, canHurt } from "../core/helpers.js";
 import type { Element } from "../core/types.js";
@@ -160,6 +160,11 @@ function meteor(player: Player): void {
   const flat = Math.hypot(view.x, view.z);
   const back = flat > 0.01 ? { x: -view.x / flat, y: 0, z: -view.z / flat } : { x: 0, y: 0, z: 0 };
   const from = add(add(target, scale(back, METEOR_START_BACK)), { x: 0, y: METEOR_START_HEIGHT, z: 0 });
+  // lava_smoke drifts along variable.stream.direction (set by the lava stream; without it the game logs Molang errors):
+  // here back up along the path, so the smoke trails behind the rock.
+  const up = sub(from, target);
+  const smoke = new MolangVariableMap();
+  smoke.setSpeedAndDirection("variable.stream", 1, scale(up, 1 / Math.max(0.01, length(up))));
   playAt(dim, "mob.blaze.shoot", player.location, 0.8, 0.5);
   playAt(dim, "fire.ignite", target, 1, 0.5);
   for (let t = 1; t <= METEOR_FALL_TICKS; t++) {
@@ -170,7 +175,7 @@ function meteor(player: Player): void {
         safe("meteor fall", () => {
           dim.spawnParticle(`${NS}:meteor_rock`, at);
           dim.spawnParticle(`${NS}:fireball_trail`, at);
-          dim.spawnParticle(`${NS}:lava_smoke`, at);
+          dim.spawnParticle(`${NS}:lava_smoke`, at, smoke);
           if (t % 6 === 0) playAt(dim, "mob.ghast.fireball", at, 1, 0.6);
         }),
       t,
@@ -185,7 +190,15 @@ function meteorImpact(player: Player, dim: Dimension, at: Vector3): void {
     dim.spawnParticle("minecraft:huge_explosion_emitter", at);
     dim.spawnParticle(`${NS}:earth_crumble`, add(at, { x: 0, y: 0.5, z: 0 }));
   });
-  ringBurst(dim, at, METEOR_RADIUS * 0.6, [`${NS}:earth_burst`, `${NS}:lava_smoke`], 8);
+  ringBurst(dim, at, METEOR_RADIUS * 0.6, [`${NS}:earth_burst`], 8);
+  safe("meteor smoke", () => {
+    const rising = new MolangVariableMap();
+    rising.setSpeedAndDirection("variable.stream", 1, { x: 0, y: 1, z: 0 });
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      dim.spawnParticle(`${NS}:lava_smoke`, { x: at.x + Math.cos(a) * METEOR_RADIUS * 0.3, y: at.y + 0.5, z: at.z + Math.sin(a) * METEOR_RADIUS * 0.3 }, rising);
+    }
+  });
   playAt(dim, "random.explode", at, 1.2, 0.7);
   playAt(dim, "mace.heavy_smash_ground", at, 1, 0.6);
   if (player.isValid)
