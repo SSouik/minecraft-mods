@@ -17,8 +17,8 @@ Cook, eat and do the dishes in your Minecraft house! Everything for the kitchen 
 | **Microwave** | Put it on a counter; tap to open, and it goes "ding" when you close it. 7 colours. |
 | **Bar stools** | Sit on them. Wooden in 8 finishes, or metal with a padded back in chrome, black or brass. |
 | **Coffee machine, toaster, blender** | Tap to start: coffee pours, the toast goes down, the blender whirrs. A few seconds later it's ready; tap again to drink or eat it. 7 colours each. |
-| **Counter decor** | Knife blocks (4 woods), fruit bowl, herb pots, flower vase, canisters, bread box, cake on a stand, paper towels, spice rack, cookbooks. |
-| **Kitchen utensils** | Cooking utensils, frying pan with eggs, cooking pot, kettle, cutting board, mixing bowl, dish rack, coffee mugs, stack of plates. Put a pot on the stove! |
+| **Counter decor** | Knife blocks (4 woods), fruit bowl, herb pots, flower vase, canisters, bread box, cake on a stand, paper towels, spice rack, cookbooks. Tap them: the herbs and flowers sparkle, the cookbooks give you a recipe, the spice rack makes you sneeze. |
+| **Kitchen utensils** | Cooking utensils, frying pan with eggs, cooking pot, kettle, cutting board, mixing bowl, dish rack, coffee mugs, stack of plates. Put a pot on the stove! Tap the frying pan to fry eggs (they sizzle), the pot to make soup, the kettle for tea (it whistles when it's ready) and the mixing bowl to whisk cake batter; tap again when it's done to eat it. The rest chop, clink and steam when you tap them. |
 | **Garbage cans** | Kitchen can (7 colours) and outdoor wheelie can (grey, black, green, blue). Tap to open the lid. |
 | **Kitchen cabinets** | Base cabinets in the same 8 colours as the bathroom cabinets, each with a choice of countertop: white marble, black marble, bamboo, solid white or solid black. Tap to swing the doors open (plates and cups inside). Line them up for a kitchen counter; the stoves, cooktops and dishwashers fit in between. |
 

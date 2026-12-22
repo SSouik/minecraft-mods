@@ -10,11 +10,26 @@
           ],
           "y_rotation_offset": 180
         }
+      },
+      "states": {
+        "furn:step": {
+          "values": {
+            "min": 0,
+            "max": 2
+          }
+        }
       }
     },
     "components": {
       "minecraft:display_name": "tile.furn:cooking_pot.name",
-      "minecraft:geometry": "geometry.furn_cooking_pot",
+      "minecraft:geometry": {
+        "identifier": "geometry.furn_cooking_pot",
+        "bone_visibility": {
+          "lid": "query.block_state('furn:step') == 0",
+          "lid_open": "query.block_state('furn:step') != 0",
+          "soup": "query.block_state('furn:step') != 0"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
           "texture": "furn_wood_light"
@@ -24,6 +39,9 @@
         },
         "handle": {
           "texture": "furn_plastic_black"
+        },
+        "soup": {
+          "texture": "furn_colour_orange"
         }
       },
       "minecraft:collision_box": [
@@ -59,7 +77,8 @@
         "explosion_resistance": 3
       },
       "minecraft:light_dampening": 0,
-      "minecraft:map_color": "#c3c7cc"
+      "minecraft:map_color": "#c3c7cc",
+      "furn:gadget": {}
     },
     "permutations": [
       {
