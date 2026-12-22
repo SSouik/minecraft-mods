@@ -93,7 +93,8 @@
             "items": [
               "elem:fire_sword",
               "elem:ice_spear",
-              "elem:wind_glaive"
+              "elem:wind_glaive",
+              "elem:poison_dagger"
             ]
           }
         ]

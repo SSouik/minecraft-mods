@@ -75,10 +75,55 @@ function slimePuddleGeometry() {
   };
 }
 
+// Weapon icon (16x16): the Venom Dagger, a short curved dagger held diagonally like vanilla swords (handle bottom-left).
+// Purple gem pommel, dark wrapped grip, purple crossguard, then a toxic-green blade that runs up at 45 degrees and
+// curves up to a hooked tip: dark spine on the inside of the curve, a lighter edge on the outside, a pale tip.
+// Venom drips (and one falling drop) hang from the edge. Outline drawn round everything but the drips (DAGGER_DRIPS),
+// so they read as thin liquid. d / g / G blade dark / mid / bright, e edge, E tip, v drip, V drop,
+// k / K / w grip dark / mid / wrap, p / P guard, m / M pommel gem.
+const DAGGER = [
+  "................",
+  "..........E.....",
+  "..........gE....",
+  "..........dGe...",
+  "..........dGe...",
+  ".........dgGe...",
+  "........dgGe.v..",
+  ".......dgGe..v..",
+  "..P...dgGe...V..",
+  "...p.dGe.v......",
+  "....pp...V...V..",
+  "...kKpP.........",
+  "..kwk...........",
+  ".mKk............",
+  "mMm.............",
+  ".m..............",
+];
+const DAGGER_COLOURS = {
+  d: "#2a5e0e", g: "#3f8a16", G: "#6fcf2a", e: "#b6f05a", E: "#efffd0", v: "#5cb820", V: "#b6f05a",
+  k: "#2a2233", K: "#4a3a5a", w: "#6a5a7a", p: "#7a2d9c", P: "#b35ad6", m: "#7a2d9c", M: "#b35ad6",
+};
+const DAGGER_DRIPS = "vV";
+const DAGGER_OUTLINE = "#14240a";
+function daggerIcon() {
+  const img = new Img(16, 16);
+  const at = (x, y) => (y >= 0 && y < 16 && x >= 0 && x < 16 ? DAGGER[y][x] : ".");
+  const solid = (x, y) => at(x, y) !== "." && !DAGGER_DRIPS.includes(at(x, y));
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      if (at(x, y) !== ".") img.set(x, y, DAGGER_COLOURS[at(x, y)]);
+      else if (solid(x - 1, y) || solid(x + 1, y) || solid(x, y - 1) || solid(x, y + 1)) img.set(x, y, DAGGER_OUTLINE);
+    }
+  return img;
+}
+
 export default {
   id: "poison",
   colours: COLOURS,
   powerIcon: () => smallIcon(ICON, COLOURS),
+  // Weapon: item elem:poison_dagger ("<id>_<weapon>"), icon textures/items/poison_dagger.png.
+  weapon: "dagger",
+  weaponIcon: daggerIcon,
   cape: CAPE,
   // purple hem, bubbles of all sizes
   capePattern(x, y, c) {

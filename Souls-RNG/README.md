@@ -10,6 +10,7 @@
 - New (2026-12-21): the **Fire Sword**, the first power weapon. Fight with it like a sword and still use every Fire power.
 - New (2026-12-21): the **Icicle Spear**, a spear made of ice for the Ice power.
 - New (2026-12-21): **Wind is the flying expert** (no fall damage, higher jumps, gliding like an elytra, faster flying) and the **Wind Glaive**, Wind's weapon. Both work in the game (2026-12-21).
+- New (2026-12-21): the **Venom Dagger**, Poison's weapon: a short curved dagger that poisons what it hits. Not tested in the game yet.
 - Goal: elemental super powers! Fourteen powers: **fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal, void and soul**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
@@ -86,6 +87,8 @@ The **Icicle Spear** is a long spear made of ice from end to end: a sharp icicle
 
 The **Wind Glaive** is a long staff like a wizard's, pale silver-white with blue wind wraps spiralling round it, and at the top one curved, moon-shaped blade with a white edge and a glowing blue line. Two little ribbons flutter under the blade. It hits like a sword (6 damage), **never breaks** and can be enchanted like a sword, and every hit **blows the mob away** with a gust. It **is** your Wind Power too: the gust stream, the tornado, flying, gliding, no fall damage and higher jumps.
 
+The **Venom Dagger** is a short, curved dagger: a dark handle with a purple guard and a purple gem, and a toxic-green blade with a bright edge, with green venom dripping off it. It's a quick, light blade (5 damage, a little less than the others), **never breaks** and can be enchanted like a sword, and every hit **poisons the mob** for a few seconds. It **is** your Poison Power too: the toxic stream, the poison ball, flying, the bubble trail and the suit bonus.
+
 More power weapons may come later.
 
 Craft them on a crafting table, all in the middle column:
@@ -95,6 +98,7 @@ Craft them on a crafting table, all in the middle column:
 | Fire Sword | Fire Power | Diamond | Stick |
 | Icicle Spear | Ice Power | Diamond | Stick |
 | Wind Glaive | Wind Power | Diamond | Stick |
+| Venom Dagger | Poison Power | Diamond | Stick |
 
 In Creative they're in the Equipment tab, in the **Souls Weapons** group.
 
@@ -153,7 +157,7 @@ In a world with cheats on, type in chat:
 /elem:suit fire
 ```
 
-You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear, Wind: the Wind Glaive). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
+You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear, Wind: the Wind Glaive, Poison: the Venom Dagger). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
 
 ## Turn things on and off (grown-ups)
 
