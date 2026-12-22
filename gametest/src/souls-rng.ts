@@ -208,3 +208,42 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+/** Watches mobs for `ticks` ticks; how high each rose above its start at the peak. */
+async function peakRise(test: Test, hits: WeaponHit[], ticks: number): Promise<number[]> {
+  const peaks = hits.map(() => 0);
+  for (let t = 0; t < ticks; t++) {
+    await test.idle(1);
+    hits.forEach((hit, i) => {
+      if (hit.mob.isValid) peaks[i] = Math.max(peaks[i], hit.mob.location.y - hit.start.y);
+    });
+  }
+  return peaks;
+}
+
+gametest(
+  "souls-rng",
+  "boulder_axe_knocks_up_and_slows",
+  async (test) => {
+    const [sword, axe] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:earth_axe", "minecraft:pig", 8)]);
+    const [swordRise, axeRise] = await peakRise(test, [sword, axe], 5);
+    const swordSlow = effectLevel(sword.mob, "slowness");
+    const axeSlow = effectLevel(axe.mob, "slowness");
+    const [swordRest, axeRest] = await peakRise(test, [sword, axe], 15);
+    const swordPeak = Math.max(swordRise, swordRest);
+    const axePeak = Math.max(axeRise, axeRest);
+    const swordPush = flat(sword.start, sword.mob.location);
+    const axePush = flat(axe.start, axe.mob.location);
+    note(
+      test,
+      "souls-rng:boulder_axe_knocks_up_and_slows",
+      `iron sword: rose ${swordPeak.toFixed(2)}, pushed ${swordPush.toFixed(2)}, slowness ${swordSlow}; Boulder Axe: rose ${axePeak.toFixed(2)}, pushed ${axePush.toFixed(2)}, slowness ${axeSlow}`,
+    );
+    expect(swordSlow === 0, `a pig hit with an iron sword is slowed (level ${swordSlow}); the test can't tell anything`);
+    expect(axeSlow >= 1, "a pig hit with the Boulder Axe isn't slowed");
+    expect(axePeak > swordPeak + 0.3, `the Boulder Axe lifted a pig ${axePeak.toFixed(2)} blocks, an iron sword ${swordPeak.toFixed(2)}; expected at least 0.3 more`);
+    // Its push adds to the hit's knockback (never less than a plain sword).
+    expect(axePush >= swordPush, `the Boulder Axe pushed ${axePush.toFixed(2)} blocks, an iron sword ${swordPush.toFixed(2)}; expected at least as far`);
+  },
+  { maxTicks: 200 },
+);

@@ -1,6 +1,6 @@
 import { EntityDamageCause, system, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
 import { blockEffects, changeBlocks, EARTH_PILLAR, groundUnder, REPLACEABLE_PLANTS } from "../core/blocks.js";
-import { add, hurt, length, NOT_TARGETS, NS, playAt, push, ringBurst, safe, scale, STREAM_BLOCK_RADIUS, sub, TICKS, canHurt } from "../core/helpers.js";
+import { add, effect, hurt, length, NOT_TARGETS, NS, playAt, push, ringBurst, safe, scale, STREAM_BLOCK_RADIUS, sub, TICKS, canHurt } from "../core/helpers.js";
 import type { Element } from "../core/types.js";
 
 // ===== EARTH TUNABLES =====
@@ -33,6 +33,16 @@ const EARTH_PILLAR_LEVEL_TICKS = 2;
 const EARTH_PILLAR_OVER_PLANTS = true;
 /** Pebble blast: most blocks packed per hit (sand -> sandstone, red sand -> red sandstone, mud -> packed mud). */
 const EARTH_STREAM_BLOCKS_MAX = 1;
+// --- Boulder Axe (elem:earth_axe, Earth's weapon): a melee hit is a ground slam ---
+/** Knock the mob UP (lift) and a little away from the player. */
+const EARTH_AXE_HIT_LIFT = 0.5;
+const EARTH_AXE_HIT_PUSH = 0.3;
+/** Slowness after the slam: seconds and level (1 = Slowness I). */
+const EARTH_AXE_HIT_SLOW_SECONDS = 1.5;
+const EARTH_AXE_HIT_SLOW_LEVEL = 1;
+/** Heavy stone thud: volume and pitch (lower pitch = heavier). */
+const EARTH_AXE_HIT_VOLUME = 0.8;
+const EARTH_AXE_HIT_PITCH = 0.8;
 
 // ===== earth block effects =====
 /** The Earth Power pillar block (packs/BP/blocks/earth_pillar.json). */
@@ -169,6 +179,20 @@ function throwUp(target: Entity, player: Player, from: Vector3): void {
   push(target, sub(target.location, from), EARTH_PILLAR_PUSH, EARTH_PILLAR_LIFT);
 }
 
+// ===== Boulder Axe hit =====
+/** A melee hit with the Boulder Axe: a ground slam. Stone and dirt fly up at the mob, it is knocked up and a bit away, slowed for a moment, with a heavy stone thud. */
+function boulderSlam(target: Entity, player: Player): void {
+  push(target, sub(target.location, player.location), EARTH_AXE_HIT_PUSH, EARTH_AXE_HIT_LIFT);
+  effect(target, "slowness", EARTH_AXE_HIT_SLOW_SECONDS, EARTH_AXE_HIT_SLOW_LEVEL);
+  safe("boulder slam", () => {
+    const dim = target.dimension;
+    dim.spawnParticle(`${NS}:earth_burst`, target.location);
+    dim.spawnParticle(`${NS}:earth_crumble`, add(target.location, { x: 0, y: 0.5, z: 0 }));
+  });
+  playAt(target.dimension, "mace.smash_ground", target.location, EARTH_AXE_HIT_VOLUME, EARTH_AXE_HIT_PITCH);
+  playAt(target.dimension, "dig.stone", target.location, EARTH_AXE_HIT_VOLUME, EARTH_AXE_HIT_PITCH);
+}
+
 // ===== the element =====
 export const earth: Element = {
   label: "§nEarth",
@@ -186,6 +210,8 @@ export const earth: Element = {
   flyParticle: `${NS}:fly_dust`,
   trailParticle: `${NS}:earth_trail`,
   flySound: "step.gravel",
+  weapon: `${NS}:earth_axe`,
+  weaponHit: boulderSlam,
   // Stone pillar block: crumbles away by itself.
   onStartup({ blockComponentRegistry }) {
     blockComponentRegistry.registerCustomComponent(EARTH_PILLAR, {
