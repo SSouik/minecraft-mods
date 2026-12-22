@@ -1,0 +1,55 @@
+// Test harness: registers GameTests and prints one machine-readable line per result, which
+// tools/gametest.mjs reads from the server console:
+//   [GT] READY <count> <class:name,...>   once the world has loaded
+//   [GT] PASS <class:name>                test passed
+//   [GT] FAIL <class:name> :: <message>   test failed (assertion or error)
+//   [GT] INFO <class:name> :: <message>   a measurement worth seeing (note())
+// A test that never finishes gets no line; the runner reports it as timed out.
+import { system } from "@minecraft/server";
+import { registerAsync, Test } from "@minecraft/server-gametest";
+
+declare const console: { warn(message: string): void };
+
+/** Every test uses this structure: a stone floor, 13 x 13, with room above. tools/gametest.mjs writes it. */
+export const FLOOR = "mcmods:floor";
+/** Tag of every test: tools/gametest.mjs runs `/gametest runset mcmods`. */
+export const TAG = "mcmods";
+
+const names: string[] = [];
+
+export interface Options {
+  /** Ticks before GameTest gives up (20 = one second). Default 200. */
+  maxTicks?: number;
+}
+
+export function gametest(cls: string, name: string, fn: (test: Test) => Promise<void>, options: Options = {}): void {
+  const id = `${cls}:${name}`;
+  names.push(id);
+  registerAsync(cls, name, async (test) => {
+    try {
+      await fn(test);
+      console.warn(`[GT] PASS ${id}`);
+      test.succeed();
+    } catch (error) {
+      const message = String((error as { message?: string })?.message ?? error).replace(/\s+/g, " ");
+      console.warn(`[GT] FAIL ${id} :: ${message}`);
+      test.fail(message);
+    }
+  })
+    .tag(TAG)
+    .maxTicks(options.maxTicks ?? 200)
+    .structureName(FLOOR);
+}
+
+/** A measurement for the runner's output (also when the test passes). */
+export function note(test: Test, id: string, message: string): void {
+  void test;
+  console.warn(`[GT] INFO ${id} :: ${message}`);
+}
+
+/** Throws (fails the test) unless ok. */
+export function expect(ok: boolean, message: string): void {
+  if (!ok) throw new Error(message);
+}
+
+system.runTimeout(() => console.warn(`[GT] READY ${names.length} ${names.join(",")}`), 20);
