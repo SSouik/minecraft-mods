@@ -3,7 +3,7 @@
 // add-ons read as one family in the pack list. Used by make-textures.mjs.
 // Core (2026-12-22, picked by the kids): a dollhouse, front open, one room per add-on
 // (kitchen, bathroom, living room, bedroom, game room in the attic, brick chimney for Building).
-// Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night. Bathroom: bubble bath. Bedroom: bunk beds. Game Room: arcade corner.
+// Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night. Bathroom: bubble bath. Bedroom: bunk beds. Game Room: arcade corner. Building: a house being built.
 
 const hex = (c) => { if (Array.isArray(c)) return c; const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255]; };
 const shade = (c, f) => { const [r, g, b] = hex(c); const k = (v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); return [k(r), k(g), k(b), 255]; };
@@ -213,5 +213,37 @@ export function gameRoomPackIcon() {
   arcade(g, 46, 20, "#7a3fb8", NEON_PURPLE);
   for (let x = 4; x < 60; x++) px(g, x, 51, x % 3 ? "#7a2f5a" : NEON_PINK);
   rect(g, 0, 52, 64, 1, "#3a2a6a");
+  frame(g); return toImage(g);
+}
+
+// Building (2026-12-22, picked by the kids): a brick house in scaffolding, half the roof still bare rafters.
+const BRICK = "#a5523e", BRICK_D = "#8a3f2f", MORTAR = "#d8c8b0";
+function bricks(g, x, y, w, h, c = BRICK, m = MORTAR) {
+  rect(g, x, y, w, h, m);
+  for (let j = 0; j < h; j += 3) for (let i = ((j / 3) % 2) * 3 - 3; i < w; i += 6) { const bx = Math.max(x, x + i), bw = Math.min(x + i + 5, x + w) - bx; if (bw > 0) rect(g, bx, y + j, bw, Math.min(2, h - j), (i + j) % 4 ? c : shade(c, -0.08)); }
+}
+function shingleRoof(g, cx, top, half, rise, c = "#5a5f66", d = "#464a50") {
+  for (let i = 0; i <= rise; i++) { const h = Math.round(half * (i / rise)); for (let x = cx - h; x < cx + h; x++) px(g, x, top + i, ((x + (i % 4 < 2 ? 0 : 2)) % 4 === 0 || i % 2 === 0) ? d : c); }
+}
+function bigWindow(g, x, y, w, h) { rect(g, x - 1, y - 1, w + 2, h + 2, "#f2f2ee"); rect(g, x, y, w, h, "#8fd0ff"); rect(g, x + (w >> 1), y, 1, h, "#f2f2ee"); rect(g, x, y + (h >> 1), w, 1, "#f2f2ee"); px(g, x + 1, y + 1, "#ffffff"); px(g, x + 2, y + 1, "#ffffff"); rect(g, x - 2, y + h + 1, w + 4, 1, "#d8d8d2"); }
+function frontDoor(g, x, y, w, h, c = "#b5332e") { rect(g, x - 1, y - 1, w + 2, h + 1, "#f2f2ee"); rect(g, x, y, w, h, c); rect(g, x + 1, y + 2, w - 2, 4, shade(c, 0.15)); rect(g, x + 1, y + 8, w - 2, h - 10, shade(c, 0.15)); px(g, x + w - 2, y + (h >> 1), GOLD); rect(g, x + 1, y - 4, w - 2, 2, "#ffd86a"); }
+export function buildingPackIcon() {
+  const g = img();
+  for (let y = 0; y < 64; y++) rect(g, 0, y, 64, 1, mix("#7fc8ff", "#d6f0ff", y / 64));
+  disc(g, 52, 11, 4, "#ffe04a");
+  rect(g, 0, 54, 64, 7, "#8a5a32"); rect(g, 0, 54, 64, 1, "#a87048");
+  // scaffold
+  const S = "#c8902a"; rect(g, 6, 18, 2, 36, S); rect(g, 56, 18, 2, 36, S); rect(g, 6, 32, 52, 2, S); rect(g, 6, 18, 52, 1, S);
+  for (let i = 0; i < 12; i++) { px(g, 8 + i, 33 - i, S); px(g, 55 - i, 33 - i, S); }
+  // walls, the right side still going up
+  bricks(g, 12, 28, 40, 26);
+  rect(g, 40, 28, 12, 8, "#7fc8ff"); bricks(g, 40, 34, 12, 2); bricks(g, 46, 31, 6, 3);
+  rect(g, 44, 30, 4, 2, BRICK); // brick being placed
+  bigWindow(g, 16, 36, 8, 8); frontDoor(g, 29, 40, 7, 14);
+  // half the roof: shingles on the left, bare rafters on the right
+  shingleRoof(g, 32, 14, 23, 14);
+  for (let i = 0; i <= 14; i++) { const h = Math.round(23 * (i / 14)); for (let x = 33; x < 32 + h; x++) px(g, x, 14 + i, mix("#7fc8ff", "#d6f0ff", (14 + i) / 64)); px(g, 32 + h, 14 + i, "#8a5f3a"); px(g, 31 + h, 14 + i, "#8a5f3a"); }
+  for (const y of [19, 24]) { const h = Math.round(23 * ((y - 14) / 14)); rect(g, 33, y, h - 1, 1, "#b58a57"); }
+  rect(g, 32, 14, 2, 15, "#8a5f3a");
   frame(g); return toImage(g);
 }
