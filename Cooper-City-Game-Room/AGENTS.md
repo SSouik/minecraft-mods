@@ -4,7 +4,7 @@
 **Why:** Cooper City was split into one add-on per room on 2026-12-21 so no pack grows too big for the iPad (budgets: `npm run size`).
 **Needs Cooper City Core** (`../Cooper-City-Core/`): Core's script makes these blocks work and Core has their block textures and the shared models. The BP manifest depends on Core's BP, so turning this add-on on turns Core on.
 **Changelog:** `CHANGELOG.md`; every change to `packs/` adds a line under `## Unreleased` (see "Commits, PR titles and changelogs" in `../AGENTS.md`).
-**Status:** split out of Cooper City Core 2026-12-21; needs its in-game test after the split.
+**Status:** split out of Cooper City Core 2026-12-21; works in game after the split (2026-12-21).
 
 ## Facts
 
