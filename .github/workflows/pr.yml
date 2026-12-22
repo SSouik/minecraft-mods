@@ -1,7 +1,8 @@
 # Checks every pull request against the repo's conventions (tools/changelog.mjs pr):
 #   - the title is "<Scope>: <summary>" with an add-on name or Family Mods / Tools / CI / Docs / Release
 #     (the title becomes the squash commit on main, so this keeps the history readable per add-on)
-#   - a PR changing an add-on's packs/ or src/ adds an entry to that add-on's CHANGELOG.md "## Unreleased"
+#   - a PR changing an add-on's packs/ or src/ adds a change file changes/<branch>.md for it
+#     (or, the old way, an entry in that add-on's CHANGELOG.md "## Unreleased")
 #     (label the PR `no-changelog` to skip, for changes players can't notice)
 #   - one add-on per PR
 # Re-runs when the title, labels or commits change.
@@ -10,12 +11,18 @@ name: PR
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+  # Started by release-start.yml for the Release PR (GITHUB_TOKEN PRs start no pull_request runs).
+  workflow_dispatch:
+    inputs:
+      title:
+        description: The PR title to check
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: pr-${{ github.event.pull_request.number }}
+  group: pr-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -32,8 +39,8 @@ jobs:
 
       - name: PR title, changelog entries, one add-on per PR
         env:
-          TITLE: ${{ github.event.pull_request.title }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          TITLE: ${{ github.event.pull_request.title || inputs.title }}
+          BASE: ${{ github.event.pull_request.base.sha || 'origin/main' }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
           NO_CHANGELOG: ${{ contains(github.event.pull_request.labels.*.name, 'no-changelog') }}
         run: node tools/changelog.mjs pr

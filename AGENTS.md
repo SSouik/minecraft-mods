@@ -22,7 +22,8 @@ Claude acts as the **Minecraft manager** here: owns the add-ons, the workflow an
 | `Souls-RNG/` | Souls RNG (named by the kids; was Aura RNG, before that Elemental Powers): elemental super powers (`elem:`). Fourteen powers: Fire, Ice, Wind, Poison, Lightning, Water, Earth, Nature, Light, Shadow, Lava, Crystal, Void, Soul. Each: hold for a stream, sneak + use for a special (balls; wind's ball drops a tornado that pulls mobs in, spins them up and flings them out; lightning strikes where you look, earth raises stone pillars, light flashes around you, shadow's orb opens a black hole that pulls mobs in and collapses, lava erupts from the ground where you look, crystal's ball roots and cages mobs, void teleports: blink where you look or swap places with a mob, no fall damage; soul's stream drains health back and its special sends spirit wolves that hunt mobs), hold jump to fly (Shadow: invisible while flying), a landing splash in the element's look, a trail. Weapons that give the same powers as the power item and hit like a sword: the Fire Sword (`elem:fire_sword`, a gladius) the Icicle Spear (`elem:ice_spear`, a 3D held model like the trident) and the Wind Glaive (`elem:wind_glaive`, a staff glaive whose hits blow mobs back) so far. Wind is the flying expert: no fall damage, Jump Boost II, elytra-style gliding (let go of jump in the air, look down to dive, sneak to stop) and faster flying. Fourteen matching hooded capes (`elem:<element>_cape`, helmet slot since 2026-12-20; small fly/trail bonus with the matching power). Armour per element: `elem:<element>_chestplate`, `_pants`, `_boots` (iron-like; full set of the held power = Resistance I). Hoods draw glowing eyes in the colour of the held power. Optional block effects (world setting `blockeffects`, off by default): fire lights fires and melts snow/ice, ice makes frosted ice, poison leaves `elem:slime_puddle` blocks that dry up, wind blows plants and snow away, lightning makes glass, water cools lava, earth raises `elem:earth_pillar` blocks that crumble, nature grows plants and crops, light leaves invisible glowing `elem:light_spot` blocks that fade, the black hole tears up plants and snow, lava leaves glowing `elem:magma_pool` blocks that cool, crystal builds `elem:crystal_cage` blocks around rooted mobs that shatter and grows amethyst on stone, void blinks leave linked `elem:warp_pad` pairs that teleport players and pets, soul turns sand into soul sand and lights soul fire | Powers work in game (2026-12-20); capes work in game too (2026-12-20); helmet-slot move, armour, eyes and `/elem:suit` work in game (2026-12-21); `/elem:settings` world switches and block effects (fire, plants burning, ice, slime) work in game (2026-12-21); Earth, Nature and Light (added 2026-12-21) work in game (2026-12-21); Shadow, Lava and Crystal (added 2026-12-21) work in game (2026-12-21); Void (added 2026-12-21) works in game (2026-12-21); landing splashes and the wind tornado work in game (2026-12-21); Soul (added 2026-12-21) works in game (2026-12-21); the Fire Sword works in game (2026-12-21); Ice reworked to ice instead of snow (icicle throw), works in game (2026-12-21); the Icicle Spear works in game (2026-12-21); Wind's flying perks and the Wind Glaive work in game (2026-12-21) |
 | `gametest/` | In-game automated tests (GameTest framework) for every add-on, run headless on a Bedrock Dedicated Server: `npm run gametest`. Not an add-on (no `packs/BP/`), never packaged; uses the beta `@minecraft/server-gametest`, so test servers only | Working (2026-12-21): content of all add-ons, Wind Glaive knockback, Wind no fall damage, every Cooper City behaviour a script can see (multi-block pieces, couches, bath, beds, cooking, gadgets) |
 | `tools/` | Shared `build.mjs`, `deploy.mjs`, `package.mjs`, `version.mjs`, `check.mjs`, `xref.mjs`, `changelog.mjs` (find add-ons automatically) | |
-| `.github/workflows/` | CI (`ci.yml`), PR conventions (`pr.yml`), the release to the public repo (`release.yml`) and preview builds for devices (`preview.yml`) | Working: CI passes; v0.0.1 released 2026-12-20 |
+| `.github/workflows/` | CI (`ci.yml`), PR conventions (`pr.yml`), PR labels and the playtest check (`lifecycle.yml`), the Release button (`release-start.yml`), the release to the public repo (`release.yml`) and preview builds for devices (`preview.yml`) | Working: CI passes; v0.0.1 released 2026-12-20 |
+| `changes/` | Changelog entries waiting for the next release, one file per PR (`changes/<branch>.md`); folded into the changelogs at release. See its AGENTS.md | |
 | `CHANGELOG.md` | The **Family Mods** (bundle) changelog: bundle news in `## Unreleased`, and per release one section with a `###` group per add-on, assembled from the add-ons' own `CHANGELOG.md` files. See "Commits, PR titles and changelogs" | |
 | `package.json` | Shared dev dependencies (`typescript`, `@minecraft/server` types), npm scripts, and **the one version of every add-on** | |
 | `tsconfig.base.json` | Compiler settings every add-on's `tsconfig.json` extends | |
@@ -78,7 +79,8 @@ Pretend-life add-ons for the kids (furniture, decorating, cooking, driving, role
 | `npm run package -- --check-against <url-or-file>` | Also fail unless the version is higher than that previous `versions.json` (what the release does) |
 | `npm run preview` | Put the current branch on a phone or iPad without a release: runs the Preview workflow on GitHub for the pushed branch, waits, prints the download link (see "Preview builds"). `npm run preview -- <branch>` for another branch |
 | `npm run version:set -- patch` | Set the repo version (`patch`, `minor`, `major` or `x.y.z`) in `package.json`, `package-lock.json` and every manifest |
-| `npm run changelog:release` | Move every `## Unreleased` into a `## <version> - <today>` section (version from `package.json`) and build the Family Mods section in the root `CHANGELOG.md`. Part of the release steps |
+| `npm run changelog:release` | Fold `changes/*.md` in, move every `## Unreleased` into a `## <version> - <today>` section (version from `package.json`) and build the Family Mods section in the root `CHANGELOG.md`. The Release button runs it |
+| `node tools/changelog.mjs suggest` | The next version from what's waiting (any Removed -> major, any Added -> minor, else patch), and why |
 | `node tools/changelog.mjs notes 1.0.0` | Print a release's Family Mods section (what the release notes show) |
 
 **Agents: run the deploy copy in the user's Terminal panel** (`run_in_terminal`), e.g. after building:
@@ -103,18 +105,18 @@ Releases go to the **public** repo `SSouik/minecraft-mods-releases` as `.mcaddon
 - Why bump at all: Minecraft only replaces an installed pack (same uuid) when the new `header.version` is higher. A pack with an unchanged version won't update on the iPad.
 - `versions.json` in each release records the version and, per add-on, BP/RP uuids and a content hash (pack version numbers and line endings ignored). The next release compares hashes to mark each add-on new / changed / unchanged in its notes.
 
-### Release steps
+### Release steps (the Release button, since 2026-12-22)
 
-1. In a worktree on branch `release/v0.0.2` (off an up-to-date `main`): `npm run version:set -- patch` (or `minor` / `major`, see above), then `npm run changelog:release` (Unreleased -> `## 0.0.2 - <today>` in every changelog with entries, and the Family Mods section). Read the root `CHANGELOG.md` section: it becomes the release notes.
-2. `npm run build`, deploy, test in game (`npm run package` also runs the checks).
-3. Commit and title the PR `Release: v0.0.2`, push the branch, open the PR, wait for CI, merge it.
-4. Update `main` in the main checkout (`git pull`), then `git tag v0.0.2` on the merge commit.
-5. `git push origin v0.0.2`
-6. Watch: `gh run watch --repo SSouik/minecraft-mods` (or the Actions tab). The release appears at https://github.com/SSouik/minecraft-mods-releases/releases.
+1. **Samuel** (or an agent, only when Samuel asks in chat): GitHub -> Actions -> **Start a release** -> Run workflow on `main`. Version `auto` takes the suggestion (`node tools/changelog.mjs suggest`: any Removed -> major, any Added -> minor, else patch); or type `patch` / `minor` / `major` / `x.y.z`. Works from the phone.
+2. The workflow (`release-start.yml`) makes branch `release/v<version>` off `main`: `npm run version:set`, `npm run changelog:release` (folds `changes/*.md` in), `npm run check`; then opens the PR **`Release: v<version>`** with the release notes, labelled `needs-playtest`, and starts its CI checks and a **preview** of the whole release.
+3. Samuel installs that preview on the iPad, tries it in a test world, adds **`playtest-ok`** and merges (or turns on auto-merge). Wrong version: close the PR, delete the branch, run the button again with a version.
+4. The merge publishes it (`release.yml`, on the push to `main`): build, package, the GitHub release in `SSouik/minecraft-mods-releases`, then the tag `v<version>` on the merge commit. Watch it under Actions -> **Release**.
+
+By hand (if Actions can't open the PR): the same steps in a worktree on `release/v<version>`, PR titled `Release: v<version>`; merging it publishes the same way. Pushing a tag `v<version>` by hand still works too.
 
 CI only sees add-ons **merged into `main`**; anything untested and uncommitted is not released. A manual "Run workflow" of **Release** is a dry run: it builds and packages and attaches the files to the run, no release (it still fails if the version wasn't bumped since the last release).
 
-Agents never create tags, releases, tokens or secrets, and never push, unless the user asks in chat for that step. Preview builds (below) are the exception.
+Agents never create tags, releases, tokens or secrets, never run **Start a release** and never merge a Release PR, unless the user asks in chat for that step. Preview builds (below) are the exception.
 
 ### Preview builds: try a branch on a phone or iPad (since 2026-12-21)
 
@@ -153,7 +155,7 @@ The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist
 ### New add-on
 
 1. Copy `Starter-Addon/` to `<Addon-Name>/` (skip `build/`). Folder name: `Title-Case-With-Dashes`; it becomes the deployed pack name, and with dashes as spaces it is the add-on's name everywhere else (PR titles, changelogs, release notes).
-1. Replace the copied `CHANGELOG.md` with `# <Name> changelog`, a one-line description and download link, and `## Unreleased` / `### Added` / `- <what the add-on does>`. Add a `### Added` entry for the new add-on to the root `CHANGELOG.md` `## Unreleased` too (PR scope `Family Mods`).
+1. Replace the copied `CHANGELOG.md` with `# <Name> changelog`, a one-line description and download link, and an empty `## Unreleased`. Add a change file `changes/<branch>.md` starting `# Family Mods` with `### Added` / `- <Name>, a new add-on: <what it does>` (PR scope `Family Mods`).
 2. New UUIDs for every header and module (`[guid]::NewGuid()`); the RP header uuid also goes in the BP `dependencies`.
 3. Pick a namespace (short, lowercase) and replace `starter:` everywhere.
 4. Update names/descriptions in both manifests, README, AGENTS.md and every sub-folder AGENTS.md.
@@ -175,7 +177,7 @@ The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist
 
 Summary: short (whole title 72 characters at most), no full stop, says what changes for players when it's an add-on ("add the Wind Glaive", "Ice is about ice instead of snow"). One add-on per PR; a change to two add-ons is two PRs, or `Family Mods`.
 
-**Changelogs:** every add-on has `<Addon>/CHANGELOG.md`; the root `CHANGELOG.md` is Family Mods. Same shape everywhere (`tools/changelog.mjs` checks it in `npm run check`):
+**Changelogs:** every add-on has `<Addon>/CHANGELOG.md`; the root `CHANGELOG.md` is Family Mods. Same shape everywhere (`tools/changelog.mjs` checks it in `npm run check`). PRs don't edit them: they add a **change file** (below), and the release folds those in:
 
 ```
 # Cooper City Kitchen changelog
@@ -195,8 +197,8 @@ Summary: short (whole title 72 characters at most), no full stop, says what chan
 ...                  (released sections, newest first)
 ```
 
-- **Every PR that changes an add-on's `packs/` or `src/` adds at least one line** under that add-on's `## Unreleased` (CI fails otherwise). Write for the players (the kids read the release notes): what they'll see or can do, not file names. Changes players can't notice (a refactor, a texture tidy-up): label the PR `no-changelog` instead.
-- Bundle news (an add-on added, removed or renamed) goes in the root `CHANGELOG.md` `## Unreleased`.
+- **Every PR that changes an add-on's `packs/` or `src/` adds a change file** `changes/<branch with / as ->.md` (since 2026-12-22; CI fails otherwise): first line `# <Add-on name>`, then `### Added` / `Changed` / `Fixed` / `Removed` with `- ` lines. One file per PR, so parallel PRs never conflict. Write for the players (the kids read the release notes): what they'll see or can do, not file names. The category also sets the next version (Removed -> major, Added -> minor, else patch). Changes players can't notice (a refactor, a texture tidy-up): label the PR `no-changelog` instead. Details: `changes/AGENTS.md`. (An entry under the add-on's `## Unreleased` still counts, for PRs opened before change files.)
+- Bundle news (an add-on added, removed or renamed) is a change file starting `# Family Mods`.
 - Nobody writes version sections by hand: `npm run changelog:release` makes them at release time. The root file then gets `## <version> - <date>` with a `### <Add-on name>` group per add-on that changed (categories become `####`), and that section is the "What's new" of the GitHub release.
 
 **Releases:** one bundle release per version on `SSouik/minecraft-mods-releases` (all add-ons share the version). Its notes list every add-on with two links: this version's `<Addon>.mcaddon`, and the always-newest `https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/<Addon>.mcaddon` (each add-on's changelog starts with that link). `Family-Mods.mcaddon` has them all. The release fails if the root `CHANGELOG.md` has no section for its version.
@@ -221,7 +223,7 @@ Workspace rule (see `../../AGENTS.md`): every piece of work gets its own **git w
 3. **GameTest (since 2026-12-21):** for every change whose behaviour a script can check (a weapon's on-hit effect, damage, knockback, a power, fall damage, a block's states after placing or using it, sitting, doors), add or update a test in `gametest/src/<addon>.ts` in the same branch, prove it fails with the feature broken, then run `npm run gametest` until everything passes. See `gametest/AGENTS.md`. Skip only what a script can't see: textures, models, hold poses, particles, sounds, forms.
 4. Deploy (see Commands; agents use the user's terminal), or for a phone or iPad `npm run preview` after pushing (see "Preview builds").
 5. In game: `/reload` for script changes; `/reload all` (or reopen the world) for JSON, model and texture changes. Still old? Restart Minecraft.
-6. Ask the user to test, and say what the GameTests already confirmed (with the measured numbers) so the in-game check is about how it looks and feels. User confirms it works -> add the player-facing entry to `<Addon>/CHANGELOG.md` `## Unreleased`, commit on the branch, then PR (see above). Message and PR title: `<Add-on name>: <change>` ("Fish Weapons: longer Swordfish dash").
+6. Ask the user to test, and say what the GameTests already confirmed (with the measured numbers) so the in-game check is about how it looks and feels. User confirms it works -> add the player-facing change file `changes/<branch>.md` (see Changelogs), commit on the branch, then PR (see above). Message and PR title: `<Add-on name>: <change>` ("Fish Weapons: longer Swordfish dash").
 
 ### Rules
 

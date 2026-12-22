@@ -1,13 +1,18 @@
 # Publishes a release of every committed add-on to the PUBLIC repo SSouik/minecraft-mods-releases.
-#   Tag push v<version>  -> build, package, create the release there (needs secret RELEASES_TOKEN).
+#   Release PR merged     -> (a push to main that changes package.json to a version with no tag yet)
+#                            build, package, create the release there, then tag v<version> here.
+#                            The Release PR comes from the button "Start a release" (release-start.yml).
+#   Tag push v<version>   -> the same, for a tag pushed by hand (needs secret RELEASES_TOKEN either way).
 #   Run workflow (manual) -> dry run: build and package, upload the files as a workflow artifact, no release.
-# The tag must be exactly "v" + package.json "version", and that version must be higher than the
-# last release (package.mjs --check-against the last release's versions.json).
+# The version must equal package.json's and be higher than the last release (package.mjs
+# --check-against the last release's versions.json); root CHANGELOG.md must have its section.
 name: Release
 
 on:
   push:
     tags: ["v*"]
+    branches: [main]
+    paths: [package.json]
   workflow_dispatch:
 
 permissions:
@@ -21,8 +26,42 @@ env:
   RELEASES_REPO: SSouik/minecraft-mods-releases
 
 jobs:
-  release:
+  # A push to main that touches package.json releases only when its version has no tag yet
+  # (so other package.json edits, like a dependency update, release nothing).
+  decide:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.d.outputs.go }}
+      tag: ${{ steps.d.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: d
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"; echo "go=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then echo "go=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if git ls-remote --exit-code --tags origin "v$VERSION" >/dev/null; then
+            echo "v$VERSION is already tagged: nothing to release."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: decide
+    if: needs.decide.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write   # the tag v<version> here, after a merged Release PR
+    env:
+      PUBLISH: ${{ github.event_name == 'push' }}   # a manual run is a dry run
+      TAG: ${{ needs.decide.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
 
@@ -32,16 +71,15 @@ jobs:
           cache: npm
 
       - name: Tag must match package.json version
-        if: github.ref_type == 'tag'
         run: |
-          VERSION=$(node -e "process.stdout.write(JSON.parse(require('fs').readFileSync('package.json','utf8')).version)")
-          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then
-            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $VERSION (expected tag v$VERSION)."
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$TAG" != "v$VERSION" ]; then
+            echo "::error::Tag $TAG does not match package.json version $VERSION (expected tag v$VERSION)."
             exit 1
           fi
 
       - name: Release token must exist
-        if: github.ref_type == 'tag'
+        if: env.PUBLISH == 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
         run: |
@@ -59,7 +97,7 @@ jobs:
         run: npm run package -- --check-against "https://github.com/${RELEASES_REPO}/releases/latest/download/versions.json"
 
       - name: Upload files (dry run)
-        if: github.ref_type != 'tag'
+        if: env.PUBLISH != 'true'
         uses: actions/upload-artifact@v7
         with:
           name: release-dry-run-${{ github.sha }}
@@ -74,12 +112,20 @@ jobs:
         run: npm test
 
       - name: Create release in the public repo
-        if: github.ref_type == 'tag'
+        if: env.PUBLISH == 'true'
         env:
           GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-          TAG: ${{ github.ref_name }}
         run: |
           gh release create "$TAG" dist/*.mcaddon dist/versions.json \
             --repo "$RELEASES_REPO" \
             --title "$TAG" \
             --notes-file dist/release-notes.md
+
+      # After a merged Release PR: tag the merge commit (a tag push already has its tag).
+      - name: Tag the release on main
+        if: env.PUBLISH == 'true' && github.ref_type != 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
+          echo "Released and tagged $TAG: https://github.com/$RELEASES_REPO/releases/tag/$TAG" | tee -a "$GITHUB_STEP_SUMMARY"

@@ -2,7 +2,7 @@
 
 Every add-on in one download: https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Family-Mods.mcaddon
 
-Each add-on keeps its own changelog (`<Add-on>/CHANGELOG.md`). This file collects them per release: one section per version, one `###` group per add-on that changed. `## Unreleased` here is only for news about the bundle itself (an add-on added, removed or renamed); add-on changes go in the add-on's own file. See "Commits, PR titles and changelogs" in `AGENTS.md`.
+Each add-on keeps its own changelog (`<Add-on>/CHANGELOG.md`). This file collects them per release: one section per version, one `###` group per add-on that changed. New entries don't go here directly: each PR adds a file in `changes/`, and the release folds them into this file and the add-ons' own. See "Commits, PR titles and changelogs" in `AGENTS.md`.
 
 ## Unreleased
 
