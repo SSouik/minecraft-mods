@@ -1,0 +1,99 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "items",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "furn:gaming_pc_blue",
+              "name": "furn:gaming_pcs"
+            },
+            "items": [
+              "furn:gaming_pc",
+              "furn:gaming_pc_white",
+              "furn:gaming_pc_pink",
+              "furn:gaming_pc_blue",
+              "furn:gaming_pc_red",
+              "furn:gaming_pc_purple",
+              "furn:gaming_laptop_black",
+              "furn:gaming_laptop_silver",
+              "furn:gaming_laptop_red",
+              "furn:gaming_laptop_blue",
+              "furn:gaming_desk_black",
+              "furn:gaming_desk_white"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:handheld_console_red",
+              "name": "furn:consoles"
+            },
+            "items": [
+              "furn:game_console",
+              "furn:game_console_white",
+              "furn:game_console_red",
+              "furn:game_console_blue",
+              "furn:game_console_purple",
+              "furn:handheld_console_black",
+              "furn:handheld_console_red",
+              "furn:handheld_console_blue",
+              "furn:handheld_console_pink",
+              "furn:handheld_console_green",
+              "furn:retro_console_grey",
+              "furn:retro_console_black",
+              "furn:arcade_machine_red",
+              "furn:arcade_machine_blue",
+              "furn:arcade_machine_purple",
+              "furn:arcade_machine_black"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:phone_pink",
+              "name": "furn:phones_tablets"
+            },
+            "items": [
+              "furn:phone",
+              "furn:phone_white",
+              "furn:phone_pink",
+              "furn:phone_blue",
+              "furn:phone_red",
+              "furn:phone_purple",
+              "furn:phone_green",
+              "furn:tablet",
+              "furn:tablet_grey",
+              "furn:tablet_pink",
+              "furn:tablet_blue",
+              "furn:tablet_purple"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:gaming_chair_red",
+              "name": "furn:gaming_accessories"
+            },
+            "items": [
+              "furn:gaming_chair_black",
+              "furn:gaming_chair_red",
+              "furn:gaming_chair_blue",
+              "furn:gaming_chair_green",
+              "furn:gaming_chair_pink",
+              "furn:gaming_chair_purple",
+              "furn:gaming_chair_white",
+              "furn:gaming_headset_black",
+              "furn:gaming_headset_red",
+              "furn:gaming_headset_blue",
+              "furn:gaming_headset_pink",
+              "furn:controller_black",
+              "furn:controller_white",
+              "furn:controller_red",
+              "furn:controller_blue"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

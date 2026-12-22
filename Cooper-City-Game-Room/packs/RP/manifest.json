@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Game Room (Resources)",
+    "description": "Models, icons and names for the Cooper City Game Room add-on.",
+    "uuid": "bbf9e43f-fbad-4496-8e3b-bf5df0af4d79",
+    "version": [
+      0,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "9b7cd8e9-cc6c-4ccf-bb3e-68b36881a4d0",
+      "version": [
+        0,
+        0,
+        1
+      ]
+    }
+  ]
+}

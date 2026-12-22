@@ -6,7 +6,6 @@ The heart of the Cooper City add-ons (`furn:`): the script that makes the furnit
 
 ### Added
 
-- Gaming gear: gaming PCs, laptops and desks, game, handheld and retro consoles, 2-high arcade machines, gaming chairs, headsets and controllers.
 - Bricks, stairs and shingled roofs to match the fireplaces.
 - Windows in white vinyl, wood and black metal: 1x1, tall, sliding and picture.
 - Front doors in red, white, sage, oak and modern black.
@@ -14,6 +13,7 @@ The heart of the Cooper City add-ons (`furn:`): the script that makes the furnit
 ### Changed
 
 - Cooper City is now Cooper City Core, the part every Cooper City add-on needs. The kitchen and dining room moved to the new Cooper City Kitchen add-on; turn on both. Blocks you already placed stay where they are.
+- The game room (gaming PCs, laptops and desks, consoles, arcade machines, phones and tablets, gaming chairs, headsets and controllers) moved to the new Cooper City Game Room add-on; turn it on too. Blocks you already placed stay where they are.
 - The bedroom (beds, bunk beds, nightstands, dressers, wardrobes and clothes racks) moved to the new Cooper City Bedroom add-on; turn it on too. Blocks you already placed stay where they are.
 - The bathroom (toilets, sinks, showers, bathtubs, bathroom cabinets, towels, accessories and spa) moved to the new Cooper City Bathroom add-on; turn it on too. Blocks you already placed stay where they are.
 - The living room (TVs, couches, arm chairs, coffee tables, lamps, lights, plants, trees, flowers, pillows and blankets, fireplaces and chimneys) moved to the new Cooper City Living Room add-on; turn it on too. Blocks you already placed stay where they are.
