@@ -10,6 +10,7 @@ Each add-on keeps its own changelog (`<Add-on>/CHANGELOG.md`). This file collect
 
 - Souls RNG, a new add-on: fourteen elemental super powers with capes, armour and weapons.
 - Cooper City Kitchen, a new add-on: the kitchen and dining room (fridges, stoves, dishwashers, microwaves, small appliances, kitchen cabinets, tables and chairs, bar stools). It needs Cooper City Core.
+- Cooper City Game Room, a new add-on: the game room (gaming PCs, laptops and desks, consoles, arcade machines, phones and tablets, gaming chairs, headsets and controllers). It needs Cooper City Core.
 - Cooper City Bedroom, a new add-on: the bedroom (single, double and bunk beds you can sleep in, nightstands, dressers, wardrobes and clothes racks). It needs Cooper City Core.
 - Cooper City Bathroom, a new add-on: the bathroom (toilets, sinks, showers, bathtubs, bathroom cabinets, towels, accessories and spa). It needs Cooper City Core.
 - Cooper City Living Room, a new add-on: the living room (TVs, couches, arm chairs, coffee tables, lamps, lights, plants, trees, flowers, pillows and blankets, fireplaces and chimneys). It needs Cooper City Core.
