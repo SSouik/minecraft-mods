@@ -57,7 +57,7 @@ Hold a power in your hand (it looks like a little flame, icicles, whirlwind, bub
 | **Poison** | A green toxic cloud that poisons mobs | Poison ball: a big green cloud, mobs get poisoned and dizzy | Poison can't hurt you |
 | **Lightning** | A crackling electric zap (short range, strong) | Lightning strike! It hits wherever you look, up to 40 blocks away | Sparks jump from your hands |
 | **Water** | A water jet that pushes mobs back and puts out fires (extra strong against blazes and magma cubes) | Water ball: a big splash | You can breathe under water (also holding the Tide Trident, or wearing the Water Cape or any Water armour, whatever you hold) |
-| **Earth** | A blast of pebbles and dust that pushes mobs back | Stone pillars! Three burst out of the ground where you look (up to 16 blocks away) and throw mobs into the air | Dust falls from your hands |
+| **Earth** | A blast of tumbling rocks and stone dust that pushes mobs back | A meteor! A burning rock falls from the sky onto where you look (up to 24 blocks away) and crashes down: mobs nearby are hurt, set on fire and thrown into the air | Dust falls from your hands |
 | **Nature** | Leaves and vines that slow mobs down and pull them closer. Friends in it get healed | Seed ball: bursts into thorny vines, mobs get stuck in place for a few seconds | You slowly heal when you're hurt |
 | **Light** | A light beam, extra strong against zombies, skeletons and other undead (they catch fire). Friends in it get healed | Radiant flash: a burst of light all around you that blinds mobs and heals you and your friends | You can see in the dark |
 | **Shadow** | Dark smoke that hurts mobs and blinds them | Black hole! Throw an orb and a black hole opens where it lands for 5 seconds. It sucks mobs (and dropped items) toward it and hurts them in the middle, then collapses with a boom and throws them away | Purple wisps at your hands. When you fly you turn **invisible** (your suit still shows) |
@@ -219,7 +219,7 @@ The powers change the blocks they hit (always on since 2026-12-22):
 | **Wind** | Blows away grass, flowers and snow (you get the flowers back as items), and blows out fires. The tornado rips up grass and flowers along its path |
 | **Lightning** | Turns sand into glass and makes old green copper shiny again. The lightning strike starts a small fire |
 | **Water** | Puts out fires, turns lava into obsidian (or cobblestone) and makes farmland wet |
-| **Earth** | The stone pillars are real blocks you can stand on! They crumble away after about 6 seconds. The pebble blast turns sand into sandstone and mud into packed mud |
+| **Earth** | The meteor digs a real crater where it lands, with a glowing magma block in the middle (careful, it's hot!). It only digs natural ground like dirt, sand and stone, never your houses or anything you built. The pebble blast turns sand into sandstone and mud into packed mud |
 | **Nature** | Like bone meal: crops grow, dirt turns into grass, and grass and flowers pop up on grass blocks |
 | **Light** | Leaves glowing **light spots** that light up the dark (you can't see the spot itself, just a little sparkle). They fade after about 20 seconds |
 | **Shadow** | The black hole tears up grass, flowers and snow around it (you get the flowers back as items) |
