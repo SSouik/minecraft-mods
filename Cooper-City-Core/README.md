@@ -15,9 +15,6 @@ Make your Minecraft house cosy! Cooper City Core gives you furniture you can pla
 | **Gaming PC** | Tap it: the game starts and the keyboard and case glow in rainbow colours. |
 | **Game Console** | Tap it: the blue light turns on. Comes with a controller. |
 | **Tablet** and **Phone** | Tap again and again: home screen, then a game, then funny pig videos, then off. They tell you in chat what's on. Phones come in 7 colours, tablets in 5. |
-| **Beds** | Single beds and double beds in 8 colours, and bunk beds (2 blocks tall, with a ladder). They are 2 blocks long. **Tap a bed at night** to sleep until morning (it also sets where you come back if you die); in the day you sit on it. |
-| **Nightstands and dressers** | In 8 wood and paint colours. Tap to pull the top drawer out. |
-| **Wardrobes and clothes racks** | Wardrobes are 2 blocks tall: tap to open both doors and see the clothes. Tap a clothes rack to change the clothes: shirts, dresses, jackets, or empty. |
 | **Bricks and roofs** | Fieldstone, red brick and white brick blocks that match the fireplaces, stairs in the same three, and roof blocks: a brick triangle with dark slate shingles on top. Place roof blocks in rows facing each other to make a pointed roof. |
 | **Windows** | White vinyl, wooden and black metal windows in four sizes: a normal window, a tall one (2 blocks high), a wide sliding one (2 blocks wide) and a big picture window (2 x 2). Tap to open: the bottom half slides up, or the sliding one slides sideways. Picture windows don't open. |
 | **Front doors** | Red, white and sage doors with panels, an oak door with a window, and a modern black door with a glass strip. They're 2 blocks tall; tap to swing them open into the house and walk through. |
@@ -33,7 +30,6 @@ In the creative inventory everything with variants has its own group: TVs, Couch
 - **Gaming PC:** black concrete, glass pane, iron, redstone and glowstone dust.
 - **Game Console:** black concrete, redstone, stone buttons.
 - **Tablet:** iron, glass pane, redstone. **Phone:** black concrete, glass pane, redstone in a column.
-- **Bedroom:** bed = 2 wool + 3 oak planks; double bed = 2 beds of a colour; bunk bed = 2 blue beds + a ladder. Nightstand = chest + oak slab, dresser = 2 chests + oak slab, wardrobe = 2 chests + 2 sticks; other colours: add planks or a dye. Clothes rack = 3 iron + string (wooden one: 4 sticks + string).
 - **Bricks:** 4 cobblestone (or 4 bricks) + clay ball = 4 blocks; white = 4 red brick + white dye. Stairs = 3 blocks = 4 stairs; roof = 2 blocks + black dye = 4 roofs.
 - **Windows:** 2 glass panes + white dye (vinyl), + 2 sticks (wood), or + an iron nugget and black dye (metal). Tall = 2 windows; sliding = 2 windows + a glass pane; picture = 4 windows.
 - **Front doors:** an oak door + red, white or green dye; oak door + glass pane for the oak one; iron door + glass pane for the black one.

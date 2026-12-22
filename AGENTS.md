@@ -36,7 +36,8 @@ Pretend-life add-ons for the kids (furniture, decorating, cooking, driving, role
 | `Cooper-City-Living-Room/` | TVs, couches, arm chairs, coffee tables, lamps, lights, house plants, trees, flowers, pillows, fireplaces and chimneys | Split off 2026-12-21 |
 | `Cooper-City-Bathroom/` | Cooper City Bathroom (2026-12-21, split out of Cooper City Core): the bathroom, 94 `furn:` blocks: toilets that flush, sinks, bathtubs and showers in several styles and colours, shower tray and glass, bathroom, wall and mirror cabinets in 8 finishes, a frosted bathroom window, toilet paper holders, towels and bath mats, bathroom accessories and spa pieces. No script: needs Cooper City Core (BP dependency) | Split 2026-12-21; needs an in-game test |
 | `Cooper-City-Bathroom/` | Toilets, sinks, showers, bathtubs, bathroom cabinets, accessories, towels, spa | Split off 2026-12-21 |
-| Cooper City Bedroom | Beds, nightstands, dressers, wardrobes, clothes racks | To split (still in Core) |
+| `Cooper-City-Bedroom/` | Cooper City Bedroom (2026-12-21, split out of Cooper City Core): the bedroom, 46 `furn:` blocks: single and double beds in 8 colours and bunk beds, 2 blocks long, that you can sleep in; nightstands and dressers in the 8 cabinet finishes; 2-high wardrobes; clothes racks. No script: needs Cooper City Core (BP dependency) | Split 2026-12-21; needs an in-game test |
+| `Cooper-City-Bedroom/` | Beds, nightstands, dressers, wardrobes, clothes racks | Split off 2026-12-21 |
 | Cooper City Game Room | Gaming PCs, laptops, desks, consoles, arcade machines, phones and tablets, gaming chairs, headsets, controllers | To split (still in Core) |
 | Cooper City Building | Bricks, stairs, roofs, windows, front doors; later floors, walls, garage doors, fences | To split (still in Core) |
 | Cooper City Food | Foods and ingredients, cooking on the kitchen's stoves / ovens / microwaves, plates and trays | Planned after the room split; builds on Kitchen |

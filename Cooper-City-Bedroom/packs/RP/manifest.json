@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Bedroom (Resources)",
+    "description": "Models, icons and names for the Cooper City Bedroom add-on.",
+    "uuid": "967a4c79-6c73-4fb8-aded-394321ae3d40",
+    "version": [
+      0,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "a06c8cbc-34fc-4034-8606-cfd1b43791b2",
+      "version": [
+        0,
+        0,
+        1
+      ]
+    }
+  ]
+}
