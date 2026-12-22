@@ -14,6 +14,7 @@
 | `src/harness.ts` | `gametest(cls, name, async (test) => ...)`: registers a test (tag `mcmods`, structure `mcmods:floor`, default 200 ticks) and prints the `[GT] PASS/FAIL/INFO/READY` lines the runner reads; `expect(ok, message)`; `note(test, id, text)` for measurements |
 | `src/content.ts` | Per add-on, generated from its packs: every custom item can be made, every block resolved, every entity spawned |
 | `src/souls-rng.ts` | Souls RNG: Wind Glaive pushes a mob further than an iron sword; holding Wind cancels fall damage (with an empty-handed control player) |
+| `src/cooper-city.ts` | Cooper City: Core's script drives the room add-ons' blocks (a tap flips a block's state in each room: Kitchen, Living Room, Bathroom, Bedroom, Game Room, Building); tapping a Living Room couch seats the player on `furn:seat` |
 | `src/generated.d.ts` | Types for `generated.js`, which the runner writes into the staged pack (the content lists) |
 | `tsconfig.json` | Compiles `src/` to `build/` (git-ignored) |
 
