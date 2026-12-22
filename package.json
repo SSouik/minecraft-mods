@@ -11,7 +11,7 @@
     "test": "node --test \"tools/test/*.test.mjs\"",
     "gametest": "node tools/gametest.mjs",
     "package": "node tools/build.mjs && node tools/package.mjs",
-    "preview": "node tools/preview.mjs",
+    "beta": "node tools/beta.mjs",
     "version:set": "node tools/version.mjs",
     "changelog:release": "node tools/changelog.mjs release"
   },

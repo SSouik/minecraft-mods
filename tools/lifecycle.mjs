@@ -1,5 +1,5 @@
 // PR lifecycle: what kind of change a PR is, its playtest state, and the "playtest" check.
-// Used by .github/workflows/lifecycle.yml (and preview.yml for "does this PR need a preview").
+// Used by .github/workflows/lifecycle.yml (and beta.yml for "does this PR need a beta").
 //
 // Kinds (labels kind:*) come from the changed files; addon:<folder> labels name the add-ons whose
 // packs/ or src/ changed. Those PRs are player-visible and need Samuel's playtest.
@@ -71,7 +71,7 @@ export function playtestStatus({ playtest, labels }) {
   if (!playtest) return { ok: true, message: "No player-visible changes: no playtest needed." };
   if (labels.includes("playtest-ok")) return { ok: true, message: "Approved by Samuel (playtest-ok)." };
   if (labels.includes("changes-requested")) return { ok: false, message: "Changes requested after the playtest: the agent's turn." };
-  return { ok: false, message: "Waiting for Samuel's playtest: install the preview (see the PR comment), then add the label playtest-ok or changes-requested." };
+  return { ok: false, message: "Waiting for Samuel's playtest: install the beta (see the PR comment), then add the label playtest-ok or changes-requested." };
 }
 
 function changedFiles(base, head) {
