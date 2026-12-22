@@ -13,7 +13,7 @@
 //   e.g.  node Cooper-City-Core/art/move-to-room.mjs Cooper-City-Kitchen furn:stoves furn:fridges
 // The target needs its manifests already (see "Rooms" in Cooper-City-Core/AGENTS.md).
 // Run make-models.mjs and make-textures.mjs afterwards: they route their output by these files.
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -43,7 +43,10 @@ const pack = (root, side, ...rest) => join(root, "packs", side, ...rest);
 
 // ---- catalog: take the groups out of Core's, add them to the room's ----
 const catalogPath = (root) => pack(root, "BP", "item_catalog", "crafting_item_catalog.json");
-const coreCatalog = read(catalogPath(CORE));
+// Core has no catalog once every room is split off (2026-12-21); new groups generated into Core bring one back.
+const coreCatalog = existsSync(catalogPath(CORE))
+  ? read(catalogPath(CORE))
+  : { format_version: "1.26.50", "minecraft:crafting_items_catalog": { categories: [] } };
 const roomCatalog = existsSync(catalogPath(ROOM))
   ? read(catalogPath(ROOM))
   : { format_version: coreCatalog.format_version, "minecraft:crafting_items_catalog": { categories: [] } };
@@ -98,7 +101,9 @@ for (const f of jsonFiles(pack(CORE, "BP", "recipes"))) {
   move(pack(CORE, "BP", "recipes", f), pack(ROOM, "BP", "recipes", f));
   moved.recipes++;
 }
-write(catalogPath(CORE), coreCatalog);
+// An empty catalog is dropped rather than shipped.
+if (coreCatalog["minecraft:crafting_items_catalog"].categories.some((c) => c.groups.length)) write(catalogPath(CORE), coreCatalog);
+else if (existsSync(catalogPath(CORE))) rmSync(catalogPath(CORE));
 write(catalogPath(ROOM), roomCatalog);
 
 // ---- RP: blocks.json, item icons, models, lang ----

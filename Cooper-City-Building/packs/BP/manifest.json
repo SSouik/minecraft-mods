@@ -1,0 +1,47 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Building (Behavior)",
+    "description": "Building parts: fieldstone and brick blocks, stairs and shingled roofs, windows and front doors. Needs Cooper City Core.",
+    "uuid": "d717b91a-86c5-4342-9ca9-22c0f91b1a53",
+    "version": [
+      0,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "15880106-b779-41cc-9029-aa4c33d6e180",
+      "version": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "ce432b2e-f1c4-4a8d-a2c1-546398f61177",
+      "version": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "uuid": "424bfe93-bc2d-42f2-9266-5eb86adfde1e",
+      "version": [
+        0,
+        0,
+        1
+      ]
+    }
+  ]
+}

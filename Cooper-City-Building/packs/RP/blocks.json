@@ -1,0 +1,81 @@
+{
+  "format_version": "1.21.40",
+  "furn:stone_masonry": {
+    "sound": "stone"
+  },
+  "furn:stone_masonry_stairs": {
+    "sound": "stone"
+  },
+  "furn:stone_roof": {
+    "sound": "stone"
+  },
+  "furn:brick_masonry": {
+    "sound": "stone"
+  },
+  "furn:brick_masonry_stairs": {
+    "sound": "stone"
+  },
+  "furn:brick_roof": {
+    "sound": "stone"
+  },
+  "furn:white_masonry": {
+    "sound": "stone"
+  },
+  "furn:white_masonry_stairs": {
+    "sound": "stone"
+  },
+  "furn:white_roof": {
+    "sound": "stone"
+  },
+  "furn:window_vinyl": {
+    "sound": "glass"
+  },
+  "furn:tall_window_vinyl": {
+    "sound": "glass"
+  },
+  "furn:wide_window_vinyl": {
+    "sound": "glass"
+  },
+  "furn:picture_window_vinyl": {
+    "sound": "glass"
+  },
+  "furn:window_wood": {
+    "sound": "glass"
+  },
+  "furn:tall_window_wood": {
+    "sound": "glass"
+  },
+  "furn:wide_window_wood": {
+    "sound": "glass"
+  },
+  "furn:picture_window_wood": {
+    "sound": "glass"
+  },
+  "furn:window_metal": {
+    "sound": "glass"
+  },
+  "furn:tall_window_metal": {
+    "sound": "glass"
+  },
+  "furn:wide_window_metal": {
+    "sound": "glass"
+  },
+  "furn:picture_window_metal": {
+    "sound": "glass"
+  },
+  "furn:front_door_red": {
+    "sound": "wood"
+  },
+  "furn:front_door_white": {
+    "sound": "wood"
+  },
+  "furn:front_door_sage": {
+    "sound": "wood"
+  },
+  "furn:front_door_oak": {
+    "sound": "wood"
+  },
+  "furn:front_door_black": {
+    "sound": "metal"
+  }
+}
