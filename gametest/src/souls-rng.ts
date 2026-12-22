@@ -555,3 +555,45 @@ gametest(
   },
   { maxTicks: 400 },
 );
+
+// Earth's special is a meteor (2026-12-22, was stone pillars): it falls from the sky for about a second, then hits.
+gametest(
+  "souls-rng",
+  "earth_meteor_falls_then_hits",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "meteor_caller", GameMode.Survival);
+    player.setItem(new ItemStack("elem:earth_power"), 0, true);
+    const turtle = test.spawnWithoutBehaviors("minecraft:turtle", { x: 7, y, z: 6 });
+    const health = turtle.getComponent(EntityComponentTypes.Health)!;
+    await test.idle(10);
+    player.lookAtEntity(turtle);
+    player.isSneaking = true;
+    await test.idle(2);
+    const start = health.currentValue;
+    const startY = turtle.location.y;
+    expect(player.useItemInSlot(0), "using Earth Power didn't start");
+    let hitTick = -1;
+    let burning = false;
+    let rose = 0;
+    let rubble = 0;
+    for (let t = 0; t < 40; t++) {
+      await test.idle(1);
+      if (t === 3) player.stopUsingItem();
+      if (!turtle.isValid) break;
+      if (hitTick < 0 && health.currentValue < start) hitTick = t;
+      if (turtle.getComponent(EntityComponentTypes.OnFire)) burning = true;
+      rose = Math.max(rose, turtle.location.y - startY);
+    }
+    for (let x = 0; x < 13; x++)
+      for (let z = 0; z < 13; z++) for (let dy = 0; dy < 4; dy++) if (test.getBlock({ x, y: y + dy, z })?.typeId === "elem:earth_pillar") rubble++;
+    const lost = start - (turtle.isValid ? health.currentValue : 0);
+    note(test, "souls-rng:earth_meteor_falls_then_hits", `hit after ${hitTick} ticks, damage ${lost.toFixed(1)}, on fire ${burning}, thrown up ${rose.toFixed(2)}, rubble blocks ${rubble}`);
+    expect(hitTick >= 12, `the turtle was hurt after ${hitTick} ticks: the meteor should fall for about a second first`);
+    expect(lost >= 6, `the meteor took only ${lost.toFixed(1)} health`);
+    expect(burning, "the meteor didn't set the turtle on fire");
+    expect(rose > 0.5, `the meteor threw the turtle up only ${rose.toFixed(2)}`);
+    expect(rubble > 0, "no crater rubble round the meteor");
+  },
+  { maxTicks: 200 },
+);
