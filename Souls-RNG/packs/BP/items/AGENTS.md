@@ -19,7 +19,7 @@
 | `void_power.json` | `elem:void_power` | `void` | `elem_void_power` |
 | `soul_power.json` | `elem:soul_power` | `soul` | `elem_soul_power` |
 
-77 files in all: these fourteen plus the capes, armour, the Fire Sword, the Icicle Spear, the Wind Glaive, the Venom Dagger, the Thunder Hammer, the Tide Trident and the Boulder Axe below (earth, nature, light, then shadow, lava, crystal, then void added 2026-12-21, all work in game; soul added 2026-12-21, not yet tested in game).
+78 files in all: these fourteen plus the capes, armour, the Fire Sword, the Icicle Spear, the Wind Glaive, the Venom Dagger, the Thunder Hammer, the Tide Trident, the Boulder Axe and the Thorn Whip-Sword below (earth, nature, light, then shadow, lava, crystal, then void added 2026-12-21, all work in game; soul added 2026-12-21, not yet tested in game).
 
 ## Capes (added 2026-12-20, work in game)
 
@@ -36,7 +36,7 @@
 - `minecraft:durability` 800; `minecraft:repairable` with the element's wool (+200). Tag `minecraft:is_armor`. Rarity rare, stack 1. No enchanting, no glint (like the capes).
 - Full set bonus (cape + all three of the held power's element: Resistance I) is in the script (`FULL_SET_BONUS`).
 
-## Weapons (added 2026-12-21; Fire Sword, Icicle Spear and Wind Glaive work in game, Venom Dagger, Thunder Hammer, Tide Trident and Boulder Axe not yet tested)
+## Weapons (added 2026-12-21; Fire Sword, Icicle Spear and Wind Glaive work in game, Venom Dagger, Thunder Hammer, Tide Trident, Boulder Axe and Thorn Whip-Sword not yet tested)
 
 `fire_sword.json`: `elem:fire_sword` "Fire Sword", icon `elem_fire_sword`, format 1.26.70, Equipment tab, group `elem:weapons` (see `../item_catalog/`). Gives exactly the powers of Fire Power: the same `use_modifiers` and `"elem:power": { "element": "fire" }`, and the script maps the id to fire (`src/core/items.ts`, `weapon` in `src/elements/fire.ts`). Sword parts (like the Ninja Pack katanas): `hand_equipped` true, `minecraft:damage` 6, `can_destroy_in_creative` false, `enchantable` slot `sword` value 14, tag `minecraft:is_sword`. **No `minecraft:durability`**: it never breaks. Checklist for the next weapon: "Weapons" in `../../../AGENTS.md`.
 
@@ -51,6 +51,8 @@
 `water_trident.json` (2026-12-21, not yet tested in game): `elem:water_trident` "Tide Trident", icon `elem_water_trident`: a copy of `wind_glaive.json` with `"elem:power": { "element": "water" }` (damage 6, `enchantable` slot `sword` value 14, tag `minecraft:is_sword`, no durability). **No** vanilla trident components (no throwing, riptide, `minecraft:projectile`): hold use stays the Water stream. Held as a 3D trident (`../../RP/attachables/water_trident.json`); a melee hit is a wave smack: splash, push, puts out fire, Slowness (script, `weaponHit` in `src/elements/water.ts`).
 
 `earth_axe.json` (2026-12-21, not yet tested in game): `elem:earth_axe` "Boulder Axe" (not "Stone Axe", so it isn't confused with vanilla's), icon `elem_earth_axe`: a copy of `fire_sword.json` with `"elem:power": { "element": "earth" }`, **damage 7**, `enchantable` slot `sword` value 14 (the `axe` slot's enchants are digging ones, useless on an item that never breaks and doesn't dig), tag `minecraft:is_sword` (no `minecraft:is_axe`: vanilla tests that tag for axe actions such as scraping the copper golem, which could take over hold use), no durability, no attachable (held like a vanilla axe from the icon). A melee hit is a ground slam (script, `weaponHit` in `src/elements/earth.ts`).
+
+`nature_sword.json` (2026-12-21, not yet tested in game): `elem:nature_sword` "Thorn Whip-Sword", icon `elem_nature_sword`: a copy of `fire_sword.json` with `"elem:power": { "element": "nature" }` (damage 6, `enchantable` slot `sword` value 14, tag `minecraft:is_sword`, no durability). Sword length, no attachable (the icon held like a sword). A melee hit also roots the mob and heals the holder a little (script, `weaponHit` in `src/elements/nature.ts`).
 
 ## How it works
 

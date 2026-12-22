@@ -14,6 +14,7 @@
 - New (2026-12-21): the **Thunder Hammer**, Lightning's weapon: every hit stuns the mob with a thunder smack, and now and then calls down a lightning strike. Not yet tried in the game.
 - New (2026-12-21): the **Tide Trident**, Water's weapon: a three-pronged trident that smacks mobs with a wave. Not tried in the game yet.
 - New (2026-12-21): the **Boulder Axe**, Earth's weapon: a big rocky battle axe that slams mobs up off the ground. Not tested in the game yet.
+- New (2026-12-21): the **Thorn Whip-Sword**, Nature's weapon: a sword of braided thorny vines whose hits root mobs and heal you a little. Not tried in the game yet.
 - Goal: elemental super powers! Fourteen powers: **fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal, void and soul**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
@@ -98,6 +99,8 @@ The **Tide Trident** is a three-pronged trident of deep blue and aqua, with foam
 
 The **Boulder Axe** is a big battle axe made of rock, with a heavy stone blade on each side, cracks, green moss on top, a glowing amber gem in the middle and a thick wooden handle with a mossy grip. (It's called Boulder Axe so you don't mix it up with the normal Stone Axe.) It hits hard (7 damage), **never breaks** and can be enchanted like a sword, and every hit is a **ground slam**: stones and dirt fly up, the mob is knocked up into the air and slowed down for a moment. It **is** your Earth Power too: the pebble blast, the stone pillars, flying, the dust trail, glowing eyes and the suit bonus.
 
+The **Thorn Whip-Sword** is a sword whose blade is two green vines braided together, covered in little thorns, with a wooden handle, a crossguard made of two leaves and a small pink flower at the end of the handle. It hits like a sword (6 damage), **never breaks** and can be enchanted like a sword. Every hit **roots the mob** in place for a moment (it can hardly move), with a burst of leaves, and **heals you a little** (1 heart). It **is** your Nature Power too: the leaf stream, the seed ball, flying, the leaf trail, healing while you hold it, glowing green eyes and the suit bonus.
+
 More power weapons may come later.
 
 Craft them on a crafting table, all in the middle column:
@@ -111,6 +114,7 @@ Craft them on a crafting table, all in the middle column:
 | Thunder Hammer | Lightning Power | Diamond | Stick |
 | Tide Trident | Water Power | Diamond | Stick |
 | Boulder Axe | Earth Power | Diamond | Stick |
+| Thorn Whip-Sword | Nature Power | Diamond | Stick |
 
 In Creative they're in the Equipment tab, in the **Souls Weapons** group.
 
@@ -169,7 +173,7 @@ In a world with cheats on, type in chat:
 /elem:suit fire
 ```
 
-You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear, Wind: the Wind Glaive, Poison: the Venom Dagger, Lightning: the Thunder Hammer, Water: the Tide Trident, Earth: the Boulder Axe). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
+You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear, Wind: the Wind Glaive, Poison: the Venom Dagger, Lightning: the Thunder Hammer, Water: the Tide Trident, Earth: the Boulder Axe, Nature: the Thorn Whip-Sword). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
 
 ## Turn things on and off (grown-ups)
 

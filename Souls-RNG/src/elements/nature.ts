@@ -1,6 +1,6 @@
 import { EntityDamageCause, system, type Block, type Entity, type Player } from "@minecraft/server";
 import { blockEffects, changeBlocks } from "../core/blocks.js";
-import { areaEffect, BALL_COOLDOWN_SECONDS, effect, hurt, length, NS, playAt, push, ringBurst, safe, STREAM_BLOCK_RADIUS, sub, TICKS } from "../core/helpers.js";
+import { add, areaEffect, BALL_COOLDOWN_SECONDS, effect, hurt, length, NS, playAt, push, ringBurst, safe, STREAM_BLOCK_RADIUS, sub, TICKS } from "../core/helpers.js";
 import type { Element } from "../core/types.js";
 
 // ===== NATURE TUNABLES =====
@@ -26,6 +26,12 @@ const NATURE_BALL_ROOT_LEVEL = 7;
 const HOLDER_NATURE_REGEN = true;
 const NATURE_HOLDER_REGEN_EVERY_SECONDS = 10;
 const NATURE_HOLDER_REGEN_SECONDS = 5;
+// --- Thorn Whip-Sword (elem:nature_sword): a melee hit with it roots the mob and heals the holder a little (only mobs canHurt allows) ---
+/** Rooted: Slowness THORN_SWORD_ROOT_LEVEL for THORN_SWORD_ROOT_SECONDS. */
+const THORN_SWORD_ROOT_SECONDS = 1.5;
+const THORN_SWORD_ROOT_LEVEL = 5;
+/** Health given back to the holder per hit (half-hearts: 2 = 1 heart), never above their max health. */
+const THORN_SWORD_HEAL = 2;
 // --- Block effects (world setting "blockeffects") ---
 /** Stream: most blocks one hit changes; chance an open grass spot gets a plant; share of those plants that are flowers. */
 const NATURE_STREAM_BLOCKS_MAX = 2;
@@ -101,6 +107,25 @@ function healFriend(target: Entity): void {
   effect(target, "regeneration", NATURE_FRIEND_REGEN_SECONDS, NATURE_FRIEND_REGEN_LEVEL);
 }
 
+// ===== Thorn Whip-Sword hit =====
+/** A melee hit with the Thorn Whip-Sword: vines root the mob for a moment, leaves burst, and the holder heals a little. */
+function thornSwordHit(target: Entity, player: Player): void {
+  effect(target, "slowness", THORN_SWORD_ROOT_SECONDS, THORN_SWORD_ROOT_LEVEL);
+  safe("thorn sword hit", () => {
+    const at = add(target.location, { x: 0, y: 0.5, z: 0 });
+    target.dimension.spawnParticle(`${NS}:nature_thorns`, at);
+    target.dimension.spawnParticle(`${NS}:nature_burst`, at);
+  });
+  playAt(target.dimension, "dig.grass", target.location, 0.8, 1.1);
+  playAt(target.dimension, "block.sweet_berry_bush.hurt", target.location, 0.5, 1.2);
+  safe("thorn sword heal", () => {
+    const health = player.getComponent("minecraft:health");
+    if (!health || health.currentValue >= health.effectiveMax) return;
+    health.setCurrentValue(Math.min(health.effectiveMax, health.currentValue + THORN_SWORD_HEAL));
+    player.dimension.spawnParticle(`${NS}:hand_leaf`, add(player.location, { x: 0, y: 1, z: 0 }));
+  });
+}
+
 // ===== the element =====
 export const nature: Element = {
   label: "§2Nature",
@@ -124,6 +149,8 @@ export const nature: Element = {
   trailParticle: `${NS}:nature_trail`,
   flySound: "step.cherry_leaves",
   holderTick: (player) => holderRegen(player),
+  weapon: `${NS}:nature_sword`,
+  weaponHit: thornSwordHit,
   special: {
     projectile: `${NS}:nature_ball`,
     projectileTrail: `${NS}:nature_ball_trail`,

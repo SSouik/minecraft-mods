@@ -232,6 +232,9 @@
     },
     "elem_earth_axe": {
       "textures": "textures/items/earth_axe"
+    },
+    "elem_nature_sword": {
+      "textures": "textures/items/nature_sword"
     }
   }
 }
