@@ -1,0 +1,36 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "elem:crystal_blade"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "P",
+      "D",
+      "S"
+    ],
+    "key": {
+      "P": {
+        "item": "elem:crystal_power"
+      },
+      "D": {
+        "item": "minecraft:diamond"
+      },
+      "S": {
+        "item": "minecraft:stick"
+      }
+    },
+    "unlock": [
+      {
+        "item": "elem:crystal_power"
+      }
+    ],
+    "result": {
+      "item": "elem:crystal_blade",
+      "count": 1
+    }
+  }
+}
