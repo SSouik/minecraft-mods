@@ -1,0 +1,86 @@
+# PR lifecycle (tools/lifecycle.mjs): labels each PR by kind (kind:addon / tools / tests / ci / docs,
+# addon:<folder>), moves player-visible PRs through the playtest labels, and reports the required
+# check "playtest":
+#   no player-visible change (tools, tests, CI, docs)     -> passes
+#   add-on packs/ or src/ changed                          -> passes only with the label playtest-ok
+# Labels: needs-playtest (set when the PR is ready), changes-requested and playtest-ok (Samuel sets
+# them, from the phone too). A new commit removes playtest-ok. With auto-merge on, adding
+# playtest-ok is what merges the PR once the other checks are green.
+# Labels set here by GITHUB_TOKEN don't start other workflows, so there are no loops.
+name: PR lifecycle
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lifecycle-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  playtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: What kind of change
+        id: kind
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: node tools/lifecycle.mjs classify "$BASE" "$HEAD" >> "$GITHUB_OUTPUT"
+
+      - name: Playtest state
+        id: state
+        env:
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+          DRAFT: ${{ github.event.pull_request.draft }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          PLAYTEST: ${{ steps.kind.outputs.playtest }}
+        run: node tools/lifecycle.mjs state >> "$GITHUB_OUTPUT"
+
+      # Forks get a read-only token: they skip the label updates but still get the check.
+      - name: Update labels
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          CURRENT: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          KIND_LABELS: ${{ steps.kind.outputs.labels }}
+          ADD: ${{ steps.state.outputs.add }}
+          REMOVE: ${{ steps.state.outputs.remove }}
+        run: |
+          # kind:* and addon:* labels follow the files; the playtest labels follow the state.
+          STALE=$(node -e '
+            const cur = JSON.parse(process.env.CURRENT), want = JSON.parse(process.env.KIND_LABELS);
+            const stale = cur.filter((l) => /^(kind|addon):/.test(l) && !want.includes(l));
+            console.log(JSON.stringify([...stale, ...JSON.parse(process.env.REMOVE)]));')
+          ADDS=$(node -e '
+            const cur = JSON.parse(process.env.CURRENT);
+            console.log(JSON.stringify([...JSON.parse(process.env.KIND_LABELS).filter((l) => !cur.includes(l)), ...JSON.parse(process.env.ADD)]));')
+          echo "add: $ADDS  remove: $STALE"
+          for L in $(echo "$STALE" | node -e 'JSON.parse(require("fs").readFileSync(0,"utf8")).forEach((l)=>console.log(encodeURIComponent(l)))'); do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/$L" >/dev/null 2>&1 || true
+          done
+          if [ "$ADDS" != "[]" ]; then
+            echo "{\"labels\":$ADDS}" | gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/labels" --input - >/dev/null
+          fi
+
+      - name: Playtest check
+        env:
+          OK: ${{ steps.state.outputs.ok }}
+          MESSAGE: ${{ steps.state.outputs.message }}
+        run: |
+          echo "### Playtest: $MESSAGE" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$OK" = "true" ]; then echo "$MESSAGE"; else echo "::error title=Playtest::$MESSAGE"; exit 1; fi

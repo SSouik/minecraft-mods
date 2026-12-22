@@ -95,6 +95,9 @@ jobs:
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write   # the "GameTests" PR comment
     steps:
       - uses: actions/checkout@v7
 
@@ -117,4 +120,20 @@ jobs:
           key: bds-${{ runner.os }}-${{ steps.bds.outputs.version }}
 
       - name: GameTests on a Bedrock Dedicated Server (npm run gametest)
-        run: npm run gametest
+        run: npm run gametest -- --report gametest-report.md
+
+      # Pass or fail: the results (and measured numbers) go to the run summary and, on PRs from
+      # this repo, into one "GameTests" comment that each push updates.
+      - name: Report the results
+        if: always() && hashFiles('gametest-report.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          cat gametest-report.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$PR" ] && [ "$SAME_REPO" = "true" ]; then
+            printf '\n<sub>Commit %s</sub>\n' "${{ github.event.pull_request.head.sha }}" >> gametest-report.md
+            node tools/pr-comment.mjs gametest gametest-report.md
+          fi
