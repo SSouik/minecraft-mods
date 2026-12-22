@@ -77,7 +77,7 @@ Pretend-life add-ons for the kids (furniture, decorating, cooking, driving, role
 | `node tools/changelog.mjs notes 1.0.0` | Print a release's Family Mods section (what the release notes show) |
 
 **Agents: run the deploy copy in the user's Terminal panel** (`run_in_terminal`), e.g. after building:
-`& 'C:\Program Files\nodejs\node.exe' 'C:\Users\essou\Documents\Workspace\02-Projects\Minecraft-Mods\tools\deploy.mjs'`
+`& 'C:\Program Files\nodejs\node.exe' '<repo>\tools\deploy.mjs'` (`<repo>` = this folder or the worktree's full path)
 Copies made from the agent's own shell into `%APPDATA%` may be invisible to the game.
 
 ## Package and release
@@ -204,7 +204,7 @@ Workspace rule (see `../../AGENTS.md`): every piece of work gets its own **git w
 - **New worktree setup:** `npm install` in it (node_modules isn't shared), then build and deploy from **that** worktree: `& 'C:\Program Files\nodejs\node.exe' '<worktree>\tools\deploy.mjs' <Addon>`. Every worktree deploys to the same `<Addon>-BP` / `-RP` dev folders, so only the last deployed copy of an add-on is in the game: say which branch is deployed when asking the user to test.
 - **Stacks:** changes that build on each other (e.g. a new block set, then its recipes, then a tweak to it) are a stack, one PR per layer, with `gh stack` (installed: `github/gh-stack`): `gh stack init`, commit, `gh stack add <next-branch>`, commit, ..., `gh stack submit` (creates the PRs), `gh stack sync` / `rebase` after the bottom merges, `gh stack merge`. `gh stack --help` for the rest. Independent changes get their own branch and PR, not a stack.
 - **PRs:** base `main` (or the branch below in a stack); CI (`ci.yml`, jobs `build` and `test`; `pr.yml`, job `conventions`) runs on every PR. Title in the pattern below ("Cooper City Kitchen: kitchen islands"); body says what changed and that it was tested in game.
-- **Merging:** the repo allows **squash merges only** and **deletes the branch on GitHub after merge** (settings since 2026-12-21). Branch protection isn't available (private repo on the free plan), so nothing on GitHub enforces this: agents follow it.
+- **Merging:** the repo allows **squash merges only** and **deletes the branch on GitHub after merge** (settings since 2026-12-21). GitHub enforces it (ruleset `main`, since 2026-12-22): changes reach `main` only through a PR, squash only, no force-push or deletion, and the checks `build`, `test`, `gametest` and `conventions` must pass. Native auto-merge is on (`gh pr merge <n> --squash --auto`).
 - **Agent flow (user decision 2026-12-21):** once a change is committed on its branch (add-on changes only after the user confirmed them in game), the agent pushes the branch, opens the PR, watches CI, and **squash-merges as soon as every check passes** (`gh pr checks <n> --watch`, then `gh pr merge <n> --squash`). CI fails: fix on the branch, push, wait again; never merge red. Stacks: merge bottom-up, `gh stack sync` between layers. Tags, releases and secrets still only when the user asks.
 - **After merge:** `git pull` in the main checkout (if it has no uncommitted work), `git worktree remove .worktrees/<name>`, `git branch -D <branch>` (GitHub already deleted the remote branch).
 - The root AGENTS.md Contents table is a shared file: change only your add-on's row on your branch; conflicts there are resolved by keeping every session's row.
@@ -235,10 +235,9 @@ Workspace rule (see `../../AGENTS.md`): every piece of work gets its own **git w
 - **2026-12-20:** standalone Ink Kunai archived to `../../99-Archive/02-Projects/Minecraft-Mods/Ink-Kunai/` (Ninja Pack has the same kunai); Furniture renamed Cooper City (folder `Cooper-City/`, same `furn:` namespace and UUIDs). Removing an add-on is a **major** bump at the next release. **2026-12-21:** `furn:ipad` / `furn:iphone` renamed `furn:tablet` / `furn:phone` (generic names); placed ones vanish from worlds, also part of that major bump. The iPad keeps the old Ink Kunai pack until it is deleted in Settings > Storage, The old `Furniture-BP`/`-RP` and `Ink-Kunai-BP`/`-RP` dev copies were moved to the Recycle Bin the same day (they shared UUIDs with the new folders). Cooper City retested in game after the rename.
 - VS Code Bedrock extensions (Blockception, Mojang debugger): suggested, not installed.
 - All 33 saved worlds (Bedrock, Preview, Java) were moved to the Recycle Bin on 2026-12-20 by the "fish-weapons-mod" session, at the user's request. Restorable only until the bin is emptied.
-- GitHub (since 2026-12-20, account `SSouik`): code in **private** `SSouik/minecraft-mods` (`origin`; work goes in through PRs from branches, no direct pushes to `main` since 2026-12-21); releases go to **public** `SSouik/minecraft-mods-releases` (first release v0.0.1). Never push code or docs to the public repo, only built `.mcaddon` files.
+- GitHub (since 2026-12-20, account `SSouik`): code in **public** (since 2026-12-22, was private) `SSouik/minecraft-mods` (`origin`; work goes in through PRs from branches, no direct pushes to `main` since 2026-12-21); releases go to **public** `SSouik/minecraft-mods-releases` (first release v0.0.1). Never push code or docs to the releases repo, only built `.mcaddon` files. Everything committed to `minecraft-mods` is public: no personal details, no paths with user names, nothing from `01-Life`.
 
 ## Related
 
 - `../../04-Reference/Minecraft-Bedrock/` — how everything works; `vendor/bedrock-samples/` for vanilla definitions
-- `../../01-Life/Family/` — the family this is for
 - Game data on this PC: `%APPDATA%\Minecraft Bedrock\Users\Shared\games\com.mojang\` (`development_*_packs`, `minecraftWorlds`)

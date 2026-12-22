@@ -1,6 +1,6 @@
 # Minecraft-Mods/.github
 
-**What:** GitHub settings for the private code repo `SSouik/minecraft-mods`. Only `workflows/` so far.
+**What:** GitHub settings for the code repo `SSouik/minecraft-mods` (public since 2026-12-22). Only `workflows/` so far.
 **Why:** CI checks every push; the release workflow publishes `.mcaddon` files to the public repo `SSouik/minecraft-mods-releases` for the iPad.
 
 ## Contents
