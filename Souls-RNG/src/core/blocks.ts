@@ -15,6 +15,7 @@ export const LIGHT_SPOT = `${NS}:light_spot`;
 export const MAGMA_POOL = `${NS}:magma_pool`;
 export const CRYSTAL_CAGE = `${NS}:crystal_cage`;
 export const WARP_PAD = `${NS}:warp_pad`;
+export const VOLCANO_ROCK = `${NS}:volcano_rock`;
 export const FIRES = new Set(["minecraft:fire", "minecraft:soul_fire"]);
 /** Loose plants the wind blows away (dropped like when broken). Ids from vanilla mojang-blocks.json. */
 export const LOOSE_PLANTS = new Set(
@@ -27,7 +28,7 @@ export const LOOSE_PLANTS = new Set(
 /** Short plants that fire and slime may replace (burn / cover), like vanilla fire and snow do. Not the two-block-tall ones. */
 export const REPLACEABLE_PLANTS = new Set([...LOOSE_PLANTS].filter((id) => id !== "minecraft:tall_grass" && id !== "minecraft:large_fern" && id !== "minecraft:tall_dry_grass"));
 /** Thin things that are not ground: nothing is put on top of them. */
-const NOT_GROUND = new Set([...FIRES, ...LOOSE_PLANTS, "minecraft:snow_layer", SLIME_PUDDLE, EARTH_PILLAR, LIGHT_SPOT, MAGMA_POOL, CRYSTAL_CAGE, WARP_PAD]);
+const NOT_GROUND = new Set([...FIRES, ...LOOSE_PLANTS, "minecraft:snow_layer", SLIME_PUDDLE, EARTH_PILLAR, LIGHT_SPOT, MAGMA_POOL, CRYSTAL_CAGE, WARP_PAD, VOLCANO_ROCK]);
 
 /** Blocks within `radius` of `at` (loaded chunks only): nearest first, or shuffled for a blast. */
 export function blocksNear(dim: Dimension, at: Vector3, radius: number, shuffled: boolean): Block[] {

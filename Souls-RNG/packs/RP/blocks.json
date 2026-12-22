@@ -17,5 +17,8 @@
   },
   "elem:warp_pad": {
     "sound": "glass"
+  },
+  "elem:volcano_rock": {
+    "sound": "basalt"
   }
 }

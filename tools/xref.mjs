@@ -42,6 +42,8 @@ const VANILLA_TEXTURES = new Set([
   "textures/particle/particles",
   "textures/particle/pixel",
   "textures/particle/soul",
+  "textures/blocks/basalt_side", // Souls RNG: the Lava volcano rock (blocks/volcano_rock.json)
+  "textures/blocks/basalt_top",
 ]);
 
 const IMAGE_EXTENSIONS = [".png", ".tga", ".jpg", ".jpeg"];

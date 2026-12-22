@@ -567,6 +567,55 @@ gametest(
   { maxTicks: 400 },
 );
 
+// Lava's special is a volcano (2026-12-22, was an eruption from the ground): it rises out of the ground, shoots magma
+// bombs at mobs round it for a few seconds, then crumbles away.
+gametest(
+  "souls-rng",
+  "lava_volcano_rises_shoots_and_crumbles",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "volcano_maker", GameMode.Survival);
+    player.setItem(new ItemStack("elem:lava_power"), 0, true);
+    const target = test.spawnWithoutBehaviors("minecraft:turtle", { x: 7, y, z: 6 });
+    const bystander = test.spawnWithoutBehaviors("minecraft:turtle", { x: 7, y, z: 11 });
+    const health = bystander.getComponent(EntityComponentTypes.Health)!;
+    await test.idle(10);
+    player.lookAtEntity(target);
+    player.isSneaking = true;
+    await test.idle(2);
+    const start = health.currentValue;
+    expect(player.useItemInSlot(0), "using Lava Power didn't start");
+    const rocks = (): number => {
+      let n = 0;
+      for (let x = 0; x < 13; x++) for (let z = 0; z < 13; z++) for (let dy = 0; dy < 4; dy++) if (test.getBlock({ x, y: y + dy, z })?.typeId === "elem:volcano_rock") n++;
+      return n;
+    };
+    let most = 0;
+    let tallest = -1;
+    let hitTick = -1;
+    let burning = false;
+    let goneTick = -1;
+    for (let t = 0; t < 220; t++) {
+      await test.idle(1);
+      if (t === 3) player.stopUsingItem();
+      const n = rocks();
+      most = Math.max(most, n);
+      if (n > 0) for (let dy = 3; dy >= 0; dy--) if (test.getBlock({ x: 8, y: y + dy, z: 6 })?.typeId === "elem:volcano_rock" || test.getBlock({ x: 7, y: y + dy, z: 6 })?.typeId === "elem:volcano_rock") tallest = Math.max(tallest, dy);
+      if (bystander.isValid && hitTick < 0 && health.currentValue < start) hitTick = t;
+      if (bystander.isValid && bystander.getComponent(EntityComponentTypes.OnFire)) burning = true;
+      if (most > 0 && n === 0 && goneTick < 0) goneTick = t;
+    }
+    const lost = start - (bystander.isValid ? health.currentValue : 0);
+    note(test, "souls-rng:lava_volcano_rises_shoots_and_crumbles", `most volcano rocks ${most}, ${tallest + 1} high; bystander 5 blocks away hit after ${hitTick} ticks, lost ${lost.toFixed(1)}, on fire ${burning}; crumbled away after ${goneTick} ticks`);
+    expect(most >= 15, `only ${most} volcano rock blocks rose`);
+    expect(tallest >= 2, `the volcano is only ${tallest + 1} blocks high`);
+    expect(hitTick > 0 && lost >= 4, `the magma bombs didn't hit the mob 5 blocks away (lost ${lost.toFixed(1)})`);
+    expect(burning, "the magma bombs didn't set the mob on fire");
+    expect(goneTick > 60, `the volcano was gone after ${goneTick} ticks: it should erupt for a few seconds first`);
+  },
+  { maxTicks: 400 },
+);
+
 // Earth's special is a meteor (2026-12-22, was stone pillars): it falls from the sky for about a second, then hits.
 gametest(
   "souls-rng",

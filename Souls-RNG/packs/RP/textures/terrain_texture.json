@@ -19,6 +19,12 @@
     },
     "elem_warp_pad": {
       "textures": "textures/blocks/warp_pad"
+    },
+    "elem_volcano_rock_side": {
+      "textures": "textures/blocks/basalt_side"
+    },
+    "elem_volcano_rock_top": {
+      "textures": "textures/blocks/basalt_top"
     }
   }
 }
