@@ -189,36 +189,21 @@ Craft them in a crafting table with the same wool and ingredient as the cape (W 
 | Pants | W, X, W | W, empty, W | W, empty, W |
 | Boots | W, empty, W | X, empty, X | |
 
-## Suit up with one command
+## Get a power with one command
 
 In a world with cheats on, type in chat:
 
 ```
-/elem:suit fire
+/power fire
 ```
 
-You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear, Wind: the Wind Glaive, Poison: the Venom Dagger, Lightning: the Thunder Hammer, Water: the Tide Trident, Earth: the Boulder Axe, Nature: the Thorn Whip-Sword, Light: the Sun Lance, Shadow: the Shadow Scythe, Lava: the Magma Greatsword, Crystal: the Amethyst Blade, Void: the Rift Katana, Soul: the Soul Staff). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
+You get the Fire Power in your first hotbar slot (in your hand) and its weapon, the Fire Sword, right next to it, and you put on the whole Fire set (cape, chestplate, pants, boots). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to give it to someone else: `/power water Steve`. Whatever you had in those two slots, and the armour you had on, goes into your inventory. (Its full name is `/souls:power`; `/power` is enough unless another add-on has a `/power` too.)
 
-## Turn things on and off (grown-ups)
+The weapons: Fire Sword, Icicle Spear (ice), Wind Glaive, Venom Dagger (poison), Thunder Hammer (lightning), Tide Trident (water), Boulder Axe (earth), Thorn Whip-Sword (nature), Sun Lance (light), Shadow Scythe, Magma Greatsword (lava), Amethyst Blade (crystal), Rift Katana (void) and Soul Staff.
 
-As the world's operator, type `/elem:settings` in chat to see every option and whether it's on. Switch one with `true` or `false`, for example:
+## Block effects
 
-```
-/elem:settings flying false
-/elem:settings pvp true
-```
-
-Each world remembers its own settings. Safe choices are the default: no breaking or burning blocks, pets are never hurt, and powers don't hurt other players.
-
-## Block effects (a grown-up turns them on)
-
-Normally the powers don't change any blocks. A grown-up can switch on **block effects** for one world:
-
-```
-/elem:settings blockeffects true
-```
-
-Then every power does something to the blocks it hits:
+The powers change the blocks they hit (always on since 2026-12-22):
 
 | Power | What happens |
 |---|---|
@@ -237,7 +222,7 @@ Then every power does something to the blocks it hits:
 | **Void** | Every blink leaves two glowing teal **warp pads**: one where you left and one where you landed. Step on one and you (or your pet) come out at the other! They fade after about 20 seconds, and each player has at most 3 pairs |
 | **Soul** | Turns sand into **soul sand**, and lights blue **soul fire** on top of soul sand and soul soil. Soul fire doesn't spread, but it may keep burning until you put it out (water or ice does it) |
 
-Turn them off again with `/elem:settings blockeffects false`.
+The things that could wreck a world stay off: fireballs never break blocks, powers don't hurt other players or tamed pets, and the lightning strike is not a real bolt. Grown-ups can change these rules in `src/core/settings.ts`.
 
 ## Glowing eyes
 

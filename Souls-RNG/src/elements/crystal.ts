@@ -27,7 +27,7 @@ const CRYSTAL_BLADE_CHIME_PITCH = 1.1;
 const CRYSTAL_BLADE_CRACK_VOLUME = 0.5;
 const CRYSTAL_BLADE_CRACK_PITCH = 1.2;
 const CRYSTAL_BLADE_SHARDS_HEIGHT = 0.9;
-// --- Block effects (world setting "blockeffects") ---
+// --- Block effects (rule "blockeffects", always on) ---
 /** Crystal ball: a real cage of see-through crystal blocks (elem:crystal_cage) around each rooted mob, only into air and never inside anyone. */
 const CRYSTAL_CAGE_TOP = true;
 /** Most cage blocks per mob and per cast; mobs wider than this many blocks get no block cage (ghasts, ender dragon...). */

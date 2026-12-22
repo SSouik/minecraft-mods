@@ -29,7 +29,7 @@ const VOID_COOLDOWN_SECONDS = 2;
 const VOID_NO_FALL_DAMAGE = true;
 /** Fall damage also stays off this long after a blink or swap, even if you switch item while falling. */
 const VOID_SAFE_FALL_SECONDS = 6;
-// --- Warp pads (world setting "blockeffects"): each blink leaves a linked pad where you left and where you arrived. ---
+// --- Warp pads (rule "blockeffects", always on): each blink leaves a linked pad where you left and where you arrived. ---
 /** How long a pad stays (both of a pair fade together); linked pads teleport players and pets standing on them. */
 const VOID_PAD_SECONDS = 20;
 /** After a pad teleport (or a blink onto a pad), pads ignore that player or pet this long. They also must step off first. */

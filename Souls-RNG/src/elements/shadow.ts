@@ -42,7 +42,7 @@ const SHADOW_HUM_EVERY_TICKS = 30;
 /** true = you turn invisible while flying with Shadow Power (ends within SHADOW_INVISIBLE_TICKS of landing). */
 const SHADOW_FLY_INVISIBLE = true;
 const SHADOW_INVISIBLE_TICKS = 15;
-// --- Block effects (world setting "blockeffects") ---
+// --- Block effects (rule "blockeffects", always on) ---
 /** Black hole: tears up loose plants (they drop) and snow layers near where the orb landed, a few every second, at most SHADOW_HOLE_BLOCKS_MAX. */
 const SHADOW_HOLE_BLOCK_RADIUS = 4;
 const SHADOW_HOLE_BLOCKS_PER_SECOND = 6;

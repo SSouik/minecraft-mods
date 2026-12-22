@@ -460,3 +460,31 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+// Block effects are always on since 2026-12-22 (no /elem:settings any more): Earth's special raises real stone pillars.
+gametest(
+  "souls-rng",
+  "block_effects_always_on",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 2, y, z: 6 }, "earth_blocks", GameMode.Survival);
+    player.setItem(new ItemStack("elem:earth_power"), 0, true);
+    const turtle = test.spawnWithoutBehaviors("minecraft:turtle", { x: 7, y, z: 6 });
+    await test.idle(10);
+    player.lookAtEntity(turtle);
+    player.isSneaking = true;
+    await test.idle(2);
+    expect(player.useItemInSlot(0), "using Earth Power didn't start");
+    let pillars = 0;
+    for (let t = 0; t < 30 && pillars === 0; t++) {
+      await test.idle(1);
+      if (t === 3) player.stopUsingItem();
+      for (let x = 0; x < 13; x++)
+        for (let z = 0; z < 13; z++)
+          for (let dy = 0; dy < 5; dy++) if (test.getBlock({ x, y: y + dy, z })?.typeId === "elem:earth_pillar") pillars++;
+    }
+    note(test, "souls-rng:block_effects_always_on", `Earth special: ${pillars} earth pillar blocks`);
+    expect(pillars > 0, "Earth's special raised no stone pillars: block effects are off");
+  },
+  { maxTicks: 200 },
+);

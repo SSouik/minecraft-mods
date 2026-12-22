@@ -17,7 +17,7 @@ const POISON_BALL_LEVEL = 2;
 const POISON_BALL_NAUSEA_SECONDS = 8;
 /** true = holding Poison Power cures you of Poison. */
 const HOLDER_POISON_IMMUNE = true;
-// --- Block effects (world setting "blockeffects") ---
+// --- Block effects (rule "blockeffects", always on) ---
 /** Poison: chance per stream hit to leave a slime puddle; puddles left by a poison ball within this radius. */
 const POISON_STREAM_PUDDLE_CHANCE = 0.5;
 const POISON_BALL_PUDDLE_RADIUS = 2.5;

@@ -1,8 +1,8 @@
-import { world } from "@minecraft/server";
-
-// ===== WORLD SETTINGS: /elem:settings <setting> <true|false> (operators) =====
-// These constants are the defaults; a world can switch each one on or off and it is saved with the world.
+// ===== RULES: fixed switches for how the powers behave =====
+// Change them here (there is no in-game settings command since 2026-12-22: the kids found it confusing).
 // They live here (not in main.ts or an element file) because on() needs them and every module may call on().
+// Worlds may still hold values saved by the old /elem:settings command (dynamic properties elem:setting.<name>):
+// they are ignored.
 
 /** true = holding jump in the air flies: jump alone goes up, jump + forward flies where you look. */
 export const FLYING = true;
@@ -20,11 +20,11 @@ export const HOLDER_FIRE_RESISTANCE = true;
 export const PVP = false;
 /** true = tamed pets (dogs, cats, parrots, horses...) are never hurt. */
 export const SPARE_PETS = true;
-/** Kid-world safety. true = the fireball makes a real explosion that breaks blocks (it also lights fires if "blockeffects" is on). */
+/** Kid-world safety. true = the fireball makes a real explosion that breaks blocks (it also lights fires, as block effects are on). */
 export const BREAK_BLOCKS = false;
 /** Kid-world safety. true = powers change blocks: fire lights fires and melts snow, ice freezes water into frosted ice,
  *  poison leaves slime puddles, wind blows plants and snow away, lightning makes glass, water puts out fires and cools lava. */
-export const BLOCK_EFFECTS = false;
+export const BLOCK_EFFECTS = true;
 /** Kid-world safety. true = also a REAL lightning bolt (it lights fires and can hurt players and pets). */
 export const REAL_LIGHTNING = false;
 
@@ -41,36 +41,7 @@ export const SETTING_DEFAULTS: Record<string, boolean> = {
   blockeffects: BLOCK_EFFECTS,
   reallightning: REAL_LIGHTNING,
 };
-/** What each setting does, shown by /elem:settings. */
-export const SETTING_HELP: Record<string, string> = {
-  flying: "hold jump in the air to fly",
-  trail: "trail behind you while moving",
-  handeffects: "flames, ice crystals, sparks... at your hands",
-  capebonus: "matching cape: faster flying, thicker trail",
-  setbonus: "matching full suit: Resistance",
-  fireresistance: "Fire and Lava Power keep you from burning",
-  pvp: "powers hurt other players",
-  sparepets: "powers never hurt tamed pets",
-  breakblocks: "fireballs break blocks",
-  blockeffects: "powers change blocks: fire (can spread!), frosted ice, slime, glass, stone pillars, flowers, light spots, magma pools, crystal cages, amethyst, warp pads, soul sand and soul fire...",
-  reallightning: "lightning strike is a real bolt (fires!)",
-};
-const settingCache = new Map<string, boolean>();
-/** A world setting (saved as world dynamic property elem:setting.<name>), or its default. */
+/** Whether a rule is on (its constant above). */
 export function on(name: string): boolean {
-  const cached = settingCache.get(name);
-  if (cached !== undefined) return cached;
-  let value = SETTING_DEFAULTS[name] ?? false;
-  try {
-    const saved = world.getDynamicProperty(`elem:setting.${name}`);
-    if (typeof saved === "boolean") value = saved;
-  } catch {
-    return value; // world not ready yet: don't cache
-  }
-  settingCache.set(name, value);
-  return value;
-}
-export function setSetting(name: string, value: boolean): void {
-  world.setDynamicProperty(`elem:setting.${name}`, value === SETTING_DEFAULTS[name] ? undefined : value);
-  settingCache.set(name, value);
+  return SETTING_DEFAULTS[name] ?? false;
 }

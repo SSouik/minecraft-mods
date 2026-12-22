@@ -261,7 +261,7 @@ perWeapon(
   320,
 );
 
-// ===== 3. Flying (hold jump in the air; world setting "flying", on by default) =====
+// ===== 3. Flying (hold jump in the air; rule "flying", on) =====
 // A simulated player can't hold jump: jump() presses it for one tick (there is no hold-jump call, and isJumping is
 // read-only), so it gets the first tick of thrust only (FLY_LIFT), not a whole flight. Still: that tick lifts it
 // higher than a plain jump, it counts as flying (the safe-landing slow falling; Wind glides instead) and Shadow's
@@ -353,7 +353,7 @@ perWeapon("fullset", async (test, w) => {
   expect(weapon === power, `the full set with the ${w.weapon} gives resistance ${weapon}, with the power item ${power}`);
 });
 
-// ===== 6. /elem:suit <element> <player> =====
+// ===== 6. /power <element> <player> (registered as /souls:power, typed without the namespace as the kids do) =====
 perWeapon("suit", async (test, w) => {
   const name = `suit_${w.element}`;
   const player = test.spawnSimulatedPlayer({ x: 6, y: standY(test), z: 6 }, name, GameMode.Survival);
@@ -361,7 +361,7 @@ perWeapon("suit", async (test, w) => {
   player.setItem(new ItemStack("minecraft:apple"), 1, false);
   player.selectedSlotIndex = 4;
   await test.idle(5);
-  const result = test.getDimension().runCommand(`elem:suit ${w.element} "${name}"`);
+  const result = test.getDimension().runCommand(`power ${w.element} "${name}"`);
   await test.idle(5);
   const inv = player.getComponent(EntityComponentTypes.Inventory)!.container;
   const gear = player.getComponent(EntityComponentTypes.Equippable)!;
@@ -378,14 +378,14 @@ perWeapon("suit", async (test, w) => {
     `${CLS}:weapon_suit_${w.element}`,
     `command success ${result.successCount}; slot 0 ${slot(0)}, slot 1 ${slot(1)}, selected ${player.selectedSlotIndex}; wearing ${worn.join(", ")}; stick in slot ${stick}, apple in slot ${apple}`,
   );
-  expect(slot(0) === w.power, `after /elem:suit ${w.element}, slot 0 holds ${slot(0)}, expected ${w.power}`);
-  expect(slot(1) === w.weapon, `after /elem:suit ${w.element}, slot 1 holds ${slot(1)}, expected ${w.weapon}`);
-  expect(player.selectedSlotIndex === 0, `after /elem:suit ${w.element}, slot ${player.selectedSlotIndex} is selected, expected 0 (the power)`);
-  ARMOUR.forEach(([, piece], i) => expect(worn[i] === `elem:${w.element}_${piece}`, `after /elem:suit ${w.element}, wearing ${worn[i]} instead of elem:${w.element}_${piece}`));
+  expect(slot(0) === w.power, `after /power ${w.element}, slot 0 holds ${slot(0)}, expected ${w.power}`);
+  expect(slot(1) === w.weapon, `after /power ${w.element}, slot 1 holds ${slot(1)}, expected ${w.weapon}`);
+  expect(player.selectedSlotIndex === 0, `after /power ${w.element}, slot ${player.selectedSlotIndex} is selected, expected 0 (the power)`);
+  ARMOUR.forEach(([, piece], i) => expect(worn[i] === `elem:${w.element}_${piece}`, `after /power ${w.element}, wearing ${worn[i]} instead of elem:${w.element}_${piece}`));
   expect(stick > 1 && apple > 1, `what was in slots 0 and 1 didn't move to other slots (stick in ${stick}, apple in ${apple})`);
 });
 
-// ===== 7. Safety: with default settings (pvp off, sparepets on) the weapon's hit extras spare players and pets =====
+// ===== 7. Safety: with the rules (pvp off, sparepets on) the weapon's hit extras spare players and pets =====
 // The control hits with the power item: the same element held (so the same holder effects, e.g. Nature's regeneration
 // for its hurt holder) but no weapon hit. Only what comes after the hit's own damage is compared.
 interface SafetyResult {

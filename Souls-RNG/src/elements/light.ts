@@ -27,7 +27,7 @@ const LIGHT_COOLDOWN_SECONDS = 4;
  *  (Night Vision blinks when under 10 s left, so it stays above that while held; fades about this long after letting go). */
 const HOLDER_NIGHT_VISION = true;
 const HOLDER_NIGHT_VISION_SECONDS = 15;
-// --- Block effects (world setting "blockeffects") ---
+// --- Block effects (rule "blockeffects", always on) ---
 /** Light: chance per beam hit to leave a glowing light spot in the air where the beam lands. */
 const LIGHT_STREAM_SPOT_CHANCE = 0.5;
 /** Flash: light spots on the ground around you. */

@@ -4,7 +4,7 @@ import { add, areaEffect, effect, hurt, length, NOT_TARGETS, NS, playAt, push, r
 import { on } from "../core/settings.js";
 import type { Element } from "../core/types.js";
 
-// ===== LIGHTNING TUNABLES (REAL_LIGHTNING, the default of the world setting "reallightning", is in core/settings.ts) =====
+// ===== LIGHTNING TUNABLES (REAL_LIGHTNING, the rule "reallightning", is in core/settings.ts) =====
 /** Electric arc: shorter than the other streams, more damage per hit. */
 const LIGHTNING_STREAM_RANGE = 5;
 const LIGHTNING_STREAM_DAMAGE = 3;
@@ -15,7 +15,7 @@ const LIGHTNING_STRIKE_RADIUS = 3;
 const LIGHTNING_COOLDOWN_SECONDS = 2.5;
 /** How tall the bolt looks, in blocks. */
 const LIGHTNING_BOLT_HEIGHT = 16;
-// --- Block effects (world setting "blockeffects") ---
+// --- Block effects (rule "blockeffects", always on) ---
 /** Lightning: the electric arc changes at most this many blocks per hit (sand -> glass, old copper scraped clean). */
 const LIGHTNING_STREAM_BLOCKS_MAX = 1;
 /** Lightning strike: radius and most blocks turned to glass / scraped, plus a few small fires right at the strike. */

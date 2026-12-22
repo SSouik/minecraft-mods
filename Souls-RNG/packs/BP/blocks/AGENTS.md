@@ -1,6 +1,6 @@
 # Souls-RNG/packs/BP/blocks
 
-**What:** Custom blocks, all temporary, placed by powers only when the world setting `blockeffects` is on, all work in game (2026-12-21):
+**What:** Custom blocks, all temporary, placed by powers (block effects, always on since 2026-12-22), all work in game (2026-12-21):
 - `slime_puddle.json`: `elem:slime_puddle`, the see-through green puddle Poison Power leaves.
 - `earth_pillar.json`: `elem:earth_pillar` "Stone Pillar", the solid blocks of Earth Power's pillars (added 2026-12-21).
 - `light_spot.json`: `elem:light_spot` "Light Spot", an invisible block that gives light, left by Light Power (added 2026-12-21).

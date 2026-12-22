@@ -29,7 +29,7 @@ const MAGMA_GREATSWORD_SOUND_VOLUME = 0.7;
 const MAGMA_GREATSWORD_SOUND_PITCH = 0.9;
 /** Vanilla lava sparks thrown off the mob on a hit (with one elem:lava_burst splash). */
 const MAGMA_GREATSWORD_SPARKS = 3;
-// --- Block effects (world setting "blockeffects"). Never real lava: it would flow and spread fire. ---
+// --- Block effects (rule "blockeffects", always on). Never real lava: it would flow and spread fire. ---
 /** Stream: chance per hit to leave one magma pool where it lands, and snow layers / ice melted per hit. */
 const LAVA_STREAM_POOL_CHANCE = 0.4;
 const LAVA_STREAM_MELT_MAX = 2;
@@ -219,7 +219,7 @@ export const lava: Element = {
   flyParticle: `${NS}:fly_embers`,
   trailParticle: `${NS}:lava_trail`,
   flySound: "liquid.lavapop",
-  // Same as fire: main.ts gives it only while the world setting "fireresistance" is on.
+  // Same as fire: main.ts gives it only while the rule "fireresistance" is on.
   holderEffect: "fire_resistance",
   // Weapon: same powers as Lava Power, hits like a sword and sets mobs on fire.
   weapon: `${NS}:lava_greatsword`,

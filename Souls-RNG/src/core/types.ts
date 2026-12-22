@@ -65,7 +65,7 @@ export interface Element {
   streamHit(target: Entity, player: Player): void;
   /** Optional harmless touch for anyone else in the stream (players, pets), e.g. putting out fire. */
   streamFriendly?(target: Entity, player: Player): void;
-  /** Optional block effect where the stream hits a block (world setting "blockeffects"); `at` = just in front of the hit face. */
+  /** Optional block effect where the stream hits a block (rule "blockeffects", always on); `at` = just in front of the hit face. */
   streamBlocks?(dimension: Dimension, at: Vector3): void;
   /** Small particle puffed at the hands while the power is held (HAND_FLAMES). */
   handParticle?: string;
@@ -87,7 +87,7 @@ export interface Element {
   noFallDamage?: boolean;
   /** Optional extra no-fall-damage rule, even when not holding it (void: a while after a blink). Runs in a before-event: read only. */
   fallSafe?(player: Player): boolean;
-  /** Optional: elytra-style gliding while held (wind), see core/glide.ts. Needs the "flying" world setting. */
+  /** Optional: elytra-style gliding while held (wind), see core/glide.ts. Needs the "flying" rule. */
   glide?: GlideSettings;
   /** Optional: thrust flying speed times this (wind 1.3), combined with the matching-cape bonus. */
   flySpeedBonus?: number;

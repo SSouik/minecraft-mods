@@ -66,7 +66,7 @@ function axeIcon() {
 // Extra cape colours: stone (grey strata), stone2.
 const CAPE = { base: "#6b4a2e", shade: "#5c3f27", lining: "#2b1c10", trim: "#bf9a6c", hi: "#946c45", hi2: "#e8d3ae", stone: "#8a8580", stone2: "#6d6863" };
 
-// ===== stone pillar block (Earth Power special, world setting "blockeffects") =====
+// ===== stone pillar block (Earth Power special, rule "blockeffects", always on) =====
 // Earthy brown rock with darker cracks and a few pebbles: clearly not a vanilla block, so it reads as temporary.
 const ROCK = ["#7a5a3c", "#8a6a48", "#9a7a55", "#6a4c32"];
 const CRACK = "#3a2716";

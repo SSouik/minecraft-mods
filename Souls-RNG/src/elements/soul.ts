@@ -62,7 +62,7 @@ const SOUL_STAFF_WISP_EVERY_TICKS = 2;
 /** The soft soul / sculk sound of the drain (volume, pitch). */
 const SOUL_STAFF_SOUND_VOLUME = 0.8;
 const SOUL_STAFF_SOUND_PITCH = 0.8;
-// --- Block effects (world setting "blockeffects") ---
+// --- Block effects (rule "blockeffects", always on) ---
 /** Stream: at most this many blocks per hit: sand -> soul sand, soul fire on top of soul sand / soul soil (only into air). */
 const SOUL_STREAM_BLOCKS_MAX = 2;
 

@@ -7,13 +7,13 @@
 
 | Path | What |
 |---|---|
-| `main.ts` | Entry. Shared tunables at the top (stream, fireball speed/cooldown/lifetime defaults, hand effects, flying, trail, cape and full-set numbers). Streams (`startStream`, `streamTick`, heat), specials (`launchSpecial`, `explode`, `shotsTick`, `removeStrayShots`), flying and trail (`moveTick`), hand effects (`handFlamesTick`), holder loop, `wearsMatchingCape` / `wearsFullSet` / `wearsAnyPiece` (Water gear breathing, `wantedHolderEffects`), `/elem:suit` (`equipSuit`) and `/elem:settings`, every event subscription |
+| `main.ts` | Entry. Shared tunables at the top (stream, fireball speed/cooldown/lifetime defaults, hand effects, flying, trail, cape and full-set numbers). Streams (`startStream`, `streamTick`, heat), specials (`launchSpecial`, `explode`, `shotsTick`, `removeStrayShots`), flying and trail (`moveTick`), hand effects (`handFlamesTick`), holder loop, `wearsMatchingCape` / `wearsFullSet` / `wearsAnyPiece` (Water gear breathing, `wantedHolderEffects`), `/power` (`equipSuit`; registered as `souls:power`), every event subscription |
 | `core/types.ts` | `Element`, `ProjectileSpecial`, `InstantSpecial`, `BlockHit`, `isInstant` |
 | `core/items.ts` | Which item gives which element (added 2026-12-21): `powerItemId`, `registerElementItems` (called once by `main.ts` with `ELEMENTS`), `elementOfItemId` (power items and weapons) |
 | `core/helpers.ts` | Shared tunables `BALL_COOLDOWN_SECONDS`, `STREAM_BLOCK_RADIUS`; `TICKS`, `NS`, `NOT_TARGETS`, `safe`, vector maths, `FACE_STEP`, `hand`, `sideHands`, `canHurt`, `burn`, `playAt`, `hurt`, `effect`, `push`, `douse`, `areaEffect`, `ringBurst` |
 | `core/fall.ts` | Shared no fall damage (2026-12-21): `fallSafe(player, ELEMENTS)` (held element with `noFallDamage`, or any element's `fallSafe`), `anyFallRule`, the held-element backup `noteHeld` / `forgetHeld`. No subscriptions |
 | `core/glide.ts` | Elytra-style gliding (2026-12-21, wind): `glideTick(player, settings, thrusting, here, before)`, `stopGlide`; per-player glide state. No subscriptions |
-| `core/settings.ts` | World-setting defaults (`FLYING` ... `REAL_LIGHTNING`), `SETTING_DEFAULTS`, `SETTING_HELP`, `on(name)`, `setSetting`. No event subscriptions |
+| `core/settings.ts` | Fixed rules (`FLYING` ... `REAL_LIGHTNING`; no in-game settings command since 2026-12-22), `SETTING_DEFAULTS`, `on(name)`. No event subscriptions |
 | `core/blocks.ts` | Shared block-effect helpers: `SLIME_PUDDLE`, `EARTH_PILLAR`, `LIGHT_SPOT`, `MAGMA_POOL`, `CRYSTAL_CAGE`, `WARP_PAD` ids (all in `NOT_GROUND`: nothing goes on top of them; `lava.ts` / `crystal.ts` / `void.ts` import their ids), `FIRES`, `LOOSE_PLANTS`, `REPLACEABLE_PLANTS`, `blocksNear`, `changeBlocks`, `groundUnder`, `lightFire`, `putOutFire`, `blockEffects` |
 | `elements/` | One file per element plus `index.ts`, the `ELEMENTS` registry (see `elements/AGENTS.md`) |
 
@@ -21,7 +21,7 @@ Imports: `main.ts` -> `elements/index.ts` -> `elements/<id>.ts` -> `core/*`; `co
 
 ## How it works
 
-- Stream: `world.afterEvents.itemStartUse` -> `startStream` ("hold"); `itemStopUse` / `itemReleaseUse` / `itemCompleteUse` -> stop. Tick loop `streamTick` (particles via `MolangVariableMap`, cone hits -> the element's `streamHit` / `streamFriendly`, `streamBlocks` with world setting `blockeffects`, heat).
+- Stream: `world.afterEvents.itemStartUse` -> `startStream` ("hold"); `itemStopUse` / `itemReleaseUse` / `itemCompleteUse` -> stop. Tick loop `streamTick` (particles via `MolangVariableMap`, cone hits -> the element's `streamHit` / `streamFriendly`, `streamBlocks` with rule `blockeffects`, always on, heat).
 - Special: custom component `elem:power` `onUse` (sneaking) and `itemStartUse` (sneaking) -> `launchSpecial` (per-player cooldown also de-duplicates). Instant special: `cast()`. Projectile special: `spawnEntity` + `projectile.owner` + `projectile.shoot`. Hits: `projectileHitEntity` / `projectileHitBlock` -> `explode` -> the element's `special.impact`.
 - Backup paths: tap burst when no `itemStartUse` follows an `onUse`; blast at the last location when a ball vanished; stray cleanup of every power ball type every 5 s.
 - Items are matched by id through `elementOfItemId` (`core/items.ts`): `elem:<element>_power` and the element's weapon (`Element.weapon`, e.g. `elem:fire_sword`); every held-item check in `main.ts` (`elementOfItem`, `heldElement`) and `void.ts` (`holdsVoid`) uses it; capes by `elem:<element>_cape` in the helmet slot; full set by `FULL_SET_PIECES`.

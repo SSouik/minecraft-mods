@@ -19,7 +19,7 @@ const FIREBALL_RADIUS = 5;
 const FIREBALL_BLAST_PUFFS = 8;
 const FIREBALL_BURN_SECONDS = 5;
 
-// --- Block effects (world setting "blockeffects") ---
+// --- Block effects (rule "blockeffects", always on) ---
 /** Fire: chance per stream hit to light one fire, and how many snow layers / ice blocks one hit melts. */
 const FIRE_STREAM_FIRE_CHANCE = 0.35;
 const FIRE_STREAM_MELT_MAX = 2;

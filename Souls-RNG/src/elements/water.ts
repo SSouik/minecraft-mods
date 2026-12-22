@@ -27,7 +27,7 @@ const WATER_TRIDENT_SOAK_LEVEL = 2;
 /** Splash sound on the hit. */
 const WATER_TRIDENT_SPLASH_VOLUME = 0.7;
 const WATER_TRIDENT_SPLASH_PITCH = 1.2;
-// --- Block effects (world setting "blockeffects") ---
+// --- Block effects (rule "blockeffects", always on) ---
 /** Water: most blocks one jet hit changes (fire out, lava -> obsidian / cobblestone, farmland wet). */
 const WATER_STREAM_BLOCKS_MAX = 3;
 /** Water ball: radius and most blocks changed. */

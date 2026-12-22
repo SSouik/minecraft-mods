@@ -21,7 +21,7 @@ const ICE_SHELL_EVERY_TICKS = 10;
 /** Shatter sounds (volume, pitch). */
 const ICE_SHATTER_VOLUME = 1;
 const ICE_SHATTER_PITCH = 1.2;
-// --- Block effects (world setting "blockeffects") ---
+// --- Block effects (rule "blockeffects", always on) ---
 /** Ice: most blocks one stream hit changes (still water -> frosted ice, fire out). */
 const ICE_STREAM_BLOCKS_MAX = 2;
 /** Icicle shatter: radius and most blocks changed (water -> frosted ice, fire out). */
