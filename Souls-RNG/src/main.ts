@@ -101,6 +101,12 @@ const CAPE_FLY_SPEED_BONUS = 1.15;
 /** Trail with the matching cape: a new bit every this many ticks (instead of FIRE_TRAIL_EVERY_TICKS; lower = thicker). */
 const CAPE_TRAIL_EVERY_TICKS = 1;
 
+// --- /elem:suit ---
+/** Hotbar slot (0 = first) the suit puts the power item in; it is selected. */
+const POWER_SLOT = 0;
+/** Hotbar slot the suit puts the element's weapon in, next to the power. */
+const WEAPON_SLOT = 1;
+
 // --- Element armour (on/off: FULL_SET_BONUS in core/settings.ts) ---
 /** Resistance level of the full set bonus (1 = Resistance I, 20% less damage). */
 const FULL_SET_RESISTANCE_LEVEL = 1;
@@ -367,7 +373,7 @@ function giveOrDrop(player: Player, item: ItemStack): boolean {
   return !!left;
 }
 
-/** Puts on the cape, chestplate, pants and boots of an element and hands over its power item (not when its power item or weapon is already held) and its weapon, if it has one. Old armour goes to the inventory. */
+/** Puts on the cape, chestplate, pants and boots of an element (old armour goes to the inventory), puts its power item in hotbar slot POWER_SLOT (selected) and its weapon, if it has one, next to it in WEAPON_SLOT. */
 function equipSuit(player: Player, elementId: string): void {
   const gear = player.getComponent("minecraft:equippable");
   if (!gear) return;
@@ -376,18 +382,42 @@ function equipSuit(player: Player, elementId: string): void {
     gear.setEquipment(slot, new ItemStack(`${NS}:${elementId}_${piece}`));
     if (old) giveOrDrop(player, old);
   }
-  const power = new ItemStack(powerItemId(elementId));
-  const held = gear.getEquipment(EquipmentSlot.Mainhand);
-  if (!held) gear.setEquipment(EquipmentSlot.Mainhand, power);
-  else if (!(elementOfItem(held) === elementId)) giveOrDrop(player, power);
-  // The element's weapon (e.g. the Fire Sword) goes into the inventory too (dropped at the feet if it is full).
+  // Power item in hotbar slot POWER_SLOT, the weapon next to it in WEAPON_SLOT, the power selected. Whatever sat in
+  // those two slots moves to a free inventory slot (dropped at the feet if the inventory is full); an old copy of
+  // this element's power or weapon there is just replaced.
+  const inv = player.getComponent("minecraft:inventory")?.container;
+  if (!inv) return;
   const weapon = ELEMENTS[elementId]?.weapon;
+  const mine = [powerItemId(elementId), weapon];
+  let dropped = false;
+  for (const slot of [POWER_SLOT, WEAPON_SLOT]) {
+    const old = inv.getItem(slot);
+    if (!old) continue;
+    if (mine.includes(old.typeId)) {
+      inv.setItem(slot, undefined);
+      continue;
+    }
+    // Move the existing stack (not a new copy: script-made copies of new items can show invisible, see below).
+    let free: number | undefined;
+    for (let i = 0; i < inv.size; i++) if (i !== POWER_SLOT && i !== WEAPON_SLOT && !inv.getItem(i)) { free = i; break; }
+    if (free !== undefined) inv.moveItem(slot, free, inv);
+    else {
+      player.dimension.spawnItem(old, player.location);
+      inv.setItem(slot, undefined);
+      dropped = true;
+    }
+  }
+  inv.setItem(POWER_SLOT, new ItemStack(powerItemId(elementId)));
+  player.selectedSlotIndex = POWER_SLOT;
   if (weapon) {
+    // Placed with a command, not container.setItem / addItem: a weapon made by script showed up invisible (no icon,
+    // no name) until the world was reopened, while /give and the creative menu showed it at once (user test 2026-12-21).
+    player.runCommand(`replaceitem entity @s slot.hotbar ${WEAPON_SLOT} ${weapon} 1`);
     // The weapon's own name from en_US.lang (e.g. "Icicle Spear", not "Ice Spear"), in the element's label colour.
     const name: RawMessage = { rawtext: [{ text: ELEMENTS[elementId].label.slice(0, 2) }, { translate: `item.${weapon}` }] };
-    const dropped = giveOrDrop(player, new ItemStack(weapon));
-    player.sendMessage(dropped ? ["§7Your inventory is full: the ", name, "§7 is at your feet."] : ["§7The ", name, "§7 is in your inventory."]);
+    player.sendMessage(["§7The ", name, "§7 is next to your power."]);
   }
+  if (dropped) player.sendMessage("§7Your inventory is full: what was in your first two slots is at your feet.");
   playAt(player.dimension, "random.levelup", player.location, 0.6, 1.4);
 }
 
