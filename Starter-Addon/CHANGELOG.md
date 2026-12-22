@@ -1,6 +1,6 @@
 # Starter Addon changelog
 
-The Leap Wand (`starter:`), and the template for new add-ons. Download just this add-on: https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Starter-Addon.mcaddon
+The Leap Wand (`starter:`), and the template for new add-ons. Download just this add-on: https://github.com/SSouik/minecraft-mods/releases/latest/download/Starter-Addon.mcaddon
 
 ## Unreleased
 

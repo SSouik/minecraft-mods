@@ -1,6 +1,6 @@
 # Cooper City Bathroom changelog
 
-The bathroom for Cooper City (`furn:`): toilets, sinks, showers, bathtubs, cabinets, towels and spa. Needs Cooper City Core. Download just this add-on: https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Cooper-City-Bathroom.mcaddon
+The bathroom for Cooper City (`furn:`): toilets, sinks, showers, bathtubs, cabinets, towels and spa. Needs Cooper City Core. Download just this add-on: https://github.com/SSouik/minecraft-mods/releases/latest/download/Cooper-City-Bathroom.mcaddon
 
 ## Unreleased
 

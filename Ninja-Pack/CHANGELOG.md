@@ -1,6 +1,6 @@
 # Ninja Pack changelog
 
-Ninja outfit, kunai and katanas (`ninja:`). Download just this add-on: https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Ninja-Pack.mcaddon
+Ninja outfit, kunai and katanas (`ninja:`). Download just this add-on: https://github.com/SSouik/minecraft-mods/releases/latest/download/Ninja-Pack.mcaddon
 
 ## Unreleased
 

@@ -1,6 +1,6 @@
 # Cooper City Kitchen changelog
 
-The kitchen and dining room for Cooper City (`furn:`). Needs Cooper City Core. Download just this add-on: https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Cooper-City-Kitchen.mcaddon
+The kitchen and dining room for Cooper City (`furn:`). Needs Cooper City Core. Download just this add-on: https://github.com/SSouik/minecraft-mods/releases/latest/download/Cooper-City-Kitchen.mcaddon
 
 ## Unreleased
 

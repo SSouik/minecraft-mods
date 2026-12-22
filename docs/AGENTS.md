@@ -8,7 +8,7 @@
 | File | Read it when |
 |---|---|
 | `pr-lifecycle.md` | Before opening or updating any PR: worktrees and branches, draft PRs, the automatic labels, preview and GameTests comments, the playtest labels (`needs-playtest`, `playtest-ok`, `changes-requested`), auto-merge, cleanup |
-| `releases.md` | Versioning, the Release button (**Start a release**) and what merging the Release PR does, preview builds for phones and iPads, the `RELEASES_TOKEN` setup, iPad known issues |
+| `releases.md` | Versioning, the Release button (**Start a release**) and what merging the Release PR does, preview builds for phones and iPads, iPad known issues |
 
 ## Rules
 

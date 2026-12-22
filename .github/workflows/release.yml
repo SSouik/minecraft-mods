@@ -1,11 +1,13 @@
-# Publishes a release of every committed add-on to the PUBLIC repo SSouik/minecraft-mods-releases.
+# Publishes a release of every committed add-on in this repo (public), for the iPad.
 #   Release PR merged     -> (a push to main that changes package.json to a version with no tag yet)
-#                            build, package, create the release there, then tag v<version> here.
+#                            build, package, create the release and its tag v<version> on the merge commit.
 #                            The Release PR comes from the button "Start a release" (release-start.yml).
-#   Tag push v<version>   -> the same, for a tag pushed by hand (needs secret RELEASES_TOKEN either way).
+#   Tag push v<version>   -> the same, for a tag pushed by hand.
 #   Run workflow (manual) -> dry run: build and package, upload the files as a workflow artifact, no release.
 # The version must equal package.json's and be higher than the last release (package.mjs
 # --check-against the last release's versions.json); root CHANGELOG.md must have its section.
+# Uses GITHUB_TOKEN only: its tag starts no other workflow, so this doesn't run twice.
+# (Releases up to v0.0.1 are in the archived repo SSouik/minecraft-mods-releases.)
 name: Release
 
 on:
@@ -21,9 +23,6 @@ permissions:
 concurrency:
   group: release
   cancel-in-progress: false
-
-env:
-  RELEASES_REPO: SSouik/minecraft-mods-releases
 
 jobs:
   # A push to main that touches package.json releases only when its version has no tag yet
@@ -58,7 +57,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: write   # the tag v<version> here, after a merged Release PR
+      contents: write   # the release and its tag v<version>
     env:
       PUBLISH: ${{ github.event_name == 'push' }}   # a manual run is a dry run
       TAG: ${{ needs.decide.outputs.tag }}
@@ -78,23 +77,13 @@ jobs:
             exit 1
           fi
 
-      - name: Release token must exist
-        if: env.PUBLISH == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::error::Secret RELEASES_TOKEN is missing. Create a fine-grained token for $RELEASES_REPO (Contents: Read and write), then run: gh secret set RELEASES_TOKEN --repo SSouik/minecraft-mods"
-            exit 1
-          fi
-
       - run: npm ci
 
       - name: Check JSON and cross-references in every pack
         run: npm run check
 
       - name: Build and package (refuses a version that is not higher than the last release)
-        run: npm run package -- --check-against "https://github.com/${RELEASES_REPO}/releases/latest/download/versions.json"
+        run: npm run package -- --check-against "https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/versions.json"
 
       - name: Upload files (dry run)
         if: env.PUBLISH != 'true'
@@ -111,21 +100,17 @@ jobs:
       - name: Test the tools (npm test)
         run: npm test
 
-      - name: Create release in the public repo
+      # After a merged Release PR this also creates the tag v<version> on the merge commit
+      # (a tag push already has its tag, on the same commit).
+      - name: Create the release
         if: env.PUBLISH == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
-        run: |
-          gh release create "$TAG" dist/*.mcaddon dist/versions.json \
-            --repo "$RELEASES_REPO" \
-            --title "$TAG" \
-            --notes-file dist/release-notes.md
-
-      # After a merged Release PR: tag the merge commit (a tag push already has its tag).
-      - name: Tag the release on main
-        if: env.PUBLISH == 'true' && github.ref_type != 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
-          echo "Released and tagged $TAG: https://github.com/$RELEASES_REPO/releases/tag/$TAG" | tee -a "$GITHUB_STEP_SUMMARY"
+          gh release create "$TAG" dist/*.mcaddon dist/versions.json \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --latest \
+            --notes-file dist/release-notes.md
+          echo "Released and tagged $TAG: https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" | tee -a "$GITHUB_STEP_SUMMARY"

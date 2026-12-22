@@ -96,7 +96,7 @@ jobs:
           VERSION: ${{ steps.v.outputs.version }}
           BUMP: ${{ steps.v.outputs.bump }}
           WHY: ${{ steps.v.outputs.why }}
-          RELEASES_REPO: SSouik/minecraft-mods-releases
+          RELEASES_REPO: ${{ github.repository }}
         run: |
           SLUG=$(printf 'release/v%s' "$VERSION" | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9]+/-/g; s/^-+//; s/-+$//')
           PREVIEW="https://github.com/$RELEASES_REPO/releases/download/preview-$SLUG/Family-Mods-Preview.mcaddon"
