@@ -16,6 +16,7 @@
 | `package.test.mjs` | Packages the real Starter-Addon twice into temp folders: all files written, packs and compiled script inside, no `.md`, byte-identical output; then `--preview`: only `-Preview` files and notes, new uuids, preview version, `[Preview]` name, BP depends on the preview RP. Skipped if `Starter-Addon/build/` is missing |
 | `changes.test.mjs` | Which changes skip the CI code jobs (docs only) and which don't (changelogs, code, workflows) |
 | `nbt.test.mjs` | NBT write/read round trip, `level.dat` header |
+| `souls-weapons.test.mjs` | Souls RNG, on the real pack: every weapon (item with `elem:power` that isn't `elem:<element>_power`) has exactly one recipe that makes it, uses its element's power item in the pattern, and is unlocked by it; plus copies of the recipes broken on purpose to show each rule reports |
 | `preview.test.mjs` | Branch name -> preview release tag (must match `preview.yml`) |
 
 ## How to use

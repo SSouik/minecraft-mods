@@ -20,12 +20,16 @@ const names: string[] = [];
 export interface Options {
   /** Ticks before GameTest gives up (20 = one second). Default 200. */
   maxTicks?: number;
+  /** Tests run batch by batch (same name = run together); a separate batch keeps far-reaching effects away from other tests. Default: GameTest's own. */
+  batch?: string;
+  /** Blocks of space around the test's structure (GameTest's default otherwise). */
+  padding?: number;
 }
 
 export function gametest(cls: string, name: string, fn: (test: Test) => Promise<void>, options: Options = {}): void {
   const id = `${cls}:${name}`;
   names.push(id);
-  registerAsync(cls, name, async (test) => {
+  const builder = registerAsync(cls, name, async (test) => {
     try {
       await fn(test);
       console.warn(`[GT] PASS ${id}`);
@@ -39,6 +43,8 @@ export function gametest(cls: string, name: string, fn: (test: Test) => Promise<
     .tag(TAG)
     .maxTicks(options.maxTicks ?? 200)
     .structureName(FLOOR);
+  if (options.batch) builder.batch(options.batch);
+  if (options.padding !== undefined) builder.padding(options.padding);
 }
 
 /** A measurement for the runner's output (also when the test passes). */
