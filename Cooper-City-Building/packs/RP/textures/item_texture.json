@@ -11,6 +11,9 @@
     "furn_brick_roof": {
       "textures": "textures/items/brick_roof"
     },
+    "furn_brick_roof_block": {
+      "textures": "textures/items/brick_roof_block"
+    },
     "furn_front_door_black": {
       "textures": "textures/items/front_door_black"
     },
@@ -44,6 +47,9 @@
     "furn_stone_roof": {
       "textures": "textures/items/stone_roof"
     },
+    "furn_stone_roof_block": {
+      "textures": "textures/items/stone_roof_block"
+    },
     "furn_tall_window_metal": {
       "textures": "textures/items/tall_window_metal"
     },
@@ -61,6 +67,9 @@
     },
     "furn_white_roof": {
       "textures": "textures/items/white_roof"
+    },
+    "furn_white_roof_block": {
+      "textures": "textures/items/white_roof_block"
     },
     "furn_wide_window_metal": {
       "textures": "textures/items/wide_window_metal"

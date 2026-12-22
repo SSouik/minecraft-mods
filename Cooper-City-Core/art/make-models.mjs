@@ -1626,6 +1626,9 @@ Object.assign(models, {
     bone("body", Array.from({ length: 15 }, (_, j) => box([-8, j, -7.5 + j], [8, j + 1, 8], "*"))),
     bone("shingles", [...Array.from({ length: 16 }, (_, i) => box([-8.5, i, -8.5 + i], [8.5, i + 1.5, -7.5 + i], "shingles")), box([-8.5, 15, 7.5], [8.5, 16.5, 8], "shingles")]),
   ]),
+  // Roof block: a full block with the same shingle layer on top (15 to 16.5 px, like the roof's ridge),
+  // for flat stretches between and beside the roof pieces.
+  masonry_roof_block: geo("masonry_roof_block", [bone("body", [box([-8, 0, -8], [8, 15, 8], "*")]), bone("shingles", [box([-8, 15, -8], [8, 16.5, 8], "shingles")])]),
 });
 
 // ===== Windows (2026-12-21): vinyl, wood, metal =====
