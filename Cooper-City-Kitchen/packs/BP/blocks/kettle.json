@@ -10,6 +10,14 @@
           ],
           "y_rotation_offset": 180
         }
+      },
+      "states": {
+        "furn:step": {
+          "values": {
+            "min": 0,
+            "max": 2
+          }
+        }
       }
     },
     "components": {
@@ -59,7 +67,8 @@
         "explosion_resistance": 3
       },
       "minecraft:light_dampening": 0,
-      "minecraft:map_color": "#c3c7cc"
+      "minecraft:map_color": "#c3c7cc",
+      "furn:gadget": {}
     },
     "permutations": [
       {

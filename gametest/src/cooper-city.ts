@@ -419,22 +419,55 @@ gametest(
   { maxTicks: 150 },
 );
 
-for (const [gadget, ticks] of [["coffee_machine", 60], ["toaster", 80], ["blender", 60]] as const) {
+// Gadgets and cooking utensils: tap starts (step 1), a tap while it works does nothing,
+// after its time it is done (step 2), a tap serves it (step 0).
+const GADGET_TESTS: [name: string, id: string, ticks: number][] = [
+  ["coffee_machine", "furn:coffee_machine_steel", 60],
+  ["toaster", "furn:toaster_steel", 80],
+  ["blender", "furn:blender_steel", 60],
+  ["frying_pan", "furn:frying_pan", 100],
+  ["cooking_pot", "furn:cooking_pot", 120],
+  ["kettle", "furn:kettle", 100],
+  ["mixing_bowl", "furn:mixing_bowl", 60],
+];
+for (const [gadget, id, ticks] of GADGET_TESTS) {
   gametest(
     "cooper-city",
     `${gadget}_start_done_serve`,
     async (test) => {
       const player = await helper(test, gadget.slice(0, 12));
-      await put(test, `furn:${gadget}_steel`, ANCHOR);
+      await put(test, id, ANCHOR);
       await tap(test, player, ANCHOR);
       const started = num(test, ANCHOR, "furn:step");
-      await test.idle(ticks + 10);
+      await test.idle(Math.floor(ticks / 2));
+      await tap(test, player, ANCHOR);
+      const busy = num(test, ANCHOR, "furn:step");
+      await test.idle(Math.ceil(ticks / 2) + 10);
       const done = num(test, ANCHOR, "furn:step");
       await tap(test, player, ANCHOR);
       const served = num(test, ANCHOR, "furn:step");
-      note(test, `cooper-city:${gadget}_start_done_serve`, `steps ${started} -> ${done} -> ${served}`);
-      expect(started === 1 && done === 2 && served === 0, `expected steps 1 -> 2 -> 0, got ${started} -> ${done} -> ${served}`);
+      const seen = `${started} -> ${busy} -> ${done} -> ${served}`;
+      note(test, `cooper-city:${gadget}_start_done_serve`, `steps ${seen} (start, tapped while working, done, served)`);
+      expect(seen === "1 -> 1 -> 2 -> 0", `expected steps 1 -> 1 -> 2 -> 0, got ${seen}`);
     },
-    { maxTicks: 200 },
+    { maxTicks: 260 },
   );
 }
+
+// Kitchen pieces with a fun tap (sound, particle, message): tapping each one keeps the block
+// as it is, and a bad sound or particle name would show as a "[Cooper City] fun" warning in the log.
+const KITCHEN_FUN_IDS = ["cutting_board", "mugs", "cookbooks", "spice_rack", "cake_stand", "fruit_bowl", "bread_box", "canisters", "herb_pots", "flower_vase", "dish_rack", "plate_stack", "paper_towel_holder", "utensil_holder"];
+gametest(
+  "cooper-city",
+  "kitchen_fun_taps",
+  async (test) => {
+    const player = await helper(test, "fun_taps");
+    for (const id of KITCHEN_FUN_IDS) {
+      await put(test, `furn:${id}`, ANCHOR);
+      await tap(test, player, ANCHOR);
+      expect(test.getBlock(ANCHOR).typeId === `furn:${id}`, `tapping furn:${id} changed the block`);
+    }
+    note(test, "cooper-city:kitchen_fun_taps", `${KITCHEN_FUN_IDS.length} pieces tapped`);
+  },
+  { maxTicks: 400 },
+);

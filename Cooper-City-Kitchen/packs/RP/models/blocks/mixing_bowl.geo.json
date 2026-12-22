@@ -444,6 +444,176 @@
               }
             }
           ]
+        },
+        {
+          "name": "whisk_mix",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -0.5,
+                2.5,
+                -0.5
+              ],
+              "size": [
+                1,
+                3,
+                1
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    7.5,
+                    10.5
+                  ],
+                  "uv_size": [
+                    1,
+                    3
+                  ],
+                  "material_instance": "metal"
+                },
+                "south": {
+                  "uv": [
+                    7.5,
+                    10.5
+                  ],
+                  "uv_size": [
+                    1,
+                    3
+                  ],
+                  "material_instance": "metal"
+                },
+                "east": {
+                  "uv": [
+                    7.5,
+                    10.5
+                  ],
+                  "uv_size": [
+                    1,
+                    3
+                  ],
+                  "material_instance": "metal"
+                },
+                "west": {
+                  "uv": [
+                    7.5,
+                    10.5
+                  ],
+                  "uv_size": [
+                    1,
+                    3
+                  ],
+                  "material_instance": "metal"
+                },
+                "up": {
+                  "uv": [
+                    7.5,
+                    7.5
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "metal"
+                },
+                "down": {
+                  "uv": [
+                    7.5,
+                    7.5
+                  ],
+                  "uv_size": [
+                    1,
+                    1
+                  ],
+                  "material_instance": "metal"
+                }
+              }
+            },
+            {
+              "origin": [
+                -0.25,
+                5.5,
+                -0.25
+              ],
+              "size": [
+                0.5,
+                3.5,
+                0.5
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    7.75,
+                    7
+                  ],
+                  "uv_size": [
+                    0.5,
+                    3.5
+                  ],
+                  "material_instance": "handle"
+                },
+                "south": {
+                  "uv": [
+                    7.75,
+                    7
+                  ],
+                  "uv_size": [
+                    0.5,
+                    3.5
+                  ],
+                  "material_instance": "handle"
+                },
+                "east": {
+                  "uv": [
+                    7.75,
+                    7
+                  ],
+                  "uv_size": [
+                    0.5,
+                    3.5
+                  ],
+                  "material_instance": "handle"
+                },
+                "west": {
+                  "uv": [
+                    7.75,
+                    7
+                  ],
+                  "uv_size": [
+                    0.5,
+                    3.5
+                  ],
+                  "material_instance": "handle"
+                },
+                "up": {
+                  "uv": [
+                    7.75,
+                    7.75
+                  ],
+                  "uv_size": [
+                    0.5,
+                    0.5
+                  ],
+                  "material_instance": "handle"
+                },
+                "down": {
+                  "uv": [
+                    7.75,
+                    7.75
+                  ],
+                  "uv_size": [
+                    0.5,
+                    0.5
+                  ],
+                  "material_instance": "handle"
+                }
+              }
+            }
+          ]
         }
       ]
     }
