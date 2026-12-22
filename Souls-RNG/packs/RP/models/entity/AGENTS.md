@@ -38,6 +38,10 @@ Our own bone names (`elem_cape`, `elem_hood`) on purpose: the player already has
 
 `geometry.elem_light_lance` (format 1.16.0, texture 128x64 `textures/models/elem_light_lance`), used by `../../attachables/light_lance.json`. **Generated** by `art/elements/light.mjs` (`LANCE_ROUND`, `sunSprite`, `lanceLayout`, `lanceGeometry`): one bone `weapon` in the trident frame (pivot 0, 24, 0, `binding` `q.item_slot_to_bone_name(c.item_slot)`), pointed butt y -7, shaft y -3.5..20.5, grip y 2..10, collar y 16, a 13 px sun disc centred at y 21.5 made of flat 0.5-thick plates (one per pixel run per row) in two crossed planes, a leaf-shaped head y 24..36; 43 px, symmetric (no `turn` bone). Edit the generator, not this file.
 
+## Shadow Scythe held model: `elem_shadow_scythe.geo.json` (2026-12-21, not yet tested in game)
+
+`geometry.elem_shadow_scythe` (format 1.16.0, texture 64x64 `textures/models/elem_shadow_scythe`), used by `../../attachables/shadow_scythe.json`. **Generated** by `art/elements/shadow.mjs` (`SCYTHE_ROUND`, `SCYTHE_BLADE`, `SCYTHE_WISPS`, `scytheLayout`, `scytheGeometry`): bone `weapon` in the trident frame (pivot 0, 24, 0, `binding` `q.item_slot_to_bone_name(c.item_slot)`, no cubes) and its child `turn` (same pivot) holding every cube: pointed butt y -8, staff y -5..26, grip y 2..10, band y 15..17, collar y 25..31, a flat blade of 1 px columns x 0..19 (y 20..33, out sideways toward +x, tip hooking down), six flat wisp bits; 39 px tall. Edit the generator, not this file.
+
 ## Related
 
 - `../../textures/models/armor/` — the textures (UV map there)

@@ -299,3 +299,18 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+gametest(
+  "souls-rng",
+  "shadow_scythe_blinds_and_weakens",
+  async (test) => {
+    const [sword, scythe] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:shadow_scythe", "minecraft:pig", 8)]);
+    await test.idle(5);
+    const effects = (hit: WeaponHit) => `blindness ${effectLevel(hit.mob, "blindness")}, weakness ${effectLevel(hit.mob, "weakness")}`;
+    note(test, "souls-rng:shadow_scythe_blinds_and_weakens", `iron sword: ${effects(sword)}; Shadow Scythe: ${effects(scythe)}`);
+    expect(effectLevel(sword.mob, "blindness") === 0 && effectLevel(sword.mob, "weakness") === 0, "a pig hit with an iron sword is blinded or weakened; the test can't tell anything");
+    expect(effectLevel(scythe.mob, "blindness") >= 1, "a pig hit with the Shadow Scythe isn't blinded");
+    expect(effectLevel(scythe.mob, "weakness") >= 1, "a pig hit with the Shadow Scythe isn't weakened");
+  },
+  { maxTicks: 200 },
+);
