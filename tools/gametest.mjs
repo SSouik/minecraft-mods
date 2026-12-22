@@ -95,7 +95,7 @@ function contentOf(addon) {
   return { items: ids("items", "minecraft:item"), blocks: ids("blocks", "minecraft:block"), entities: ids("entities", "minecraft:entity") };
 }
 
-/** A 13 x 8 x 13 structure: stone floor at y = 0, air above. */
+/** A 13 x 8 x 13 structure: stone floor in its bottom layer, air above (in test coordinates the floor is y = 1). */
 function floorStructure() {
   const [sx, sy, sz] = [13, 8, 13];
   const indices = [];
