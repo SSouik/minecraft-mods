@@ -113,6 +113,12 @@ const POWER_SLOT = 0;
 /** Hotbar slot the suit puts the element's weapon in, next to the power. */
 const WEAPON_SLOT = 1;
 
+// --- Holder effects (Element.holderEffect: Fire / Lava Fire Resistance, Water Breathing) ---
+/** Holder effects are given for this long and topped up every half second while held. Kept above 10 s so the effect
+ *  never looks about to run out (no blinking timer); taken away as soon as you stop holding the item (only if it is
+ *  ours: a longer potion effect is left alone), so it doesn't linger after letting go. */
+const HOLDER_EFFECT_SECONDS = 12;
+
 // --- Element armour (on/off: FULL_SET_BONUS in core/settings.ts) ---
 /** Resistance level of the full set bonus (1 = Resistance I, 20% less damage). */
 const FULL_SET_RESISTANCE_LEVEL = 1;
@@ -572,6 +578,7 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   flyPeakY.delete(playerId);
   stopGlide(playerId);
   forgetHeld(playerId);
+  holderGiven.delete(playerId);
 });
 
 // Every tick: streams, cooling, flying fireballs.
@@ -727,6 +734,22 @@ function handFlamesTick(): void {
   }
 }
 
+/** Player id -> the holder effect we last gave them (to take it away when they stop holding the item). */
+const holderGiven = new Map<string, string>();
+
+/** Tops up the held element's effect (`wanted`), and removes the one given before when it is no longer wanted. */
+function holderEffectTick(player: Player, wanted: string | undefined): void {
+  const given = holderGiven.get(player.id);
+  if (given && given !== wanted) {
+    const left = player.getEffect(given);
+    if (left && left.duration <= HOLDER_EFFECT_SECONDS * TICKS) player.removeEffect(given);
+  }
+  if (wanted) {
+    player.addEffect(wanted, HOLDER_EFFECT_SECONDS * TICKS, { showParticles: false });
+    holderGiven.set(player.id, wanted);
+  } else holderGiven.delete(player.id);
+}
+
 // Every half second: holder effects and the full set bonus. Every 5 seconds: stray power balls.
 system.runInterval(() => {
   for (const player of world.getAllPlayers()) {
@@ -734,7 +757,7 @@ system.runInterval(() => {
       const elementId = heldElement(player);
       noteHeld(player, elementId); // backup for the no-fall-damage check (core/fall.ts)
       const element = elementId ? ELEMENTS[elementId] : undefined;
-      if (element?.holderEffect && (element.holderEffect !== "fire_resistance" || on("fireresistance"))) player.addEffect(element.holderEffect, 40, { showParticles: false });
+      holderEffectTick(player, element?.holderEffect && (element.holderEffect !== "fire_resistance" || on("fireresistance")) ? element.holderEffect : undefined);
       // Full set of the held power's element: Resistance while held (refreshed every half second, lasts 2 s).
       if (on("setbonus") && elementId && wearsFullSet(player, elementId))
         player.addEffect("resistance", 40, { amplifier: Math.max(0, FULL_SET_RESISTANCE_LEVEL - 1), showParticles: false });

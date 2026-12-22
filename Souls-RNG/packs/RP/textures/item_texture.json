@@ -226,6 +226,9 @@
     },
     "elem_lightning_hammer": {
       "textures": "textures/items/lightning_hammer"
+    },
+    "elem_water_trident": {
+      "textures": "textures/items/water_trident"
     }
   }
 }

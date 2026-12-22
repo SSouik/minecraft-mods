@@ -12,6 +12,7 @@
 - New (2026-12-21): **Wind is the flying expert** (no fall damage, higher jumps, gliding like an elytra, faster flying) and the **Wind Glaive**, Wind's weapon. Both work in the game (2026-12-21).
 - New (2026-12-21): the **Venom Dagger**, Poison's weapon: a short curved dagger that poisons what it hits. Not tested in the game yet.
 - New (2026-12-21): the **Thunder Hammer**, Lightning's weapon: every hit stuns the mob with a thunder smack, and now and then calls down a lightning strike. Not yet tried in the game.
+- New (2026-12-21): the **Tide Trident**, Water's weapon: a three-pronged trident that smacks mobs with a wave. Not tried in the game yet.
 - Goal: elemental super powers! Fourteen powers: **fire, ice, wind, poison, lightning, water, earth, nature, light, shadow, lava, crystal, void and soul**
 - Minecraft: Bedrock 1.26.70 or newer, `@minecraft/server` 2.12.0
 
@@ -47,7 +48,7 @@ Hold a power in your hand (it looks like a little flame, icicles, whirlwind, bub
 | **Wind** | A gust that blows mobs away | Wind ball: where it lands, a little **tornado** touches down! It slowly moves along, sucks mobs in, spins them round, lifts them up and throws them out the top. Dropped items get whirled around too | Little swirls of wind |
 | **Poison** | A green toxic cloud that poisons mobs | Poison ball: a big green cloud, mobs get poisoned and dizzy | Poison can't hurt you |
 | **Lightning** | A crackling electric zap (short range, strong) | Lightning strike! It hits wherever you look, up to 40 blocks away | Sparks jump from your hands |
-| **Water** | A water jet that pushes mobs back and puts out fires (extra strong against blazes and magma cubes) | Water ball: a big splash | You can breathe under water |
+| **Water** | A water jet that pushes mobs back and puts out fires (extra strong against blazes and magma cubes) | Water ball: a big splash | You can breathe under water (also holding the Tide Trident) |
 | **Earth** | A blast of pebbles and dust that pushes mobs back | Stone pillars! Three burst out of the ground where you look (up to 16 blocks away) and throw mobs into the air | Dust falls from your hands |
 | **Nature** | Leaves and vines that slow mobs down and pull them closer. Friends in it get healed | Seed ball: bursts into thorny vines, mobs get stuck in place for a few seconds | You slowly heal when you're hurt |
 | **Light** | A light beam, extra strong against zombies, skeletons and other undead (they catch fire). Friends in it get healed | Radiant flash: a burst of light all around you that blinds mobs and heals you and your friends | You can see in the dark |
@@ -92,6 +93,8 @@ The **Venom Dagger** is a short, curved dagger: a dark handle with a purple guar
 
 The **Thunder Hammer** is a war hammer with a chunky steel head marked with a yellow lightning bolt and a glowing electric-blue core, on a leather-wrapped handle. It hits a bit harder than the others (7 damage), **never breaks** and can be enchanted like a sword. Every hit is a **thunder smack**: sparks fly, the mob is stunned (slowed) for a moment and knocked back a little, and every few seconds the hit also calls down a **lightning strike** on it. It **is** your Lightning Power too: the electric arc, the lightning strike, flying, sparks and glowing yellow eyes.
 
+The **Tide Trident** is a three-pronged trident of deep blue and aqua, with foam-white tips on the prongs, a gold and blue collar, and little waves curling up at both ends of the crossbar. It hits like a sword (6 damage), **never breaks** and can be enchanted like a sword, and every hit is a **wave smack**: a splash of water pushes the mob back, puts it out if it's on fire, and leaves it soaked and slow for a moment. It **is** your Water Power too: the water jet, the water ball, flying, breathing under water and glowing blue eyes. (You can't throw it like a normal trident: holding use is your water jet.)
+
 More power weapons may come later.
 
 Craft them on a crafting table, all in the middle column:
@@ -103,6 +106,7 @@ Craft them on a crafting table, all in the middle column:
 | Wind Glaive | Wind Power | Diamond | Stick |
 | Venom Dagger | Poison Power | Diamond | Stick |
 | Thunder Hammer | Lightning Power | Diamond | Stick |
+| Tide Trident | Water Power | Diamond | Stick |
 
 In Creative they're in the Equipment tab, in the **Souls Weapons** group.
 
@@ -161,7 +165,7 @@ In a world with cheats on, type in chat:
 /elem:suit fire
 ```
 
-You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear, Wind: the Wind Glaive, Poison: the Venom Dagger, Lightning: the Thunder Hammer). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
+You get the whole Fire set on (cape, chestplate, pants, boots) and the Fire Power in your hand. Powers that have a weapon put it in your inventory too (Fire: the Fire Sword, Ice: the Icicle Spear, Wind: the Wind Glaive, Poison: the Venom Dagger, Lightning: the Thunder Hammer, Water: the Tide Trident). Swap `fire` for `ice`, `wind`, `poison`, `lightning`, `water`, `earth`, `nature`, `light`, `shadow`, `lava`, `crystal`, `void` or `soul`. Add a name to dress someone else: `/elem:suit water Steve`. Whatever armour you had on goes into your inventory.
 
 ## Turn things on and off (grown-ups)
 

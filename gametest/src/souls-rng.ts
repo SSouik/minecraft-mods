@@ -164,3 +164,47 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+gametest(
+  "souls-rng",
+  "tide_trident_soaks_and_pushes",
+  async (test) => {
+    const [sword, trident] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:water_trident", "minecraft:pig", 8)]);
+    await test.idle(5);
+    const swordSlow = effectLevel(sword.mob, "slowness");
+    const tridentSlow = effectLevel(trident.mob, "slowness");
+    await test.idle(15);
+    const swordPush = flat(sword.start, sword.mob.location);
+    const tridentPush = flat(trident.start, trident.mob.location);
+    note(test, "souls-rng:tide_trident_soaks_and_pushes", `iron sword: slowness ${swordSlow}, pushed ${swordPush.toFixed(2)} blocks; Tide Trident: slowness ${tridentSlow}, pushed ${tridentPush.toFixed(2)} blocks`);
+    expect(swordSlow === 0, `a pig hit with an iron sword is slowed (level ${swordSlow}); the test can't tell anything`);
+    expect(tridentSlow === 2, `a pig hit with the Tide Trident has slowness level ${tridentSlow}, expected 2 (WATER_TRIDENT_SOAK_LEVEL)`);
+    // Without the push the two are equal; before weapon hits waited a tick, the push could even make it less (1.77 vs 2.07).
+    expect(tridentPush > swordPush + 0.5, `the Tide Trident pushed ${tridentPush.toFixed(2)} blocks, an iron sword ${swordPush.toFixed(2)}; expected at least 0.5 more`);
+  },
+  { maxTicks: 200 },
+);
+
+gametest(
+  "souls-rng",
+  "tide_trident_water_breathing",
+  async (test) => {
+    const holder = test.spawnSimulatedPlayer({ x: 3, y: standY(test), z: 3 }, "trident_holder", GameMode.Survival);
+    const control = test.spawnSimulatedPlayer({ x: 9, y: standY(test), z: 3 }, "sword_holder", GameMode.Survival);
+    holder.setItem(new ItemStack("elem:water_trident"), 0, true);
+    control.setItem(new ItemStack("minecraft:iron_sword"), 0, true);
+    await test.idle(30);
+    const held = holder.getEffect("water_breathing")?.duration ?? 0;
+    const controlHas = effectLevel(control, "water_breathing");
+    // Put it down (an empty hotbar slot): the effect should go at the next half-second check.
+    holder.selectedSlotIndex = 1;
+    await test.idle(20);
+    const after = holder.getEffect("water_breathing")?.duration ?? 0;
+    note(test, "souls-rng:tide_trident_water_breathing", `holding the Tide Trident: ${held} ticks of water breathing left; 1 s after putting it down: ${after}; iron sword: level ${controlHas}`);
+    expect(controlHas === 0, "a player holding an iron sword has water breathing; the test can't tell anything");
+    // HOLDER_EFFECT_SECONDS = 12, topped up every half second: always more than 10 s (no blinking timer).
+    expect(held > 200, `holding the Tide Trident gives ${held} ticks of water breathing, expected more than 200 (10 s)`);
+    expect(after === 0, `water breathing is still there (${after} ticks) after putting the Tide Trident down`);
+  },
+  { maxTicks: 200 },
+);

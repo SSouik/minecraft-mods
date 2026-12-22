@@ -1,6 +1,6 @@
-import { EntityDamageCause, type Block } from "@minecraft/server";
+import { EntityDamageCause, MolangVariableMap, type Block, type Entity, type Player } from "@minecraft/server";
 import { blockEffects, changeBlocks, putOutFire } from "../core/blocks.js";
-import { areaEffect, BALL_COOLDOWN_SECONDS, douse, hurt, NS, playAt, push, ringBurst, STREAM_BLOCK_RADIUS, sub } from "../core/helpers.js";
+import { add, areaEffect, BALL_COOLDOWN_SECONDS, douse, effect, hurt, NS, playAt, push, ringBurst, safe, STREAM_BLOCK_RADIUS, sub } from "../core/helpers.js";
 import type { Element } from "../core/types.js";
 
 // ===== WATER TUNABLES =====
@@ -15,8 +15,18 @@ const WATER_BALL_DAMAGE = 3;
 const WATER_BALL_RADIUS = 4;
 const WATER_BALL_PUSH = 1.2;
 const WATER_BALL_LIFT = 0.4;
-/** true = holding Water Power lets you breathe under water. */
+/** true = holding Water Power (or the Tide Trident) lets you breathe under water. */
 const HOLDER_WATER_BREATHING = true;
+// --- Tide Trident (elem:water_trident): a melee hit with it is a wave smack (only mobs canHurt allows) ---
+/** Push away from the player and lift (a bit weaker than the Wind Glaive's 0.8 / 0.3). */
+const WATER_TRIDENT_HIT_PUSH = 0.6;
+const WATER_TRIDENT_HIT_LIFT = 0.2;
+/** "Soaked": Slowness for this long, at this level (1 = Slowness I). */
+const WATER_TRIDENT_SOAK_SECONDS = 2;
+const WATER_TRIDENT_SOAK_LEVEL = 2;
+/** Splash sound on the hit. */
+const WATER_TRIDENT_SPLASH_VOLUME = 0.7;
+const WATER_TRIDENT_SPLASH_PITCH = 1.2;
 // --- Block effects (world setting "blockeffects") ---
 /** Water: most blocks one jet hit changes (fire out, lava -> obsidian / cobblestone, farmland wet). */
 const WATER_STREAM_BLOCKS_MAX = 3;
@@ -44,6 +54,26 @@ function waterBlock(block: Block): boolean {
   return false;
 }
 
+// ===== Tide Trident hit =====
+/** A melee hit with the Tide Trident: a wave smack. Water splashes at the mob, it is pushed away from the player,
+ *  put out if burning, and soaked (short Slowness). */
+function waveSmack(target: Entity, player: Player): void {
+  push(target, sub(target.location, player.location), WATER_TRIDENT_HIT_PUSH, WATER_TRIDENT_HIT_LIFT);
+  douse(target);
+  effect(target, "slowness", WATER_TRIDENT_SOAK_SECONDS, WATER_TRIDENT_SOAK_LEVEL);
+  safe("trident splash", () => {
+    const at = add(target.location, { x: 0, y: 0.8, z: 0 });
+    // water_spray flies along variable.stream.direction_*: away from the player, falling back down.
+    const away = sub(target.location, player.location);
+    const flat = Math.hypot(away.x, away.z) || 1;
+    const vars = new MolangVariableMap();
+    vars.setSpeedAndDirection("variable.stream", 1, { x: away.x / flat, y: 0.3, z: away.z / flat });
+    for (let i = 0; i < 4; i++) target.dimension.spawnParticle(`${NS}:water_spray`, at, vars);
+    target.dimension.spawnParticle(`${NS}:water_burst`, at);
+  });
+  playAt(target.dimension, "random.splash", target.location, WATER_TRIDENT_SPLASH_VOLUME, WATER_TRIDENT_SPLASH_PITCH);
+}
+
 // ===== the element =====
 export const water: Element = {
   label: "§9Water",
@@ -64,6 +94,8 @@ export const water: Element = {
   trailParticle: `${NS}:water_trail`,
   flySound: "random.swim",
   holderEffect: HOLDER_WATER_BREATHING ? "water_breathing" : undefined,
+  weapon: `${NS}:water_trident`,
+  weaponHit: waveSmack,
   special: {
     projectile: `${NS}:water_ball`,
     projectileTrail: `${NS}:water_ball_trail`,

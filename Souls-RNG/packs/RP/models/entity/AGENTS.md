@@ -30,6 +30,10 @@ Our own bone names (`elem_cape`, `elem_hood`) on purpose: the player already has
 
 `geometry.elem_wind_glaive` (format 1.16.0, texture 64x64 `textures/models/elem_wind_glaive`), used by `../../attachables/wind_glaive.json`. **Generated** by `art/elements/wind.mjs` (`GLAIVE_ROUND`, `GLAIVE_BLADE`, `GLAIVE_RIBBONS`, `glaiveLayout`, `glaiveGeometry`): one bone `weapon` in the trident frame (pivot 0, 24, 0, `binding` `q.item_slot_to_bone_name(c.item_slot)`), pointed butt y -7, staff y -4..22, grip y 2..10, collar y 21..24, a flat crescent blade of 1 px rows y 21..35, two flat ribbons y 14..21; 43 px. Edit the generator, not this file.
 
+## Tide Trident held model: `elem_water_trident.geo.json` (2026-12-21, not yet tested in game)
+
+`geometry.elem_water_trident` (format 1.16.0, texture 128x32 `textures/models/elem_water_trident`), used by `../../attachables/water_trident.json`. **Generated** by `art/elements/water.mjs` (`TRIDENT_ROUND`, `TRIDENT_HEAD`, `tridentLayout`, `tridentGeometry`): one bone `weapon` in the trident frame (pivot 0, 24, 0, `binding` `q.item_slot_to_bone_name(c.item_slot)`), gold butt tip y -7, lapis butt and gold ring y -6..-3, deep blue shaft y -3..19 with aqua wraps, a 1.5 px wrapped grip y 2..10 between two gold rings (y 1 and 10), a lapis collar y 19..21, then the flat head (1 px thick; each pixel row of `TRIDENT_HEAD` merged into runs) y 21..35: a gold-and-lapis crossbar 17 px wide whose ends curl up and back like waves with foam crests, three aqua prongs (the middle one longest, foam tips); 43 px. Symmetric, so no `turn` bone. Edit the generator, not this file.
+
 ## Related
 
 - `../../textures/models/armor/` — the textures (UV map there)
