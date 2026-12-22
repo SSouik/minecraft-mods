@@ -48,6 +48,10 @@ Agents never create tags, releases, tokens or secrets, never run **Start a relea
 3. In a terminal: `gh secret set RELEASES_TOKEN --repo SSouik/minecraft-mods` and paste the token when prompted.
 4. When the token expires, the release fails at "Release token must exist" or at "Create release"; make a new one and repeat step 3.
 
+## Known issue: old Cooper City worlds after the room split
+
+Cooper City Core has the same pack uuid as the old Furniture / Cooper City pack (v0.0.1), so a world that used it gets Core after the update, but **not** the room packs: every `furn:` block turns into a brown "unknown" placeholder (the blocks are kept). Fix per world: Edit -> Behavior Packs -> activate the Cooper City rooms (Kitchen, Living Room, Bathroom, Bedroom, Game Room, Building); everything comes back. Seen on the PC 2026-12-22; the release notes carry the same tip (`changes/docs-cooper-city-upgrade-tip.md`). On the PC, also make sure the old `Cooper-City-BP` / `-RP` dev copies are gone: with them present the game loads the old pack instead of Core.
+
 ## Known issue: old Fish Weapons packs on the iPad
 
 Fish Weapons was taken out of Family Mods on 2026-12-22 (kept locally for a future Fisherman add-on). Imports never remove packs, so the iPad keeps its old Fish Weapons packs (v0.0.1 or the hand-made 1.0.0) until they are deleted: Minecraft **Settings > Storage**, delete the Fish Weapons packs. The release notes carry the same tip.
