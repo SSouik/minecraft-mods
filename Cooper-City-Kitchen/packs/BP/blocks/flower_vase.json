@@ -74,7 +74,8 @@
         "explosion_resistance": 3
       },
       "minecraft:light_dampening": 0,
-      "minecraft:map_color": "#f29bb8"
+      "minecraft:map_color": "#f29bb8",
+      "furn:fun": {}
     },
     "permutations": [
       {

@@ -100,14 +100,44 @@ const COOKED: Record<string, string> = {
 /** Where flames and smoke come from, in blocks: [firebox back, firebox up, chimney back]. */
 const FIRE_SPOTS: Record<string, [number, number, number]> = { fireplace: [0.2, 0.25, 0.3], wood_stove: [0.05, 0.35, 0.15] };
 /**
- * Coffee machine, toaster, blender (furn:step 0 ready -> 1 working -> 2 done).
+ * Coffee machine, toaster, blender, and the cooking utensils: frying pan, cooking pot,
+ * kettle, mixing bowl (furn:step 0 ready -> 1 working -> 2 done).
  * Tap to start; after `ticks` it is done; tap again to drink / eat it.
+ * busy: while working, every BUSY_FX_TICKS a sound (and a particle at [back, up] in blocks).
+ * doneSteam: a puff of steam when it is done.
  */
-const GADGETS: Record<string, { ticks: number; start: string; done: string; finish: string; message: string }> = {
-  coffee_machine: { ticks: 60, start: "bucket.empty_water", done: "random.orb", finish: "random.drink", message: "Ahh, fresh coffee!" },
-  toaster: { ticks: 80, start: "random.click", done: "random.pop", finish: "random.eat", message: "Crunchy toast!" },
-  blender: { ticks: 60, start: "block.grindstone.use", done: "random.click", finish: "random.drink", message: "Yummy smoothie!" },
+type Gadget = {
+  ticks: number;
+  start: string;
+  done: string;
+  finish: string;
+  message: string;
+  doneSteam?: boolean;
+  busy?: { sound: string; volume?: number; particle?: string; at?: [number, number] };
 };
+const GADGETS: Record<string, Gadget> = {
+  coffee_machine: { ticks: 60, start: "bucket.empty_water", done: "random.orb", finish: "random.drink", message: "Ahh, fresh coffee!", doneSteam: true },
+  toaster: { ticks: 80, start: "random.click", done: "random.pop", finish: "random.eat", message: "Crunchy toast!", doneSteam: true },
+  blender: { ticks: 60, start: "block.grindstone.use", done: "random.click", finish: "random.drink", message: "Yummy smoothie!" },
+  frying_pan: {
+    ticks: 100, start: "random.fizz", done: "random.pop", finish: "random.eat", message: "Sunny-side up eggs!",
+    busy: { sound: "random.fizz", volume: 0.35, particle: "minecraft:basic_smoke_particle", at: [0, 0.15] },
+  },
+  cooking_pot: {
+    ticks: 120, start: "bucket.empty_water", done: "random.orb", finish: "random.drink", message: "Yummy soup!", doneSteam: true,
+    busy: { sound: "bubble.pop", volume: 0.6, particle: "furn:steam", at: [0, 0.45] },
+  },
+  kettle: {
+    ticks: 100, start: "bucket.empty_water", done: "note.flute", finish: "random.drink", message: "Tea time!", doneSteam: true,
+    busy: { sound: "random.fizz", volume: 0.2 },
+  },
+  mixing_bowl: {
+    ticks: 60, start: "dig.snow", done: "random.pop", finish: "random.eat", message: "Cake batter! Lick the spoon.",
+    busy: { sound: "dig.snow", volume: 0.5 },
+  },
+};
+/** How often a working gadget makes its busy sound / particle. */
+const BUSY_FX_TICKS = 10;
 /** Rubber duck squeak (a high chicken). */
 const DUCK_SOUND = "mob.chicken.say";
 const DUCK_PITCH = 1.8;
@@ -120,6 +150,29 @@ const SCALE_MESSAGES = [
   "The scale says: 7 watermelons!",
   "The scale says: lighter than a feather!",
 ];
+/**
+ * Kitchen pieces that do something small when tapped: a sound, maybe a particle
+ * (at [back, up] in blocks) and a message (one at random).
+ */
+const KITCHEN_FUN: Record<string, { sound: string; pitch?: number; volume?: number; particle?: string; at?: [number, number]; messages: string[] }> = {
+  "furn:cutting_board": { sound: "hit.wood", messages: ["Chop chop!", "Carrots, chopped!"] },
+  "furn:mugs": { sound: "random.drink", particle: "furn:steam", at: [0, 0.3], messages: ["Mmm, hot cocoa!", "A cup of tea!"] },
+  "furn:cookbooks": {
+    sound: "item.book.page_turn",
+    messages: ["Recipe: pancakes with extra syrup!", "Recipe: creeper cupcakes (not explosive)!", "Recipe: golden carrot soup!", "Recipe: chocolate chip cookies!", "Recipe: pizza with everything!"],
+  },
+  "furn:spice_rack": { sound: "dig.sand", pitch: 1.4, messages: ["Achoo! Too much pepper!", "A pinch of salt!", "Cinnamon smells yummy!"] },
+  "furn:cake_stand": { sound: "random.eat", messages: ["Yum, a slice of cake!"] },
+  "furn:fruit_bowl": { sound: "random.eat", messages: ["Crunch! A juicy apple.", "A sweet orange!", "Banana break!"] },
+  "furn:bread_box": { sound: "random.chestopen", pitch: 1.5, volume: 0.5, messages: ["Fresh bread!"] },
+  "furn:canisters": { sound: "random.chestopen", pitch: 1.8, volume: 0.4, messages: ["Flour!", "Sugar!", "Cookies!"] },
+  "furn:herb_pots": { sound: "bucket.empty_water", volume: 0.4, particle: "minecraft:villager_happy", at: [0, 0.4], messages: ["The herbs smell nice!"] },
+  "furn:flower_vase": { sound: "random.pop", pitch: 1.5, volume: 0.5, particle: "minecraft:villager_happy", at: [0, 0.7], messages: ["The flowers smell lovely!"] },
+  "furn:dish_rack": { sound: "random.click", pitch: 1.6, messages: ["Clink! The dishes are clean."] },
+  "furn:plate_stack": { sound: "random.click", pitch: 1.6, messages: ["Clink! Who's hungry?"] },
+  "furn:paper_towel_holder": { sound: "dig.cloth", messages: ["Rrrrip!"] },
+  "furn:utensil_holder": { sound: "random.click", pitch: 1.3, messages: ["Spoon, spatula, ladle!"] },
+};
 /** Aroma diffuser: puffs of steam and a fizz. */
 const DIFFUSER_SOUND = "random.fizz";
 const DIFFUSER_PUFFS = 4;
@@ -148,7 +201,7 @@ const CELL_STATE = "furn:cell";
 const LAMP_OFF_STATE = "furn:off";
 
 /** Styles that come in several colours / finishes: furn:<style> or furn:<style>_<variant>. */
-const STYLES = ["single_bed", "double_bed", "bunk_bed", "gaming_chair", "metal_bar_stool", "bar_stool", "coffee_machine", "toaster", "blender", "dining_chair", "modern_toilet", "toilet", "clawfoot_bathtub", "bathtub", "vessel_sink", "wall_sink", "sink", "rain_shower", "handheld_shower", "shower_head"];
+const STYLES = ["frying_pan", "cooking_pot", "kettle", "mixing_bowl", "single_bed", "double_bed", "bunk_bed", "gaming_chair", "metal_bar_stool", "bar_stool", "coffee_machine", "toaster", "blender", "dining_chair", "modern_toilet", "toilet", "clawfoot_bathtub", "bathtub", "vessel_sink", "wall_sink", "sink", "rain_shower", "handheld_shower", "shower_head"];
 function styleOf(typeId: string): string | undefined {
   return STYLES.find((st) => typeId === `furn:${st}` || typeId.startsWith(`furn:${st}_`));
 }
@@ -488,6 +541,21 @@ function useGadget(block: Block, player?: Player): void {
   block.setPermutation(withNum(perm, STEP_STATE, 1));
   block.dimension.playSound(g.start, block.center());
   const { dimension, location, typeId } = block;
+  const busy = g.busy;
+  if (busy) {
+    // Sizzle / bubble / whisk while it works (stops once the step moves on).
+    for (let t = BUSY_FX_TICKS; t < g.ticks; t += BUSY_FX_TICKS)
+      system.runTimeout(
+        () =>
+          safe("gadget busy", () => {
+            const b = dimension.getBlock(location);
+            if (!b || b.typeId !== typeId || getNum(b.permutation, STEP_STATE) !== 1) return;
+            dimension.playSound(busy.sound, b.center(), { volume: busy.volume ?? 1 });
+            if (busy.particle) particle(b, busy.particle, inBlock(b, ...(busy.at ?? [0, 0.4])));
+          }),
+        t,
+      );
+  }
   system.runTimeout(
     () =>
       safe("gadget done", () => {
@@ -495,16 +563,22 @@ function useGadget(block: Block, player?: Player): void {
         if (!b || b.typeId !== typeId || getNum(b.permutation, STEP_STATE) !== 1) return;
         b.setPermutation(withNum(b.permutation, STEP_STATE, 2));
         dimension.playSound(g.done, b.center());
-        if (typeId.startsWith("furn:blender")) return;
-        particle(b, "furn:steam", inBlock(b, 0, 0.45));
+        if (g.doneSteam) particle(b, "furn:steam", inBlock(b, 0, 0.45));
       }),
     g.ticks,
   );
 }
 
-/** Rubber duck, bathroom scale, aroma diffuser. */
+/** Rubber duck, bathroom scale, aroma diffuser, and the kitchen pieces in KITCHEN_FUN. */
 function useFun(block: Block, player?: Player): void {
   const at = block.center();
+  const fun = KITCHEN_FUN[block.typeId];
+  if (fun) {
+    block.dimension.playSound(fun.sound, at, { pitch: fun.pitch ?? 1, volume: fun.volume ?? 1 });
+    if (fun.particle) particle(block, fun.particle, inBlock(block, ...(fun.at ?? [0, 0.4])));
+    player?.onScreenDisplay.setActionBar(fun.messages[Math.floor(Math.random() * fun.messages.length)]);
+    return;
+  }
   switch (block.typeId) {
     case "furn:rubber_duck":
       block.dimension.playSound(DUCK_SOUND, at, { pitch: DUCK_PITCH });

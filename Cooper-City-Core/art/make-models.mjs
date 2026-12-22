@@ -877,7 +877,10 @@ Object.assign(models, {
     ]),
   ]),
 
-  // ----- utensils (static) -----
+  // ----- utensils -----
+  // Frying pan, cooking pot, kettle and mixing bowl cook like the toaster (furn:step 0 -> 1 -> 2):
+  // pan bones raw (step 1) / eggs (step 2); pot bones lid (step 0), lid_open + soup (steps 1-2);
+  // mixing bowl bones whisk (steps 0, 2), whisk_mix (step 1), batter (steps 1-2).
   utensil_holder: geo("utensil_holder", [
     bone("crock", [box([-2.5, 0, -2.5], [2.5, 6, 2.5], "jar")]),
     bone("tools", [
@@ -888,11 +891,15 @@ Object.assign(models, {
   ]),
   frying_pan: geo("frying_pan", [
     bone("pan", [box([-4, 0, -4], [4, 0.5, 4], "pan"), ...ring(0.5, 4, 0.5, "pan"), ...ring(1, 4, 0.5, "pan"), box([4, 0.75, -0.5], [8, 1.5, 0.5], "handle")]),
+    bone("raw", [box([-3, 0.5, -2.5], [0, 0.6, 0.5], "raw"), box([-2.25, 0.6, -1.75], [-0.75, 1, -0.25], "yellow"), box([0.5, 0.5, -0.5], [3, 0.6, 2.5], "raw"), box([1, 0.6, 0.25], [2.5, 1, 1.75], "yellow")]),
     bone("eggs", [box([-3, 0.5, -2.5], [0, 0.75, 0.5], "white"), box([-2, 0.75, -1.5], [-1, 1.25, -0.5], "yellow"), box([0.5, 0.5, -0.5], [3, 0.75, 2.5], "white"), box([1.25, 0.75, 0.5], [2.25, 1.25, 1.5], "yellow")]),
   ]),
   cooking_pot: geo("cooking_pot", [
     bone("pot", [box([-4, 0, -4], [4, 6, 4], "metal"), box([-5, 4.5, -0.75], [-4, 5.25, 0.75], "handle"), box([4, 4.5, -0.75], [5, 5.25, 0.75], "handle")]),
     bone("lid", [box([-4.25, 6, -4.25], [4.25, 6.5, 4.25], "metal"), box([-0.75, 6.5, -0.75], [0.75, 7.25, 0.75], "handle")]),
+    // Lid pushed back and up, leaning on the back edge, so the soup shows.
+    bone("lid_open", [box([-4.25, 6, 2.5], [4.25, 6.5, 6.5], "metal"), box([-4.25, 6.5, 4], [4.25, 9, 4.5], "metal"), box([-0.75, 9, 3.75], [0.75, 9.75, 4.75], "handle")]),
+    bone("soup", [box([-3.5, 6, -3.5], [3.5, 6.05, 2.5], "soup")]),
   ]),
   kettle: geo("kettle", [
     bone("body", [box([-3, 0, -3], [3, 5.5, 3], "metal"), box([-2, 5.5, -2], [2, 6.25, 2], "metal")]),
@@ -911,6 +918,7 @@ Object.assign(models, {
     bone("bowl", [box([-2, 0, -2], [2, 0.5, 2], "jar"), box([-4, 0.5, -4], [4, 3.5, 4], "jar")]),
     bone("batter", [box([-3.5, 3.5, -3.5], [3.5, 3.55, 3.5], "cream")]),
     bone("whisk", [box([1, 3.5, -0.5], [2, 6, 0.5], "metal"), box([1.25, 6, -0.25], [1.75, 9, 0.25], "handle")]),
+    bone("whisk_mix", [box([-0.5, 2.5, -0.5], [0.5, 5.5, 0.5], "metal"), box([-0.25, 5.5, -0.25], [0.25, 9, 0.25], "handle")]),
   ]),
   dish_rack: geo("dish_rack", [
     bone("rack", [box([-6, 0, -3.5], [6, 0.5, 3.5], "metal"), ...[-3.5, 3].map((z) => box([-6, 0.5, z], [6, 2.5, z + 0.5], "metal"))]),

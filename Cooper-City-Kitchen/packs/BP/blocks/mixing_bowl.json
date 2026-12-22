@@ -10,11 +10,26 @@
           ],
           "y_rotation_offset": 180
         }
+      },
+      "states": {
+        "furn:step": {
+          "values": {
+            "min": 0,
+            "max": 2
+          }
+        }
       }
     },
     "components": {
       "minecraft:display_name": "tile.furn:mixing_bowl.name",
-      "minecraft:geometry": "geometry.furn_mixing_bowl",
+      "minecraft:geometry": {
+        "identifier": "geometry.furn_mixing_bowl",
+        "bone_visibility": {
+          "whisk": "query.block_state('furn:step') != 1",
+          "whisk_mix": "query.block_state('furn:step') == 1",
+          "batter": "query.block_state('furn:step') != 0"
+        }
+      },
       "minecraft:material_instances": {
         "*": {
           "texture": "furn_wood_light"
@@ -65,7 +80,8 @@
         "explosion_resistance": 3
       },
       "minecraft:light_dampening": 0,
-      "minecraft:map_color": "#f2f5f7"
+      "minecraft:map_color": "#f2f5f7",
+      "furn:gadget": {}
     },
     "permutations": [
       {
