@@ -3,6 +3,7 @@
 // add-ons read as one family in the pack list. Used by make-textures.mjs.
 // Core (2026-12-22, picked by the kids): a dollhouse, front open, one room per add-on
 // (kitchen, bathroom, living room, bedroom, game room in the attic, brick chimney for Building).
+// Kitchen (2026-12-22, picked by the kids): the big frying pan.
 
 const hex = (c) => { if (Array.isArray(c)) return c; const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255]; };
 const shade = (c, f) => { const [r, g, b] = hex(c); const k = (v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); return [k(r), k(g), k(b), 255]; };
@@ -78,5 +79,20 @@ export function corePackIcon() {
   // brick chimney (building)
   rect(g, 44, 8, 5, 10, "#a5523e"); for (let y = 9; y < 18; y += 2) rect(g, 44, y, 5, 1, "#8a3f2f"); rect(g, 43, 7, 7, 2, "#7d7a76");
   smoke(g, [[47, 4, 2], [51, 2, 2]]);
+  frame(g); return toImage(g);
+}
+
+// Kitchen (2026-12-22, picked by the kids): a big frying pan with two sunny-side-up eggs on a picnic tablecloth.
+export function kitchenPackIcon() {
+  const g = img();
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const a = (x >> 3) % 2, b = (y >> 3) % 2; px(g, x, y, a && b ? "#c8302c" : a || b ? "#e98a86" : "#fbefe8"); }
+  // pan seen from above
+  rect(g, 44, 44, 16, 5, "#1d1d23"); rect(g, 44, 44, 16, 1, "#3a3d42"); disc(g, 57, 46, 1, "#3a3d42");
+  disc(g, 29, 34, 21, "#1d1d23"); disc(g, 29, 34, 20, "#4a4d54"); disc(g, 29, 34, 17, "#2b2b31");
+  for (const [x, y] of [[20, 28], [23, 24], [26, 22]]) px(g, x, y, "#3f434a");
+  const bigEgg = (x, y) => { disc(g, x, y, 7, "#ffffff"); disc(g, x + 2, y + 1, 6, "#ffffff"); px(g, x + 7, y + 4, "#f1ede4"); disc(g, x + 1, y, 3, "#f4b400"); rect(g, x, y - 2, 2, 1, "#ffe27a"); px(g, x - 1, y - 1, "#ffe27a"); };
+  bigEgg(22, 32); bigEgg(32, 38);
+  for (const [x, y] of [[12, 20], [44, 18], [40, 52], [14, 46], [47, 30], [9, 33]]) { px(g, x, y, "#ffd86a"); px(g, x + 1, y - 1, "#fff3c4"); }
+  for (const [x, y] of [[20, 13], [30, 11], [40, 13]]) { disc(g, x, y, 3, "#e6e8ec"); disc(g, x - 1, y - 1, 2, "#ffffff"); }
   frame(g); return toImage(g);
 }
