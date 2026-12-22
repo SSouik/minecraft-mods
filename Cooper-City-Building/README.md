@@ -1,0 +1,28 @@
+# Cooper City Building
+
+**Status:** the building parts of Cooper City, in its own add-on since 2026-12-21.
+
+Build the house itself! Brick and stone blocks, stairs and roofs, windows that open and front doors that swing open. **Turn on Cooper City Core too**: it makes the furniture work (Minecraft turns it on for you when you pick this one).
+
+## What's inside
+
+| Furniture | What it does |
+|---|---|
+| **Bricks and roofs** | Fieldstone, red brick and white brick blocks that match the fireplaces, stairs in the same three, and roof blocks: a brick triangle with dark slate shingles on top. Place roof blocks in rows facing each other to make a pointed roof. |
+| **Windows** | White vinyl, wooden and black metal windows in four sizes: a normal window, a tall one (2 blocks high), a wide sliding one (2 blocks wide) and a big picture window (2 x 2). Tap to open: the bottom half slides up, or the sliding one slides sideways. Picture windows don't open. |
+| **Front doors** | Red, white and sage doors with panels, an oak door with a window, and a modern black door with a glass strip. They're 2 blocks tall; tap to swing them open into the house and walk through. |
+
+
+To stand up from a seat: **sneak**. To put a block next to furniture: **sneak and tap**.
+
+## How to make them (crafting table)
+
+- **Bricks:** 4 cobblestone (or 4 bricks) + clay ball = 4 blocks; white = 4 red brick + white dye. Stairs = 3 blocks = 4 stairs; roof = 2 blocks + black dye = 4 roofs.
+- **Windows:** 2 glass panes + white dye (vinyl), + 2 sticks (wood), or + an iron nugget and black dye (metal). Tall = 2 windows; sliding = 2 windows + a glass pane; picture = 4 windows.
+- **Front doors:** an oak door + red, white or green dye; oak door + glass pane for the oak one; iron door + glass pane for the black one.
+
+The full recipes are in `AGENTS.md`. Or find them all in the creative inventory (Items tab).
+
+## For grown-ups
+
+Install: `npm run deploy -- Cooper-City-Core Cooper-City-Building` from the `Minecraft-Mods` folder, then turn on **Cooper City Building** (and Cooper City Core) in a test world's behavior packs. Details: `AGENTS.md`.

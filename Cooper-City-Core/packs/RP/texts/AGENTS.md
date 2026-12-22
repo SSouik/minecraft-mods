@@ -1,6 +1,6 @@
 # Cooper-City-Core/packs/RP/texts
 
-**What:** Display names. `languages.json` = `["en_US"]`; `en_US.lang` has `tile.furn:<id>.name=<Name>` for every block (blocks and items both point at this key) and `entity.furn:seat.name`.
+**What:** Display names. `languages.json` = `["en_US"]`; `en_US.lang` has `entity.furn:seat.name`; since 2026-12-21 the block names (`tile.furn:<id>.name`) and group names are in each room's `en_US.lang`.
 
 ## How to use
 

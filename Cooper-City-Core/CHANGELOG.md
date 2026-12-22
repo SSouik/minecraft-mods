@@ -1,22 +1,12 @@
 # Cooper City Core changelog
 
-The heart of the Cooper City add-ons (`furn:`): the script that makes the furniture work, shared textures, and the rooms that are not in their own add-on yet. Every Cooper City add-on needs it. Download just this add-on: https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Cooper-City-Core.mcaddon
+The heart of the Cooper City add-ons (`furn:`): the script that makes the furniture of every room work, and the shared textures. Every Cooper City add-on needs it. Download just this add-on: https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Cooper-City-Core.mcaddon
 
 ## Unreleased
 
-### Added
-
-- Bricks, stairs and shingled roofs to match the fireplaces.
-- Windows in white vinyl, wood and black metal: 1x1, tall, sliding and picture.
-- Front doors in red, white, sage, oak and modern black.
-
 ### Changed
 
-- Cooper City is now Cooper City Core, the part every Cooper City add-on needs. The kitchen and dining room moved to the new Cooper City Kitchen add-on; turn on both. Blocks you already placed stay where they are.
-- The game room (gaming PCs, laptops and desks, consoles, arcade machines, phones and tablets, gaming chairs, headsets and controllers) moved to the new Cooper City Game Room add-on; turn it on too. Blocks you already placed stay where they are.
-- The bedroom (beds, bunk beds, nightstands, dressers, wardrobes and clothes racks) moved to the new Cooper City Bedroom add-on; turn it on too. Blocks you already placed stay where they are.
-- The bathroom (toilets, sinks, showers, bathtubs, bathroom cabinets, towels, accessories and spa) moved to the new Cooper City Bathroom add-on; turn it on too. Blocks you already placed stay where they are.
-- The living room (TVs, couches, arm chairs, coffee tables, lamps, lights, plants, trees, flowers, pillows and blankets, fireplaces and chimneys) moved to the new Cooper City Living Room add-on; turn it on too. Blocks you already placed stay where they are.
+- Cooper City is now Cooper City Core, the part every Cooper City add-on needs. The furniture moved into one add-on per room: Cooper City Kitchen, Living Room, Bathroom, Bedroom, Game Room and Building. Turn on Core and the rooms you want; blocks you already placed stay where they are as long as their room is turned on (the TVs, couches and arm chair are in Living Room, the dining table and chair in Kitchen, the gaming PC, console, tablet and phone in Game Room).
 - Furniture is now called Cooper City. Blocks you already placed keep working.
 - The iPad and iPhone blocks are now a tablet and a phone.
 
