@@ -7,12 +7,12 @@
 
 | Path | What |
 |---|---|
-| `workflows/` | `ci.yml` (build + package on push/PR) and `release.yml` (tag `v*` -> public release) |
+| `workflows/` | CI, PR conventions, PR lifecycle (labels, `playtest` check), previews, the Release button and the release (see its AGENTS.md) |
 
 ## How to use
 
 - Nothing here runs locally; GitHub runs it after a push. The same commands work locally: `npm run check`, `npm run build`, `npm run package`.
-- Release steps and the one-time token setup: `../AGENTS.md`, section "Package and release".
+- Release steps and the one-time token setup: `../docs/releases.md`. How PRs move through labels and checks: `../docs/pr-lifecycle.md`.
 
 ## Related
 

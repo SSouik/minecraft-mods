@@ -30,4 +30,4 @@ One file per PR, named after its branch with `/` as `-`: `souls-rng-crystal-blad
 ## Related
 
 - `../tools/changelog.mjs` — checks these files (`npm run check`) and folds them in at release
-- `../AGENTS.md` — "Commits, PR titles and changelogs" and "Package and release"
+- `../AGENTS.md` — "Commits, PR titles and changelogs"; `../docs/pr-lifecycle.md` (when to write it), `../docs/releases.md` (how it is released)

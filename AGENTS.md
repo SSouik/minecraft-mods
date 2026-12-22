@@ -24,6 +24,7 @@ Claude acts as the **Minecraft manager** here: owns the add-ons, the workflow an
 | `tools/` | Shared `build.mjs`, `deploy.mjs`, `package.mjs`, `version.mjs`, `check.mjs`, `xref.mjs`, `changelog.mjs` (find add-ons automatically) | |
 | `.github/workflows/` | CI (`ci.yml`), PR conventions (`pr.yml`), PR labels and the playtest check (`lifecycle.yml`), the Release button (`release-start.yml`), the release to the public repo (`release.yml`) and preview builds for devices (`preview.yml`) | Working: CI passes; v0.0.1 released 2026-12-20 |
 | `changes/` | Changelog entries waiting for the next release, one file per PR (`changes/<branch>.md`); folded into the changelogs at release. See its AGENTS.md | |
+| `docs/` | Longer how-tos: `pr-lifecycle.md` (branches, draft PRs, playtest labels, merging) and `releases.md` (versioning, the Release button, preview builds, token setup). See its AGENTS.md | |
 | `CHANGELOG.md` | The **Family Mods** (bundle) changelog: bundle news in `## Unreleased`, and per release one section with a `###` group per add-on, assembled from the add-ons' own `CHANGELOG.md` files. See "Commits, PR titles and changelogs" | |
 | `package.json` | Shared dev dependencies (`typescript`, `@minecraft/server` types), npm scripts, and **the one version of every add-on** | |
 | `tsconfig.base.json` | Compiler settings every add-on's `tsconfig.json` extends | |
@@ -74,14 +75,11 @@ Pretend-life add-ons for the kids (furniture, decorating, cooking, driving, role
 | `npm run size` | Size report per add-on (blocks, block variants, ticking blocks, items, entities, model cubes, textures, files) and for all together, with budgets; over budget is a warning (also on the PR in CI), never a failure. `npm run check` prints it too. Budgets and why: `tools/size.mjs`; keep each add-on under them, split or slim it instead |
 | `npm test` | Run the tool tests in `tools/test/` (run `npm run build` first). CI runs them on every PR |
 | `npm run gametest` | Build everything and run the GameTests in `gametest/` on a Bedrock Dedicated Server (downloaded once, no game window): items, blocks and entities load; behaviour tests with simulated players. Prints pass/fail per test and measured numbers. CI runs it on every PR (job `gametest`). See `gametest/AGENTS.md` |
-| `npm run package` | Build, check JSON and manifest versions, write `dist/<Addon>.mcaddon`, `dist/Family-Mods.mcaddon`, `dist/versions.json`, `dist/release-notes.md` |
-| `npm run package -- Ninja-Pack --out C:\temp\x` | Just some add-ons, other output folder |
-| `npm run package -- --check-against <url-or-file>` | Also fail unless the version is higher than that previous `versions.json` (what the release does) |
-| `npm run preview` | Put the current branch on a phone or iPad without a release: runs the Preview workflow on GitHub for the pushed branch, waits, prints the download link (see "Preview builds"). `npm run preview -- <branch>` for another branch |
+| `npm run package` | Build, check JSON and manifest versions, write `dist/<Addon>.mcaddon`, `dist/Family-Mods.mcaddon`, `dist/versions.json`, `dist/release-notes.md`. `-- Ninja-Pack --out <dir>`: some add-ons, other folder; `-- --check-against <url-or-file>`: fail unless the version is higher (what the release does) |
+| `npm run preview` | Put the current branch on a phone or iPad without a release: runs the Preview workflow on GitHub for the pushed branch, waits, prints the download link (see `docs/releases.md`). `npm run preview -- <branch>` for another branch |
 | `npm run version:set -- patch` | Set the repo version (`patch`, `minor`, `major` or `x.y.z`) in `package.json`, `package-lock.json` and every manifest |
 | `npm run changelog:release` | Fold `changes/*.md` in, move every `## Unreleased` into a `## <version> - <today>` section (version from `package.json`) and build the Family Mods section in the root `CHANGELOG.md`. The Release button runs it |
-| `node tools/changelog.mjs suggest` | The next version from what's waiting (any Removed -> major, any Added -> minor, else patch), and why |
-| `node tools/changelog.mjs notes 1.0.0` | Print a release's Family Mods section (what the release notes show) |
+| `node tools/changelog.mjs suggest` / `notes 1.0.0` | The next version from what's waiting (any Removed -> major, any Added -> minor, else patch), and why / print a release's Family Mods section (its release notes) |
 
 **Agents: run the deploy copy in the user's Terminal panel** (`run_in_terminal`), e.g. after building:
 `& 'C:\Program Files\nodejs\node.exe' '<repo>\tools\deploy.mjs'` (`<repo>` = this folder or the worktree's full path)
@@ -89,55 +87,13 @@ Copies made from the agent's own shell into `%APPDATA%` may be invisible to the 
 
 ## Package and release
 
-Consoles (Nintendo Switch 2, Xbox, PlayStation) can't import these files; they join a Realm or a hosted world instead: `../../04-Reference/Minecraft-Bedrock/switch-and-consoles.md`.
+Full details: **`docs/releases.md`** (versioning, release steps, preview builds, the token setup, known issues).
 
-Releases go to the **public** repo `SSouik/minecraft-mods-releases` as `.mcaddon` files; no code goes there. The iPad bookmarks
-**https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Family-Mods.mcaddon** (always the newest release).
-
-### Versioning: one version for everything
-
-- The version lives in `package.json` (`"version"`). Every add-on's BP and RP `header.version`, every module `version` and the BP's dependency on its RP all equal it as `[x, y, z]`. `npm run package` (and CI) fail if any differ. The `@minecraft/server` dependency `"2.12.0"` is the API version, not ours; never change it with the pack version.
-- Change it only with `npm run version:set -- <patch|minor|major|x.y.z>`.
-- **patch** (0.0.1 -> 0.0.2): fixes and tweaks (numbers, textures, bug fixes).
-- **minor** (0.0.x -> 0.1.0): a new add-on or new items, blocks, powers.
-- **major** (0.x -> 1.0.0): breaking changes, e.g. an item, block or add-on removed (worlds lose it).
-- Tags are exactly `v` + the version (`v0.0.2`). The release workflow refuses a tag that doesn't match `package.json`, and a version that isn't higher than the last release.
-- Why bump at all: Minecraft only replaces an installed pack (same uuid) when the new `header.version` is higher. A pack with an unchanged version won't update on the iPad.
-- `versions.json` in each release records the version and, per add-on, BP/RP uuids and a content hash (pack version numbers and line endings ignored). The next release compares hashes to mark each add-on new / changed / unchanged in its notes.
-
-### Release steps (the Release button, since 2026-12-22)
-
-1. **Samuel** (or an agent, only when Samuel asks in chat): GitHub -> Actions -> **Start a release** -> Run workflow on `main`. Version `auto` takes the suggestion (`node tools/changelog.mjs suggest`: any Removed -> major, any Added -> minor, else patch); or type `patch` / `minor` / `major` / `x.y.z`. Works from the phone.
-2. The workflow (`release-start.yml`) makes branch `release/v<version>` off `main`: `npm run version:set`, `npm run changelog:release` (folds `changes/*.md` in), `npm run check`; then opens the PR **`Release: v<version>`** with the release notes, labelled `needs-playtest`, and starts its CI checks and a **preview** of the whole release.
-3. Samuel installs that preview on the iPad, tries it in a test world, adds **`playtest-ok`** and merges (or turns on auto-merge). Wrong version: close the PR, delete the branch, run the button again with a version.
-4. The merge publishes it (`release.yml`, on the push to `main`): build, package, the GitHub release in `SSouik/minecraft-mods-releases`, then the tag `v<version>` on the merge commit. Watch it under Actions -> **Release**.
-
-By hand (if Actions can't open the PR): the same steps in a worktree on `release/v<version>`, PR titled `Release: v<version>`; merging it publishes the same way. Pushing a tag `v<version>` by hand still works too.
-
-CI only sees add-ons **merged into `main`**; anything untested and uncommitted is not released. A manual "Run workflow" of **Release** is a dry run: it builds and packages and attaches the files to the run, no release (it still fails if the version wasn't bumped since the last release).
-
-Agents never create tags, releases, tokens or secrets, never run **Start a release** and never merge a Release PR, unless the user asks in chat for that step. Preview builds (below) are the exception.
-
-### Preview builds: try a branch on a phone or iPad (since 2026-12-21)
-
-**Why:** to play a change on another device before it is merged or released, without a version bump or an official release.
-
-- **How:** push the branch, then `npm run preview` in its worktree (or Actions -> **Preview** -> Run workflow -> pick the branch, or add the label **`preview`** to its PR: then every push to the PR republishes). PRs that change an add-on's `packs/` or `src/` get a preview on every push automatically, with a **Preview** comment on the PR holding the link (`lifecycle.yml` / `preview.yml`, since 2026-12-22). The workflow (`preview.yml`) checks and builds the branch, packages it with `package.mjs --preview`, and publishes the **pre-release** `preview-<branch>` (e.g. `preview-souls-rng-wind-glaive`) in `SSouik/minecraft-mods-releases`, replacing that branch's last preview.
-- **Link for the device:** `https://github.com/SSouik/minecraft-mods-releases/releases/download/preview-<branch>/Family-Mods-Preview.mcaddon` (single add-ons on the release page). The run summary and `npm run preview` print it. Open it on the device, open the file with Minecraft.
-- **Separate packs:** every preview pack has its own uuid (derived from the real one, so it stays the same for every preview), a **`[Preview]`** name and the build time as version (`[YYYY, MMDD, HHMM]`, UTC). So a preview never blocks or replaces the released pack, and each new preview updates the last one on the device. Turn on the [Preview] packs in a **test world**, not together with the released pack of the same add-on (same items twice). What a pack saves in a world (e.g. a rolled power) may not carry over between preview and released packs.
-- **Ephemeral:** deleted when the PR closes (merged or not), and every day any preview older than 7 days. They are pre-releases, so `releases/latest` (the bookmarked iPad link) still means the newest real release.
-- **Agents** may publish previews without asking each time when the user wants to try a branch on a device ("put it on my iPad"); tell the user the link and which branch and commit it is. Only pushed commits are built. Still public like the releases: only built `.mcaddon` files go there.
-
-### One-time setup (user only; agents never see or handle the token)
-
-1. github.com -> Settings -> Developer settings -> Personal access tokens -> **Fine-grained tokens** -> Generate new token.
-2. Resource owner `SSouik`; Repository access: **Only select repositories** -> `SSouik/minecraft-mods-releases`; Permissions -> Repository -> **Contents: Read and write** (Metadata: read-only is added automatically). Pick an expiry; note it.
-3. In a terminal: `gh secret set RELEASES_TOKEN --repo SSouik/minecraft-mods` and paste the token when prompted.
-4. When the token expires, the release fails at "Release token must exist" or at "Create release"; make a new one and repeat step 3.
-
-### Known issue: Fish Weapons on the iPad
-
-The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist/`), which has the same pack uuid. Version 0.0.x counts as **older**, so importing won't replace it. Fix on the iPad: Minecraft **Settings > Storage**, delete the old Fish Weapons packs, then import `Family-Mods.mcaddon` again. The release notes carry the same tip.
+- Releases go to the **public** repo `SSouik/minecraft-mods-releases` as `.mcaddon` files; no code goes there. The iPad bookmarks **https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/Family-Mods.mcaddon** (always the newest release). Consoles can't import files: `../../04-Reference/Minecraft-Bedrock/switch-and-consoles.md`.
+- **One version for everything** in `package.json`; every manifest matches it. Change it only through a release (`npm run version:set`); a pack only updates on the iPad when its version goes up.
+- **Releasing = the Release button:** Actions -> **Start a release** (Samuel). It picks the version from the change files (Removed -> major, Added -> minor, else patch), opens the PR `Release: v<version>` with the notes and a preview; Samuel plays it, adds `playtest-ok` and merges; the merge publishes and tags it.
+- **Preview builds** put any pushed branch on a phone or iPad without a release: automatic for add-on PRs (link in the PR's Preview comment), or `npm run preview` for any branch. Separate `[Preview]` packs, deleted when the PR closes or after 7 days.
+- Agents never create tags, releases, tokens or secrets, never run **Start a release** and never merge a Release PR, unless the user asks in chat for that step. Preview builds are the exception: agents may publish them whenever the user wants to try a branch on a device.
 
 ## Ways of working
 
@@ -159,7 +115,7 @@ The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist
 2. New UUIDs for every header and module (`[guid]::NewGuid()`); the RP header uuid also goes in the BP `dependencies`.
 3. Pick a namespace (short, lowercase) and replace `starter:` everywhere.
 4. Update names/descriptions in both manifests, README, AGENTS.md and every sub-folder AGENTS.md.
-5. `npm run build`, `npm run gametest` (its items, blocks and entities are checked automatically; add `gametest/src/<addon>.ts` for its behaviour), deploy, test in game, commit (`Add <Addon> add-on`) on its own branch and PR (see Branches, worktrees and PR stacks).
+5. `npm run build`, `npm run gametest` (its items, blocks and entities are checked automatically; add `gametest/src/<addon>.ts` for its behaviour), deploy, then the PR lifecycle below (title `Family Mods: add <Name>`).
 6. Add a row to the Contents table above.
 
 ### Commits, PR titles and changelogs (since 2026-12-21)
@@ -179,64 +135,46 @@ Summary: short (whole title 72 characters at most), no full stop, says what chan
 
 **Changelogs:** every add-on has `<Addon>/CHANGELOG.md`; the root `CHANGELOG.md` is Family Mods. Same shape everywhere (`tools/changelog.mjs` checks it in `npm run check`). PRs don't edit them: they add a **change file** (below), and the release folds those in:
 
-```
-# Cooper City Kitchen changelog
-
-<one line: what it is, and its download link>
-
-## Unreleased
-
-### Added
-- Kitchen islands in the 8 finishes.
-
-### Changed
-### Fixed
-### Removed          (only the categories you need, in this order)
-
-## 1.0.0 - 2026-12-24
-...                  (released sections, newest first)
-```
+`# <Name> changelog`, a line with its download link, `## Unreleased` (kept, normally empty), then `## x.y.z - YYYY-MM-DD` sections, newest first, each with `### Added` / `Changed` / `Fixed` / `Removed` lists.
 
 - **Every PR that changes an add-on's `packs/` or `src/` adds a change file** `changes/<branch with / as ->.md` (since 2026-12-22; CI fails otherwise): first line `# <Add-on name>`, then `### Added` / `Changed` / `Fixed` / `Removed` with `- ` lines. One file per PR, so parallel PRs never conflict. Write for the players (the kids read the release notes): what they'll see or can do, not file names. The category also sets the next version (Removed -> major, Added -> minor, else patch). Changes players can't notice (a refactor, a texture tidy-up): label the PR `no-changelog` instead. Details: `changes/AGENTS.md`. (An entry under the add-on's `## Unreleased` still counts, for PRs opened before change files.)
 - Bundle news (an add-on added, removed or renamed) is a change file starting `# Family Mods`.
 - Nobody writes version sections by hand: `npm run changelog:release` makes them at release time. The root file then gets `## <version> - <date>` with a `### <Add-on name>` group per add-on that changed (categories become `####`), and that section is the "What's new" of the GitHub release.
 
 **Releases:** one bundle release per version on `SSouik/minecraft-mods-releases` (all add-ons share the version). Its notes list every add-on with two links: this version's `<Addon>.mcaddon`, and the always-newest `https://github.com/SSouik/minecraft-mods-releases/releases/latest/download/<Addon>.mcaddon` (each add-on's changelog starts with that link). `Family-Mods.mcaddon` has them all. The release fails if the root `CHANGELOG.md` has no section for its version.
-### Branches, worktrees and PR stacks (since 2026-12-21)
+### PR lifecycle: branches, draft PRs, playtest labels, merging (since 2026-12-22)
 
-Workspace rule (see `../../AGENTS.md`): every piece of work gets its own **git worktree** and branch; nothing is committed straight to `main`. Several things often run at once (fixes, new features, feature changes, other agent sessions), and separate worktrees keep them from touching each other's files.
+**Read `docs/pr-lifecycle.md` before opening a PR.** In short:
 
-- **Branch names:** `<addon>/<change>` in lowercase with dashes, e.g. `cooper-city-kitchen/kitchen-islands`, `souls-rng/ice-spear-fix`; tooling and docs: `tools/<change>`, `docs/<change>`; releases: `release/vX.Y.Z`.
-- **Where:** `.worktrees/<branch with / as ->` inside this repo (git-ignored), e.g. `git worktree add .worktrees/cooper-city-kitchen-kitchen-islands -b cooper-city-kitchen/kitchen-islands main`. Agent sessions started in their own worktree can use that one instead.
-- **New worktree setup:** `npm install` in it (node_modules isn't shared), then build and deploy from **that** worktree: `& 'C:\Program Files\nodejs\node.exe' '<worktree>\tools\deploy.mjs' <Addon>`. Every worktree deploys to the same `<Addon>-BP` / `-RP` dev folders, so only the last deployed copy of an add-on is in the game: say which branch is deployed when asking the user to test.
-- **Stacks:** changes that build on each other (e.g. a new block set, then its recipes, then a tweak to it) are a stack, one PR per layer, with `gh stack` (installed: `github/gh-stack`): `gh stack init`, commit, `gh stack add <next-branch>`, commit, ..., `gh stack submit` (creates the PRs), `gh stack sync` / `rebase` after the bottom merges, `gh stack merge`. `gh stack --help` for the rest. Independent changes get their own branch and PR, not a stack.
-- **PRs:** base `main` (or the branch below in a stack); CI (`ci.yml`, jobs `build` and `test`; `pr.yml`, job `conventions`) runs on every PR. Title in the pattern below ("Cooper City Kitchen: kitchen islands"); body says what changed and that it was tested in game.
-- **Merging:** the repo allows **squash merges only** and **deletes the branch on GitHub after merge** (settings since 2026-12-21). GitHub enforces it (ruleset `main`, since 2026-12-22): changes reach `main` only through a PR, squash only, no force-push or deletion, and the checks `build`, `test`, `gametest`, `conventions` and `playtest` must pass. `playtest` passes by itself for PRs players can't notice; a PR that changes an add-on's `packs/` or `src/` needs the label **`playtest-ok`**, which only Samuel adds after playing the preview (agents never add it; see `.github/workflows/AGENTS.md`). Native auto-merge is on (`gh pr merge <n> --squash --auto`).
-- **Agent flow (user decision 2026-12-21):** once a change is committed on its branch (add-on changes only after the user confirmed them in game), the agent pushes the branch, opens the PR, watches CI, and **squash-merges as soon as every check passes** (`gh pr checks <n> --watch`, then `gh pr merge <n> --squash`). CI fails: fix on the branch, push, wait again; never merge red. Stacks: merge bottom-up, `gh stack sync` between layers. Tags, releases and secrets still only when the user asks.
-- **After merge:** `git pull` in the main checkout (if it has no uncommitted work), `git worktree remove .worktrees/<name>`, `git branch -D <branch>` (GitHub already deleted the remote branch).
-- The root AGENTS.md Contents table is a shared file: change only your add-on's row on your branch; conflicts there are resolved by keeping every session's row.
+1. One **git worktree** and branch per change (`.worktrees/<branch with / as ->`, branch `<addon>/<change>`), off `origin/main`; `npm install` in it. Changes that build on each other are a `gh stack`.
+2. Build and GameTest, then push early as a **draft PR**. Every push brings `kind:` / `addon:` labels, a **Preview** comment with the iPad link (add-on PRs) and a **GameTests** comment.
+3. Done and green: add the change file `changes/<branch>.md`, `gh pr ready <n>`, `gh pr merge <n> --squash --auto`, and tell Samuel the preview link and what the GameTests measured. Add-on PRs get `needs-playtest`.
+4. Samuel plays it and labels **`playtest-ok`** (it merges by itself) or **`changes-requested`** (fix, push, `gh pr edit <n> --add-label needs-playtest`). **Agents never add `playtest-ok`.** PRs that change no add-on skip this and merge when CI is green.
+5. Required checks: `build`, `test`, `gametest`, `conventions`, `playtest`; squash only; never merge red. After merge: `git pull` in the main checkout, remove the worktree and the local branch.
+
+The root AGENTS.md Contents table is a shared file: change only your add-on's row on your branch; on a conflict keep every session's row.
 
 ### Build, test, commit
 
 1. In the change's worktree (above), edit `<Addon>/src/` (TypeScript) or `<Addon>/packs/` (JSON, textures).
 2. `npm run build`; fix type errors before deploying.
 3. **GameTest (since 2026-12-21):** for every change whose behaviour a script can check (a weapon's on-hit effect, damage, knockback, a power, fall damage, a block's states after placing or using it, sitting, doors), add or update a test in `gametest/src/<addon>.ts` in the same branch, prove it fails with the feature broken, then run `npm run gametest` until everything passes. See `gametest/AGENTS.md`. Skip only what a script can't see: textures, models, hold poses, particles, sounds, forms.
-4. Deploy (see Commands; agents use the user's terminal), or for a phone or iPad `npm run preview` after pushing (see "Preview builds").
+4. Deploy for the PC (see Commands; agents use the user's terminal). For a phone or iPad, push and open the draft PR: its Preview comment has the link (or `npm run preview`).
 5. In game: `/reload` for script changes; `/reload all` (or reopen the world) for JSON, model and texture changes. Still old? Restart Minecraft.
-6. Ask the user to test, and say what the GameTests already confirmed (with the measured numbers) so the in-game check is about how it looks and feels. User confirms it works -> add the player-facing change file `changes/<branch>.md` (see Changelogs), commit on the branch, then PR (see above). Message and PR title: `<Add-on name>: <change>` ("Fish Weapons: longer Swordfish dash").
+6. Hand it to Samuel as in "PR lifecycle" above: change file `changes/<branch>.md` (see Changelogs), PR ready, auto-merge on, and tell him what the GameTests already confirmed (with the measured numbers) so the in-game check is about how it looks and feels. His `playtest-ok` label is the confirmation. PR title: `<Add-on name>: <change>` ("Fish Weapons: longer Swordfish dash").
 
 ### Rules
 
 - Test in a throwaway world, never in the kids' worlds.
 - Agents can't see the game: run `npm run gametest` first, then ask the user to test and what they saw, including content-log errors. A bug the user finds that a script could catch gets a GameTest in the fix.
-- Before sharing to the iPad: bump the repo version with `npm run version:set` (see Package and release). Never hand-edit one manifest's version.
+- To try a change on the iPad use a preview build; real versions only come from the Release button. Never hand-edit one manifest's version.
 - Tunable numbers go in named constants at the top of `src/main.ts`.
 - New Bedrock knowledge (a fix, a gotcha, a version change) goes into `../../04-Reference/Minecraft-Bedrock/`.
 - Never install add-ons into the game's normal `behavior_packs`/`resource_packs` folders from here; use the development folders via `deploy`. Two packs with the same UUID in both places conflict.
 
 ## Open items
 
-- **Release v1.0.0 (planned week of 2026-12-21):** Souls RNG and the Cooper City add-ons ready for the kids on Christmas morning (2026-12-25). Version goes 0.0.1 -> 1.0.0 directly (`npm run version:set -- 1.0.0`); it is a major anyway (Ink Kunai removed, `furn:ipad`/`furn:iphone` renamed). Before it: Fish Weapons retested (the Cooper City room split is done and works in game, 2026-12-21; old `Cooper-City-BP`/`-RP` dev copies are in the Recycle Bin), everything committed. Tag and push only when the user asks.
+- **Release v1.0.0 (planned week of 2026-12-21):** Souls RNG and the Cooper City add-ons ready for the kids on Christmas morning (2026-12-25). Version goes 0.0.1 -> 1.0.0 directly (the Release button suggests it: Ink Kunai removed, `furn:ipad`/`furn:iphone` renamed). Before it: Fish Weapons retested (the Cooper City room split is done and works in game, 2026-12-21; old `Cooper-City-BP`/`-RP` dev copies are in the Recycle Bin), everything merged. Samuel presses **Start a release**; agents only when he asks.
 - Retest Fish Weapons in game after the TypeScript conversion and 2.12.0 move.
 - **iPad distribution (2026-12-20):** working. First release **v0.0.1** published to `SSouik/minecraft-mods-releases` (Leap Wand, Fish Weapons, Ink Kunai, Ninja Pack, Furniture; Souls RNG, then called Elemental Powers, waited for its in-game test). `RELEASES_TOKEN` secret is set (fine-grained, Contents: Read and write on the releases repo; a 403 on "Create release" means that permission is missing). iPad install from the release link confirmed working 2026-12-20.
 - **2026-12-20:** standalone Ink Kunai archived to `../../99-Archive/02-Projects/Minecraft-Mods/Ink-Kunai/` (Ninja Pack has the same kunai); Furniture renamed Cooper City (folder `Cooper-City/`, same `furn:` namespace and UUIDs). Removing an add-on is a **major** bump at the next release. **2026-12-21:** `furn:ipad` / `furn:iphone` renamed `furn:tablet` / `furn:phone` (generic names); placed ones vanish from worlds, also part of that major bump. The iPad keeps the old Ink Kunai pack until it is deleted in Settings > Storage, The old `Furniture-BP`/`-RP` and `Ink-Kunai-BP`/`-RP` dev copies were moved to the Recycle Bin the same day (they shared UUIDs with the new folders). Cooper City retested in game after the rename.

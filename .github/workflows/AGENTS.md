@@ -16,7 +16,7 @@
 
 ## How to use
 
-- Release: see `../../AGENTS.md`, "Package and release" (bump with `npm run version:set`, commit, `git tag vX.Y.Z`, `git push origin main --tags`, `gh run watch`).
+- Release: the button **Start a release** (see `../../docs/releases.md`). How a PR moves through the labels and checks: `../../docs/pr-lifecycle.md`.
 - Both use `permissions: contents: read`; the only write access is the fine-grained `RELEASES_TOKEN`, limited to the releases repo. Agents never create, read or set it.
 - Actions are pinned to major versions (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`); Node 24 in CI.
 - Only committed files are built: uncommitted add-ons never reach a release.
