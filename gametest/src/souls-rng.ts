@@ -461,7 +461,20 @@ gametest(
   { maxTicks: 200 },
 );
 
-// Block effects are always on since 2026-12-22 (no /elem:settings any more): Earth's special raises real stone pillars.
+/** Stone floor blocks of the test structure (at y - 1) that are gone, and scorched (blackstone / magma) ones: the meteor crater. */
+function craterOf(test: Test, y: number): { dug: number; scorched: number } {
+  let dug = 0;
+  let scorched = 0;
+  for (let x = 0; x < 13; x++)
+    for (let z = 0; z < 13; z++) {
+      const id = test.getBlock({ x, y: y - 1, z })?.typeId;
+      if (id === "minecraft:air") dug++;
+      else if (id === "minecraft:blackstone" || id === "minecraft:magma") scorched++;
+    }
+  return { dug, scorched };
+}
+
+// Block effects are always on since 2026-12-22 (no /elem:settings any more): Earth's meteor digs a real crater.
 gametest(
   "souls-rng",
   "block_effects_always_on",
@@ -475,16 +488,14 @@ gametest(
     player.isSneaking = true;
     await test.idle(2);
     expect(player.useItemInSlot(0), "using Earth Power didn't start");
-    let pillars = 0;
-    for (let t = 0; t < 30 && pillars === 0; t++) {
+    let dug = 0;
+    for (let t = 0; t < 40 && dug === 0; t++) {
       await test.idle(1);
       if (t === 3) player.stopUsingItem();
-      for (let x = 0; x < 13; x++)
-        for (let z = 0; z < 13; z++)
-          for (let dy = 0; dy < 5; dy++) if (test.getBlock({ x, y: y + dy, z })?.typeId === "elem:earth_pillar") pillars++;
+      dug = craterOf(test, y).dug;
     }
-    note(test, "souls-rng:block_effects_always_on", `Earth special: ${pillars} earth pillar blocks`);
-    expect(pillars > 0, "Earth's special raised no stone pillars: block effects are off");
+    note(test, "souls-rng:block_effects_always_on", `Earth special: crater dug ${dug} floor blocks`);
+    expect(dug > 0, "Earth's meteor dug no crater: block effects are off");
   },
   { maxTicks: 200 },
 );
@@ -554,4 +565,74 @@ gametest(
     expect(left === 0, `${left} items of the old ${first} set are still there`);
   },
   { maxTicks: 400 },
+);
+
+// Earth's special is a meteor (2026-12-22, was stone pillars): it falls from the sky for about a second, then hits.
+gametest(
+  "souls-rng",
+  "earth_meteor_falls_then_hits",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "meteor_caller", GameMode.Survival);
+    player.setItem(new ItemStack("elem:earth_power"), 0, true);
+    const turtle = test.spawnWithoutBehaviors("minecraft:turtle", { x: 7, y, z: 6 });
+    const health = turtle.getComponent(EntityComponentTypes.Health)!;
+    await test.idle(10);
+    player.lookAtEntity(turtle);
+    player.isSneaking = true;
+    await test.idle(2);
+    const start = health.currentValue;
+    const startY = turtle.location.y;
+    expect(player.useItemInSlot(0), "using Earth Power didn't start");
+    let hitTick = -1;
+    let burning = false;
+    let rose = 0;
+    const before = craterOf(test, y).dug;
+    for (let t = 0; t < 40; t++) {
+      await test.idle(1);
+      if (t === 3) player.stopUsingItem();
+      if (!turtle.isValid) break;
+      if (hitTick < 0 && health.currentValue < start) hitTick = t;
+      if (turtle.getComponent(EntityComponentTypes.OnFire)) burning = true;
+      rose = Math.max(rose, turtle.location.y - startY);
+    }
+    const crater = craterOf(test, y);
+    const lost = start - (turtle.isValid ? health.currentValue : 0);
+    note(test, "souls-rng:earth_meteor_falls_then_hits", `hit after ${hitTick} ticks, damage ${lost.toFixed(1)}, on fire ${burning}, thrown up ${rose.toFixed(2)}, crater dug ${crater.dug - before} floor blocks, ${crater.scorched} scorched`);
+    expect(hitTick >= 12, `the turtle was hurt after ${hitTick} ticks: the meteor should fall for about a second first`);
+    expect(lost >= 6, `the meteor took only ${lost.toFixed(1)} health`);
+    expect(burning, "the meteor didn't set the turtle on fire");
+    expect(rose > 0.5, `the meteor threw the turtle up only ${rose.toFixed(2)}`);
+    expect(crater.dug - before >= 5, `the meteor dug only ${crater.dug - before} floor blocks: no crater`);
+  },
+  { maxTicks: 200 },
+);
+
+// The crater on grassy ground (2026-12-22: it dug on the bare stone test floor but not in a real world): grass blocks
+// with short grass on top, aimed at the ground, no mob.
+gametest(
+  "souls-rng",
+  "earth_meteor_crater_in_grass",
+  async (test) => {
+    const y = standY(test);
+    for (let x = 0; x < 13; x++)
+      for (let z = 0; z < 13; z++) {
+        test.setBlockType("minecraft:grass_block", { x, y: y - 1, z });
+        if ((x + z) % 2 === 0) test.setBlockType("minecraft:short_grass", { x, y, z });
+      }
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "crater_maker", GameMode.Survival);
+    player.setItem(new ItemStack("elem:earth_power"), 0, true);
+    await test.idle(10);
+    player.lookAtBlock({ x: 8, y: y - 1, z: 6 });
+    player.isSneaking = true;
+    await test.idle(2);
+    expect(player.useItemInSlot(0), "using Earth Power didn't start");
+    await test.idle(3);
+    player.stopUsingItem();
+    await test.idle(40);
+    const crater = craterOf(test, y);
+    note(test, "souls-rng:earth_meteor_crater_in_grass", `crater dug ${crater.dug} grass blocks, ${crater.scorched} scorched`);
+    expect(crater.dug >= 5, `the meteor dug only ${crater.dug} grass blocks: no crater`);
+  },
+  { maxTicks: 200 },
 );
