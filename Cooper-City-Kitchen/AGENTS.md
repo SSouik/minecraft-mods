@@ -47,7 +47,7 @@ Same conventions as Core (matching item per block, facing, recipes always unlock
 
 - Build and deploy from the repo root: `npm run deploy -- Cooper-City-Core Cooper-City-Kitchen` (deploy both; the kitchen needs Core's script). Agents deploy only via the user's Terminal panel.
 - New kitchen blocks: generate them (they land in Core), then move their group here with `node Cooper-City-Core/art/move-to-room.mjs Cooper-City-Kitchen <group>`; see "Rooms" in `../Cooper-City-Core/AGENTS.md`.
-- Changed a kitchen model or icon: edit the generators in `../Cooper-City-Core/art/` and rerun them.
+- Changed a kitchen model or icon: edit the generators in `../Cooper-City-Core/art/` and rerun them. The pack icon (a big frying pan with eggs, 2026-12-22) is `kitchenPackIcon()` in `../Cooper-City-Core/art/pack-icons.mjs`.
 
 ## Related
 

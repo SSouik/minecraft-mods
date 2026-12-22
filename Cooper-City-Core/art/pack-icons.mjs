@@ -3,6 +3,7 @@
 // add-ons read as one family in the pack list. Used by make-textures.mjs.
 // Core (2026-12-22, picked by the kids): a dollhouse, front open, one room per add-on
 // (kitchen, bathroom, living room, bedroom, game room in the attic, brick chimney for Building).
+// Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night. Bathroom: bubble bath. Bedroom: bunk beds. Game Room: arcade corner. Building: a house being built.
 
 const hex = (c) => { if (Array.isArray(c)) return c; const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255]; };
 const shade = (c, f) => { const [r, g, b] = hex(c); const k = (v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); return [k(r), k(g), k(b), 255]; };
@@ -78,5 +79,171 @@ export function corePackIcon() {
   // brick chimney (building)
   rect(g, 44, 8, 5, 10, "#a5523e"); for (let y = 9; y < 18; y += 2) rect(g, 44, y, 5, 1, "#8a3f2f"); rect(g, 43, 7, 7, 2, "#7d7a76");
   smoke(g, [[47, 4, 2], [51, 2, 2]]);
+  frame(g); return toImage(g);
+}
+
+// Kitchen (2026-12-22, picked by the kids): a big frying pan with two sunny-side-up eggs on a picnic tablecloth.
+export function kitchenPackIcon() {
+  const g = img();
+  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const a = (x >> 3) % 2, b = (y >> 3) % 2; px(g, x, y, a && b ? "#c8302c" : a || b ? "#e98a86" : "#fbefe8"); }
+  // pan seen from above
+  rect(g, 44, 44, 16, 5, "#1d1d23"); rect(g, 44, 44, 16, 1, "#3a3d42"); disc(g, 57, 46, 1, "#3a3d42");
+  disc(g, 29, 34, 21, "#1d1d23"); disc(g, 29, 34, 20, "#4a4d54"); disc(g, 29, 34, 17, "#2b2b31");
+  for (const [x, y] of [[20, 28], [23, 24], [26, 22]]) px(g, x, y, "#3f434a");
+  const bigEgg = (x, y) => { disc(g, x, y, 7, "#ffffff"); disc(g, x + 2, y + 1, 6, "#ffffff"); px(g, x + 7, y + 4, "#f1ede4"); disc(g, x + 1, y, 3, "#f4b400"); rect(g, x, y - 2, 2, 1, "#ffe27a"); px(g, x - 1, y - 1, "#ffe27a"); };
+  bigEgg(22, 32); bigEgg(32, 38);
+  for (const [x, y] of [[12, 20], [44, 18], [40, 52], [14, 46], [47, 30], [9, 33]]) { px(g, x, y, "#ffd86a"); px(g, x + 1, y - 1, "#fff3c4"); }
+  for (const [x, y] of [[20, 13], [30, 11], [40, 13]]) { disc(g, x, y, 3, "#e6e8ec"); disc(g, x - 1, y - 1, 2, "#ffffff"); }
+  frame(g); return toImage(g);
+}
+
+// Living Room (2026-12-22, picked by the kids): movie night, the TV on, the red couch from behind, popcorn.
+function wallpaper(g, y1, c = "#e9dcc3", stripe = "#e0d0b2") { rect(g, 0, 0, 64, y1, c); for (let x = 2; x < 64; x += 6) rect(g, x, 0, 2, y1, stripe); }
+function woodFloor(g, y0, y1) { for (let y = y0; y < y1; y++) rect(g, 0, y, 64, 1, (y - y0) % 4 === 0 ? "#7d5a35" : "#9c7446"); for (let y = y0; y < y1; y += 4) for (let x = ((y >> 2) * 13) % 20; x < 64; x += 20) px(g, x, y + 2, "#7d5a35"); }
+function tv(g, x, y, w, h, on = true) {
+  rect(g, x, y, w, h, "#1d1d23");
+  if (on) { rect(g, x + 1, y + 1, w - 2, h - 2, "#63b9ff"); rect(g, x + 1, y + 1 + Math.round((h - 2) * 0.6), w - 2, Math.round((h - 2) * 0.4), "#4caf3c"); disc(g, x + w - 6, y + 4, 2, "#ffe04a");
+    rect(g, x + (w >> 1) - 3, y + Math.round(h * 0.45), 5, 3, "#f4a3b4"); px(g, x + (w >> 1) + 2, y + Math.round(h * 0.45) + 1, "#d9788f"); px(g, x + (w >> 1) - 2, y + Math.round(h * 0.45) + 3, "#d9788f"); px(g, x + (w >> 1) + 1, y + Math.round(h * 0.45) + 3, "#d9788f"); }
+}
+function plant(g, x, y) { rect(g, x - 3, y + 6, 6, 5, "#c0603a"); rect(g, x - 4, y + 6, 8, 1, "#d97a4f"); for (const [dx, dy, r] of [[0, 2, 3], [-3, 4, 2], [3, 3, 2], [0, -1, 2]]) disc(g, x + dx, y + dy, r, "#3f8f3a"); for (const [dx, dy] of [[-1, 1], [2, 2], [0, -2]]) px(g, x + dx, y + dy, "#5fb24e"); }
+function lamp(g, x, y, h, shadeC = "#ffe7a8", on = true) {
+  for (let i = 0; i < 5; i++) rect(g, x - 2 - (i >> 1), y + i, 5 + (i >> 1) * 2, 1, shadeC);
+  rect(g, x, y + 5, 1, h, "#3a3d42"); rect(g, x - 2, y + 5 + h, 5, 1, "#3a3d42");
+  if (on) for (const [dx, dy] of [[-5, 6], [5, 6], [-6, 9], [6, 9]]) px(g, x + dx, y + dy, "#fff3c4");
+}
+export function livingRoomPackIcon() {
+  const g = img();
+  wallpaper(g, 44, "#e9dcc3", "#e0d0b2");
+  rect(g, 14, 40, 36, 6, "#5b3a21"); rect(g, 14, 40, 36, 1, "#6e472a"); rect(g, 17, 42, 8, 3, "#4a2e19"); rect(g, 39, 42, 8, 3, "#4a2e19"); // TV stand
+  tv(g, 12, 13, 40, 26);
+  plant(g, 7, 30);
+  lamp(g, 56, 20, 22);
+  woodFloor(g, 46, 61);
+  // couch back, close to the viewer
+  rect(g, 4, 48, 56, 13, "#a3282c"); rect(g, 4, 48, 56, 2, "#c23a3d"); rect(g, 4, 48, 3, 13, "#8a2024"); rect(g, 57, 48, 3, 13, "#8a2024");
+  // two heads watching
+  disc(g, 22, 46, 4, "#2b1a10"); disc(g, 40, 46, 4, "#f4d03f"); rect(g, 36, 44, 1, 2, "#e0b82f");
+  // popcorn bucket
+  rect(g, 29, 42, 6, 6, "#ffffff"); for (let x = 29; x < 35; x += 2) rect(g, x, 42, 1, 6, "#d6312b"); for (const [dx, dy] of [[0, -1], [2, -2], [4, -1], [1, -3], [3, -1], [5, -2]]) px(g, 29 + dx, 42 + dy, "#fff3c4");
+  frame(g); return toImage(g);
+}
+
+// Bathroom (2026-12-22, picked by the kids): a bubble bath with a rubber duck in a clawfoot tub.
+const ell = (g, cx, cy, rx, ry, c) => { for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if ((x * x) / (rx * rx) + (y * y) / (ry * ry) <= 1.05) px(g, cx + x, cy + y, c); };
+function bathTiles(g, y1, c = "#9fd3e6", line = "#7fb8cf") { rect(g, 0, 0, 64, y1, c); for (let y = 0; y < y1; y += 5) rect(g, 0, y, 64, 1, line); for (let x = 0; x < 64; x += 5) rect(g, x, 0, 1, y1, line); }
+function bubble(g, x, y, r) { disc(g, x, y, r, "#ffffff"); px(g, x - (r >> 1), y - (r >> 1), "#cfeeff"); if (r > 1) px(g, x + r - 1, y + 1, "#e3f4ff"); }
+function duck(g, x, y, s = 1) { // s = scale
+  const R = (dx, dy, w, h, c) => rect(g, x + dx * s, y + dy * s, w * s, h * s, c);
+  R(0, 3, 8, 4, "#f4d03f"); R(1, 7, 6, 1, "#e0b82f"); R(5, 0, 4, 4, "#f4d03f"); R(9, 2, 2, 1, "#ff8a2a"); R(9, 3, 2, 1, "#e0701a"); R(7, 1, 1, 1, "#1d1d23"); R(1, 3, 1, 1, "#ffe27a"); R(-1, 2, 2, 2, "#f4d03f");
+}
+export function bathroomPackIcon() {
+  const g = img();
+  bathTiles(g, 42);
+  // shower head and drops
+  rect(g, 50, 4, 2, 10, "#c3c7cc"); rect(g, 44, 12, 9, 2, "#c3c7cc"); rect(g, 43, 14, 5, 1, "#9aa0a8");
+  for (const [x, y] of [[44, 18], [46, 21], [45, 25], [47, 17], [43, 23]]) { px(g, x, y, "#3d8fe0"); px(g, x, y + 1, "#6fb4f5"); }
+  // towel on a rail
+  rect(g, 8, 10, 14, 1, "#c3c7cc"); rect(g, 10, 11, 10, 14, "#f4d03f"); rect(g, 10, 21, 10, 1, "#ffffff"); rect(g, 10, 23, 10, 1, "#ffffff");
+  // floor
+  for (let y = 50; y < 61; y++) for (let x = 0; x < 64; x++) px(g, x, y, ((x >> 2) + (y >> 2)) % 2 ? "#d8c8e8" : "#b8a6cc");
+  // clawfoot tub
+  ell(g, 32, 41, 25, 9, "#9aa6b0"); rect(g, 7, 31, 50, 9, "#9aa6b0");
+  ell(g, 32, 40, 24, 9, "#f8f8f6"); rect(g, 8, 31, 48, 9, "#f8f8f6"); ell(g, 32, 31, 24, 3, "#e3e8ec"); ell(g, 32, 31, 22, 2, "#6fb4f5");
+  ell(g, 32, 44, 22, 5, "#e3e8ec"); ell(g, 32, 43, 22, 5, "#f8f8f6");
+  for (const x of [14, 50]) { rect(g, x - 1, 48, 3, 3, "#c8a03a"); px(g, x - 2, 50, "#c8a03a"); px(g, x + 2, 50, "#c8a03a"); }
+  for (const [x, y, r] of [[14, 29, 3], [19, 27, 4], [25, 28, 3], [31, 26, 4], [37, 28, 3], [44, 27, 4], [50, 29, 3], [22, 23, 2], [40, 22, 2], [33, 20, 1], [27, 18, 1]]) bubble(g, x, y, r);
+  duck(g, 30, 22);
+  frame(g); return toImage(g);
+}
+
+// Bedroom (2026-12-22, picked by the kids): two kids asleep in bunk beds under a moon window.
+function nightWall(g, y1, c = "#3b3f73", dot = "#454a85") { rect(g, 0, 0, 64, y1, c); for (let y = 2; y < y1; y += 6) for (let x = (y % 12 ? 0 : 3); x < 64; x += 6) px(g, x, y, dot); }
+function moonWindow(g, x, y, w, h) {
+  rect(g, x - 1, y - 1, w + 2, h + 2, "#f7f7f2"); rect(g, x, y, w, h, "#1d2b5c");
+  disc(g, x + w - 5, y + 4, 3, "#fff3c4"); disc(g, x + w - 4, y + 3, 2, "#1d2b5c");
+  for (const [dx, dy] of [[2, 2], [4, h - 4], [w - 3, h - 3], [w >> 1, h >> 1]]) px(g, x + dx, y + dy, "#ffffff");
+  rect(g, x + (w >> 1), y, 1, h, "#f7f7f2");
+  rect(g, x - 3, y - 3, 3, h + 6, "#8a5fc8"); rect(g, x + w, y - 3, 3, h + 6, "#8a5fc8"); rect(g, x - 3, y - 3, w + 6, 2, "#6f47a8");
+}
+function zzz(g, x, y, c = "#ffffff") { const Z = (x, y, s) => { rect(g, x, y, s, 1, c); for (let i = 1; i < s - 1; i++) px(g, x + s - 1 - i, y + i, c); rect(g, x, y + s - 1, s, 1, c); }; Z(x, y + 8, 6); Z(x + 7, y + 3, 5); Z(x + 13, y, 4); }
+function head(g, x, y, hair) { disc(g, x, y, 3, "#f1c8a0"); rect(g, x - 3, y - 3, 7, 2, hair); px(g, x - 3, y - 1, hair); px(g, x + 3, y - 1, hair); px(g, x - 1, y, "#5b3a21"); px(g, x + 1, y, "#5b3a21"); }
+function nightLamp(g, x, y) { rect(g, x - 4, y + 6, 9, 12, "#6e472a"); rect(g, x - 4, y + 6, 9, 1, "#8a5f3a"); px(g, x, y + 11, GOLD);
+  rect(g, x - 1, y + 3, 3, 3, "#3a3d42"); for (let i = 0; i < 4; i++) rect(g, x - 2 - (i >> 1), y - 1 + i, 5 + (i >> 1) * 2, 1, "#ffe7a8");
+  for (const [dx, dy] of [[-6, 0], [6, 0], [-5, -3], [5, -3], [0, -4]]) px(g, x + dx, y + dy, "#fff3c4"); }
+function rug(g, cx, cy, rx, ry) { ell(g, cx, cy, rx, ry, "#f2a6c0"); ell(g, cx, cy, rx - 3, ry - 1, "#f7c6d8"); }
+export function bedroomPackIcon() {
+  const g = img();
+  nightWall(g, 50);
+  moonWindow(g, 42, 9, 13, 14);
+  for (let y = 50; y < 61; y++) rect(g, 0, y, 64, 1, (y - 50) % 4 === 0 ? "#7d5a35" : "#9c7446");
+  rug(g, 44, 56, 14, 3);
+  const W = "#b58a57", WD = "#8a5f3a";
+  rect(g, 6, 8, 3, 46, W); rect(g, 36, 8, 3, 46, W); rect(g, 6, 8, 1, 46, WD);
+  // top bunk
+  rect(g, 9, 21, 27, 3, WD); rect(g, 9, 17, 27, 4, "#c0403a"); rect(g, 9, 17, 27, 1, "#d8605a"); rect(g, 10, 15, 7, 3, "#ffffff"); head(g, 14, 14, "#f4d03f");
+  rect(g, 9, 11, 27, 1, W); for (let x = 12; x < 36; x += 6) rect(g, x, 11, 1, 6, W);
+  // bottom bunk
+  rect(g, 9, 46, 27, 3, WD); rect(g, 9, 41, 27, 5, "#3f6fb0"); rect(g, 9, 41, 27, 1, "#5f8fd0"); rect(g, 10, 39, 7, 3, "#ffffff"); head(g, 14, 38, "#5b3a21");
+  // ladder
+  for (let y = 26; y < 50; y += 5) rect(g, 30, y, 6, 1, W); rect(g, 30, 24, 1, 26, W);
+  zzz(g, 19, 0); zzz(g, 19, 24, "#cfe3ff");
+  nightLamp(g, 52, 30);
+  frame(g); return toImage(g);
+}
+
+// Game Room (2026-12-22, picked by the kids): three glowing arcade machines in a neon room.
+const NEON_PINK = "#ff4f9a", NEON_BLUE = "#38d8ff", NEON_PURPLE = "#a35cff", NEON_GREEN = "#5dff8a";
+function neonRoom(g, y1) { rect(g, 0, 0, 64, y1, "#1e1838"); for (let y = 0; y < y1; y += 8) rect(g, 0, y, 64, 1, "#251e45"); rect(g, 0, 6, 64, 1, NEON_PURPLE); for (let x = 0; x < 64; x++) px(g, x, 5, (x >> 2) % 2 ? "#5a2f9a" : "#3b2470");
+  for (let y = y1; y < 61; y++) for (let x = 0; x < 64; x++) px(g, x, y, ((x >> 2) + (y >> 2)) % 2 ? "#2b2b4a" : "#22223c"); }
+function arcade(g, x, y, body, glow) {
+  rect(g, x, y, 14, 34, body); rect(g, x, y, 14, 1, shade(body, 0.3)); rect(g, x + 13, y, 1, 34, shade(body, -0.3));
+  rect(g, x + 1, y + 2, 12, 4, glow); rect(g, x + 3, y + 3, 8, 2, "#ffffff"); // marquee
+  rect(g, x + 2, y + 8, 10, 9, "#0f161d"); rect(g, x + 3, y + 9, 8, 7, "#14233a");
+  rect(g, x + 4, y + 14, 2, 1, NEON_GREEN); rect(g, x + 7, y + 11, 2, 2, NEON_PINK); px(g, x + 9, y + 14, "#ffe04a"); px(g, x + 5, y + 10, "#ffffff");
+  rect(g, x - 1, y + 18, 16, 4, shade(body, -0.2)); px(g, x + 3, y + 18, "#ff3b3b"); px(g, x + 3, y + 17, "#ff3b3b"); disc(g, x + 8, y + 19, 0, "#ffe04a"); px(g, x + 10, y + 19, NEON_BLUE); px(g, x + 12, y + 19, NEON_GREEN);
+  rect(g, x + 4, y + 25, 6, 3, "#0f161d"); px(g, x + 6, y + 26, "#ffe04a");
+  for (let i = 0; i < 3; i++) px(g, x - 2, y + 4 + i * 10, glow);
+}
+export function gameRoomPackIcon() {
+  const g = img();
+  neonRoom(g, 50);
+  for (let i = 0; i < 18; i++) px(g, 4 + ((i * 37) % 56), 9 + ((i * 23) % 14), i % 2 ? "#3b2f6a" : "#4a3a80");
+  arcade(g, 8, 18, "#c8302c", NEON_PINK);
+  arcade(g, 28, 14, "#2d5fa8", NEON_BLUE);
+  arcade(g, 46, 20, "#7a3fb8", NEON_PURPLE);
+  for (let x = 4; x < 60; x++) px(g, x, 51, x % 3 ? "#7a2f5a" : NEON_PINK);
+  rect(g, 0, 52, 64, 1, "#3a2a6a");
+  frame(g); return toImage(g);
+}
+
+// Building (2026-12-22, picked by the kids): a brick house in scaffolding, half the roof still bare rafters.
+const BRICK = "#a5523e", BRICK_D = "#8a3f2f", MORTAR = "#d8c8b0";
+function bricks(g, x, y, w, h, c = BRICK, m = MORTAR) {
+  rect(g, x, y, w, h, m);
+  for (let j = 0; j < h; j += 3) for (let i = ((j / 3) % 2) * 3 - 3; i < w; i += 6) { const bx = Math.max(x, x + i), bw = Math.min(x + i + 5, x + w) - bx; if (bw > 0) rect(g, bx, y + j, bw, Math.min(2, h - j), (i + j) % 4 ? c : shade(c, -0.08)); }
+}
+function shingleRoof(g, cx, top, half, rise, c = "#5a5f66", d = "#464a50") {
+  for (let i = 0; i <= rise; i++) { const h = Math.round(half * (i / rise)); for (let x = cx - h; x < cx + h; x++) px(g, x, top + i, ((x + (i % 4 < 2 ? 0 : 2)) % 4 === 0 || i % 2 === 0) ? d : c); }
+}
+function bigWindow(g, x, y, w, h) { rect(g, x - 1, y - 1, w + 2, h + 2, "#f2f2ee"); rect(g, x, y, w, h, "#8fd0ff"); rect(g, x + (w >> 1), y, 1, h, "#f2f2ee"); rect(g, x, y + (h >> 1), w, 1, "#f2f2ee"); px(g, x + 1, y + 1, "#ffffff"); px(g, x + 2, y + 1, "#ffffff"); rect(g, x - 2, y + h + 1, w + 4, 1, "#d8d8d2"); }
+function frontDoor(g, x, y, w, h, c = "#b5332e") { rect(g, x - 1, y - 1, w + 2, h + 1, "#f2f2ee"); rect(g, x, y, w, h, c); rect(g, x + 1, y + 2, w - 2, 4, shade(c, 0.15)); rect(g, x + 1, y + 8, w - 2, h - 10, shade(c, 0.15)); px(g, x + w - 2, y + (h >> 1), GOLD); rect(g, x + 1, y - 4, w - 2, 2, "#ffd86a"); }
+export function buildingPackIcon() {
+  const g = img();
+  for (let y = 0; y < 64; y++) rect(g, 0, y, 64, 1, mix("#7fc8ff", "#d6f0ff", y / 64));
+  disc(g, 52, 11, 4, "#ffe04a");
+  rect(g, 0, 54, 64, 7, "#8a5a32"); rect(g, 0, 54, 64, 1, "#a87048");
+  // scaffold
+  const S = "#c8902a"; rect(g, 6, 18, 2, 36, S); rect(g, 56, 18, 2, 36, S); rect(g, 6, 32, 52, 2, S); rect(g, 6, 18, 52, 1, S);
+  for (let i = 0; i < 12; i++) { px(g, 8 + i, 33 - i, S); px(g, 55 - i, 33 - i, S); }
+  // walls, the right side still going up
+  bricks(g, 12, 28, 40, 26);
+  rect(g, 40, 28, 12, 8, "#7fc8ff"); bricks(g, 40, 34, 12, 2); bricks(g, 46, 31, 6, 3);
+  rect(g, 44, 30, 4, 2, BRICK); // brick being placed
+  bigWindow(g, 16, 36, 8, 8); frontDoor(g, 29, 40, 7, 14);
+  // half the roof: shingles on the left, bare rafters on the right
+  shingleRoof(g, 32, 14, 23, 14);
+  for (let i = 0; i <= 14; i++) { const h = Math.round(23 * (i / 14)); for (let x = 33; x < 32 + h; x++) px(g, x, 14 + i, mix("#7fc8ff", "#d6f0ff", (14 + i) / 64)); px(g, 32 + h, 14 + i, "#8a5f3a"); px(g, 31 + h, 14 + i, "#8a5f3a"); }
+  for (const y of [19, 24]) { const h = Math.round(23 * ((y - 14) / 14)); rect(g, 33, y, h - 1, 1, "#b58a57"); }
+  rect(g, 32, 14, 2, 15, "#8a5f3a");
   frame(g); return toImage(g);
 }
