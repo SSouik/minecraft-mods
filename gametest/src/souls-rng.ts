@@ -1,6 +1,6 @@
 // Souls RNG behaviour with simulated players.
-import { EntityComponentTypes, GameMode, ItemStack, Vector3 } from "@minecraft/server";
-import { Test } from "@minecraft/server-gametest";
+import { Entity, EntityComponentTypes, GameMode, ItemStack, Vector3 } from "@minecraft/server";
+import { SimulatedPlayer, Test } from "@minecraft/server-gametest";
 import { expect, gametest, note, standY } from "./harness.js";
 
 const flat = (a: Vector3, b: Vector3) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -75,6 +75,60 @@ gametest(
     glaives.forEach((glaive, i) =>
       expect(glaive > sword + 0.5, `row ${glaiveRows[i]}: the Wind Glaive pushed ${glaive.toFixed(2)} blocks, a plain sword ${sword.toFixed(2)}; expected at least 0.5 more`),
     );
+  },
+  { maxTicks: 200 },
+);
+
+// ===== Element weapons: what one melee hit does to a mob =====
+
+interface WeaponHit {
+  player: SimulatedPlayer;
+  mob: Entity;
+  /** Where the mob stood just before the hit. */
+  start: Vector3;
+  /** The mob's health just before the hit. */
+  health: number;
+}
+
+/** A survival player holding `item` (or nothing) hits a `mob` (no AI, so it stays put) once, 2 blocks away along x in row z = `row`. */
+async function hitMob(test: Test, item: string | undefined, mob: string, row: number): Promise<WeaponHit> {
+  const y = standY(test);
+  const player = test.spawnSimulatedPlayer({ x: 3, y, z: row }, `hit_${row}`, GameMode.Survival);
+  if (item) player.setItem(new ItemStack(item), 0, true);
+  const target = test.spawnWithoutBehaviors(mob, { x: 5, y, z: row });
+  await test.idle(10);
+  player.lookAtEntity(target);
+  const start = target.location;
+  const health = healthOf(target);
+  expect(player.attackEntity(target), `${item ?? "empty hand"}: the attack on ${mob} didn't happen`);
+  return { player, mob: target, start, health };
+}
+
+/** Current health (0 once the entity is gone). */
+function healthOf(entity: Entity): number {
+  if (!entity.isValid) return 0;
+  return entity.getComponent(EntityComponentTypes.Health)?.currentValue ?? 0;
+}
+
+/** The effect's level (1 = level I), or 0 without it. */
+function effectLevel(entity: Entity, id: string): number {
+  if (!entity.isValid) return 0;
+  const found = entity.getEffect(id);
+  return found ? found.amplifier + 1 : 0;
+}
+
+gametest(
+  "souls-rng",
+  "venom_dagger_poisons",
+  async (test) => {
+    const [sword, dagger] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:poison_dagger", "minecraft:pig", 8)]);
+    await test.idle(5);
+    const swordPoison = effectLevel(sword.mob, "poison");
+    const daggerPoison = effectLevel(dagger.mob, "poison");
+    const left = dagger.mob.isValid ? dagger.mob.getEffect("poison")?.duration ?? 0 : 0;
+    note(test, "souls-rng:venom_dagger_poisons", `iron sword: poison level ${swordPoison}; Venom Dagger: poison level ${daggerPoison}, ${left} ticks left`);
+    expect(swordPoison === 0, `a pig hit with an iron sword is poisoned (level ${swordPoison}); the test can't tell anything`);
+    expect(daggerPoison >= 1, "a pig hit with the Venom Dagger isn't poisoned");
   },
   { maxTicks: 200 },
 );

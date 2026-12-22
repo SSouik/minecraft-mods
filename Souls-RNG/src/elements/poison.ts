@@ -1,4 +1,4 @@
-import { EntityDamageCause, type Block } from "@minecraft/server";
+import { EntityDamageCause, type Block, type Entity } from "@minecraft/server";
 import { blockEffects, changeBlocks, groundUnder, SLIME_PUDDLE } from "../core/blocks.js";
 import { areaEffect, BALL_COOLDOWN_SECONDS, canHurt, effect, hurt, NOT_TARGETS, NS, playAt, ringBurst, safe, STREAM_BLOCK_RADIUS, TICKS } from "../core/helpers.js";
 import type { Element } from "../core/types.js";
@@ -28,6 +28,13 @@ const SLIME_PUDDLE_POISON_SECONDS = 3;
 const SLIME_PUDDLE_POISON_LEVEL = 1;
 const SLIME_PUDDLE_SLOW_SECONDS = 2;
 const SLIME_PUDDLE_SLOW_LEVEL = 1;
+// --- Venom Dagger (elem:poison_dagger) ---
+/** A melee hit with the Venom Dagger poisons the mob for this long, at this level (1 = Poison I). */
+const POISON_DAGGER_HIT_SECONDS = 4;
+const POISON_DAGGER_HIT_LEVEL = 1;
+/** The hit's soft sound (a small slime squish). */
+const POISON_DAGGER_HIT_VOLUME = 0.6;
+const POISON_DAGGER_HIT_PITCH = 1.4;
 
 // ===== slime puddle block (packs/BP/blocks/slime_puddle.json; the id SLIME_PUDDLE is in core/blocks.ts) =====
 /** Named tick (scheduled on the puddle block) that dries a slime puddle up. */
@@ -62,6 +69,17 @@ function puddleTick(puddle: Block): void {
   }
 }
 
+/** Venom Dagger hit (Element.weaponHit; main.ts already checked canHurt): short Poison, a few green bubbles, a soft squish. */
+function venomHit(target: Entity): void {
+  effect(target, "poison", POISON_DAGGER_HIT_SECONDS, POISON_DAGGER_HIT_LEVEL);
+  safe("venom dagger hit", () => {
+    const at = target.location;
+    target.dimension.spawnParticle(`${NS}:hand_poison`, { x: at.x, y: at.y + 0.8, z: at.z });
+    target.dimension.spawnParticle(`${NS}:poison_trail`, { x: at.x, y: at.y + 0.4, z: at.z });
+  });
+  playAt(target.dimension, "mob.slime.small", target.location, POISON_DAGGER_HIT_VOLUME, POISON_DAGGER_HIT_PITCH);
+}
+
 // ===== the element =====
 export const poison: Element = {
   label: "§aPoison",
@@ -76,6 +94,8 @@ export const poison: Element = {
   streamBlocks(dim, at) {
     if (Math.random() < POISON_STREAM_PUDDLE_CHANCE) changeBlocks(dim, at, STREAM_BLOCK_RADIUS, 1, false, placePuddle);
   },
+  weapon: `${NS}:poison_dagger`,
+  weaponHit: venomHit,
   handParticle: `${NS}:hand_poison`,
   flyParticle: `${NS}:fly_bubbles`,
   trailParticle: `${NS}:poison_trail`,

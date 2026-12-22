@@ -220,6 +220,9 @@
     },
     "elem_wind_glaive": {
       "textures": "textures/items/wind_glaive"
+    },
+    "elem_poison_dagger": {
+      "textures": "textures/items/poison_dagger"
     }
   }
 }
