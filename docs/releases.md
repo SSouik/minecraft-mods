@@ -48,6 +48,6 @@ Agents never create tags, releases, tokens or secrets, never run **Start a relea
 3. In a terminal: `gh secret set RELEASES_TOKEN --repo SSouik/minecraft-mods` and paste the token when prompted.
 4. When the token expires, the release fails at "Release token must exist" or at "Create release"; make a new one and repeat step 3.
 
-## Known issue: Fish Weapons on the iPad
+## Known issue: old Fish Weapons packs on the iPad
 
-The iPad may still have the old hand-made Fish Weapons 1.0.0 (`Fish-Weapons/dist/`), which has the same pack uuid. Version 0.0.x counts as **older**, so importing won't replace it. Fix on the iPad: Minecraft **Settings > Storage**, delete the old Fish Weapons packs, then import `Family-Mods.mcaddon` again. The release notes carry the same tip.
+Fish Weapons was taken out of Family Mods on 2026-12-22 (kept locally for a future Fisherman add-on). Imports never remove packs, so the iPad keeps its old Fish Weapons packs (v0.0.1 or the hand-made 1.0.0) until they are deleted: Minecraft **Settings > Storage**, delete the Fish Weapons packs. The release notes carry the same tip.
