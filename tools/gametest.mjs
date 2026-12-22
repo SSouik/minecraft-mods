@@ -1,5 +1,5 @@
 // Runs the GameTests in gametest/ on a Bedrock Dedicated Server (BDS), headless.
-// Usage: npm run gametest [-- --keep] [-- --timeout <seconds>]
+// Usage: npm run gametest [-- --keep] [-- --timeout <seconds>] [-- --report <file.md>]
 //
 // 1. Downloads BDS (BDS_VERSION, same as the game) once into a cache folder
 //    (%LOCALAPPDATA%\minecraft-bds or ~/.cache/minecraft-bds; MCMODS_BDS_CACHE overrides).
@@ -28,6 +28,9 @@ const args = process.argv.slice(2);
 const keep = args.includes("--keep");
 const timeoutArg = args.indexOf("--timeout");
 const TIMEOUT_S = timeoutArg >= 0 ? Number(args[timeoutArg + 1]) : 180;
+// --report <file>: also write the results as markdown (CI puts it in a PR comment and the run summary).
+const reportArg = args.indexOf("--report");
+const REPORT = reportArg >= 0 ? args[reportArg + 1] : undefined;
 
 const log = (...m) => console.log(...m);
 function fail(msg) {
@@ -306,6 +309,7 @@ async function main() {
   for (const p of problems) log(`server: ${p}`);
   if (problems.length) log("");
   if (!expected) {
+    if (REPORT) writeFileSync(REPORT, reportMarkdown([], new Map(), info, problems));
     if (keep) log(`Server folder kept until the next run: ${dir}`);
     fail("The test pack never reported READY: its script didn't load (see the server lines above).");
   }
@@ -323,8 +327,41 @@ async function main() {
   }
   if (info.length) log(`\nMeasurements:\n${info.map((l) => `  ${l}`).join("\n")}`);
   log(`\n${expected.length - failed}/${expected.length} GameTests passed.`);
+  if (REPORT) writeFileSync(REPORT, reportMarkdown(expected, results, info, problems));
   if (keep) log(`Server folder kept until the next run: ${dir}`);
   process.exit(failed ? 1 : 0);
+}
+
+/** Results as markdown: a headline, failures first, the measurements, and the passes folded away. */
+export function reportMarkdown(expected, results, info, problems = []) {
+  const esc = (s) => String(s).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+  if (!expected.length) {
+    return [
+      "### GameTests: did not run",
+      "",
+      "The test pack never reported READY (its script didn't load).",
+      ...(problems.length ? ["", "```", ...problems.slice(0, 30), "```"] : []),
+      "",
+    ].join("\n");
+  }
+  const bad = expected.filter((n) => !results.get(n)?.pass);
+  const good = expected.filter((n) => results.get(n)?.pass);
+  const lines = [`### GameTests: ${good.length}/${expected.length} passed ${bad.length ? "❌" : "✅"}`, ""];
+  if (bad.length) {
+    lines.push("| Failed | Why |", "|---|---|");
+    for (const n of bad) lines.push(`| \`${n}\` | ${esc(results.get(n)?.message || "no result (timed out)")} |`);
+    lines.push("");
+  }
+  // Behaviour numbers up front; the "N/N items loaded" counts folded away.
+  const measured = info.map((l) => `- ${esc(l.replace(/\s{2,}/, ": "))}`);
+  const counts = measured.filter((l) => /_load:|entities_spawn:/.test(l));
+  const behaviour = measured.filter((l) => !counts.includes(l));
+  if (behaviour.length) lines.push("**Measured:**", "", ...behaviour, "");
+  if (counts.length) lines.push(`<details><summary>Content loaded</summary>`, "", ...counts, "", "</details>", "");
+  if (good.length) {
+    lines.push(`<details><summary>${good.length} passed</summary>`, "", ...good.map((n) => `- \`${n}\``), "", "</details>", "");
+  }
+  return lines.join("\n");
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main();

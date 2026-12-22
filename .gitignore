@@ -2,3 +2,4 @@ node_modules/
 build/
 dist/
 .worktrees/
+gametest-report.md
