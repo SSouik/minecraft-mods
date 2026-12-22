@@ -15,21 +15,23 @@ const TRY = process.argv.includes("--try") ? process.argv[process.argv.indexOf("
 if (TRY && !ELEMENT_IDS.includes(TRY)) ELEMENT_IDS.push(TRY);
 const ELEMENTS = await Promise.all(ELEMENT_IDS.map(async (id) => (await import(`./elements/${id}.mjs`)).default));
 for (const [i, el] of ELEMENTS.entries()) if (el.id !== ELEMENT_IDS[i]) throw new Error(`art/elements/${ELEMENT_IDS[i]}.mjs has id "${el.id}"`);
-const FIRE = ELEMENTS.find((el) => el.id === "fire").colours; // the pack icon and preview are fire
+const FIRE = ELEMENTS.find((el) => el.id === "fire").colours; // the preview's big icon, stream and fireball are fire
 
 // ===== COLOURS of the pack icon and preview =====
 // The hand holding the power
 const HAND_OUTLINE = "#4a2e1a";
 const HAND = "#e2b07f";
 const HAND_SHADE = "#b98455";
-// Backgrounds of the pack icon and preview
-const BG = "#1a0c0a";
-const BG_GLOW = "#3a140c";
-const BG_FRAME = "#5a2010";
+// Pack icon: background, its dithered glow, the frame, the discs behind the power icons
+const ICON_BG = "#140c1c";
+const ICON_GLOW = "#24163a";
+const ICON_FRAME = "#3a2450";
+const ICON_DISC = "#0c0812";
+// Preview background
 const PREVIEW_BG = "#1e1210";
 const PREVIEW_SLOT = "#33201a";
 
-// ===== pack icon art (16x16): a flame rising from an open, cupped hand =====
+// ===== preview art (16x16): a flame rising from an open, cupped hand (the pack icon until 2026-12-22) =====
 // Flame: 0 = outline, 1 = outer, 2 = middle, 3 = inner, 4 = core
 const FLAME = [
   "......0.........",
@@ -76,6 +78,38 @@ function powerIcon(colours) {
     }),
   );
   img.blit(fromGrid(HAND_GRID, { o: HAND_OUTLINE, h: HAND, S: HAND_SHADE }), 0, 0);
+  return img;
+}
+
+// ===== the pack icon's hooded soul (64x64 art, drawn x2): an element's cape colours and glowing eyes =====
+function disc(img, cx, cy, r, colour) {
+  for (let y = Math.floor(cy - r); y <= cy + r + 1; y++)
+    for (let x = Math.floor(cx - r); x <= cx + r + 1; x++) if (Math.hypot(x - cx, y - cy) <= r) img.set(x, y, colour);
+}
+function hoodArt(el) {
+  const img = new Img(64, 64);
+  const c = el.cape, outline = el.capeIcon.outline;
+  const cx = 32, top = 17, w = 26, h = w * 1.05;
+  // pointed top, then wider down to the shoulders; the left third in the shade colour
+  for (let y = 0; y < h; y++)
+    for (let x = -w / 2; x <= w / 2; x++) {
+      const t = y / h;
+      const half = t < 0.15 ? (w / 2) * (t / 0.15) * 0.55 : (w / 2) * (0.55 + 0.45 * Math.min(1, (t - 0.15) / 0.5));
+      if (Math.abs(x) > half) continue;
+      img.set(Math.round(cx + x), top + y, Math.abs(x) > half - 1.2 || y < 1 ? outline : x < -half * 0.4 ? c.shade : c.base);
+    }
+  // dark face opening with a trim, and the two glowing eyes
+  const fy = top + h * 0.42, fw = w * 0.3, fh = h * 0.3;
+  for (let y = -fh; y <= fh; y++)
+    for (let x = -fw; x <= fw; x++) if ((x / fw) ** 2 + (y / fh) ** 2 <= 1) img.set(Math.round(cx + x), Math.round(fy + y), y < -fh * 0.5 ? "#000000" : "#07040a");
+  for (let a = 0; a < Math.PI * 2; a += 0.05) img.set(Math.round(cx + Math.cos(a) * (fw + 1)), Math.round(fy + Math.sin(a) * (fh + 1)), c.trim);
+  const [outer, inner] = el.eyes;
+  for (const side of [-1, 1]) {
+    const ex = Math.round(cx + side * fw * 0.45);
+    img.rect(ex - 1, Math.round(fy), 3, 2, outer);
+    img.set(ex - side, Math.round(fy), inner);
+    img.set(ex, Math.round(fy), inner);
+  }
   return img;
 }
 
@@ -130,19 +164,27 @@ for (const el of ELEMENTS) {
 saveJson(capeGeometry(), path.join(RP, "models", "entity", "elem_cape.geo.json"));
 saveJson(eyesGeometry(), path.join(RP, "models", "entity", "elem_eyes.geo.json"));
 
-// Pack icon: dark ember background, glowing hand icon, 32x32 art scaled x4
-// The big hand-and-flame art is for the pack icon and preview; the item itself is a small flame.
+// Pack icon (128x128): a hooded soul with glowing eyes (Soul's cape colours), ringed by every element's power icon, the
+// same 16x16 icon the item has in the game, each on a small dark disc rimmed in its element's colour. Element 0 sits at
+// the top, the rest follow clockwise in ELEMENT_IDS order, so a new element joins the ring by itself.
+// The big hand-and-flame art is only for the preview now; the item itself is a small flame.
 const icon = powerIcon(FIRE);
-const icon32 = new Img(32, 32);
-icon32.rect(0, 0, 32, 32, BG_FRAME);
-icon32.rect(1, 1, 30, 30, BG);
-for (let y = 1; y < 31; y++)
-  for (let x = 1; x < 31; x++) if (Math.hypot(x - 15.5, y - 13) < 12 && (x + y) % 2 === 0) icon32.set(x, y, BG_GLOW);
-icon32.blit(icon, 0, 0, 2);
-const icon128 = new Img(128, 128);
-icon128.blit(icon32, 0, 0, 4);
-savePng(icon128, path.join(BP, "pack_icon.png"));
-savePng(icon128, path.join(RP, "pack_icon.png"));
+const PI = 128, PI_C = 64, PI_RING = 47; // size, centre, ring radius (to the centre of each power icon)
+const packIcon = new Img(PI, PI);
+packIcon.rect(0, 0, PI, PI, ICON_FRAME);
+packIcon.rect(4, 4, PI - 8, PI - 8, ICON_BG);
+for (let y = 4; y < PI - 4; y++)
+  for (let x = 4; x < PI - 4; x++) if (Math.hypot(x - PI_C, y - PI_C) < 54 && (Math.floor(x / 2) + Math.floor(y / 2)) % 2 === 0) packIcon.set(x, y, ICON_GLOW);
+packIcon.blit(hoodArt(ELEMENTS.find((el) => el.id === "soul")), 0, 0, 2);
+ELEMENTS.forEach((el, k) => {
+  const a = -Math.PI / 2 + (k / ELEMENTS.length) * Math.PI * 2;
+  const cx = Math.round(PI_C + Math.cos(a) * PI_RING), cy = Math.round(PI_C + Math.sin(a) * PI_RING);
+  disc(packIcon, cx - 0.5, cy - 0.5, 10.5, el.colours[1]);
+  disc(packIcon, cx - 0.5, cy - 0.5, 9.5, ICON_DISC);
+  packIcon.blit(itemIcons[el.id], cx - 8, cy - 8);
+});
+savePng(packIcon, path.join(BP, "pack_icon.png"));
+savePng(packIcon, path.join(RP, "pack_icon.png"));
 
 // Preview: the item icon, a flame stream and a fireball, x4; below, rows of every element's power, cape, chestplate, pants, boots
 // and weapon x2 (the weapon row only has slots for elements that have a weapon)
