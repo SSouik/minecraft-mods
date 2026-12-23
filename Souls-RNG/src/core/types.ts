@@ -93,14 +93,17 @@ export interface Element {
   glide?: GlideSettings;
   /** Optional: thrust flying speed times this (wind 1.3), combined with the matching-cape bonus. */
   flySpeedBonus?: number;
-  /** Effect given to whoever holds the power item (refreshed while held). */
-  holderEffect?: string;
+  /** Effect (or effects) given to whoever holds the power item (refreshed while held). */
+  holderEffect?: string | string[];
   /** Anything else done to the holder every half second while held (e.g. cure Poison). */
   holderTick?(player: Player): void;
   /** Optional: registers the element's own custom components at startup (e.g. poison's slime puddle block). Called from main.ts. */
   onStartup?(event: StartupEvent): void;
   /** Sneak + use. */
   special: ProjectileSpecial | InstantSpecial;
+  /** Optional: sneak + use with the weapon does this instead of `special` (water: throw the Tide Trident). Its own cooldown.
+   *  Instant only: projectile hits are looked up through `special`. */
+  weaponSpecial?: InstantSpecial;
 }
 
 export const isInstant = (special: ProjectileSpecial | InstantSpecial): special is InstantSpecial => "cast" in special;

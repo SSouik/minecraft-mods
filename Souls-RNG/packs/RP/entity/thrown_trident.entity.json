@@ -2,24 +2,23 @@
   "format_version": "1.10.0",
   "minecraft:client_entity": {
     "description": {
-      "identifier": "elem:water_ball",
+      "identifier": "elem:thrown_trident",
       "materials": {
-        "default": "snowball"
+        "default": "entity_alphatest"
       },
       "textures": {
-        "default": "textures/items/water_power"
+        "default": "textures/models/elem_water_trident"
       },
       "geometry": {
-        "default": "geometry.item_sprite"
+        "default": "geometry.elem_water_trident_thrown"
       },
       "render_controllers": [
-        "controller.render.item_sprite"
+        "controller.render.arrow"
       ],
       "animations": {
-        "flying": "animation.actor.billboard"
+        "flying": "animation.elem.thrown_trident.fly"
       },
       "scripts": {
-        "scale": "1.8",
         "animate": [
           "flying"
         ]

@@ -21,7 +21,7 @@ import { anyFallRule, fallSafe, forgetHeld, noteHeld } from "./core/fall.js";
 import { glideTick, stopGlide } from "./core/glide.js";
 import { elementOfItemId, powerItemId, registerElementItems } from "./core/items.js";
 import { on } from "./core/settings.js";
-import { isInstant, type BlockHit, type Element, type ProjectileSpecial } from "./core/types.js";
+import { isInstant, type BlockHit, type Element, type InstantSpecial, type ProjectileSpecial } from "./core/types.js";
 import { ELEMENTS } from "./elements/index.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, then /reload in game =====
@@ -122,7 +122,7 @@ const ROLL_JOIN_DELAY_TICKS = 60;
 const ROLL_SPIN_STEPS = 14;
 const ROLL_SPIN_EVERY_TICKS = 2;
 
-// --- Holder effects (Element.holderEffect: Fire / Lava Fire Resistance, Water Breathing) ---
+// --- Holder effects (Element.holderEffect: Fire / Lava Fire Resistance, Water Breathing and Dolphin's Grace) ---
 /** Holder effects are given for this long and topped up every half second while held. Kept above 10 s so the effect
  *  never looks about to run out (no blinking timer); taken away as soon as you stop holding the item (only if it is
  *  ours: a longer potion effect is left alone), so it doesn't linger after letting go. */
@@ -309,17 +309,21 @@ function projectileOf(elementId: string): ProjectileSpecial | undefined {
   return special && !isInstant(special) ? special : undefined;
 }
 
-function launchSpecial(player: Player, elementId: string): void {
+/** Sneak + use with `itemId`: the element's special, or its weaponSpecial when the item is its weapon (own cooldown). */
+function launchSpecial(player: Player, elementId: string, itemId: string | undefined): void {
   const now = system.currentTick;
-  const special = ELEMENTS[elementId]!.special;
-  const readyAt = specialReadyAt.get(player.id) ?? 0;
+  const element = ELEMENTS[elementId]!;
+  const fromWeapon = !!element.weaponSpecial && itemId === element.weapon;
+  const special: ProjectileSpecial | InstantSpecial = fromWeapon ? element.weaponSpecial! : element.special;
+  const key = fromWeapon ? `${player.id}:weapon` : player.id;
+  const readyAt = specialReadyAt.get(key) ?? 0;
   if (now < readyAt) {
     // Also swallows the second trigger of one press (onUse + itemStartUse).
-    if (SHOW_HEAT_BAR && now - (specialUsedAt.get(player.id) ?? 0) > 2) player.onScreenDisplay.setActionBar("§7recharging...");
+    if (SHOW_HEAT_BAR && now - (specialUsedAt.get(key) ?? 0) > 2) player.onScreenDisplay.setActionBar("§7recharging...");
     return;
   }
-  specialReadyAt.set(player.id, now + Math.round((special.cooldownSeconds ?? FIREBALL_COOLDOWN_SECONDS) * TICKS));
-  specialUsedAt.set(player.id, now);
+  specialReadyAt.set(key, now + Math.round((special.cooldownSeconds ?? FIREBALL_COOLDOWN_SECONDS) * TICKS));
+  specialUsedAt.set(key, now);
   const { origin, dir } = hand(player);
   if (isInstant(special)) {
     special.cast(player, origin, dir);
@@ -596,11 +600,11 @@ system.beforeEvents.startup.subscribe((event) => {
 system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
   // Tap (any device). Sneaking = special; otherwise a backup burst if holding didn't start a stream.
   itemComponentRegistry.registerCustomComponent(POWER_COMPONENT, {
-    onUse: ({ source }, { params }) => {
+    onUse: ({ itemStack, source }, { params }) => {
       const elementId = (params as { element?: string } | undefined)?.element ?? "";
       if (!ELEMENTS[elementId]) return;
       if (source.isSneaking) {
-        safe("special", () => launchSpecial(source, elementId));
+        safe("special", () => launchSpecial(source, elementId, itemStack?.typeId));
         return;
       }
       const usedAt = system.currentTick;
@@ -619,7 +623,7 @@ world.afterEvents.itemStartUse.subscribe(({ itemStack, source }) => {
   const elementId = elementOfItem(itemStack);
   if (!elementId) return;
   lastStartUse.set(source.id, system.currentTick);
-  if (source.isSneaking) safe("special", () => launchSpecial(source, elementId));
+  if (source.isSneaking) safe("special", () => launchSpecial(source, elementId, itemStack?.typeId));
   else safe("start stream", () => startStream(source, elementId, "hold"));
 });
 
@@ -666,8 +670,10 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   streams.delete(playerId);
   heat.delete(playerId);
   cooledAtTick.delete(playerId);
-  specialReadyAt.delete(playerId);
-  specialUsedAt.delete(playerId);
+  for (const key of [playerId, `${playerId}:weapon`]) {
+    specialReadyAt.delete(key);
+    specialUsedAt.delete(key);
+  }
   lastStartUse.delete(playerId);
   lastPos.delete(playerId);
   airborne.delete(playerId);
@@ -837,7 +843,7 @@ const holderGiven = new Map<string, Set<string>>();
 /** The effects a player should have now: the held element's holder effect, and Water Breathing from Water gear. */
 function wantedHolderEffects(player: Player, element: Element | undefined): Set<string> {
   const wanted = new Set<string>();
-  if (element?.holderEffect && (element.holderEffect !== "fire_resistance" || on("fireresistance"))) wanted.add(element.holderEffect);
+  for (const id of [element?.holderEffect ?? []].flat()) if (id !== "fire_resistance" || on("fireresistance")) wanted.add(id);
   if (WATER_GEAR_BREATHING && wearsAnyPiece(player, "water")) wanted.add("water_breathing");
   return wanted;
 }

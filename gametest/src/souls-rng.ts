@@ -1160,3 +1160,129 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+// ===== Water (2026-12-23): the tidal wave, the thrown Tide Trident, Dolphin's Grace =====
+// The tidal wave: a wall of water rolls forward along the ground, hits every mob in its path once, sweeps it along,
+// never hurts tamed pets, and leaves mobs beside its path alone.
+gametest(
+  "souls-rng",
+  "water_wave_sweeps_mobs",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 0, y, z: 6 }, "wave_maker", GameMode.Survival);
+    player.setItem(new ItemStack("elem:water_power"), 0, true);
+    const owner = test.spawnSimulatedPlayer({ x: 0, y, z: 12 }, "wave_pet_owner", GameMode.Survival);
+    const near = test.spawnWithoutBehaviors("minecraft:pig", { x: 4, y, z: 6 });
+    const far = test.spawnWithoutBehaviors("minecraft:pig", { x: 8, y, z: 7 });
+    const beside = test.spawnWithoutBehaviors("minecraft:pig", { x: 6, y, z: 11 });
+    const wolf = test.spawnWithoutBehaviors("minecraft:wolf", { x: 6, y, z: 5 });
+    await test.idle(2);
+    wolf.getComponent(EntityComponentTypes.Tameable)?.tame(owner);
+    await test.idle(10);
+    expect(wolf.hasComponent("minecraft:is_tamed"), "the wolf didn't get tamed; the test can't tell anything");
+    const mobs = [near, far, beside, wolf];
+    const start = mobs.map((m) => m.location);
+    const before = mobs.map((m) => healthOf(m));
+    player.lookAtLocation({ x: 12.5, y: y + 1, z: 6.5 }, LookDuration.Continuous);
+    player.isSneaking = true;
+    await test.idle(2);
+    expect(player.useItemInSlot(0), "using Water Power didn't start");
+    await test.idle(3);
+    player.stopUsingItem();
+    await test.idle(40);
+    const lost = mobs.map((m, i) => before[i]! - healthOf(m));
+    const forward = mobs.map((m, i) => (m.isValid ? m.location.x - start[i]!.x : 0));
+    note(
+      test,
+      "souls-rng:water_wave_sweeps_mobs",
+      `lost / swept forward: pig 4 ahead ${lost[0]!.toFixed(1)} / ${forward[0]!.toFixed(2)}, pig 8 ahead ${lost[1]!.toFixed(1)} / ${forward[1]!.toFixed(2)}, pig beside ${lost[2]!.toFixed(1)} / ${forward[2]!.toFixed(2)}, tamed wolf ${lost[3]!.toFixed(1)}`,
+    );
+    expect(lost[0]! >= 3 && lost[1]! >= 3, `the wave did ${lost[0]!.toFixed(1)} and ${lost[1]!.toFixed(1)} to the pigs in its path; expected 3 each`);
+    expect(forward[0]! >= 3 && forward[1]! >= 3, `the wave swept the pigs ${forward[0]!.toFixed(2)} and ${forward[1]!.toFixed(2)} blocks forward; expected at least 3`);
+    expect(lost[2] === 0 && Math.abs(forward[2]!) < 0.3, "the wave reached the pig 5 blocks to the side");
+    expect(lost[3] === 0, `the wave hurt the tamed wolf (${lost[3]!.toFixed(1)})`);
+  },
+  { maxTicks: 200 },
+);
+
+// The Tide Trident thrown (sneak + use): it flies, hits the pig hard and soaks it, then flies back and is gone; the
+// trident never leaves the thrower's hand.
+gametest(
+  "souls-rng",
+  "tide_trident_throw_returns",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "trident_thrower", GameMode.Survival);
+    player.setItem(new ItemStack("elem:water_trident"), 0, true);
+    const pig = test.spawnWithoutBehaviors("minecraft:pig", { x: 9, y, z: 6 });
+    await test.idle(10);
+    const before = healthOf(pig);
+    let flying: Entity | undefined;
+    const sub = world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+      if (entity.typeId === "elem:thrown_trident") flying = entity;
+    });
+    let farthest = 0;
+    let gone = -1;
+    let slowed = 0;
+    const watch = system.runInterval(() => {
+      if (flying?.isValid) farthest = Math.max(farthest, flat(flying.location, player.location));
+      slowed = Math.max(slowed, effectLevel(pig, "slowness"));
+    }, 1);
+    player.lookAtLocation({ x: 9.5, y: y + 0.5, z: 6.5 }, LookDuration.Continuous);
+    player.isSneaking = true;
+    await test.idle(2);
+    expect(player.useItemInSlot(0), "using the Tide Trident didn't start");
+    for (let t = 0; t < 80; t++) {
+      await test.idle(1);
+      if (t === 3) player.stopUsingItem();
+      if (flying && !flying.isValid && gone < 0) gone = t;
+    }
+    world.afterEvents.entitySpawn.unsubscribe(sub);
+    system.clearRun(watch);
+    const lost = before - healthOf(pig);
+    const held = player.getComponent(EntityComponentTypes.Inventory)!.container.getItem(0)?.typeId ?? "empty";
+    note(test, "souls-rng:tide_trident_throw_returns", `pig lost ${lost.toFixed(1)}, slowness ${slowed}; the trident flew ${farthest.toFixed(1)} blocks out, back after ${gone} ticks; slot 0 holds ${held}`);
+    expect(!!flying, "sneak + use with the Tide Trident threw nothing");
+    expect(lost >= 8, `the thrown trident did ${lost.toFixed(1)} damage; expected 8`);
+    expect(slowed >= 1, "the thrown trident didn't soak the pig (no Slowness)");
+    expect(farthest >= 5, `the thrown trident only got ${farthest.toFixed(1)} blocks away`);
+    expect(gone >= 0, "the thrown trident never came back");
+    expect(held === "elem:water_trident", `the thrower's slot 0 holds ${held} after the throw`);
+  },
+  { maxTicks: 200 },
+);
+
+// Holding Water swims like a dolphin: two players swim forward through a pool for 2 s, one holding Water Power, one an
+// empty hand (the control); the Water one gets much further.
+async function swimDistance(test: Test, item: string | undefined, row: number): Promise<number> {
+  const y = standY(test);
+  const player = test.spawnSimulatedPlayer({ x: 1, y, z: row }, `swim_${row}`, GameMode.Survival);
+  if (item) player.setItem(new ItemStack(item), 0, true);
+  await test.idle(10);
+  player.lookAtLocation({ x: 12.5, y: y + 0.5, z: row + 0.5 }, LookDuration.Continuous);
+  player.isSprinting = true;
+  const start = player.location;
+  for (let t = 0; t < 40; t++) {
+    player.moveRelative(0, 1);
+    await test.idle(1);
+  }
+  player.stopMoving();
+  return player.location.x - start.x;
+}
+
+gametest(
+  "souls-rng",
+  "water_power_swims_fast",
+  async (test) => {
+    const y = standY(test);
+    // A pool 2 deep across the whole structure.
+    for (let x = 0; x <= 12; x++) for (let z = 1; z <= 11; z++) for (const dy of [0, 1]) test.setBlockType("minecraft:water", { x, y: y + dy, z });
+    await test.idle(5);
+    const [water, none] = await Promise.all([swimDistance(test, "elem:water_power", 3), swimDistance(test, undefined, 9)]);
+    note(test, "souls-rng:water_power_swims_fast", `swimming forward for 2 s: holding Water Power ${water.toFixed(2)} blocks, empty hand ${none.toFixed(2)}`);
+    expect(none > 0.5, `the empty-handed player didn't swim (${none.toFixed(2)}); the test can't tell anything`);
+    expect(water >= none * 1.5, `holding Water Power swam ${water.toFixed(2)} blocks, an empty hand ${none.toFixed(2)}; expected at least 1.5 times as far`);
+  },
+  { maxTicks: 200 },
+);
+

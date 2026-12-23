@@ -1,6 +1,6 @@
 # Souls-RNG/packs/BP/entities
 
-**What:** The power projectiles (format 1.26.70), launched by script on sneak + use. Lightning, earth, light, lava, void and soul have none (their specials are instant).
+**What:** The power projectiles (format 1.26.70), launched by script on sneak + use. Lightning, water, earth, lava, void and soul have none (their specials are instant). Plus `thrown_trident.json` (below).
 
 | File | Id | Families | Gravity | On hit |
 |---|---|---|---|---|
@@ -8,11 +8,14 @@
 | `ice_ball.json` | `elem:ice_ball` (looks like an icicle since 2026-12-21; id kept for worlds) | `projectile`, `elem_ice_ball` | 0.01 | `remove_on_hit` only; hit sound `random.glass` |
 | `wind_ball.json` | `elem:wind_ball` | `projectile`, `elem_wind_ball` | 0 | `remove_on_hit` only; hit sound `wind_charge.burst` |
 | `poison_ball.json` | `elem:poison_ball` | `projectile`, `elem_poison_ball` | 0.02 | `remove_on_hit` only; hit sound `mob.slime.small` (slime, not glass: user asked 2026-12-20) |
-| `water_ball.json` | `elem:water_ball` | `projectile`, `elem_water_ball` | 0.02 | `remove_on_hit` only; hit sound `random.splash` |
 | `nature_ball.json` | `elem:nature_ball` (Seed Ball, 2026-12-21) | `projectile`, `elem_nature_ball` | 0.02 | `remove_on_hit` only; hit sound `dig.grass` |
 | `shadow_orb.json` | `elem:shadow_orb` (Black Hole Orb, 2026-12-21) | `projectile`, `elem_shadow_orb` | 0.02 | `remove_on_hit` only; hit sound `mob.shulker.bullet.hit`; the impact opens the black hole |
 | `crystal_ball.json` | `elem:crystal_ball` (Crystal Ball, 2026-12-21) | `projectile`, `elem_crystal_ball` | 0.02 | `remove_on_hit` only; hit sound `hit.amethyst_block` |
 | `light_ball.json` | `elem:light_ball` (Light Ball, 2026-12-22) | `projectile`, `elem_light_ball` | 0.01 | `remove_on_hit` only; hit sound `random.orb`; the impact is the radiant flash |
+
+## Thrown Tide Trident: `thrown_trident.json` (2026-12-23)
+
+`elem:thrown_trident`: **not** a projectile. Family `inanimate` (powers skip it), `elem_thrown_trident`; `minecraft:physics` with no gravity and no collision, a `damage_sensor` that takes no damage, collision box 0.25. `src/elements/water.ts` (`thrownTick`) moves it every tick by teleport (with the rotation), finds hits with rays and removes it when it's caught; any left after a `/reload` are removed every 5 s. (Replaced `water_ball.json`, 2026-12-23, when Water's special became the tidal wave.)
 
 ## How it works
 

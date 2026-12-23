@@ -1,10 +1,10 @@
-// Water: colours and looks for art/make-textures.mjs, plus the Tide Trident's icon and held model. Fields: see AGENTS.md in this folder.
+// Water: colours and looks for art/make-textures.mjs, plus the Tide Trident's icon, held model and thrown model. Fields: see AGENTS.md in this folder.
 import path from "node:path";
 import { Img, RP, saveJson, savePng, smallIcon, speck } from "../lib.mjs";
 
 // [outline, outer, middle, inner, core]
 const COLOURS = ["#0c2a5c", "#1f63c4", "#3f8ff0", "#8cc8ff", "#e8f6ff"];
-// Power icon: water droplet (water_power.png is also the water ball's look: packs/RP/entity/water_ball.entity.json).
+// Power icon: water droplet.
 const ICON = {
   outline: true,
   grid: [
@@ -171,6 +171,45 @@ function tridentGeometry() {
     ],
   };
 }
+// The thrown Tide Trident (entity elem:thrown_trident, 2026-12-23): the same cubes laid flat, prongs to the front (-z,
+// like the icicle) and the middle at the model's centre, shaft 2 px up. Turning y into -z also moves the faces: the
+// old up face is now north, down south, north down, south up; east and west stay. No binding (not held).
+const THROWN_FACE = { up: "north", down: "south", north: "down", south: "up", east: "east", west: "west" };
+function tridentThrownGeometry() {
+  const layout = tridentLayout();
+  const ys = layout.flatMap(({ cube }) => [cube.origin[1], cube.origin[1] + cube.size[1]]);
+  const mid = (Math.min(...ys) + Math.max(...ys)) / 2;
+  return {
+    format_version: "1.16.0",
+    "minecraft:geometry": [
+      {
+        description: {
+          identifier: "geometry.elem_water_trident_thrown",
+          texture_width: TRIDENT_TEX_W,
+          texture_height: TRIDENT_TEX_H,
+          visible_bounds_width: 4,
+          visible_bounds_height: 2,
+          visible_bounds_offset: [0, 0.5, 0],
+        },
+        bones: [
+          {
+            name: "trident",
+            pivot: [0, 2, 0],
+            cubes: layout.map(({ cube, faces }) => {
+              const [ox, oy, oz] = cube.origin;
+              const [sx, sy, sz] = cube.size;
+              return {
+                origin: [ox, oz + 2, mid - (oy + sy)],
+                size: [sx, sz, sy],
+                uv: Object.fromEntries(Object.entries(faces).map(([f, [u, v, w, h]]) => [THROWN_FACE[f], { uv: [u, v], uv_size: [w, h] }])),
+              };
+            }),
+          },
+        ],
+      },
+    ],
+  };
+}
 // Paint: head runs show their pixels on the front (north) and back (south, mirrored), the darker copy elsewhere; the shaft
 // and grip get aqua wraps winding round (a stripe that steps one row per face), with a foam fleck now and then.
 function tridentTexture() {
@@ -258,5 +297,6 @@ export default {
   extras() {
     savePng(tridentTexture(), path.join(RP, "textures", "models", "elem_water_trident.png"));
     saveJson(tridentGeometry(), path.join(RP, "models", "entity", "elem_water_trident.geo.json"));
+    saveJson(tridentThrownGeometry(), path.join(RP, "models", "entity", "elem_water_trident_thrown.geo.json"));
   },
 };
