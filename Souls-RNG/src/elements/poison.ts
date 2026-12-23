@@ -50,6 +50,9 @@ const SLIME_PUDDLE_SLOW_LEVEL = 1;
 /** A melee hit with the Venom Dagger poisons the mob for this long, at this level (1 = Poison I). */
 const POISON_DAGGER_HIT_SECONDS = 4;
 const POISON_DAGGER_HIT_LEVEL = 1;
+/** ...and withers it (Wither can kill, unlike Poison, and hurts undead too; Wither II = 1 damage a second). 0 seconds = none. */
+const POISON_DAGGER_WITHER_SECONDS = 3;
+const POISON_DAGGER_WITHER_LEVEL = 2;
 /** The hit's soft sound (a small slime squish). */
 const POISON_DAGGER_HIT_VOLUME = 0.6;
 const POISON_DAGGER_HIT_PITCH = 1.4;
@@ -147,9 +150,10 @@ function puddleTick(puddle: Block): void {
   }
 }
 
-/** Venom Dagger hit (Element.weaponHit; main.ts already checked canHurt): short Poison, a few green bubbles, a soft squish. */
+/** Venom Dagger hit (Element.weaponHit; main.ts already checked canHurt): short Poison and Wither, a few green bubbles, a soft squish. */
 function venomHit(target: Entity, player: Entity): void {
   poisonMob(target, player, POISON_DAGGER_HIT_SECONDS, POISON_DAGGER_HIT_LEVEL);
+  if (POISON_DAGGER_WITHER_SECONDS > 0) effect(target, "wither", POISON_DAGGER_WITHER_SECONDS, POISON_DAGGER_WITHER_LEVEL);
   safe("venom dagger hit", () => {
     const at = target.location;
     target.dimension.spawnParticle(`${NS}:hand_poison`, { x: at.x, y: at.y + 0.8, z: at.z });

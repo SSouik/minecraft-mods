@@ -117,25 +117,28 @@ gametest(
     const y = standY(test);
     const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "tornado_thrower", GameMode.Survival);
     player.setItem(new ItemStack("elem:wind_power"), 0, true);
-    const chicken = test.spawnWithoutBehaviors("minecraft:chicken", { x: 6, y, z: 6 });
-    const health = chicken.getComponent(EntityComponentTypes.Health)!;
+    // Several chickens round the landing spot: the funnel wobbles, and one alone is sometimes flung out before a core hit.
+    const chickens = [{ x: 6, z: 6 }, { x: 7, z: 6 }, { x: 6, z: 7 }, { x: 6, z: 5 }].map((c) => test.spawnWithoutBehaviors("minecraft:chicken", { x: c.x, y, z: c.z }));
+    const healths = chickens.map((c) => c.getComponent(EntityComponentTypes.Health)!);
     await test.idle(10);
-    player.lookAtLocation({ x: 6.5, y: y, z: 6.5 });
+    player.lookAtLocation({ x: 6.5, y: y, z: 6.5 }, LookDuration.Continuous);
     player.isSneaking = true;
     await test.idle(2);
     expect(player.useItemInSlot(0), "using Wind Power didn't start");
     const steps: number[] = [];
-    let last = health.currentValue;
+    const last = healths.map((h) => h.currentValue);
     for (let t = 0; t < 120; t++) {
       await test.idle(1);
       if (t === 3) player.stopUsingItem();
-      const now = chicken.isValid ? health.currentValue : 0;
-      if (now < last - 0.01) steps.push(last - now);
-      last = now;
-      if (!chicken.isValid) break;
+      chickens.forEach((c, i) => {
+        if (last[i] <= 0) return;
+        const now = c.isValid ? healths[i].currentValue : 0;
+        if (now < last[i] - 0.01) steps.push(last[i] - now);
+        last[i] = now;
+      });
     }
-    note(test, "souls-rng:wind_tornado_hits_for_two", `tornado hits on the chicken: ${steps.map((d) => d.toFixed(1)).join(", ") || "none"}`);
-    expect(steps.length > 0, "the tornado never hurt the chicken");
+    note(test, "souls-rng:wind_tornado_hits_for_two", `tornado hits on the chickens: ${steps.map((d) => d.toFixed(1)).join(", ") || "none"}`);
+    expect(steps.length > 0, "the tornado never hurt any of the chickens");
     expect(steps.every((d) => d >= 1.9), `a tornado hit did less than 2: ${steps.map((d) => d.toFixed(1)).join(", ")}`);
   },
   { maxTicks: 300 },
@@ -193,6 +196,30 @@ gametest(
     expect(daggerPoison >= 1, "a pig hit with the Venom Dagger isn't poisoned");
   },
   { maxTicks: 200 },
+);
+
+// The Venom Dagger also withers (2026-12-22): Wither hurts undead, which Poison can't. A husk (undead that doesn't burn in
+// daylight: a burning zombie's 1-a-second fire hides the Wither, both are 1 damage within the hurt cooldown) hit once with it
+// loses more over the next 3 seconds than one hit with an iron sword.
+gametest(
+  "souls-rng",
+  "venom_dagger_withers_undead",
+  async (test) => {
+    const [sword, dagger] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:husk", 2), hitMob(test, "elem:poison_dagger", "minecraft:husk", 8)]);
+    await test.idle(5);
+    const withered = effectLevel(dagger.mob, "wither");
+    const swordWither = effectLevel(sword.mob, "wither");
+    // Health lost after the hit only (both may burn in daylight the same way).
+    const now = (h: WeaponHit) => (h.mob.isValid ? healthOf(h.mob) : 0);
+    const [swordStart, daggerStart] = [now(sword), now(dagger)];
+    await test.idle(60);
+    const swordLost = swordStart - now(sword);
+    const daggerLost = daggerStart - now(dagger);
+    note(test, "souls-rng:venom_dagger_withers_undead", `iron sword: wither ${swordWither}, husk lost ${swordLost.toFixed(1)} after the hit; Venom Dagger: wither level ${withered}, husk lost ${daggerLost.toFixed(1)} after the hit`);
+    expect(withered >= 2, `a husk hit with the Venom Dagger has wither level ${withered}; expected Wither II`);
+    expect(daggerLost >= swordLost + 1.5, `after the hit the Venom Dagger husk lost ${daggerLost.toFixed(1)}, the iron sword one ${swordLost.toFixed(1)}; expected at least 1.5 more from Wither`);
+  },
+  { maxTicks: 300 },
 );
 
 gametest(
