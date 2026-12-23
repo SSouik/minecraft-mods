@@ -91,7 +91,7 @@ In Creative they're in the Equipment tab.
 
 ## Power weapons
 
-The **Fire Sword** is a short, glowing gladius (a Roman gladiator's sword). It's a real sword: hit mobs with it (6 damage, like an iron sword), it **never breaks**, and you can enchant it like any sword (Sharpness, Fire Aspect...). And it **is** your Fire Power too: hold it and you get everything Fire Power gives you, the flame stream, the fireball, flying, the fire trail, glowing eyes and the suit bonus. So you can fight with the sword, or hold just the Fire Power.
+The **Fire Sword** is a short, glowing gladius (a Roman gladiator's sword). It's a real sword: hit mobs with it (6 damage, like an iron sword), it **never breaks**, and you can enchant it like any sword (Sharpness, Fire Aspect...). Every hit **sets the mob on fire** for 5 seconds with a burst of flames. And it **is** your Fire Power too: hold it and you get everything Fire Power gives you, the flame stream, the fireball, flying, the fire trail, glowing eyes and the suit bonus. So you can fight with the sword, or hold just the Fire Power.
 
 The **Icicle Spear** is a long spear made of ice from end to end: a sharp icicle point, a little frozen crossbar and a shaft of clear blue ice with frosty white bands. It hits like a sword (6 damage), **never breaks** and can be enchanted like a sword. And it **is** your Ice Power too: the ice shard stream, the icicle you throw, flying, the frost trail, glowing ice-blue eyes and the suit bonus.
 
