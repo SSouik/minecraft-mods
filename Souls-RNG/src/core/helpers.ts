@@ -10,7 +10,8 @@ export const STREAM_BLOCK_RADIUS = 1.5;
 // ===== helpers =====
 export const TICKS = 20;
 export const NS = "elem";
-export const NOT_TARGETS = { excludeFamilies: ["inanimate", "projectile"], excludeTypes: ["minecraft:item", "minecraft:xp_orb"] };
+/** Never targets of a power: things, projectiles, and the Soul wolves' invisible bodies (family elem_spirit). */
+export const NOT_TARGETS = { excludeFamilies: ["inanimate", "projectile", "elem_spirit"], excludeTypes: ["minecraft:item", "minecraft:xp_orb"] };
 
 // The game provides console (it writes to the content log); tsconfig has no DOM types.
 declare const console: { warn(message: string): void };

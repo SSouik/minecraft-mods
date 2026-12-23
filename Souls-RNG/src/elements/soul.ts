@@ -1,6 +1,7 @@
-import { EntityDamageCause, MolangVariableMap, system, world, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
+import { EntityDamageCause, EquipmentSlot, MolangVariableMap, Player, system, world, type Block, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
 import { changeBlocks, FIRES, LOOSE_PLANTS, SLIME_PUDDLE } from "../core/blocks.js";
-import { canHurt, hurt, NOT_TARGETS, NS, playAt, push, safe, STREAM_BLOCK_RADIUS, TICKS } from "../core/helpers.js";
+import { add, areaEffect, canHurt, hurt, length, NOT_TARGETS, NS, playAt, push, ringBurst, safe, scale, STREAM_BLOCK_RADIUS, sub, TICKS } from "../core/helpers.js";
+import { elementOfItemId } from "../core/items.js";
 import type { Element } from "../core/types.js";
 
 // ===== SOUL TUNABLES =====
@@ -14,9 +15,10 @@ const SOUL_STREAM_DRAIN_MAX_PER_SECOND = 1;
 const SOUL_COOLDOWN_SECONDS = 2;
 /** Wolves per cast; a new cast sends the old pack away (one pack per player). */
 const SOUL_WOLVES = 3;
-/** Each wolf lasts this long or this many bites, then fades. */
-const SOUL_WOLF_SECONDS = 8;
-const SOUL_WOLF_BITES = 3;
+/** Each wolf lasts this long, then fades (no bite limit since 2026-12-23, was 8 s or 3 bites). Mobs can attack a wolf:
+ *  it has an invisible body (entity elem:spirit_wolf, 16 health, packs/BP/entities/spirit_wolf.json) that mobs hunting
+ *  iron golems go for; when the body dies the wolf fades. Players and the powers never hurt it. */
+const SOUL_WOLF_SECONDS = 10;
 /** They hunt mobs (only ones powers may hurt) within this many blocks of you. */
 const SOUL_WOLF_SEEK_RANGE = 16;
 /** Running speed, blocks per tick, low along the ground. */
@@ -51,6 +53,35 @@ const SOUL_WOLF_SCAN_EVERY_TICKS = 5;
 const SOUL_WOLF_TRAIL_EVERY_TICKS = 2;
 /** A new wolf grows from a puff of souls over this many ticks. */
 const SOUL_WOLF_APPEAR_TICKS = 6;
+// --- Giant soul wolf (2026-12-23): every mob you kill while holding Soul gives you a soul (saved on the player,
+// dynamic property elem:souls); with SOUL_GIANT_COST souls your next sneak + use with Soul Power calls one giant wolf
+// instead of the pack, and uses them up. ---
+const SOUL_GIANT_COST = 10;
+const SOUL_GIANT_SECONDS = 15;
+/** How big it looks (the wolf particles times this) and its bite: damage, reach, push, lift, health back to you. */
+const SOUL_GIANT_SIZE = 2.5;
+const SOUL_GIANT_DAMAGE = 8;
+const SOUL_GIANT_BITE_RANGE = 2.6;
+const SOUL_GIANT_BITE_HEIGHT = 4;
+const SOUL_GIANT_PUSH = 1;
+const SOUL_GIANT_LIFT = 0.5;
+const SOUL_GIANT_DRAIN = 2;
+const SOUL_GIANT_SPEED = 0.5;
+// --- Soul speed (2026-12-23): holding Soul on soul sand or soul soil gives Speed at this level (like the Soul Speed
+// enchantment: soul sand no longer slows you, it speeds you up). ---
+const SOUL_SPEED_LEVEL = 4;
+// --- Soul blast (sneak + use with the Soul Staff, 2026-12-23): a ball of souls flies where you look and bursts on the
+// first mob or block (or at the end of its range): every mob near it is hurt and drained, health back to you. ---
+const SOUL_BLAST_COOLDOWN_SECONDS = 1.5;
+const SOUL_BLAST_SPEED = 1.2;
+const SOUL_BLAST_RANGE = 24;
+/** It bursts on a mob whose middle is this close to its path. */
+const SOUL_BLAST_HIT_RADIUS = 0.8;
+const SOUL_BLAST_RADIUS = 3.5;
+const SOUL_BLAST_DAMAGE = 5;
+/** Health back per mob hurt, at most SOUL_BLAST_DRAIN_MAX per blast. */
+const SOUL_BLAST_DRAIN = 1;
+const SOUL_BLAST_DRAIN_MAX = 4;
 // --- Soul Staff (weapon, elem:soul_staff): a melee hit drains health from the mob back to you. ---
 /** Extra magic damage the hit drains from the mob; you get back what it really took (never above max health). */
 const SOUL_STAFF_DRAIN = 2;
@@ -158,7 +189,10 @@ interface Wolf {
   step: number;
   target: Entity | undefined;
   chaseTicks: number;
-  bites: number;
+  /** Its invisible body (mobs can attack it); undefined if it couldn't be made. */
+  body: Entity | undefined;
+  /** Normal pack wolf or the giant. */
+  kind: WolfKind;
   restUntil: number;
   stuckTicks: number;
   /** Mobs this wolf gave up on (couldn't reach). */
@@ -166,6 +200,44 @@ interface Wolf {
   circleAngle: number;
   done: boolean;
 }
+interface WolfKind {
+  body: string;
+  size: number;
+  damage: number;
+  biteRange: number;
+  biteHeight: number;
+  push: number;
+  lift: number;
+  drain: number;
+  speed: number;
+  seconds: number;
+}
+const PACK_WOLF: WolfKind = {
+  body: `${NS}:spirit_wolf`,
+  size: 1,
+  damage: SOUL_WOLF_DAMAGE,
+  biteRange: SOUL_WOLF_BITE_RANGE,
+  biteHeight: SOUL_WOLF_BITE_HEIGHT,
+  push: SOUL_WOLF_PUSH,
+  lift: SOUL_WOLF_LIFT,
+  drain: SOUL_WOLF_DRAIN,
+  speed: SOUL_WOLF_SPEED,
+  seconds: SOUL_WOLF_SECONDS,
+};
+const GIANT_WOLF: WolfKind = {
+  body: `${NS}:giant_spirit_wolf`,
+  size: SOUL_GIANT_SIZE,
+  damage: SOUL_GIANT_DAMAGE,
+  biteRange: SOUL_GIANT_BITE_RANGE,
+  biteHeight: SOUL_GIANT_BITE_HEIGHT,
+  push: SOUL_GIANT_PUSH,
+  lift: SOUL_GIANT_LIFT,
+  drain: SOUL_GIANT_DRAIN,
+  speed: SOUL_GIANT_SPEED,
+  seconds: SOUL_GIANT_SECONDS,
+};
+const WOLF_BODIES = new Set([PACK_WOLF.body, GIANT_WOLF.body]);
+
 interface Pack {
   owner: Player;
   ownerId: string;
@@ -174,6 +246,7 @@ interface Pack {
   startTick: number;
   run: number;
   mobs: Entity[];
+  seconds: number;
 }
 /** Packs by owner (player id): one per player. */
 const packs = new Map<string, Pack>();
@@ -224,6 +297,16 @@ function fadeWolf(pack: Pack, w: Wolf): void {
   if (w.done) return;
   w.done = true;
   puff(pack.dimension, w.pos, 1.2);
+  safe("soul wolf body", () => {
+    if (w.body?.isValid) w.body.remove();
+  });
+}
+
+/** False once mobs have killed the wolf's body. */
+function bodyAlive(w: Wolf): boolean {
+  if (!w.body) return true;
+  if (!w.body.isValid) return false;
+  return (w.body.getComponent("minecraft:health")?.currentValue ?? 0) > 0;
 }
 
 /** A spot near the owner on the ground (or at their feet if there is none), for a new wolf or one jumping back. */
@@ -249,7 +332,7 @@ function pickTarget(pack: Pack, w: Wolf): Entity | undefined {
   let best: Entity | undefined;
   let bestScore = Infinity;
   for (const e of pack.mobs) {
-    if (!targetOk(pack, w, e) || e.location.y - w.pos.y > SOUL_WOLF_REACH_UP) continue;
+    if (!targetOk(pack, w, e) || e.location.y - w.pos.y > SOUL_WOLF_REACH_UP * w.kind.size) continue;
     const hunters = pack.wolves.filter((o) => o !== w && !o.done && o.target?.id === e.id).length;
     const score = Math.hypot(e.location.x - w.pos.x, e.location.z - w.pos.z) + hunters * SOUL_WOLF_SHARE_PENALTY;
     if (score < bestScore) {
@@ -263,12 +346,11 @@ function pickTarget(pack: Pack, w: Wolf): Entity | undefined {
 function bite(pack: Pack, w: Wolf, target: Entity, now: number): void {
   const dim = pack.dimension;
   const at = { x: target.location.x, y: target.location.y + 0.6, z: target.location.z };
-  hurt(target, pack.owner, SOUL_WOLF_DAMAGE, EntityDamageCause.magic);
-  push(target, { x: target.location.x - w.pos.x, y: 0, z: target.location.z - w.pos.z }, SOUL_WOLF_PUSH, SOUL_WOLF_LIFT);
+  hurt(target, pack.owner, w.kind.damage, EntityDamageCause.magic);
+  push(target, { x: target.location.x - w.pos.x, y: 0, z: target.location.z - w.pos.z }, w.kind.push, w.kind.lift);
   safe("soul bite particles", () => dim.spawnParticle(`${NS}:soul_bite`, at));
-  playAt(dim, "mob.wolf.bark", at, 0.8, 0.6);
-  heal(pack.owner, SOUL_WOLF_DRAIN);
-  w.bites++;
+  playAt(dim, "mob.wolf.bark", at, 0.8, w.kind.size > 1 ? 0.35 : 0.6);
+  heal(pack.owner, w.kind.drain);
   w.target = undefined;
   w.chaseTicks = 0;
   w.restUntil = now + SOUL_WOLF_BITE_REST_TICKS;
@@ -277,7 +359,7 @@ function bite(pack: Pack, w: Wolf, target: Entity, now: number): void {
 /** One wolf, one tick: pick a mob, run toward it (or circle the owner) along the ground, bite, draw it. */
 function wolfTick(pack: Pack, w: Wolf, age: number, now: number): void {
   const { owner, dimension: dim } = pack;
-  if (w.bites >= SOUL_WOLF_BITES) {
+  if (!bodyAlive(w)) {
     fadeWolf(pack, w);
     return;
   }
@@ -311,7 +393,7 @@ function wolfTick(pack: Pack, w: Wolf, age: number, now: number): void {
   if (dist > 0.05) {
     w.heading = Math.atan2(dz, dx);
     // Stop just short of a mob (bite range), run all the way to a circle spot.
-    const go = Math.min(SOUL_WOLF_SPEED, w.target ? Math.max(0, dist - SOUL_WOLF_BITE_RANGE * 0.6) : dist);
+    const go = Math.min(w.kind.speed, w.target ? Math.max(0, dist - w.kind.biteRange * 0.6) : dist);
     const x = w.pos.x + (dx / dist) * go;
     const z = w.pos.z + (dz / dist) * go;
     const y0 = Math.floor(w.pos.y + 0.01);
@@ -337,7 +419,7 @@ function wolfTick(pack: Pack, w: Wolf, age: number, now: number): void {
     }
   }
   // Stuck, or chasing too long: give up that mob, or come back to the owner.
-  if (moved < 0.02 && dist > SOUL_WOLF_BITE_RANGE) w.stuckTicks++;
+  if (moved < 0.02 && dist > w.kind.biteRange) w.stuckTicks++;
   else w.stuckTicks = 0;
   if (w.stuckTicks >= SOUL_WOLF_STUCK_TICKS || w.chaseTicks >= SOUL_WOLF_STUCK_TICKS * 2) {
     if (w.target) w.ignored.add(w.target.id);
@@ -353,16 +435,21 @@ function wolfTick(pack: Pack, w: Wolf, age: number, now: number): void {
   const t = w.target;
   if (t && now >= w.restUntil) {
     const up = t.location.y - w.pos.y;
-    if (Math.hypot(t.location.x - w.pos.x, t.location.z - w.pos.z) <= SOUL_WOLF_BITE_RANGE && up >= -1.5 && up <= SOUL_WOLF_BITE_HEIGHT) bite(pack, w, t, now);
+    if (Math.hypot(t.location.x - w.pos.x, t.location.z - w.pos.z) <= w.kind.biteRange && up >= -1.5 && up <= w.kind.biteHeight) bite(pack, w, t, now);
   }
   // Draw: body + eyes every tick, a ghostly trail behind.
-  w.step = (w.step + (moved / SOUL_WOLF_SPEED) * 40 + 4) % 360;
+  w.step = (w.step + (moved / w.kind.speed) * 40 / w.kind.size + 4) % 360;
+  // The body follows (mobs that want to bite it run here).
+  safe("soul wolf body", () => {
+    if (w.body?.isValid) w.body.teleport(w.pos, { rotation: { x: 0, y: (Math.atan2(-Math.cos(w.heading), Math.sin(w.heading)) * 180) / Math.PI } });
+  });
   safe("soul wolf particles", () => {
     const vars = new MolangVariableMap();
     vars.setFloat("variable.wolf_dx", Math.cos(w.heading));
     vars.setFloat("variable.wolf_dz", Math.sin(w.heading));
     vars.setFloat("variable.wolf_step", w.step);
     vars.setFloat("variable.wolf_fade", Math.min(1, (age + 1) / SOUL_WOLF_APPEAR_TICKS));
+    vars.setFloat("variable.wolf_size", w.kind.size);
     dim.spawnParticle(`${NS}:soul_wolf`, w.pos, vars);
     dim.spawnParticle(`${NS}:soul_wolf_eyes`, w.pos, vars);
     if (moved > 0 && age % SOUL_WOLF_TRAIL_EVERY_TICKS === 0) dim.spawnParticle(`${NS}:soul_wolf_trail`, { x: w.pos.x, y: w.pos.y + 0.4, z: w.pos.z });
@@ -378,7 +465,7 @@ function endPack(pack: Pack): void {
 function packTick(pack: Pack, age: number): boolean {
   const { owner } = pack;
   // The owner left the game or changed dimension: the pack goes.
-  if (!owner.isValid || owner.dimension.id !== pack.dimension.id || age >= SOUL_WOLF_SECONDS * TICKS) return false;
+  if (!owner.isValid || owner.dimension.id !== pack.dimension.id || age >= pack.seconds * TICKS) return false;
   const now = system.currentTick;
   if (age % SOUL_WOLF_SCAN_EVERY_TICKS === 0)
     pack.mobs = pack.dimension.getEntities({ location: owner.location, maxDistance: SOUL_WOLF_SEEK_RANGE, ...NOT_TARGETS }).filter((e) => canHurt(e, owner));
@@ -386,7 +473,18 @@ function packTick(pack: Pack, age: number): boolean {
   return pack.wolves.some((w) => !w.done);
 }
 
-/** Sneak + use: a pack of spirit wolves appears around you (a new pack sends the old one away). */
+/** Makes a wolf at `pos` with its invisible body. */
+function newWolf(dim: Dimension, pos: Vector3, heading: number, step: number, angle: number, kind: WolfKind): Wolf {
+  let body: Entity | undefined;
+  safe("soul wolf body spawn", () => {
+    body = dim.spawnEntity(kind.body, pos);
+  });
+  safe("soul puff", () => dim.spawnParticle(`${NS}:soul_puff`, pos));
+  return { pos, heading, step, target: undefined, chaseTicks: 0, body, kind, restUntil: 0, stuckTicks: 0, ignored: new Set(), circleAngle: angle, done: false };
+}
+
+/** Sneak + use: a pack of spirit wolves appears around you (a new pack sends the old one away); with SOUL_GIANT_COST
+ *  souls collected, one giant soul wolf instead. */
 function summon(player: Player): void {
   const old = packs.get(player.id);
   if (old) endPack(old);
@@ -395,16 +493,23 @@ function summon(player: Player): void {
   // Facing direction in x/z (yaw 0 = south +z), the wolves start in a fan around you.
   const facing = Math.atan2(Math.cos(yaw), -Math.sin(yaw));
   const wolves: Wolf[] = [];
-  for (let i = 0; i < SOUL_WOLVES; i++) {
-    const angle = facing + ((i - (SOUL_WOLVES - 1) / 2) * Math.PI * 2) / Math.max(3, SOUL_WOLVES);
-    const pos = spotNearOwner(player, angle, 1.3);
-    wolves.push({ pos, heading: facing, step: i * 90, target: undefined, chaseTicks: 0, bites: 0, restUntil: 0, stuckTicks: 0, ignored: new Set(), circleAngle: angle, done: false });
-    safe("soul puff", () => dim.spawnParticle(`${NS}:soul_puff`, pos));
-  }
+  const giant = soulsOf(player) >= SOUL_GIANT_COST;
+  if (giant) {
+    setSouls(player, soulsOf(player) - SOUL_GIANT_COST);
+    wolves.push(newWolf(dim, spotNearOwner(player, facing, 2.5), facing, 0, facing, GIANT_WOLF));
+    playAt(dim, "mob.wolf.growl", player.location, 1, 0.4);
+    playAt(dim, "mob.warden.roar", player.location, 0.6, 1.2);
+    player.onScreenDisplay.setActionBar("§bThe giant soul wolf answers!");
+  } else
+    for (let i = 0; i < SOUL_WOLVES; i++) {
+      const angle = facing + ((i - (SOUL_WOLVES - 1) / 2) * Math.PI * 2) / Math.max(3, SOUL_WOLVES);
+      wolves.push(newWolf(dim, spotNearOwner(player, angle, 1.3), facing, i * 90, angle, PACK_WOLF));
+    }
   // Howl: a low wolf whine and the soul escape whisper.
   playAt(dim, "mob.wolf.whine", player.location, 1, 0.5);
   playAt(dim, "particle.soul_escape", player.location, 1, 0.7);
-  const pack: Pack = { owner: player, ownerId: player.id, dimension: dim, wolves, startTick: system.currentTick, run: 0, mobs: [] };
+  const kind = giant ? GIANT_WOLF : PACK_WOLF;
+  const pack: Pack = { owner: player, ownerId: player.id, dimension: dim, wolves, startTick: system.currentTick, run: 0, mobs: [], seconds: kind.seconds };
   packs.set(player.id, pack);
   pack.run = system.runInterval(() => {
     let keep = false;
@@ -412,6 +517,148 @@ function summon(player: Player): void {
       keep = packTick(pack, system.currentTick - pack.startTick);
     });
     if (!keep) endPack(pack);
+  }, 1);
+}
+
+// A hurt wolf body shows it: a soul burst and a yelp.
+world.afterEvents.entityHurt.subscribe(({ hurtEntity }) => {
+  safe("soul wolf hurt", () => {
+    if (!hurtEntity.isValid || !WOLF_BODIES.has(hurtEntity.typeId)) return;
+    hurtEntity.dimension.spawnParticle(`${NS}:soul_bite`, add(hurtEntity.location, { x: 0, y: 0.5, z: 0 }));
+    playAt(hurtEntity.dimension, "mob.wolf.hurt", hurtEntity.location, 0.8, 0.6);
+  });
+});
+
+// Wolf bodies left over from before a /reload (no pack moves them any more): removed.
+system.runInterval(() => {
+  safe("stray soul wolves", () => {
+    const live = new Set<string>();
+    for (const pack of packs.values()) for (const w of pack.wolves) if (w.body) live.add(w.body.id);
+    for (const id of ["minecraft:overworld", "minecraft:nether", "minecraft:the_end"])
+      for (const type of WOLF_BODIES) for (const e of world.getDimension(id).getEntities({ type })) if (!live.has(e.id)) e.remove();
+  });
+}, 5 * TICKS);
+
+// ===== Souls: collected from kills, spent on the giant wolf =====
+const SOULS_PROPERTY = `${NS}:souls`;
+
+function soulsOf(player: Player): number {
+  const n = player.getDynamicProperty(SOULS_PROPERTY);
+  return typeof n === "number" ? n : 0;
+}
+
+function setSouls(player: Player, n: number): void {
+  player.setDynamicProperty(SOULS_PROPERTY, Math.max(0, Math.min(SOUL_GIANT_COST, n)));
+}
+
+const holdsSoul = (player: Player) => elementOfItemId(player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId) === "soul";
+
+/** A mob killed by a player holding Soul: a soul flies from it to them (up to SOUL_GIANT_COST). */
+function collectSoul(player: Player, from: Vector3): void {
+  const before = soulsOf(player);
+  if (before >= SOUL_GIANT_COST) return;
+  setSouls(player, before + 1);
+  const dim = player.dimension;
+  for (let i = 1; i <= SOUL_STAFF_WISPS; i++)
+    system.runTimeout(
+      () =>
+        safe("soul collect wisp", () => {
+          if (!player.isValid || player.dimension.id !== dim.id) return;
+          const t = i / (SOUL_STAFF_WISPS + 1);
+          const to = add(player.location, { x: 0, y: 1, z: 0 });
+          dim.spawnParticle(`${NS}:soul_wisp`, add(from, scale(sub(to, from), t)));
+        }),
+      i * SOUL_STAFF_WISP_EVERY_TICKS,
+    );
+  playAt(dim, "particle.soul_escape", player.location, 0.8, 1.5);
+  const now = before + 1;
+  player.onScreenDisplay.setActionBar(now >= SOUL_GIANT_COST ? "§bSouls: 10/10 §f- sneak + use to call the giant soul wolf!" : `§bSouls: ${now}/${SOUL_GIANT_COST}`);
+}
+
+world.afterEvents.entityDie.subscribe(({ damageSource, deadEntity }) => {
+  const killer = damageSource.damagingEntity;
+  if (!(killer instanceof Player) || deadEntity instanceof Player) return;
+  safe("soul collect", () => {
+    if (WOLF_BODIES.has(deadEntity.typeId) || !holdsSoul(killer)) return;
+    let at = killer.location;
+    try {
+      at = add(deadEntity.location, { x: 0, y: 0.8, z: 0 });
+    } catch {
+      // Gone already: the wisps start at the player.
+    }
+    collectSoul(killer, at);
+  });
+});
+
+// ===== Soul speed (holding Soul on soul sand / soul soil) =====
+function soulSpeed(player: Player): void {
+  const at = player.location;
+  const below = player.dimension.getBlock({ x: at.x, y: at.y - 0.2, z: at.z });
+  if (below && SOUL_GROUND.has(below.typeId)) player.addEffect("speed", 15, { amplifier: SOUL_SPEED_LEVEL - 1, showParticles: false });
+}
+
+// ===== Soul blast (sneak + use with the Soul Staff) =====
+/** The first mob (canHurt) whose middle is within SOUL_BLAST_HIT_RADIUS of this tick's path. */
+function blastHitsMob(dim: Dimension, owner: Player, pos: Vector3, dir: Vector3, step: number): boolean {
+  const middle = add(pos, scale(dir, step / 2));
+  for (const e of dim.getEntities({ location: middle, maxDistance: step / 2 + SOUL_BLAST_HIT_RADIUS + 1.5, ...NOT_TARGETS })) {
+    if (e.id === owner.id || !canHurt(e, owner)) continue;
+    let centre = e.location;
+    try {
+      const head = e.getHeadLocation();
+      centre = { x: centre.x, y: (centre.y + head.y) / 2, z: centre.z };
+    } catch {
+      // No head: the feet.
+    }
+    const rel = sub(centre, pos);
+    const along = Math.max(0, Math.min(step, rel.x * dir.x + rel.y * dir.y + rel.z * dir.z));
+    if (length(sub(rel, scale(dir, along))) <= SOUL_BLAST_HIT_RADIUS) return true;
+  }
+  return false;
+}
+
+function blastBurst(dim: Dimension, owner: Player, at: Vector3): void {
+  ringBurst(dim, at, SOUL_BLAST_RADIUS, [`${NS}:soul_puff`, `${NS}:soul_bite`]);
+  playAt(dim, "random.explode", at, 0.6, 1.4);
+  playAt(dim, "particle.soul_escape", at, 1, 0.6);
+  let drained = 0;
+  areaEffect(dim, at, SOUL_BLAST_RADIUS, owner.isValid ? owner : undefined, (target) => {
+    hurt(target, owner.isValid ? owner : undefined, SOUL_BLAST_DAMAGE, EntityDamageCause.magic);
+    if (drained < SOUL_BLAST_DRAIN_MAX && owner.isValid) drained += heal(owner, Math.min(SOUL_BLAST_DRAIN, SOUL_BLAST_DRAIN_MAX - drained));
+  });
+}
+
+function soulBlast(player: Player, origin: Vector3, dir: Vector3): void {
+  const dim = player.dimension;
+  let pos = origin;
+  let travelled = 0;
+  playAt(dim, "mob.wither.shoot", origin, 0.7, 1.3);
+  const run = system.runInterval(() => {
+    let done = true;
+    safe("soul blast", () => {
+      const step = Math.min(SOUL_BLAST_SPEED, SOUL_BLAST_RANGE - travelled);
+      const wall = dim.getBlockFromRay(pos, dir, { maxDistance: step, includeLiquidBlocks: false, includePassableBlocks: false });
+      if (player.isValid && blastHitsMob(dim, player, pos, dir, step)) {
+        pos = add(pos, scale(dir, step / 2));
+        blastBurst(dim, player, pos);
+        return;
+      }
+      if (wall) {
+        pos = sub(add(wall.block.location, wall.faceLocation), scale(dir, 0.3));
+        blastBurst(dim, player, pos);
+        return;
+      }
+      pos = add(pos, scale(dir, step));
+      travelled += step;
+      dim.spawnParticle(`${NS}:soul_wisp`, pos);
+      dim.spawnParticle(`${NS}:hand_soul_core`, pos);
+      if (travelled >= SOUL_BLAST_RANGE - 0.01) {
+        blastBurst(dim, player, pos);
+        return;
+      }
+      done = false;
+    });
+    if (done) system.clearRun(run);
   }, 1);
 }
 
@@ -434,6 +681,7 @@ export const soul: Element = {
   flySound: "particle.soul_escape",
   weapon: `${NS}:soul_staff`,
   weaponHit: staffDrain,
+  holderTick: (player) => soulSpeed(player),
   onStartup() {
     // A player who leaves: their pack fades, their drain count is forgotten.
     world.afterEvents.playerLeave.subscribe(({ playerId }) => {
@@ -445,5 +693,9 @@ export const soul: Element = {
   special: {
     cooldownSeconds: SOUL_COOLDOWN_SECONDS,
     cast: (player) => safe("soul wolves", () => summon(player)),
+  },
+  weaponSpecial: {
+    cooldownSeconds: SOUL_BLAST_COOLDOWN_SECONDS,
+    cast: (player, origin, dir) => safe("soul blast", () => soulBlast(player, origin, dir)),
   },
 };
