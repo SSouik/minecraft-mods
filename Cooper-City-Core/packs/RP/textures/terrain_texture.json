@@ -502,6 +502,78 @@
     },
     "furn_solid_black": {
       "textures": "textures/blocks/solid_black"
+    },
+    "furn_xmas_bulb_blue_off": {
+      "textures": "textures/blocks/xmas_bulb_blue_off"
+    },
+    "furn_xmas_bulb_blue_on": {
+      "textures": "textures/blocks/xmas_bulb_blue_on"
+    },
+    "furn_xmas_bulb_green_off": {
+      "textures": "textures/blocks/xmas_bulb_green_off"
+    },
+    "furn_xmas_bulb_green_on": {
+      "textures": "textures/blocks/xmas_bulb_green_on"
+    },
+    "furn_xmas_bulb_red_off": {
+      "textures": "textures/blocks/xmas_bulb_red_off"
+    },
+    "furn_xmas_bulb_red_on": {
+      "textures": "textures/blocks/xmas_bulb_red_on"
+    },
+    "furn_xmas_bulb_yellow_off": {
+      "textures": "textures/blocks/xmas_bulb_yellow_off"
+    },
+    "furn_xmas_bulb_yellow_on": {
+      "textures": "textures/blocks/xmas_bulb_yellow_on"
+    },
+    "furn_xmas_cookie": {
+      "textures": "textures/blocks/xmas_cookie"
+    },
+    "furn_xmas_felt_blue": {
+      "textures": "textures/blocks/xmas_felt_blue"
+    },
+    "furn_xmas_felt_green": {
+      "textures": "textures/blocks/xmas_felt_green"
+    },
+    "furn_xmas_felt_red": {
+      "textures": "textures/blocks/xmas_felt_red"
+    },
+    "furn_xmas_fur": {
+      "textures": "textures/blocks/xmas_fur"
+    },
+    "furn_xmas_gingerbread": {
+      "textures": "textures/blocks/xmas_gingerbread"
+    },
+    "furn_xmas_needles": {
+      "textures": "textures/blocks/xmas_needles"
+    },
+    "furn_xmas_snow": {
+      "textures": "textures/blocks/xmas_snow"
+    },
+    "furn_xmas_star_off": {
+      "textures": "textures/blocks/xmas_star_off"
+    },
+    "furn_xmas_star_on": {
+      "textures": "textures/blocks/xmas_star_on"
+    },
+    "furn_xmas_stripes": {
+      "textures": "textures/blocks/xmas_stripes"
+    },
+    "furn_xmas_wire": {
+      "textures": "textures/blocks/xmas_wire"
+    },
+    "furn_xmas_wrap_blue": {
+      "textures": "textures/blocks/xmas_wrap_blue"
+    },
+    "furn_xmas_wrap_gold": {
+      "textures": "textures/blocks/xmas_wrap_gold"
+    },
+    "furn_xmas_wrap_green": {
+      "textures": "textures/blocks/xmas_wrap_green"
+    },
+    "furn_xmas_wrap_red": {
+      "textures": "textures/blocks/xmas_wrap_red"
     }
   }
 }

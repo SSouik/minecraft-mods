@@ -471,3 +471,70 @@ gametest(
   },
   { maxTicks: 400 },
 );
+
+// ===== Cooper City Christmas (2026-12-22) =====
+// Lights that switch with a tap (furn:lamp: furn:off 0 = lit, they start lit): the tree, snowy tree, little tree,
+// wreath and string lights. Each is sealed in a stone room (no sky light) with a player, so the light the block
+// gives off is the only light: measured on the air block above it, lit, after a tap (off) and after a second tap.
+const CHRISTMAS_LIGHTS: [name: string, id: string, light: number][] = [
+  ["christmas_tree", "furn:christmas_tree", 12],
+  ["snowy_christmas_tree", "furn:snowy_christmas_tree", 12],
+  ["tabletop_christmas_tree", "furn:tabletop_christmas_tree", 9],
+  ["wreath", "furn:wreath", 8],
+  ["string_lights", "furn:string_lights", 10],
+];
+/** A closed stone room, inside x 5..7, y 2..4, z 5..7 (the structure's floor is the room's floor; inside is already air). */
+function stoneRoom(test: Test): void {
+  for (let x = 4; x <= 8; x++)
+    for (let y = 2; y <= 5; y++)
+      for (let z = 4; z <= 8; z++) if (x === 4 || x === 8 || z === 4 || z === 8 || y === 5) test.setBlockType("minecraft:stone", { x, y, z });
+}
+for (const [name, id, light] of CHRISTMAS_LIGHTS) {
+  gametest(
+    "cooper-city",
+    `${name}_lights_switch`,
+    async (test) => {
+      ground(test);
+      stoneRoom(test);
+      const lamp = at(6, 5), above = at(6, 5, 1);
+      const player = test.spawnSimulatedPlayer(at(6, 7), name.slice(0, 12), GameMode.Creative);
+      await put(test, id, lamp, "south"); // back against the room's north wall, like a wall piece
+      await test.idle(20);
+      const lightAt = () => test.getBlock(above).getLightLevel();
+      const on = [num(test, lamp, "furn:off"), lightAt()];
+      await tap(test, player, lamp);
+      await test.idle(20);
+      const off = [num(test, lamp, "furn:off"), lightAt()];
+      await tap(test, player, lamp);
+      await test.idle(20);
+      const again = [num(test, lamp, "furn:off"), lightAt()];
+      const seen = `furn:off ${on[0]} -> ${off[0]} -> ${again[0]}, light above ${on[1]} -> ${off[1]} -> ${again[1]}`;
+      note(test, `cooper-city:${name}_lights_switch`, `${seen} (emits ${light})`);
+      expect(on[0] === 0 && off[0] === 1 && again[0] === 0, `a tap should switch the lights off and on again: ${seen}`);
+      expect(on[1] >= light - 2 && again[1] >= light - 2, `lit, the block above should get about ${light - 1} light: ${seen}`);
+      expect(off[1] <= 1, `switched off, the room should go dark: ${seen}`);
+    },
+    { maxTicks: 160 },
+  );
+}
+
+// Christmas pieces with a fun tap (CHRISTMAS_FUN in Core's script): each has the furn:fun component and a tap keeps it
+// as it is. That Core's script has an entry for each one is checked by tools/test/cooper-city-fun.test.mjs.
+const CHRISTMAS_FUN_IDS = ["present_red", "present_green", "present_blue", "present_gold", "present_striped", "present_stack", "stocking_red", "stocking_green", "stocking_blue", "stocking_striped", "snowman", "santa_cookies", "candy_cane", "gingerbread_house"];
+gametest(
+  "cooper-city",
+  "christmas_fun_taps",
+  async (test) => {
+    const player = await helper(test, "xmas_taps");
+    const noFun: string[] = [];
+    for (const id of CHRISTMAS_FUN_IDS) {
+      await put(test, `furn:${id}`, ANCHOR);
+      if (!test.getBlock(ANCHOR).getComponent(`furn:fun`)) noFun.push(id);
+      await tap(test, player, ANCHOR);
+      expect(test.getBlock(ANCHOR).typeId === `furn:${id}`, `tapping furn:${id} changed the block`);
+    }
+    note(test, "cooper-city:christmas_fun_taps", `${CHRISTMAS_FUN_IDS.length - noFun.length}/${CHRISTMAS_FUN_IDS.length} pieces have furn:fun and were tapped`);
+    expect(noFun.length === 0, `no furn:fun component (a tap does nothing): ${noFun.join(", ")}`);
+  },
+  { maxTicks: 400 },
+);

@@ -1,6 +1,6 @@
 # Minecraft-Mods/Cooper-City-Core
 
-**Core of the Cooper City add-ons (2026-12-21):** this add-on keeps the pack UUIDs, the whole script (it registers every `furn:` block behaviour, for every room), the seat entity, particles, all block textures (`terrain_texture.json`) and the art generators. Since 2026-12-21 it has **no blocks of its own**: every room is its own add-on: **Cooper City Kitchen**, **Living Room**, **Bathroom**, **Bedroom**, **Game Room** and **Building** (`../Cooper-City-<Room>/`, see "Rooms"). Each room's AGENTS.md has its block table.
+**Core of the Cooper City add-ons (2026-12-21):** this add-on keeps the pack UUIDs, the whole script (it registers every `furn:` block behaviour, for every room), the seat entity, particles, all block textures (`terrain_texture.json`) and the art generators. Since 2026-12-21 it has **no blocks of its own**: every room is its own add-on: **Cooper City Kitchen**, **Living Room**, **Bathroom**, **Bedroom**, **Game Room** and **Building** (`../Cooper-City-<Room>/`, see "Rooms"), plus **Cooper City Christmas** (2026-12-22, the holiday decorations, built as a room). Each room's AGENTS.md has its block table.
 
 **What:** Bedrock add-on (`furn:`) that makes the Cooper City furniture work: the script with every custom component (`furn:seat`, `furn:open`, `furn:on`, `furn:big_tv`, `furn:fridge`, `furn:bed`, `furn:fireplace`, `furn:gadget`, ...), the invisible seat entity, the water / splash / steam / smoke particles, every block texture, and the generators for every model, icon and texture of every room (`art/`). Rooms have blocks, items, recipes, creative groups, models, icons and names, no script.
 **Why:** The kids asked for a furniture mod to build houses with. Private family add-on. Everything is generic: no real brand names or logos (the iPad / iPhone blocks became `furn:tablet` / `furn:phone` on 2026-12-21; placed old ones vanish from worlds, part of the 1.0.0 major release).
@@ -33,7 +33,7 @@ Sneak + right-click places a block against furniture (a plain right-click intera
 
 ## Rooms (split since 2026-12-21)
 
-Each room is its own add-on, `Cooper-City-<Room>/`, with blocks still in the `furn:` namespace (IDs never change, so placed blocks stay). Plan and budgets: "Cooper City bundle" in `../AGENTS.md`.
+Each room is its own add-on, `Cooper-City-<Room>/`, with blocks still in the `furn:` namespace (IDs never change, so placed blocks stay). Plan and budgets: "Cooper City bundle" in `../AGENTS.md`. **Cooper City Christmas** (`../Cooper-City-Christmas/`, 2026-12-22) is built the same way: its models and icons were generated straight into it (empty files put there first, so `art/route.mjs` sends them there), its block textures are `xmas_*` here, and its taps are `CHRISTMAS_FUN` in the script.
 
 - **A room has:** BP `blocks/`, `items/`, `recipes/`, `item_catalog/` (its creative groups); RP `models/blocks/` (models only its blocks use), `textures/items/` + `item_texture.json` (its icons), `blocks.json`, `texts/en_US.lang`. No script.
 - **Core keeps:** the script and its custom components (`furn:open`, `furn:seat`, `furn:fridge`, ...: one registration for every room; two packs registering the same component would clash), the seat entity, particles, every block texture (`terrain_texture.json`, `textures/blocks/`), models used by blocks in more than one add-on, and the art generators.
@@ -58,7 +58,7 @@ Each room is its own add-on, `Cooper-City-<Room>/`, with blocks still in the `fu
 
 ## Tunables (`src/main.ts`)
 
-`SOFA_SEAT_HEIGHT 0.25` (every couch and arm chair, via `seatHeight()`), `SEAT_HEIGHT` per style (dining chair 0.4, toilets 0.35, bathtub 0.1, clawfoot 0.2), `DEFAULT_SEAT_HEIGHT 0.3`, `SEAT_CHECK_TICKS 10`, `SWAP_COUCH_ARMS false` (also bathtub ends), `CLICK_SOUND "random.click"`, `NO_ROOM_MESSAGE`, `SINK_SPOT`, `SHOWER_SPOT`, `FRIDGE_SOUNDS`, `BIG_TV_SIZES` (must match `art/make-models.mjs`), `SIT_SOUND "dig.cloth"`, `DEVICE_MESSAGES` (one per screen), `FLUSH_SOUND`, `WATER_ON_SOUND`, `DRAIN_SOUND`, `RUNNING_WATER_SOUND "liquid.water"`, `RUNNING_SOUND_TICKS 40`, `OPEN_SOUNDS`, `MAX_TUB_ROW 16`. Light levels and break times are in `packs/BP/blocks/*.json`.
+`SOFA_SEAT_HEIGHT 0.25` (every couch and arm chair, via `seatHeight()`), `SEAT_HEIGHT` per style (dining chair 0.4, toilets 0.35, bathtub 0.1, clawfoot 0.2), `DEFAULT_SEAT_HEIGHT 0.3`, `SEAT_CHECK_TICKS 10`, `SWAP_COUCH_ARMS false` (also bathtub ends), `CLICK_SOUND "random.click"`, `NO_ROOM_MESSAGE`, `SINK_SPOT`, `SHOWER_SPOT`, `FRIDGE_SOUNDS`, `BIG_TV_SIZES` (must match `art/make-models.mjs`), `SIT_SOUND "dig.cloth"`, `DEVICE_MESSAGES` (one per screen), `FLUSH_SOUND`, `WATER_ON_SOUND`, `DRAIN_SOUND`, `RUNNING_WATER_SOUND "liquid.water"`, `RUNNING_SOUND_TICKS 40`, `OPEN_SOUNDS`, `MAX_TUB_ROW 16`, `KITCHEN_FUN` and `CHRISTMAS_FUN` (`furn:fun` taps: sound, pitch, particle and messages per block; `tools/test/cooper-city-fun.test.mjs` checks every `furn:fun` block has an entry or a case in `useFun()`). Light levels and break times are in `packs/BP/blocks/*.json`.
 
 ## Layout
 

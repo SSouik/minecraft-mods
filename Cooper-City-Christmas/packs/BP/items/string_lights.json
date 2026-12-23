@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:string_lights",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:christmas"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_string_lights"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:string_lights.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:string_lights",
+        "replace_block_item": true
+      }
+    }
+  }
+}

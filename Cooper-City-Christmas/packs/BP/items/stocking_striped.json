@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:stocking_striped",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:christmas_stockings"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_stocking_striped"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:stocking_striped.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:stocking_striped",
+        "replace_block_item": true
+      }
+    }
+  }
+}

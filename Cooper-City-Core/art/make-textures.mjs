@@ -10,7 +10,7 @@
 //   furniture_preview.png            everything side by side, scaled up
 import { mkdirSync, writeFileSync } from "node:fs";
 import { rpPath } from "./route.mjs";
-import { corePackIcon, kitchenPackIcon, livingRoomPackIcon, bathroomPackIcon, bedroomPackIcon, gameRoomPackIcon, buildingPackIcon } from "./pack-icons.mjs";
+import { corePackIcon, kitchenPackIcon, livingRoomPackIcon, bathroomPackIcon, bedroomPackIcon, gameRoomPackIcon, buildingPackIcon, christmasPackIcon } from "./pack-icons.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
@@ -1418,6 +1418,168 @@ function kitchenCabinetIcon(col, top) {
 }
 for (const f of ["white", ...Object.keys(CABINET_FINISHES)]) for (const [t, tex] of Object.entries(COUNTERTOPS)) vi(`kitchen_cabinet_${f}_${t}`, kitchenCabinetIcon(finishColour(f), blocks[tex]));
 
+// ===== Cooper City Christmas (2026-12-22): no rand() here. =====
+// Block textures xmas_*: tree needles, snow, glowing bulbs and star (on / off), wrapping
+// papers, candy stripes, felt and fur for stockings, gingerbread, cookies, the light wire.
+export const XMAS = {
+  needle: "#2e7d3a", needleDark: "#1d5a2a", needleLight: "#4caf50",
+  snow: "#f4f8fb", snowShade: "#cfdeeb",
+  red: "#d62828", green: "#2f9e44", blue: "#2a6fdb", gold: "#f2c230", white: "#fbfbf8",
+  bulbs: { red: "#ff3b3b", yellow: "#ffd23a", blue: "#3f9dff", green: "#36e865" },
+  star: "#ffe14a", starOff: "#b8962e",
+  gingerbread: "#a8652c", gingerDark: "#7a4519", cookie: "#d9a35a", chip: "#4a2a14",
+  wire: "#1f4228", orange: "#f08a24", coal: "#22232a", bark: "#5a3b22", fur: "#f8f8f6", furShade: "#dfe3e6",
+};
+const X = XMAS;
+function pattern(base, fn) {
+  const img = image(16, 16, base);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const c = fn(x, y); if (c) px(img, x, y, c); }
+  return img;
+}
+blocks.xmas_needles = pattern(X.needle, (x, y) => ((x * 3 + y * 5) % 7 === 0 ? X.needleLight : (x + y * 3) % 5 === 0 ? X.needleDark : null));
+blocks.xmas_snow = pattern(X.snow, (x, y) => ((x * 5 + y * 3) % 11 === 0 ? X.snowShade : null));
+for (const [c, col] of Object.entries(X.bulbs)) {
+  blocks[`xmas_bulb_${c}_on`] = pattern(col, (x, y) => ((x + y) % 4 === 0 ? shade(col, 0.5) : null));
+  blocks[`xmas_bulb_${c}_off`] = pattern(shade(col, -0.6), (x, y) => ((x + y) % 4 === 0 ? shade(col, -0.45) : null));
+}
+blocks.xmas_star_on = pattern(X.star, (x, y) => ((x * 7 + y * 3) % 9 === 0 ? "#ffffff" : null));
+blocks.xmas_star_off = pattern(X.starOff, (x, y) => ((x * 7 + y * 3) % 9 === 0 ? shade(X.starOff, 0.2) : null));
+// Wrapping papers: red with white polka dots, green with little trees, blue with snowflakes, shiny gold.
+blocks.xmas_wrap_red = pattern(X.red, (x, y) => ((x % 4 === 1 && y % 8 === 1) || (x % 4 === 3 && y % 8 === 5) ? "#ffe3e3" : null));
+blocks.xmas_wrap_green = pattern(X.green, (x, y) => { const i = x % 8, j = y % 8; return (j === 2 && i === 3) || (j === 3 && i >= 2 && i <= 4) || (j === 4 && i >= 1 && i <= 5) ? "#c8f5cf" : null; });
+blocks.xmas_wrap_blue = pattern(X.blue, (x, y) => { const i = (x + (y >> 3) * 4) % 8, j = y % 8; return (i === 3 && j >= 2 && j <= 4) || (j === 3 && i >= 2 && i <= 4) ? "#ffffff" : null; });
+blocks.xmas_wrap_gold = pattern(X.gold, (x, y) => ((x - y + 16) % 8 === 0 ? "#fff3b0" : (x - y + 16) % 8 === 1 ? shade(X.gold, 0.25) : null));
+blocks.xmas_stripes = pattern(X.white, (x, y) => ((x + y) % 8 < 4 ? X.red : null));
+for (const [c, col] of [["red", X.red], ["green", X.green], ["blue", X.blue]]) blocks[`xmas_felt_${c}`] = pattern(col, (x, y) => shade(col, (x + y) % 2 ? -0.07 : 0.07));
+blocks.xmas_fur = pattern(X.fur, (x, y) => ((x * 3 + y * 7) % 5 === 0 ? X.furShade : null));
+blocks.xmas_gingerbread = pattern(X.gingerbread, (x, y) => ((x * 5 + y * 7) % 9 === 0 ? X.gingerDark : (x * 3 + y) % 13 === 0 ? shade(X.gingerbread, 0.15) : null));
+blocks.xmas_cookie = pattern(X.cookie, (x, y) => ((x * 7 + y * 5) % 11 === 0 ? X.chip : (x * 3 + y * 7) % 13 === 0 ? shade(X.cookie, 0.15) : null));
+blocks.xmas_wire = pattern(X.wire, (x, y) => ((x + y) % 5 === 0 ? shade(X.wire, 0.15) : null));
+
+// ----- icons -----
+const XB = Object.values(X.bulbs);
+const tex = (name) => (x, y) => get(blocks[name], x, y);
+function fillCircle(g, cx, cy, r, c) {
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if ((x + 0.5 - cx) ** 2 + (y + 0.5 - cy) ** 2 <= r * r) px(g, x, y, typeof c === "function" ? c(x, y) : c);
+}
+function xmasStarIcon(g, x, y) { rect(g, x, y, 2, 3, X.star); rect(g, x - 1, y + 1, 4, 1, X.star); px(g, x, y + 1, "#ffffff"); }
+// rows: [y, half width] of the tree, bottom row widest.
+function xmasTreeIcon(rows, snowy, lights) {
+  return (g) => {
+    let prev = 99;
+    for (const [y, h] of rows) {
+      rect(g, 8 - h, y, 2 * h, 1, X.needle);
+      px(g, 8 - h, y, X.needleLight); px(g, 7 + h, y, X.needleDark);
+      if (snowy && h < prev) { rect(g, 8 - h, y, 2 * h, 1, X.snow); px(g, 7 + h, y, X.snowShade); }
+      prev = h;
+    }
+    for (const [x, y, i] of lights) px(g, x, y, XB[i % 4]);
+  };
+}
+const BIG_TREE_ROWS = [[3, 1], [4, 2], [5, 3], [6, 2], [7, 4], [8, 5], [9, 3], [10, 5], [11, 6], [12, 7]];
+const BIG_TREE_LIGHTS = [[7, 4, 0], [9, 5, 1], [6, 7, 2], [10, 8, 3], [5, 8, 1], [8, 9, 0], [4, 10, 3], [11, 10, 2], [6, 11, 1], [9, 12, 0], [3, 12, 2], [13, 12, 1]];
+function bigTreeIcon(snowy) {
+  return icon((g) => {
+    xmasTreeIcon(BIG_TREE_ROWS, snowy, BIG_TREE_LIGHTS)(g);
+    xmasStarIcon(g, 7, 0);
+    rect(g, 7, 13, 2, 1, X.bark);
+    rect(g, 2, 14, 12, 2, X.red); rect(g, 3, 14, 10, 1, shade(X.red, 0.2)); rect(g, 2, 15, 12, 1, X.fur);
+  });
+}
+function presentIcon(wrapTex, ribbon, [x0, y0, w, h]) {
+  return (g) => {
+    for (let y = y0; y < 16; y++) for (let x = x0; x < x0 + w; x++) px(g, x, y, get(blocks[wrapTex], x, y));
+    rect(g, x0 - 1, y0, w + 2, 2, get(blocks[wrapTex], x0 + 2, 0)); rect(g, x0 - 1, y0 + 1, w + 2, 1, shade(get(blocks[wrapTex], x0 + 2, 0), -0.25));
+    const mid = x0 + (w >> 1) - 1;
+    rect(g, mid, y0, 2, 16 - y0, ribbon); rect(g, x0, y0 + 2 + ((h - 2) >> 1), w, 2, ribbon);
+    rect(g, x0 - 1, y0, w + 2, 1, shade(get(blocks[wrapTex], x0 + 2, 0), 0.2)); rect(g, mid, y0, 2, 2, shade(ribbon, -0.1));
+    // bow: two loops and a knot
+    rect(g, mid - 3, y0 - 3, 3, 3, ribbon); px(g, mid - 2, y0 - 2, shade(ribbon, -0.35));
+    rect(g, mid + 2, y0 - 3, 3, 3, ribbon); px(g, mid + 3, y0 - 2, shade(ribbon, -0.35));
+    rect(g, mid, y0 - 2, 2, 2, shade(ribbon, -0.2));
+  };
+}
+// Colour sets: wrap texture, ribbon colour, ribbon material texture, model shape.
+export const PRESENTS = {
+  red: ["xmas_wrap_red", X.gold, "colour_yellow", "present_cube", [3, 6, 10, 10]],
+  green: ["xmas_wrap_green", X.red, "colour_red", "present_tall", [4, 5, 8, 11]],
+  blue: ["xmas_wrap_blue", "#ffffff", "colour_white", "present_flat", [1, 9, 14, 7]],
+  gold: ["xmas_wrap_gold", X.red, "colour_red", "present_tall", [4, 5, 8, 11]],
+  striped: ["xmas_stripes", X.green, "colour_green", "present_cube", [3, 6, 10, 10]],
+};
+for (const [c, [wrap, rib, , , rectBox]] of Object.entries(PRESENTS)) vi(`present_${c}`, icon(presentIcon(wrap, rib, rectBox)));
+export const STOCKINGS = { red: "xmas_felt_red", green: "xmas_felt_green", blue: "xmas_felt_blue", striped: "xmas_stripes" };
+function stockingIcon(t) {
+  return icon((g) => {
+    const c = tex(t);
+    for (const [x, y, w, h] of [[5, 4, 5, 7], [5, 10, 8, 4], [6, 14, 6, 1]]) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) px(g, i, j, c(i, j));
+    rect(g, 12, 10, 2, 4, X.fur); rect(g, 12, 14, 1, 1, X.fur);
+    rect(g, 4, 1, 7, 3, X.fur); rect(g, 4, 3, 7, 1, X.furShade);
+    rect(g, 6, 0, 1, 1, X.red); px(g, 7, 0, X.white); // candy cane peeking out
+    rect(g, 9, 4, 1, 7, shade(get(blocks[t], 9, 4), -0.2));
+  });
+}
+for (const [c, t] of Object.entries(STOCKINGS)) vi(`stocking_${c}`, stockingIcon(t));
+const XMAS_ICONS = {
+  christmas_tree: (g) => blit(g, bigTreeIcon(false), 0, 0),
+  snowy_christmas_tree: (g) => blit(g, bigTreeIcon(true), 0, 0),
+  tabletop_christmas_tree: (g) => {
+    xmasTreeIcon([[5, 1], [6, 2], [7, 3], [8, 2], [9, 4], [10, 5]], false, [[8, 6, 0], [6, 7, 1], [9, 9, 2], [5, 10, 3], [10, 10, 0]])(g);
+    xmasStarIcon(g, 7, 2);
+    rect(g, 7, 11, 2, 1, X.bark);
+    rect(g, 5, 12, 6, 4, X.red); rect(g, 4, 12, 8, 1, X.gold);
+  },
+  present_stack: (g) => {
+    const box = (x, y, w, h, t, rib) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) px(g, i, j, get(blocks[t], i, j)); const m = x + (w >> 1) - 1; rect(g, m, y, 2, h, rib); rect(g, x, y, w, 1, shade(get(blocks[t], x + 1, 0), 0.2)); };
+    box(1, 11, 14, 5, "xmas_wrap_red", X.gold);
+    box(3, 7, 10, 4, "xmas_wrap_green", X.red);
+    box(5, 3, 6, 4, "xmas_wrap_blue", "#ffffff");
+    rect(g, 4, 1, 3, 2, "#ffffff"); rect(g, 9, 1, 3, 2, "#ffffff"); rect(g, 7, 1, 2, 2, X.snowShade);
+  },
+  wreath: (g) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const d = Math.hypot(x + 0.5 - 8, y + 0.5 - 7.5);
+      if (d >= 3.2 && d <= 7.2) px(g, x, y, (x * 3 + y * 5) % 7 === 0 ? X.needleLight : (x + y) % 3 === 0 ? X.needleDark : X.needle);
+    }
+    for (const [x, y] of [[2, 6], [12, 4], [5, 2], [13, 10], [3, 10]]) px(g, x, y, X.red);
+    for (const [x, y, i] of [[9, 1, 1], [1, 8, 2], [14, 7, 3], [10, 12, 0], [4, 4, 3]]) px(g, x, y, XB[i]);
+    rect(g, 4, 11, 3, 3, X.red); rect(g, 9, 11, 3, 3, X.red); rect(g, 7, 12, 2, 2, shade(X.red, -0.25)); px(g, 6, 14, X.red); px(g, 9, 14, X.red); px(g, 6, 15, X.red); px(g, 9, 15, X.red);
+  },
+  string_lights: (g) => {
+    const sag = [5, 5, 5, 6, 6, 6, 7, 7, 7, 7, 6, 6, 6, 5, 5, 5];
+    for (let x = 0; x < 16; x++) px(g, x, sag[x], X.wire);
+    [1, 5, 10, 14].forEach((x, i) => { px(g, x, sag[x] + 1, X.wire); rect(g, x - 1 + (x > 8 ? 1 : 0), sag[x] + 2, 2, 3, XB[i]); px(g, x - 1 + (x > 8 ? 1 : 0), sag[x] + 2, shade(XB[i], 0.5)); });
+  },
+  snowman: (g) => {
+    fillCircle(g, 8, 13, 3.4, X.snow); fillCircle(g, 8, 8.8, 2.6, X.snow); fillCircle(g, 8, 5, 2.1, X.snow);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (get(g, x, y)[3] && x >= 9 && get(g, x + 1, y)[3] === 0) px(g, x, y, X.snowShade);
+    rect(g, 6, 0, 4, 3, X.coal); rect(g, 6, 2, 4, 1, X.red); rect(g, 5, 3, 6, 1, X.coal);
+    px(g, 7, 4, X.coal); px(g, 9, 4, X.coal); rect(g, 8, 5, 2, 1, X.orange);
+    rect(g, 6, 7, 5, 1, X.red); rect(g, 9, 8, 1, 2, X.red);
+    px(g, 8, 9, X.coal); px(g, 8, 11, X.coal); px(g, 8, 13, X.coal);
+    for (const [x, y] of [[5, 8], [4, 7], [3, 6], [3, 5], [11, 8], [12, 7], [13, 6], [13, 5]]) px(g, x, y, X.bark);
+  },
+  santa_cookies: (g) => {
+    rect(g, 0, 12, 11, 2, "#eef2f5"); rect(g, 1, 14, 9, 1, "#cfd8df");
+    for (const [cx, cy] of [[3, 11], [7.5, 11], [5.5, 8.5]]) fillCircle(g, cx, cy, 2.1, (x, y) => ((x * 5 + y * 3) % 7 === 0 ? X.chip : X.cookie));
+    rect(g, 11, 4, 4, 11, "#ffffff"); rect(g, 11, 4, 4, 1, "#d9e8f5"); rect(g, 14, 5, 1, 10, "#dde3ea"); rect(g, 11, 15, 4, 1, "#c9d4de");
+  },
+  candy_cane: (g) => {
+    const mask = [[5, 5, 3, 11], [6, 2, 5, 3], [5, 3, 1, 2], [10, 3, 3, 2], [11, 5, 2, 3], [12, 8, 1, 1]];
+    for (const [x, y, w, h] of mask) for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) px(g, i, j, (i + j) % 4 < 2 ? X.red : X.white);
+  },
+  gingerbread_house: (g) => {
+    rect(g, 3, 8, 10, 8, X.gingerbread);
+    for (let r = 0; r < 7; r++) rect(g, 8 - r - 1, 2 + r, 2 * r + 2, 1, X.gingerbread);
+    for (let r = 0; r < 7; r++) { px(g, 7 - r, 2 + r, X.white); px(g, 8 + r, 2 + r, X.white); }
+    rect(g, 1, 8, 14, 1, X.white);
+    rect(g, 7, 12, 2, 4, X.red); px(g, 8, 13, X.gold);
+    rect(g, 4, 10, 2, 2, X.white); rect(g, 10, 10, 2, 2, X.white);
+    for (const [x, y, c] of [[7, 5, X.red], [6, 7, X.green], [9, 6, X.green], [4, 13, X.red], [11, 14, X.green]]) px(g, x, y, c);
+  },
+};
+for (const [id, draw] of Object.entries(XMAS_ICONS)) vi(id, icon(draw));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));
@@ -1432,7 +1594,7 @@ const pi = corePackIcon();
 writePng(join(BP, "pack_icon.png"), pi);
 writePng(join(RP, "pack_icon.png"), pi);
 // Room add-ons get their own picture in the same frame.
-const ROOM_ICONS = { "Cooper-City-Kitchen": kitchenPackIcon, "Cooper-City-Living-Room": livingRoomPackIcon, "Cooper-City-Bathroom": bathroomPackIcon, "Cooper-City-Bedroom": bedroomPackIcon, "Cooper-City-Game-Room": gameRoomPackIcon, "Cooper-City-Building": buildingPackIcon };
+const ROOM_ICONS = { "Cooper-City-Kitchen": kitchenPackIcon, "Cooper-City-Living-Room": livingRoomPackIcon, "Cooper-City-Bathroom": bathroomPackIcon, "Cooper-City-Bedroom": bedroomPackIcon, "Cooper-City-Game-Room": gameRoomPackIcon, "Cooper-City-Building": buildingPackIcon, "Cooper-City-Christmas": christmasPackIcon };
 for (const [room, draw] of Object.entries(ROOM_ICONS)) {
   const icon = draw();
   for (const pack of ["BP", "RP"]) writePng(join(ROOT, "..", room, "packs", pack, "pack_icon.png"), icon);

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:present_stack",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:christmas_presents"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_present_stack"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:present_stack.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:present_stack",
+        "replace_block_item": true
+      }
+    }
+  }
+}

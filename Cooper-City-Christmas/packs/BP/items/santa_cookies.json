@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:santa_cookies",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:christmas"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_santa_cookies"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:santa_cookies.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:santa_cookies",
+        "replace_block_item": true
+      }
+    }
+  }
+}
