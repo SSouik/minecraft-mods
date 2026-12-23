@@ -1160,3 +1160,30 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+// ===== Shadow (2026-12-23): the smoke withers =====
+// Half a second of shadow smoke on a turtle: it gets Wither II, which keeps hurting it after the smoke stops.
+gametest(
+  "souls-rng",
+  "shadow_smoke_withers",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "smoker", GameMode.Survival);
+    player.setItem(new ItemStack("elem:shadow_power"), 0, true);
+    const turtle = test.spawnWithoutBehaviors("minecraft:turtle", { x: 5, y, z: 6 });
+    await test.idle(10);
+    player.lookAtEntity(turtle, LookDuration.Continuous);
+    expect(player.useItemInSlot(0), "using Shadow Power didn't start");
+    await test.idle(12);
+    player.stopUsingItem();
+    await test.idle(5);
+    const withered = effectLevel(turtle, "wither");
+    const after = healthOf(turtle);
+    await test.idle(60);
+    const later = after - healthOf(turtle);
+    note(test, "souls-rng:shadow_smoke_withers", `after the smoke: wither level ${withered}; lost ${later.toFixed(1)} more in the next 3 s`);
+    expect(withered === 2, `the smoked turtle has wither level ${withered}, expected 2`);
+    expect(later >= 2, `the turtle lost ${later.toFixed(1)} in the 3 s after the smoke stopped; expected the Wither to keep hurting it (about 1 a second)`);
+  },
+  { maxTicks: 200 },
+);

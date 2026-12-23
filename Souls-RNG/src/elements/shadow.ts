@@ -5,9 +5,15 @@ import { on } from "../core/settings.js";
 import type { Element } from "../core/types.js";
 
 // ===== SHADOW TUNABLES =====
-/** Shadow smoke (stream): small magic damage and Blindness. */
+/** Shadow smoke (stream): small magic damage and Wither (2026-12-23, was Blindness, which mobs mostly ignore). Wither
+ *  SHADOW_STREAM_WITHER_LEVEL (II: 1 damage a second) for SHADOW_STREAM_WITHER_SECONDS, given again only when the mob's
+ *  Wither is nearly out (re-adding it every hit would restart its damage timer), so it keeps hurting after the smoke
+ *  stops. Undead (zombies, skeletons) are hurt by it too; the wither skeleton and the wither aren't. */
 const SHADOW_STREAM_DAMAGE = 1;
-const SHADOW_STREAM_BLIND_SECONDS = 4;
+const SHADOW_STREAM_WITHER_SECONDS = 4;
+const SHADOW_STREAM_WITHER_LEVEL = 2;
+/** Holding Shadow Power (or the Shadow Scythe) lets you see in the dark (2026-12-23). */
+const HOLDER_NIGHT_VISION = true;
 /** Black hole orb (sneak + use): flies like the other balls, opens a black hole where it lands. */
 const SHADOW_ORB_SPEED = 1.3;
 /** Seconds between two orbs. Longer than the hole lasts, so a player normally has one hole at a time;
@@ -240,6 +246,18 @@ function scytheReap(target: Entity, player: Player): void {
   playAt(target.dimension, "mob.phantom.swoop", target.location, SHADOW_SCYTHE_SOUND_VOLUME, SHADOW_SCYTHE_SOUND_PITCH);
 }
 
+/** Wither from the smoke, topped up only when the mob has none or it is nearly out (so its damage timer keeps running). */
+function wither(target: Entity): void {
+  try {
+    if (!target.isValid) return;
+    const left = target.getEffect("wither");
+    if (left && left.duration > 10) return;
+  } catch {
+    return;
+  }
+  effect(target, "wither", SHADOW_STREAM_WITHER_SECONDS, SHADOW_STREAM_WITHER_LEVEL);
+}
+
 // ===== the element =====
 export const shadow: Element = {
   label: "§5Shadow",
@@ -249,12 +267,13 @@ export const shadow: Element = {
   streamSound: "respawn_anchor.ambient",
   streamHit(target, player) {
     hurt(target, player, SHADOW_STREAM_DAMAGE, EntityDamageCause.magic);
-    effect(target, "blindness", SHADOW_STREAM_BLIND_SECONDS);
+    wither(target);
   },
   handParticle: `${NS}:hand_shadow`,
   flyParticle: `${NS}:fly_shadow`,
   trailParticle: `${NS}:shadow_trail`,
   flySound: "mob.phantom.flap",
+  holderEffect: HOLDER_NIGHT_VISION ? "night_vision" : undefined,
   holderTick: (player) => flyInvisible(player),
   weapon: `${NS}:shadow_scythe`,
   weaponHit: scytheReap,

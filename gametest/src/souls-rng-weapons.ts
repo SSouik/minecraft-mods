@@ -29,7 +29,7 @@ const WEAPONS: Weapon[] = [
   { element: "earth", weapon: "elem:earth_axe", power: "elem:earth_power" },
   { element: "nature", weapon: "elem:nature_sword", power: "elem:nature_power", holder: { gives: "regeneration" } },
   { element: "light", weapon: "elem:light_lance", power: "elem:light_power", holder: { gives: "night_vision" } },
-  { element: "shadow", weapon: "elem:shadow_scythe", power: "elem:shadow_power" },
+  { element: "shadow", weapon: "elem:shadow_scythe", power: "elem:shadow_power", holder: { gives: "night_vision" } },
   { element: "lava", weapon: "elem:lava_greatsword", power: "elem:lava_power", holder: { gives: "fire_resistance" } },
   { element: "crystal", weapon: "elem:crystal_blade", power: "elem:crystal_power" },
   { element: "void", weapon: "elem:void_katana", power: "elem:void_power", randomStream: true },
