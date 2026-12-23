@@ -1,0 +1,85 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:rug_floor_shaggy",
+      "states": {
+        "furn:rug_n": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        "furn:rug_e": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        "furn:rug_s": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        },
+        "furn:rug_w": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:rug_floor_shaggy.name",
+      "minecraft:geometry": {
+        "identifier": "geometry.furn_rug_floor",
+        "bone_visibility": {
+          "border_n": "query.block_state('furn:rug_n') == 0",
+          "fill_n": "query.block_state('furn:rug_n') == 1",
+          "border_e": "query.block_state('furn:rug_e') == 0",
+          "fill_e": "query.block_state('furn:rug_e') == 1",
+          "border_s": "query.block_state('furn:rug_s') == 0",
+          "fill_s": "query.block_state('furn:rug_s') == 1",
+          "border_w": "query.block_state('furn:rug_w') == 0",
+          "fill_w": "query.block_state('furn:rug_w') == 1",
+          "corner_ne": "query.block_state('furn:rug_n') == 0 && query.block_state('furn:rug_e') == 0",
+          "edge_ne_n": "query.block_state('furn:rug_n') == 0 && query.block_state('furn:rug_e') == 1",
+          "edge_ne_e": "query.block_state('furn:rug_n') == 1 && query.block_state('furn:rug_e') == 0",
+          "fill_ne": "query.block_state('furn:rug_n') == 1 && query.block_state('furn:rug_e') == 1",
+          "corner_nw": "query.block_state('furn:rug_n') == 0 && query.block_state('furn:rug_w') == 0",
+          "edge_nw_n": "query.block_state('furn:rug_n') == 0 && query.block_state('furn:rug_w') == 1",
+          "edge_nw_w": "query.block_state('furn:rug_n') == 1 && query.block_state('furn:rug_w') == 0",
+          "fill_nw": "query.block_state('furn:rug_n') == 1 && query.block_state('furn:rug_w') == 1",
+          "corner_se": "query.block_state('furn:rug_s') == 0 && query.block_state('furn:rug_e') == 0",
+          "edge_se_s": "query.block_state('furn:rug_s') == 0 && query.block_state('furn:rug_e') == 1",
+          "edge_se_e": "query.block_state('furn:rug_s') == 1 && query.block_state('furn:rug_e') == 0",
+          "fill_se": "query.block_state('furn:rug_s') == 1 && query.block_state('furn:rug_e') == 1",
+          "corner_sw": "query.block_state('furn:rug_s') == 0 && query.block_state('furn:rug_w') == 0",
+          "edge_sw_s": "query.block_state('furn:rug_s') == 0 && query.block_state('furn:rug_w') == 1",
+          "edge_sw_w": "query.block_state('furn:rug_s') == 1 && query.block_state('furn:rug_w') == 0",
+          "fill_sw": "query.block_state('furn:rug_s') == 1 && query.block_state('furn:rug_w') == 1"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_rug_shaggy"
+        },
+        "border": {
+          "texture": "furn_rug_shaggy_border"
+        },
+        "base": {
+          "texture": "furn_wood_light"
+        }
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:map_color": "#f6f5f0",
+      "furn:rug_join": {}
+    }
+  }
+}

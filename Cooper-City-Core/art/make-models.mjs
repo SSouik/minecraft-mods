@@ -1978,6 +1978,100 @@ Object.assign(models, {
   ]),
 });
 
+// ===== Rugs (2026-12-22, Cooper City Living Room) =====
+// Joining rugs lie flat, RUG_T px thick, in world directions (no rotation: -z north, +x WEST).
+// The top is cut into a 3 x 3 grid with no overlaps, so nothing z-fights: the field in the middle,
+// four edge strips and four corners, each RUG_BORDER px wide. An edge shows its border (material
+// "border") when no rug of the same id is on that side, or the field (`fill_*`, material "*") when
+// one is. A corner has four pieces, one shown at a time: `corner_<ns><ew>` (both sides open: the
+// frame's corner), `edge_<ns><ew>_<ns>` / `edge_<ns><ew>_<ew>` (one side open: the band of that side
+// running straight on, its UV shifted RUG_BAND_SHIFT px along the band so it skips the frame's corner)
+// and `fill_<ns><ew>` (both joined: field; so an inside corner of an L misses its little corner of
+// border). The block JSON's bone_visibility picks them from the states furn:rug_n/e/s/w. Textures are
+// world-aligned: the border texture is a frame (the strips and corners each show their part of it),
+// the field tiles across blocks.
+// The fringed model (persian) adds tassels sticking 1 px out of the north and south edges.
+const RUG_T = 1, RUG_BORDER = 3;
+const RUG_EDGES = { n: [-8, -8 + RUG_BORDER], s: [8 - RUG_BORDER, 8] }; // z ranges
+const RUG_SIDES_X = { e: [-8, -8 + RUG_BORDER], w: [8 - RUG_BORDER, 8] }; // x ranges (+x = west)
+const RUG_IN = [-8 + RUG_BORDER, 8 - RUG_BORDER];
+// Band patterns repeat every 4 px or less, so a shift of 4 keeps them in step with the strip next to it.
+const RUG_BAND_SHIFT = 4;
+function rugTile([x0, x1], [z0, z1], mat, [du, dv] = [0, 0]) {
+  const c = box([x0, 0, z0], [x1, RUG_T, z1], mat);
+  for (const f of ["up", "down"]) c.uv[f].uv = [c.uv[f].uv[0] + du, c.uv[f].uv[1] + dv];
+  return c;
+}
+function rugBones(fringe = false) {
+  const bones = [bone("field", [rugTile(RUG_IN, RUG_IN, "*")])];
+  for (const [s, zs] of Object.entries(RUG_EDGES)) {
+    bones.push(bone(`border_${s}`, [rugTile(RUG_IN, zs, "border")]), bone(`fill_${s}`, [rugTile(RUG_IN, zs, "*")]));
+  }
+  for (const [s, xs] of Object.entries(RUG_SIDES_X)) {
+    bones.push(bone(`border_${s}`, [rugTile(xs, RUG_IN, "border")]), bone(`fill_${s}`, [rugTile(xs, RUG_IN, "*")]));
+  }
+  for (const [n, zs] of Object.entries(RUG_EDGES))
+    for (const [e, xs] of Object.entries(RUG_SIDES_X)) {
+      const du = e === "e" ? RUG_BAND_SHIFT : -RUG_BAND_SHIFT, dv = n === "n" ? RUG_BAND_SHIFT : -RUG_BAND_SHIFT; // towards the middle
+      bones.push(
+        bone(`corner_${n}${e}`, [rugTile(xs, zs, "border")]),
+        bone(`edge_${n}${e}_${n}`, [rugTile(xs, zs, "border", [du, 0])]),
+        bone(`edge_${n}${e}_${e}`, [rugTile(xs, zs, "border", [0, dv])]),
+        bone(`fill_${n}${e}`, [rugTile(xs, zs, "*")]),
+      );
+    }
+  if (fringe)
+    for (const [s, z0, z1] of [["n", -9, -8], ["s", 8, 9]]) {
+      const tassels = [];
+      for (let x = -8; x < 8; x++) tassels.push(box([x + 0.25, 0, z0], [x + 0.75, 0.4, z1], "fringe"));
+      bones.push(bone(`fringe_${s}`, tassels));
+    }
+  return bones;
+}
+// Round rug: one block, a disc 14 px across made of 1 px rows; the same circle as roundRug() in make-textures.mjs.
+const ROUND_RUG_R = 7;
+function roundRugRows() {
+  const rows = [];
+  for (let v = 0; v < 16; v++) {
+    const dz = v + 0.5 - 8;
+    let k = 0;
+    while (k < 8 && (k + 0.5) ** 2 + dz * dz <= ROUND_RUG_R ** 2) k++;
+    if (k > 0) rows.push(box([-k, 0, v - 8], [k, RUG_T, v - 7], "*"));
+  }
+  return rows;
+}
+Object.assign(models, {
+  rug: geo("rug", rugBones()),
+  rug_fringed: geo("rug_fringed", rugBones(true)),
+  round_rug: geo("round_rug", [bone("rug", roundRugRows())]),
+});
+
+// Rug floors: a full block of wood floor (material "base") whose top RUG_T px is the rug. The rug pieces are
+// the same grid as the flat rug (same bones, so the same bone_visibility), lifted onto a 15 px base; their
+// sides are wood too, so from the side it is all floor. No fringe: tassels would poke into the next block.
+// The round rug floor fills the rest of its top layer with wood, so the top is flat.
+const FLOOR_BASE = 16 - RUG_T;
+function onFloor(cube) {
+  cube.origin[1] = r(cube.origin[1] + FLOOR_BASE);
+  for (const f of ["north", "south", "east", "west"]) cube.uv[f].material_instance = "base";
+  return cube;
+}
+function roundFloorTop() {
+  const rug = roundRugRows(), wood = [];
+  for (let v = 0; v < 16; v++) {
+    const row = rug.find((c) => c.origin[2] === v - 8);
+    const k = row ? -row.origin[0] : 0;
+    if (k === 0) wood.push(box([-8, 0, v - 8], [8, RUG_T, v - 7], "base"));
+    else if (k < 8) wood.push(box([-8, 0, v - 8], [-k, RUG_T, v - 7], "base"), box([k, 0, v - 8], [8, RUG_T, v - 7], "base"));
+  }
+  return [bone("rug", rug.map(onFloor)), bone("top", wood.map(onFloor))];
+}
+const floorBase = () => bone("base", [box([-8, 0, -8], [8, FLOOR_BASE, 8], "base")]);
+Object.assign(models, {
+  rug_floor: geo("rug_floor", [floorBase(), ...rugBones().map((b) => ({ ...b, cubes: b.cubes.map(onFloor) }))]),
+  round_rug_floor: geo("round_rug_floor", [floorBase(), ...roundFloorTop()]),
+});
+
 mkdirSync(join(RP, "models", "blocks"), { recursive: true });
 for (const [name, model] of Object.entries(models)) {
   // Into the Cooper City add-on that owns it (art/route.mjs): Core, or a room after the split.

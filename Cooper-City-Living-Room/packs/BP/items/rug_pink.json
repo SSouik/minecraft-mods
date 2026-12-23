@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:rug_pink",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:rugs"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_rug_pink"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:rug_pink.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:rug_pink",
+        "replace_block_item": true
+      }
+    }
+  }
+}

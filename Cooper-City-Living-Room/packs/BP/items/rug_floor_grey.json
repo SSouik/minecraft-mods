@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:rug_floor_grey",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:rug_floors"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_rug_floor_grey"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:rug_floor_grey.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:rug_floor_grey",
+        "replace_block_item": true
+      }
+    }
+  }
+}

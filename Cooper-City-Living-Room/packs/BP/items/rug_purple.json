@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:rug_purple",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:rugs"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_rug_purple"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:rug_purple.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:rug_purple",
+        "replace_block_item": true
+      }
+    }
+  }
+}

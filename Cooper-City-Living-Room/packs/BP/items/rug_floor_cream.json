@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:rug_floor_cream",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:rug_floors"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_rug_floor_cream"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:rug_floor_cream.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:rug_floor_cream",
+        "replace_block_item": true
+      }
+    }
+  }
+}
