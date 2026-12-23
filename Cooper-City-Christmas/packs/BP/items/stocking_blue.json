@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:stocking_blue",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:christmas_stockings"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_stocking_blue"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:stocking_blue.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:stocking_blue",
+        "replace_block_item": true
+      }
+    }
+  }
+}

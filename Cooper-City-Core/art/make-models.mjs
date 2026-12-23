@@ -1820,6 +1820,164 @@ for (const [size, { w, h, tex }] of Object.entries(BIG_TV_SIZES)) {
 }
 function r3(n) { return Math.round(n * 1000) / 1000; }
 
+// ===== Cooper City Christmas (2026-12-22): trees, presents, stockings, wreath, lights, snowman, treats =====
+// String lights glow while on (furn:off 0, like the lamps): materials bulb_red / bulb_yellow /
+// bulb_blue / bulb_green and star. Wall pieces (stockings, wreath, string lights) sit at the back
+// (+z) of the block like the wall sconce, so they end up against the wall that was clicked.
+const XMAS_BULBS = ["bulb_red", "bulb_yellow", "bulb_blue", "bulb_green"];
+const XMAS_BAUBLES = ["red", "gold", "silver"];
+// One tier of a tree: a rounded square (two crossed boxes).
+const xmasTier = (y0, y1, r, mat = "*") => [box([-r, y0, -r * 0.7], [r, y1, r * 0.7], mat), box([-r * 0.7, y0, -r], [r * 0.7, y1, r], mat)];
+// Eight points on a tier's outline (front, front-right, right, ...), on faces that show.
+const xmasAround = (r) => [[0, -r], [r * 0.85, -r * 0.7], [r, 0], [r * 0.85, r * 0.7], [0, r], [-r * 0.85, r * 0.7], [-r, 0], [-r * 0.85, -r * 0.7]];
+const xmasCube = ([x, y, z], s, mat) => box([x - s / 2, y - s / 2, z - s / 2], [x + s / 2, y + s / 2, z + s / 2], mat);
+function xmasStar(y, s = 1) {
+  return bone("star", [
+    box([-0.5 * s, y, -0.5], [0.5 * s, y + 4 * s, 0.5], "star"),
+    box([-2 * s, y + 1.75 * s, -0.5], [2 * s, y + 2.75 * s, 0.5], "star"),
+    box([-1.25 * s, y + 0.75 * s, -0.75], [1.25 * s, y + 3.25 * s, 0.75], "star"),
+  ]);
+}
+// tiers: [y0, y1, radius], bottom up; the star sits on the last one.
+function xmasTree(tiers, { base, trunkFrom, snow = false, starSize = 1, bauble = 1.6 }) {
+  const lights = [], baubles = [], drips = [];
+  tiers.forEach(([y0, y1, r], i) => {
+    xmasAround(r).forEach(([x, z], k) => {
+      if (r < 3 && k % 2) return; // small tiers: four points
+      if ((k + i) % 2 === 0) baubles.push(xmasCube([x, y0 + 1.3, z], bauble, XMAS_BAUBLES[(k + i) % 3]));
+      else lights.push(xmasCube([x, y0 + (y1 - y0) * 0.65, z], 1, XMAS_BULBS[(k + 2 * i) % 4]));
+      if (snow && k % 2 === 0) drips.push(box([x * 0.95 - 0.75, y1 - 0.75, z * 0.95 - 0.75], [x * 0.95 + 0.75, y1 + 0.5, z * 0.95 + 0.75], "snow"));
+    });
+  });
+  const top1 = tiers[tiers.length - 1][1];
+  return [
+    base,
+    bone("trunk", [box([-1, trunkFrom, -1], [1, tiers[0][0] + 1, 1], "bark")]),
+    bone("tree", tiers.flatMap(([y0, y1, r]) => xmasTier(y0, y1, r))),
+    ...(snow ? [bone("snow", [...tiers.flatMap(([, y1, r]) => xmasTier(y1, y1 + 0.5, r - 0.3, "snow")), ...drips])] : []),
+    bone("baubles", baubles),
+    bone("lights", lights),
+    xmasStar(top1 - 0.25, starSize),
+  ];
+}
+const BIG_TREE = [[3.5, 7.5, 7], [7, 11, 6], [10.5, 14.5, 5], [14, 18, 4], [17.5, 21, 3], [20.5, 24, 2], [23.5, 25.5, 1]];
+const LITTLE_TREE = [[4.5, 7, 4.5], [6.5, 9, 3.5], [8.5, 11, 2.5], [10.5, 12.5, 1.5]];
+const xmasSkirt = bone("skirt", [...xmasTier(0, 0.5, 7.5, "skirt"), ...xmasTier(0.5, 0.75, 4, "skirt")]);
+// A wrapped present: wrap (*), a ribbon band each way and a bow on top. off = [x, y, z] of its bottom centre.
+function xmasPresent(w, h, d, off = [0, 0, 0], wrap = "*", ribbon = "ribbon", name = "") {
+  const [ox, oy, oz] = off, x = w / 2, z = d / 2, t = 0.75, top = oy + h;
+  return [
+    bone(`box${name}`, [box([ox - x, oy, oz - z], [ox + x, top, oz + z], wrap)]),
+    bone(`ribbon${name}`, [
+      box([ox - t, oy, oz - z - 0.1], [ox + t, top + 0.1, oz + z + 0.1], ribbon),
+      box([ox - x - 0.1, oy, oz - t], [ox + x + 0.1, top + 0.1, oz + t], ribbon),
+    ]),
+    bone(`bow${name}`, [
+      box([ox - 3, top + 0.1, oz - 0.6], [ox - 0.6, top + 1.9, oz + 0.6], ribbon),
+      box([ox + 0.6, top + 0.1, oz - 0.6], [ox + 3, top + 1.9, oz + 0.6], ribbon),
+      box([ox - 0.9, top + 0.1, oz - 0.9], [ox + 0.9, top + 1.3, oz + 0.9], ribbon),
+    ]),
+  ];
+}
+// A round-ish snowball for the snowman: three crossed boxes.
+const xmasBall = (cy, r) => [
+  box([-r, cy - r * 0.6, -r * 0.6], [r, cy + r * 0.6, r * 0.6], "*"),
+  box([-r * 0.6, cy - r * 0.6, -r], [r * 0.6, cy + r * 0.6, r], "*"),
+  box([-r * 0.6, cy - r, -r * 0.6], [r * 0.6, cy + r, r * 0.6], "*"),
+];
+// The wreath's ring (octagon, outer radius 6.5, centre y 8) on the back wall.
+const WREATH_RING = [
+  box([-3, 12, 6], [3, 14.5, 8], "*"), box([-3, 1.5, 6], [3, 4, 8], "*"),
+  box([-6.5, 5, 5.75], [-4, 11, 8], "*"), box([4, 5, 5.75], [6.5, 11, 8], "*"),
+  box([-5.5, 10, 6], [-2.5, 13, 8], "*"), box([2.5, 10, 6], [5.5, 13, 8], "*"),
+  box([-5.5, 3, 6], [-2.5, 6, 8], "*"), box([2.5, 3, 6], [5.5, 6, 8], "*"),
+];
+// String lights: a wire that sags in the middle and meets the next block's wire at y 13 on both edges.
+const WIRE = [[-8, -4.5, 13], [-4.5, -1.5, 12.5], [-1.5, 1.5, 12], [1.5, 4.5, 12.5], [4.5, 8, 13]];
+const wireY = (x) => WIRE.find(([a, b]) => x >= a && x < b)[2];
+Object.assign(models, {
+  christmas_tree: geo("christmas_tree", xmasTree(BIG_TREE, { base: xmasSkirt, trunkFrom: 0.5 })),
+  snowy_christmas_tree: geo("snowy_christmas_tree", xmasTree(BIG_TREE, { base: xmasSkirt, trunkFrom: 0.5, snow: true })),
+  tabletop_christmas_tree: geo("tabletop_christmas_tree", xmasTree(LITTLE_TREE, {
+    base: bone("pot", [box([-2.5, 0, -2.5], [2.5, 3.5, 2.5], "pot"), box([-3, 3, -3], [3, 4, 3], "pot")]),
+    trunkFrom: 3.5, starSize: 0.75, bauble: 1.2,
+  })),
+  // Presents: three shapes; materials * wrapping paper, ribbon.
+  present_cube: geo("present_cube", xmasPresent(10, 9, 10)),
+  present_tall: geo("present_tall", xmasPresent(8, 12, 8)),
+  present_flat: geo("present_flat", xmasPresent(13, 6, 11)),
+  // Three presents stacked; materials a/b/c wrapping, ra/rb/rc their ribbons.
+  present_stack: geo("present_stack", [
+    ...xmasPresent(13, 6, 13, [0, 0, 0], "a", "ra", "_a").slice(0, 2),
+    ...xmasPresent(9, 5, 9, [0.5, 6, -0.5], "b", "rb", "_b").slice(0, 2),
+    ...xmasPresent(6, 4, 6, [-0.5, 11, 0.5], "c", "rc", "_c"),
+  ]),
+  // Stocking on the wall: a hook, the sock with its foot, a fluffy cuff and a candy cane peeking out.
+  // Materials * sock, cuff, hook, treat.
+  stocking: geo("stocking", [
+    bone("hook", [box([-1.5, 14.5, 7], [-0.5, 15.5, 8], "hook")]),
+    bone("sock", [box([-3, 4, 6], [1, 12, 7.75], "*"), box([-3, 1, 5.75], [2.5, 5, 7.75], "*"), box([-2.5, 0.5, 6], [2, 1, 7.5], "*")]),
+    bone("toe", [box([2.5, 1, 5.75], [4.5, 5, 7.75], "cuff"), box([2.5, 1.5, 5.6], [4, 4.5, 5.75], "cuff")]),
+    bone("cuff", [box([-3.5, 11, 5.5], [1.5, 14.5, 8], "cuff")]),
+    bone("treat", [box([-2.5, 14.5, 6.25], [-1.5, 16, 7.25], "treat"), box([-2.5, 15.25, 6.25], [-0.5, 16, 7.25], "treat")]),
+  ]),
+  // Wreath on the wall. Materials * greenery, bow, berry, and the four bulbs (they light up).
+  wreath: geo("wreath", [
+    bone("ring", WREATH_RING),
+    bone("berries", [[-5, 7.5], [5.25, 8.5], [-2, 13.5], [2.5, 12.75], [-4, 4.5], [4.25, 3.5]].map(([x, y]) => xmasCube([x, y, 5.6], 1, "berry"))),
+    bone("lights", [[-5.25, 10], [0, 13.75], [5.25, 6], [-5.25, 6], [4.75, 11], [-1.5, 2.5]].map(([x, y], i) => xmasCube([x, y, 5.5], 1, XMAS_BULBS[i % 4]))),
+    bone("bow", [
+      box([-1, 1.75, 5], [1, 3.75, 6], "bow"),
+      box([-3.5, 2.25, 5.25], [-1, 4.5, 6], "bow"), box([1, 2.25, 5.25], [3.5, 4.5, 6], "bow"),
+      box([-2, 0, 5.5], [-1, 2, 6], "bow"), box([1, 0, 5.5], [2, 2, 6], "bow"),
+    ]),
+  ]),
+  // String lights along the wall; several in a row make one strand. Materials * wire, bulbs.
+  string_lights: geo("string_lights", [
+    bone("wire", [
+      ...WIRE.map(([a, b, y]) => box([a, y, 7], [b, y + 0.5, 7.5], "*")),
+      ...[-6, -2, 2, 6].map((x) => box([x - 0.5, wireY(x) - 1, 6.75], [x + 0.5, wireY(x), 7.75], "*")),
+    ]),
+    bone("lights", [-6, -2, 2, 6].map((x, i) => box([x - 0.75, wireY(x) - 3.5, 6.5], [x + 0.75, wireY(x) - 1, 8], XMAS_BULBS[i]))),
+  ]),
+  // Snowman. Materials * snow, coal, carrot, hat, band, scarf, stick.
+  snowman: geo("snowman", [
+    bone("body", [...xmasBall(5, 5), ...xmasBall(12.5, 3.8), ...xmasBall(18.5, 3)]),
+    bone("face", [xmasCube([-1.25, 19.75, -3.1], 0.9, "coal"), xmasCube([1.25, 19.75, -3.1], 0.9, "coal"), box([-0.5, 18, -6], [0.5, 19, -3], "carrot")]),
+    bone("buttons", [xmasCube([0, 13.75, -3.85], 0.9, "coal"), xmasCube([0, 11.5, -3.85], 0.9, "coal"), xmasCube([0, 6.5, -5.05], 1, "coal")]),
+    bone("hat", [...xmasTier(21, 21.75, 3.6, "hat"), box([-2.25, 21.75, -2.25], [2.25, 26, 2.25], "hat"), box([-2.35, 21.75, -2.35], [2.35, 22.75, 2.35], "band")]),
+    bone("scarf", [...xmasTier(15.25, 16.75, 3.2, "scarf"), box([1, 11, -4.4], [2.5, 15.5, -3.8], "scarf")]),
+    bone("arms", [box([3.5, 13, -0.25], [7, 13.5, 0.25], "stick"), box([6.5, 13.5, -0.25], [7, 15.5, 0.25], "stick"), box([-7, 13, -0.25], [-3.5, 13.5, 0.25], "stick"), box([-6, 13.5, -0.25], [-5.5, 15, 0.25], "stick")]),
+  ]),
+  // Milk and cookies for Santa on a plate. Materials * plate, cookie, milk.
+  santa_cookies: geo("santa_cookies", [
+    bone("plate", xmasTier(0, 0.5, 4.5, "*").map((c) => ({ ...c, origin: [c.origin[0] - 1.5, c.origin[1], c.origin[2]] }))),
+    bone("cookies", [
+      ...xmasTier(0.5, 1.25, 1.75, "cookie").map((c) => ({ ...c, origin: [c.origin[0] - 3, c.origin[1], c.origin[2] - 1] })),
+      ...xmasTier(0.5, 1.25, 1.75, "cookie").map((c) => ({ ...c, origin: [c.origin[0] + 0.25, c.origin[1], c.origin[2] + 1.25] })),
+      ...xmasTier(1.25, 2, 1.75, "cookie").map((c) => ({ ...c, origin: [c.origin[0] - 1.75, c.origin[1], c.origin[2] + 0.25] })),
+    ]),
+    bone("milk", [box([3.5, 0, -1.5], [6.5, 5, 1.5], "milk"), box([3.75, 5, -1.25], [6.25, 5.25, 1.25], "milk")]),
+  ]),
+  // Big candy cane for the yard. Material * stripes.
+  candy_cane: geo("candy_cane", [
+    bone("cane", [box([-4, 0, -1.25], [-1.5, 13.5, 1.25], "*"), box([-4, 13.5, -1.25], [4, 16, 1.25], "*"), box([1.5, 9, -1.25], [4, 13.5, 1.25], "*")]),
+  ]),
+  // Gingerbread house with icing on the roof and candy. Materials * gingerbread, icing, door, red, green.
+  gingerbread_house: geo("gingerbread_house", [
+    bone("walls", [box([-4.5, 0, -3.5], [4.5, 5, 3.5], "*"), box([2, 6, 0.5], [3.5, 9.5, 2], "*")]),
+    bone("roof", [[5, 6, 4.75], [6, 7, 3.5], [7, 8, 2.25], [8, 9, 1]].map(([y0, y1, z]) => box([-5.25, y0, -z], [5.25, y1, z], "*"))),
+    bone("icing", [
+      box([-5.5, 4.6, -4.9], [5.5, 5.4, -4.4], "icing"), box([-5.5, 4.6, 4.4], [5.5, 5.4, 4.9], "icing"),
+      box([-5.5, 9, -1.1], [5.5, 9.6, 1.1], "icing"),
+      box([-3.5, 2, -3.6], [-1.75, 3.75, -3.5], "icing"), box([1.75, 2, -3.6], [3.5, 3.75, -3.5], "icing"),
+      box([1.9, 9.5, 0.4], [3.6, 10, 2.1], "icing"),
+    ]),
+    bone("door", [box([-1, 0, -3.65], [1, 3.25, -3.5], "door")]),
+    bone("candy", [[-3.5, 6.4, -4], [0, 6.4, -4], [3.5, 6.4, -4], [-2, 8.4, -1.6], [2, 8.4, -1.6], [-3.5, 6.4, 4], [1, 7.4, 2.8]].map(([x, y, z], i) => xmasCube([x, y, z], 1, i % 2 ? "green" : "red"))),
+  ]),
+});
+
 mkdirSync(join(RP, "models", "blocks"), { recursive: true });
 for (const [name, model] of Object.entries(models)) {
   // Into the Cooper City add-on that owns it (art/route.mjs): Core, or a room after the split.

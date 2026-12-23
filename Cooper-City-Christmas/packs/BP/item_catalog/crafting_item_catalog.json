@@ -1,0 +1,55 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "items",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "furn:christmas_tree",
+              "name": "furn:christmas"
+            },
+            "items": [
+              "furn:christmas_tree",
+              "furn:snowy_christmas_tree",
+              "furn:tabletop_christmas_tree",
+              "furn:wreath",
+              "furn:string_lights",
+              "furn:snowman",
+              "furn:santa_cookies",
+              "furn:candy_cane",
+              "furn:gingerbread_house"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:present_stack",
+              "name": "furn:christmas_presents"
+            },
+            "items": [
+              "furn:present_red",
+              "furn:present_green",
+              "furn:present_blue",
+              "furn:present_gold",
+              "furn:present_striped",
+              "furn:present_stack"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:stocking_red",
+              "name": "furn:christmas_stockings"
+            },
+            "items": [
+              "furn:stocking_red",
+              "furn:stocking_green",
+              "furn:stocking_blue",
+              "furn:stocking_striped"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

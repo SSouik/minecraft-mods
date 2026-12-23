@@ -1,0 +1,47 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Christmas (Behavior)",
+    "description": "Christmas: trees with lights, presents, stockings, a wreath, string lights, a snowman, milk and cookies for Santa, a candy cane and a gingerbread house. Needs Cooper City Core.",
+    "uuid": "7ec56d7b-63b3-4e44-93cd-f51e3e2e68c8",
+    "version": [
+      0,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "37ae5924-b67d-40b7-80b1-b7bd8d92f3dd",
+      "version": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "b66f377a-89da-4f9c-bb96-e6aeb7263533",
+      "version": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "uuid": "424bfe93-bc2d-42f2-9266-5eb86adfde1e",
+      "version": [
+        0,
+        0,
+        1
+      ]
+    }
+  ]
+}

@@ -247,3 +247,61 @@ export function buildingPackIcon() {
   rect(g, 32, 14, 2, 15, "#8a5f3a");
   frame(g); return toImage(g);
 }
+
+// Christmas (picked by the kids 2026-12-22): Christmas Eve, stockings on the fireplace, a lit tree and presents
+const XMAS_LIGHTS = ["#ff4a4a", "#ffd23f", "#4ad0ff", "#6aff6a", "#ff7ad9"];
+function xmasStar(g, cx, cy, c = "#ffe04a") {
+  rect(g, cx - 1, cy - 1, 3, 3, c); px(g, cx, cy - 2, c); px(g, cx, cy - 3, c); rect(g, cx - 3, cy - 1, 2, 1, c); rect(g, cx + 2, cy - 1, 2, 1, c);
+  px(g, cx - 2, cy + 2, c); px(g, cx + 2, cy + 2, c); px(g, cx, cy, "#fff8c8");
+}
+// a three-tier tree, cx centre, top = tip, h = height to the trunk; lights from `lightSeed`
+function xmasTree(g, cx, top, h, { green = "#2e8b3e", dark = "#1f6a2e", light = "#43a84f", lightSeed = 3, lights = true } = {}) {
+  const th = Math.round(h * 0.44), tiers = [[0, 0.22], [0.27, 0.34], [0.56, 0.48]];
+  for (const [o, w] of tiers) {
+    const y0 = top + Math.round(o * h), mh = Math.round(h * w);
+    for (let i = 0; i < th; i++) { const half = Math.round(1 + (mh - 1) * (i / (th - 1))); rect(g, cx - half, y0 + i, half * 2 + 1, 1, i === th - 1 ? dark : green); px(g, cx - half, y0 + i, dark); if (i > 1) px(g, cx - half + 1, y0 + i, light); }
+  }
+  const base = top + Math.round(0.56 * h) + th;
+  rect(g, cx - 2, base, 5, 3, "#6e472a"); rect(g, cx - 2, base, 1, 3, "#8a5f3a");
+  // gold garland swoops
+  for (const [o, w] of tiers.slice(1)) { const y0 = top + Math.round(o * h) + Math.round(th * 0.55), mh = Math.round(h * w * 0.6); for (let x = -mh; x <= mh; x++) px(g, cx + x, y0 + Math.round((x + mh) * 0.18), GOLD); }
+  if (lights) { let s = lightSeed; const r = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+    for (let y = top + 3; y < base - 1; y += 2) for (let x = cx - 20; x <= cx + 20; x += 3) { const xx = x + ((y >> 1) % 2), c = g.d[y * 64 + xx]; if (c && c[3] && hex(c).join() === hex(green).join() && r() < 0.55) px(g, xx, y, XMAS_LIGHTS[Math.floor(r() * XMAS_LIGHTS.length)]); } }
+  xmasStar(g, cx, top - 1);
+  return base + 3;
+}
+function xmasPresent(g, x, y, w, h, box, ribbon = GOLD) {
+  rect(g, x, y, w, h, box); rect(g, x, y, w, 1, shade(box, 0.2)); rect(g, x + w - 1, y + 1, 1, h - 1, shade(box, -0.2));
+  rect(g, x + (w >> 1) - (w > 7 ? 1 : 0), y, w > 7 ? 2 : 1, h, ribbon); rect(g, x, y + (h >> 1), w, 1, ribbon);
+  px(g, x + (w >> 1) - 2, y - 1, ribbon); px(g, x + (w >> 1) + 1, y - 1, ribbon); px(g, x + (w >> 1) - 1, y - 1, shade(ribbon, -0.15)); px(g, x + (w >> 1), y - 1, shade(ribbon, -0.15));
+}
+function xmasStocking(g, x, y, c = "#d6312b") {
+  rect(g, x, y + 2, 4, 6, c); rect(g, x, y + 7, 7, 3, c); rect(g, x + 1, y + 10, 5, 1, c); rect(g, x + 4, y + 7, 3, 1, shade(c, 0.2));
+  rect(g, x - 1, y, 6, 3, "#ffffff"); rect(g, x - 1, y + 2, 6, 1, "#dfe6ee"); rect(g, x + 5, y + 8, 2, 2, "#ffffff");
+}
+function xmasFireplace(g, x, y, w, h) {
+  const stone = "#9a8f84";
+  rect(g, x, y, w, h, stone); for (let j = 0; j < h; j += 3) { rect(g, x, y + j, w, 1, shade(stone, -0.2)); for (let i = (j / 3) % 2 ? 0 : 3; i < w; i += 6) rect(g, x + i, y + j, 1, 3, shade(stone, -0.2)); }
+  rect(g, x - 2, y - 3, w + 4, 3, "#6e472a"); rect(g, x - 2, y - 3, w + 4, 1, "#8a5f3a");
+  const ox = x + 4, oy = y + 7, ow = w - 8, oh = h - 7; rect(g, ox, oy, ow, oh, "#1d1d23");
+  for (let i = 0; i < 4; i++) rect(g, ox - i, oy + oh - 4 + i, ow + i * 2, 1, mix("#1d1d23", "#5b2a14", 0.4 + i * 0.15));
+  rect(g, ox + 2, oy + oh - 2, ow - 4, 2, "#5b3a21");
+  const cx = ox + (ow >> 1);
+  for (const [dx, hh, c] of [[-5, 4, "#ff6a1a"], [-3, 7, "#ff8a2a"], [-1, 9, "#ff6a1a"], [1, 8, "#ff8a2a"], [3, 5, "#ff6a1a"], [-2, 5, "#ffd86a"], [0, 6, "#ffd86a"], [2, 3, "#ffd86a"]]) rect(g, cx + dx, oy + oh - 2 - hh, 2, hh, c);
+}
+export function christmasPackIcon() {
+  const g = img();
+  rect(g, 0, 0, 64, 50, "#7a2430"); for (let x = 2; x < 64; x += 6) rect(g, x, 0, 2, 50, "#6c1f2a");
+  for (let y = 50; y < 61; y++) rect(g, 0, y, 64, 1, (y - 50) % 4 === 0 ? "#7d5a35" : "#9c7446");
+  xmasFireplace(g, 6, 30, 24, 20);
+  // garland and stockings on the mantel
+  for (let x = 4; x < 33; x++) px(g, x, 27 + ((x % 6) < 3 ? 0 : 1), (x % 4) ? "#2e8b3e" : "#ff3b3b");
+  xmasStocking(g, 8, 29, "#d6312b"); xmasStocking(g, 16, 29, "#2e8b3e"); xmasStocking(g, 24, 29, "#3f6fb0");
+  // milk and cookies on the mantel
+  rect(g, 21, 22, 3, 5, "#ffffff"); rect(g, 21, 22, 3, 1, "#dfe6ee"); ell(g, 27, 26, 3, 1, "#dfe6ee"); rect(g, 25, 25, 2, 1, "#c98a4a"); rect(g, 28, 25, 2, 1, "#c98a4a");
+  const base = xmasTree(g, 46, 9, 38, { lightSeed: 11 });
+  xmasPresent(g, 33, 50, 9, 7, "#d6312b"); xmasPresent(g, 43, 52, 7, 6, "#3f6fb0", "#ffffff"); xmasPresent(g, 51, 49, 9, 8, "#f4d03f", "#d6312b");
+  // warm glow from the fire on the floor
+  for (let y = 50; y < 54; y++) rect(g, 6 - (y - 50), y, 24 + (y - 50) * 2, 1, mix("#d89a52", "#9c7446", (y - 50) / 4));
+  frame(g); return toImage(g);
+}

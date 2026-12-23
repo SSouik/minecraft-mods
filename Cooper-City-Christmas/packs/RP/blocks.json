@@ -1,0 +1,60 @@
+{
+  "format_version": "1.21.40",
+  "furn:christmas_tree": {
+    "sound": "grass"
+  },
+  "furn:snowy_christmas_tree": {
+    "sound": "grass"
+  },
+  "furn:tabletop_christmas_tree": {
+    "sound": "grass"
+  },
+  "furn:present_red": {
+    "sound": "cloth"
+  },
+  "furn:present_green": {
+    "sound": "cloth"
+  },
+  "furn:present_blue": {
+    "sound": "cloth"
+  },
+  "furn:present_gold": {
+    "sound": "cloth"
+  },
+  "furn:present_striped": {
+    "sound": "cloth"
+  },
+  "furn:present_stack": {
+    "sound": "cloth"
+  },
+  "furn:stocking_red": {
+    "sound": "cloth"
+  },
+  "furn:stocking_green": {
+    "sound": "cloth"
+  },
+  "furn:stocking_blue": {
+    "sound": "cloth"
+  },
+  "furn:stocking_striped": {
+    "sound": "cloth"
+  },
+  "furn:wreath": {
+    "sound": "grass"
+  },
+  "furn:string_lights": {
+    "sound": "glass"
+  },
+  "furn:snowman": {
+    "sound": "cloth"
+  },
+  "furn:santa_cookies": {
+    "sound": "glass"
+  },
+  "furn:candy_cane": {
+    "sound": "stone"
+  },
+  "furn:gingerbread_house": {
+    "sound": "wood"
+  }
+}

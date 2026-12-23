@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:wreath",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:christmas"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_wreath"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:wreath.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:wreath",
+        "replace_block_item": true
+      }
+    }
+  }
+}

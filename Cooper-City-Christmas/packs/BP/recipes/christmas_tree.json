@@ -1,0 +1,37 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:christmas_tree"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      " G ",
+      "LDL",
+      "LWL"
+    ],
+    "key": {
+      "G": {
+        "item": "minecraft:gold_ingot"
+      },
+      "L": {
+        "item": "minecraft:spruce_leaves"
+      },
+      "D": {
+        "item": "minecraft:glowstone_dust"
+      },
+      "W": {
+        "item": "minecraft:red_wool"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:christmas_tree",
+      "count": 1
+    }
+  }
+}

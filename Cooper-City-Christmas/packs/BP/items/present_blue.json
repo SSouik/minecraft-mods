@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:present_blue",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:christmas_presents"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_present_blue"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:present_blue.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:present_blue",
+        "replace_block_item": true
+      }
+    }
+  }
+}

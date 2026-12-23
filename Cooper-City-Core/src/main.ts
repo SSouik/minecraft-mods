@@ -173,6 +173,26 @@ const KITCHEN_FUN: Record<string, { sound: string; pitch?: number; volume?: numb
   "furn:paper_towel_holder": { sound: "dig.cloth", messages: ["Rrrrip!"] },
   "furn:utensil_holder": { sound: "random.click", pitch: 1.3, messages: ["Spoon, spatula, ladle!"] },
 };
+/**
+ * Cooper City Christmas pieces that do something small when tapped, the same way as KITCHEN_FUN:
+ * presents rattle (no peeking!), stockings have something inside, the snowman shivers.
+ */
+const CHRISTMAS_FUN: typeof KITCHEN_FUN = {
+  "furn:present_red": { sound: "dig.cloth", pitch: 1.4, messages: ["It rattles! No peeking until Christmas!", "Shake, shake... what could it be?"] },
+  "furn:present_green": { sound: "dig.cloth", pitch: 1.2, messages: ["It's squishy! Maybe cosy socks?", "No peeking until Christmas!"] },
+  "furn:present_blue": { sound: "dig.cloth", pitch: 1.6, messages: ["It's flat... a book? A game?", "No peeking until Christmas!"] },
+  "furn:present_gold": { sound: "note.chime", messages: ["Ooh, it's heavy! Something special!", "It sparkles! No peeking!"] },
+  "furn:present_striped": { sound: "note.bell", pitch: 1.5, messages: ["It jingles! Is it a bell?", "Jingle jingle! No peeking!"] },
+  "furn:present_stack": { sound: "dig.cloth", pitch: 1.3, messages: ["So many presents! Wait for Christmas morning!", "One, two, three presents!"] },
+  "furn:stocking_red": { sound: "dig.cloth", messages: ["Something's inside!", "A candy cane is peeking out!"] },
+  "furn:stocking_green": { sound: "dig.cloth", messages: ["Something's inside!", "An orange in the toe!"] },
+  "furn:stocking_blue": { sound: "dig.cloth", messages: ["Something's inside!", "Chocolate coins!"] },
+  "furn:stocking_striped": { sound: "dig.cloth", messages: ["Something's inside!", "A lump of coal? Just kidding!"] },
+  "furn:snowman": { sound: "dig.snow", particle: "minecraft:snowflake_particle", at: [0, 1.2], messages: ["Brrr! Happy holidays!", "I love the snow!", "Do you want to build a snowman?"] },
+  "furn:santa_cookies": { sound: "random.eat", particle: "minecraft:villager_happy", at: [0, 0.4], messages: ["Santa will love these!", "Hey! Those are for Santa!"] },
+  "furn:candy_cane": { sound: "random.eat", pitch: 1.4, messages: ["Minty!", "Crunch! Peppermint!"] },
+  "furn:gingerbread_house": { sound: "random.eat", messages: ["Yum! Don't eat the roof!", "The gingerbread people live here!"] },
+};
 /** Aroma diffuser: puffs of steam and a fizz. */
 const DIFFUSER_SOUND = "random.fizz";
 const DIFFUSER_PUFFS = 4;
@@ -569,10 +589,10 @@ function useGadget(block: Block, player?: Player): void {
   );
 }
 
-/** Rubber duck, bathroom scale, aroma diffuser, and the kitchen pieces in KITCHEN_FUN. */
+/** Rubber duck, bathroom scale, aroma diffuser, and the pieces in KITCHEN_FUN and CHRISTMAS_FUN. */
 function useFun(block: Block, player?: Player): void {
   const at = block.center();
-  const fun = KITCHEN_FUN[block.typeId];
+  const fun = KITCHEN_FUN[block.typeId] ?? CHRISTMAS_FUN[block.typeId];
   if (fun) {
     block.dimension.playSound(fun.sound, at, { pitch: fun.pitch ?? 1, volume: fun.volume ?? 1 });
     if (fun.particle) particle(block, fun.particle, inBlock(block, ...(fun.at ?? [0, 0.4])));
