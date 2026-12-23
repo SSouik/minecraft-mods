@@ -22,10 +22,14 @@ const LIGHTNING_STRIKE_RANGE = 40;
 const LIGHTNING_STRIKE_DAMAGE = 8;
 const LIGHTNING_STRIKE_RADIUS = 3;
 /** The special is a storm: LIGHTNING_STORM_BOLTS strikes, the first where you look, then one every
- *  LIGHTNING_STORM_EVERY_TICKS at a random spot within LIGHTNING_STORM_RADIUS of it (on the ground). */
+ *  LIGHTNING_STORM_EVERY_TICKS at a random spot within LIGHTNING_STORM_RADIUS of it (on the ground). A little more than
+ *  the 10-tick hurt cooldown, so a mob standing in the storm takes every bolt that reaches it. */
 const LIGHTNING_STORM_BOLTS = 5;
-const LIGHTNING_STORM_EVERY_TICKS = 10;
+const LIGHTNING_STORM_EVERY_TICKS = 12;
 const LIGHTNING_STORM_RADIUS = 3;
+/** Each later bolt strikes a random mob within this far of the storm's middle if there is one (else a random spot).
+ *  Wide enough for mobs the earlier bolts knocked back (a turtle: 6.3 blocks after 3 bolts). */
+const LIGHTNING_STORM_SEEK_RADIUS = 8;
 const LIGHTNING_COOLDOWN_SECONDS = 4;
 /** How tall the bolt looks, in blocks. */
 const LIGHTNING_BOLT_HEIGHT = 16;
@@ -121,6 +125,12 @@ function lightningStorm(player: Player): void {
       return;
     }
     safe("lightning storm", () => {
+      // A mob in the storm (pushed out a little by earlier bolts is fine) draws the bolt; none: a random spot.
+      const mobs = dim.getEntities({ location: centre, maxDistance: LIGHTNING_STORM_SEEK_RADIUS, ...NOT_TARGETS }).filter((e) => canHurt(e, player));
+      if (mobs.length > 0) {
+        strikeAt(player, mobs[Math.floor(Math.random() * mobs.length)].location, dim);
+        return;
+      }
       const angle = Math.random() * Math.PI * 2;
       const r = Math.sqrt(Math.random()) * LIGHTNING_STORM_RADIUS;
       strikeAt(player, groundNear(dim, { x: centre.x + Math.cos(angle) * r, y: centre.y, z: centre.z + Math.sin(angle) * r }), dim);

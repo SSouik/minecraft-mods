@@ -1106,8 +1106,8 @@ async function castStorm(test: Test, player: SimulatedPlayer, target: Entity, ti
   }
 }
 
-// The special is a storm (2026-12-23): 5 strikes round where you look, the first on it. A turtle (30 health) right there
-// is struck by more than one bolt (each 8, LIGHTNING_STRIKE_RADIUS 3 >= LIGHTNING_STORM_RADIUS 3).
+// The special is a storm (2026-12-23): 5 strikes, the first where you look, the rest each on a mob in the storm.
+// A turtle (30 health) there is struck again and again (each bolt 8; the fires they light do 1 now and then).
 gametest(
   "souls-rng",
   "lightning_storm_strikes_again",
@@ -1116,21 +1116,27 @@ gametest(
     const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "storm_caller", GameMode.Survival);
     player.setItem(new ItemStack("elem:lightning_power"), 0, true);
     const turtle = test.spawnWithoutBehaviors("minecraft:turtle", { x: 7, y, z: 6 });
+    // No fire damage from the small fires the bolts light: every drop is a bolt.
+    turtle.addEffect("fire_resistance", 400, { showParticles: false });
     const start = healthOf(turtle);
     const drops: number[] = [];
     let last = start;
+    const home = turtle.location;
+    let far = 0;
     const watch = system.runInterval(() => {
       const now = turtle.isValid ? healthOf(turtle) : 0;
+      if (turtle.isValid) far = Math.max(far, flat(home, turtle.location));
       if (now < last - 0.01) drops.push(last - now);
       last = now;
     }, 1);
-    await castStorm(test, player, turtle, 60);
+    await castStorm(test, player, turtle, 70);
     system.clearRun(watch);
     const lost = start - (turtle.isValid ? healthOf(turtle) : 0);
-    note(test, "souls-rng:lightning_storm_strikes_again", `turtle hits ${drops.map((d) => d.toFixed(1)).join(", ")}; lost ${lost.toFixed(1)} in all`);
+    note(test, "souls-rng:lightning_storm_strikes_again", `turtle hits ${drops.map((d) => d.toFixed(1)).join(", ")}; lost ${lost.toFixed(1)} in all; knocked up to ${far.toFixed(1)} blocks from where it stood`);
     // Bolts do 8; the small fires they light do 1 now and then, so only big drops count.
     const bolts = drops.filter((d) => d >= 4).length;
-    expect(bolts >= 2, `the turtle was struck by ${bolts} bolt(s); a storm should strike more than once`);
+    // Every later bolt seeks a mob in the storm, and the turtle is the only one: all 5 bolts should find it.
+    expect(bolts >= 4, `the turtle was struck by ${bolts} bolt(s); the storm's 5 bolts should all find the only mob in it`);
   },
   { maxTicks: 300 },
 );
