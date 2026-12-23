@@ -1,7 +1,6 @@
-import { EntityDamageCause, EquipmentSlot, MolangVariableMap, system, world, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
-import { blockEffects, changeBlocks, putOutFire } from "../core/blocks.js";
+import { EntityDamageCause, MolangVariableMap, system, world, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
+import { blockEffects, changeBlocks, putOutFire, WAVE_WATER } from "../core/blocks.js";
 import { add, canHurt, douse, effect, hurt, length, NOT_TARGETS, NS, playAt, push, safe, scale, STREAM_BLOCK_RADIUS, sub, TICKS } from "../core/helpers.js";
-import { elementOfItemId } from "../core/items.js";
 import type { Element } from "../core/types.js";
 
 // ===== WATER TUNABLES =====
@@ -11,7 +10,8 @@ const WATER_STREAM_PUSH = 0.5;
 /** Extra damage to fire mobs (blaze, magma cube) from the jet, the tidal wave and the thrown Tide Trident. */
 const WATER_FIRE_MOB_BONUS = 4;
 /** Tidal wave (sneak + use with Water Power, was a water ball until 2026-12-23): a wall of water rolls forward along
- *  the ground from your feet, sweeping mobs along, then breaks with a splash. */
+ *  the ground from your feet, sweeping mobs along, then breaks with a splash. It is built from see-through water blocks
+ *  (elem:wave_water, no collision, only ever in air) with a foam crest, so it looks like a real wave. */
 const WATER_WAVE_COOLDOWN_SECONDS = 3;
 /** How far it rolls (blocks), how fast (blocks per tick), how wide (half of it each side) and how tall. */
 const WATER_WAVE_DISTANCE = 14;
@@ -31,14 +31,14 @@ const WATER_WAVE_PUSH_EVERY_TICKS = 3;
 const WATER_WAVE_DEPTH_BEHIND = 1.5;
 const WATER_WAVE_DEPTH_AHEAD = 0.8;
 /** Water drops across the wave every this many blocks, every tick (lower = thicker wave, more particles). */
-const WATER_WAVE_PARTICLE_SPACING = 0.6;
-/** Holding Water Power (or the Tide Trident) lets you breathe under water... */
+const WATER_WAVE_PARTICLE_SPACING = 0.8;
+/** The wave's water blocks: how tall it is at the front, and each block further back is this much lower (a slope
+ *  behind the crest); each block drains away this many ticks after the wave last filled it. */
+const WATER_WAVE_BLOCKS_TALL = 3;
+const WATER_WAVE_BLOCKS_SLOPE = 1;
+const WATER_WAVE_BLOCK_TICKS = 4;
+/** Holding Water Power (or the Tide Trident) lets you breathe under water. */
 const HOLDER_WATER_BREATHING = true;
-/** ...and swim fast like a dolphin (2026-12-23): swimming forward in water goes at least this fast (blocks per tick,
- *  where you look; vanilla swimming is about 0.1, sprint-swimming about 0.2)... */
-const WATER_SWIM_SPEED = 0.4;
-/** ...and sprint-swimming (the swimming pose) this fast, up and down too. */
-const WATER_SPRINT_SWIM_SPEED = 0.6;
 // --- Tide Trident (elem:water_trident): a melee hit with it is a wave smack (only mobs canHurt allows) ---
 /** Push away from the player and lift (a bit weaker than the Wind Glaive's 0.8 / 0.3). */
 const WATER_TRIDENT_HIT_PUSH = 0.6;
@@ -121,10 +121,49 @@ function waveSmack(target: Entity, player: Player): void {
 const withFireBonus = (target: Entity, damage: number) => damage + (FIRE_MOBS.has(target.typeId) ? WATER_FIRE_MOB_BONUS : 0);
 
 // ===== Tidal wave (sneak + use with Water Power) =====
-/** First solid (or water) block under `at`, within `depth` blocks: the y of its top, or undefined. */
+/** First solid (or water) block under `at`, within `depth` blocks: the y of its top, or undefined. The wave's own
+ *  water blocks don't count. */
 function floorUnder(dim: Dimension, at: Vector3, depth: number): number | undefined {
-  const hit = dim.getBlockFromRay(at, { x: 0, y: -1, z: 0 }, { maxDistance: depth, includeLiquidBlocks: true, includePassableBlocks: false });
-  return hit ? hit.block.location.y + hit.faceLocation.y : undefined;
+  let from = at;
+  let left = depth;
+  for (let i = 0; i < 4 && left > 0; i++) {
+    const hit = dim.getBlockFromRay(from, { x: 0, y: -1, z: 0 }, { maxDistance: left, includeLiquidBlocks: true, includePassableBlocks: false });
+    if (!hit) return undefined;
+    const top = hit.block.location.y + hit.faceLocation.y;
+    if (hit.block.typeId !== WAVE_WATER) return top;
+    left -= from.y - hit.block.location.y;
+    from = { x: from.x, y: hit.block.location.y - 0.01, z: from.z };
+  }
+  return undefined;
+}
+
+// ----- the wave's water blocks (packs/BP/blocks/wave_water.json) -----
+/** Named tick (scheduled on a wave block) that drains it. */
+const WAVE_DRAIN_TICK = `${NS}:drain`;
+
+/** Fills an air block with wave water (or keeps one already there for longer). */
+function fillWave(block: Block | undefined): void {
+  if (!block) return;
+  if (block.typeId === WAVE_WATER) block.removeScheduledNamedTicks(WAVE_DRAIN_TICK);
+  else if (block.isAir) block.setType(WAVE_WATER);
+  else return;
+  block.scheduleNamedTick(WAVE_DRAIN_TICK, WATER_WAVE_BLOCK_TICKS);
+}
+
+/** The wave's body this tick: across its width, a slope of water blocks from WATER_WAVE_BLOCKS_TALL at the front down
+ *  behind it, standing on the ground of each column. Never behind where the wave started (that is the player). */
+function buildWave(dim: Dimension, front: Vector3, f: Vector3, side: Vector3, travelled: number): void {
+  for (let back = 0; back * WATER_WAVE_BLOCKS_SLOPE < WATER_WAVE_BLOCKS_TALL; back++) {
+    if (travelled - back < 0.5) break;
+    const tall = WATER_WAVE_BLOCKS_TALL - back * WATER_WAVE_BLOCKS_SLOPE;
+    for (let w = -WATER_WAVE_HALF_WIDTH; w <= WATER_WAVE_HALF_WIDTH + 0.01; w += 1) {
+      const at = add(front, add(scale(f, -back), scale(side, w)));
+      const ground = floorUnder(dim, add(at, { x: 0, y: 1.5, z: 0 }), WATER_WAVE_STEP_DOWN + 2);
+      if (ground === undefined) continue;
+      const y0 = Math.floor(ground + 0.01);
+      for (let h = 0; h < tall; h++) fillWave(dim.getBlock({ x: Math.floor(at.x), y: y0 + h, z: Math.floor(at.z) }));
+    }
+  }
 }
 
 /** Is there a wall `ahead` blocks along `f` from `at`? */
@@ -150,7 +189,8 @@ function tidalWave(player: Player): void {
 
   const breakWave = () => {
     safe("wave break", () => {
-      for (let w = -WATER_WAVE_HALF_WIDTH; w <= WATER_WAVE_HALF_WIDTH; w += 1.25) dim.spawnParticle(`${NS}:water_burst`, add(front, add(scale(side, w), { x: 0, y: 0.8, z: 0 })));
+      for (let w = -WATER_WAVE_HALF_WIDTH; w <= WATER_WAVE_HALF_WIDTH; w += 1.25)
+        for (const up of [0.8, 2]) dim.spawnParticle(`${NS}:water_burst`, add(front, add(scale(side, w), { x: 0, y: up, z: 0 })));
     });
     playAt(dim, "random.splash", front, 1, 0.9);
   };
@@ -175,15 +215,20 @@ function tidalWave(player: Player): void {
       const floor = floorUnder(dim, add(front, { x: 0, y: 0.5, z: 0 }), WATER_WAVE_STEP_DOWN + 0.5);
       if (floor !== undefined) front = { x: front.x, y: floor, z: front.z };
 
-      // The wall of water: drops thrown up and forward all across it.
-      const vars = new MolangVariableMap();
-      vars.setSpeedAndDirection("variable.stream", 1, { x: f.x * 0.5, y: 0.8, z: f.z * 0.5 });
+      // The wall of water (blocks), spray curling over its crest and splashing at its foot.
+      blockEffects("tidal wave water", () => buildWave(dim, front, f, side, travelled));
+      const curl = new MolangVariableMap();
+      curl.setSpeedAndDirection("variable.stream", 1, { x: f.x * 0.9, y: 0.35, z: f.z * 0.9 });
+      const foot = new MolangVariableMap();
+      foot.setSpeedAndDirection("variable.stream", 1, { x: f.x * 0.6, y: 0.6, z: f.z * 0.6 });
       for (let w = -WATER_WAVE_HALF_WIDTH; w <= WATER_WAVE_HALF_WIDTH; w += WATER_WAVE_PARTICLE_SPACING) {
         const base = add(front, scale(side, w));
-        dim.spawnParticle(`${NS}:water_spray`, add(base, { x: 0, y: 0.2, z: 0 }), vars);
-        if (tick % 2 === 0) dim.spawnParticle(`${NS}:water_spray`, add(base, { x: 0, y: 1.2, z: 0 }), vars);
+        dim.spawnParticle(`${NS}:water_spray`, add(base, { x: f.x * 0.4, y: WATER_WAVE_BLOCKS_TALL + 0.1, z: f.z * 0.4 }), curl);
+        if (tick % 2 === 0) dim.spawnParticle(`${NS}:water_spray`, add(base, { x: f.x * 0.6, y: 0.2, z: f.z * 0.6 }), foot);
       }
-      if (tick % 4 === 0) playAt(dim, "random.swim", front, 1, 0.6);
+      if (tick % 3 === 0) dim.spawnParticle(`${NS}:water_burst`, add(front, { x: f.x * 0.8, y: WATER_WAVE_BLOCKS_TALL - 0.5, z: f.z * 0.8 }));
+      if (tick % 4 === 0) playAt(dim, "random.swim", front, 1, 0.5);
+      if (tick % 8 === 0) playAt(dim, "random.splash", front, 0.6, 0.6);
 
       // Mobs in the wave: hit once, put out, swept along.
       const centre = add(front, { x: 0, y: WATER_WAVE_HEIGHT / 2, z: 0 });
@@ -351,32 +396,6 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   if (t?.entity.isValid) t.entity.remove();
 });
 
-// ===== Swim like a dolphin (holding Water) =====
-/** Every tick: a player holding Water Power or the Tide Trident who swims in water goes at least WATER_SWIM_SPEED where
- *  they look (flat; WATER_SPRINT_SWIM_SPEED, up and down too, when sprint-swimming). Speed effects don't work in water
- *  and Bedrock has no Dolphin's Grace, so the speed is set like flying (applyKnockback). Only while the player swims
- *  forward (move input, sprinting, or the swimming pose), so letting go stops it at once. */
-function dolphinSwim(player: Player): void {
-  if (!player.isInWater || player.isFlying) return;
-  const held = player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId;
-  if (elementOfItemId(held) !== "water") return;
-  const look = player.getViewDirection();
-  const vel = player.getVelocity();
-  if (player.isSwimming) {
-    if (length(vel) >= WATER_SPRINT_SWIM_SPEED) return;
-    player.applyKnockback({ x: look.x * WATER_SPRINT_SWIM_SPEED, z: look.z * WATER_SPRINT_SWIM_SPEED }, look.y * WATER_SPRINT_SWIM_SPEED);
-    return;
-  }
-  const flat = Math.hypot(look.x, look.z);
-  if (flat < 0.01 || !(player.isSprinting || player.inputInfo.getMovementVector().y >= 0.3)) return;
-  if (Math.hypot(vel.x, vel.z) >= WATER_SWIM_SPEED) return;
-  player.applyKnockback({ x: (look.x / flat) * WATER_SWIM_SPEED, z: (look.z / flat) * WATER_SWIM_SPEED }, vel.y);
-}
-
-system.runInterval(() => {
-  for (const player of world.getAllPlayers()) safe("dolphin swim", () => dolphinSwim(player));
-}, 1);
-
 // ===== the element =====
 export const water: Element = {
   label: "§9Water",
@@ -397,6 +416,20 @@ export const water: Element = {
   trailParticle: `${NS}:water_trail`,
   flySound: "random.swim",
   holderEffect: HOLDER_WATER_BREATHING ? "water_breathing" : undefined,
+  // The tidal wave's water blocks drain by themselves.
+  onStartup({ blockComponentRegistry }) {
+    blockComponentRegistry.registerCustomComponent(WAVE_WATER, {
+      // Backup (placed by /setblock, left from before a /reload, or the tick got lost): drain now.
+      onTick: ({ block }) =>
+        safe("wave water", () => {
+          if (block.getScheduledNamedTickCount() === 0) block.setType("minecraft:air");
+        }),
+      onNamedTick: (event) =>
+        safe("wave water draining", () => {
+          if (event.name === WAVE_DRAIN_TICK && event.block.typeId === WAVE_WATER) event.block.setType("minecraft:air");
+        }),
+    });
+  },
   weapon: `${NS}:water_trident`,
   weaponHit: waveSmack,
   special: { cooldownSeconds: WATER_WAVE_COOLDOWN_SECONDS, cast: (player) => tidalWave(player) },

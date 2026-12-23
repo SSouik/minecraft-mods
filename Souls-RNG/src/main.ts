@@ -122,7 +122,7 @@ const ROLL_JOIN_DELAY_TICKS = 60;
 const ROLL_SPIN_STEPS = 14;
 const ROLL_SPIN_EVERY_TICKS = 2;
 
-// --- Holder effects (Element.holderEffect: Fire / Lava Fire Resistance, Water Breathing and Dolphin's Grace) ---
+// --- Holder effects (Element.holderEffect: Fire / Lava Fire Resistance, Water Breathing) ---
 /** Holder effects are given for this long and topped up every half second while held. Kept above 10 s so the effect
  *  never looks about to run out (no blinking timer); taken away as soon as you stop holding the item (only if it is
  *  ours: a longer potion effect is left alone), so it doesn't linger after letting go. */

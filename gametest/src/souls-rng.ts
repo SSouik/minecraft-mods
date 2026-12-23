@@ -1161,7 +1161,7 @@ gametest(
   { maxTicks: 200 },
 );
 
-// ===== Water (2026-12-23): the tidal wave, the thrown Tide Trident, Dolphin's Grace =====
+// ===== Water (2026-12-23): the tidal wave, the thrown Tide Trident =====
 // The tidal wave: a wall of water rolls forward along the ground, hits every mob in its path once, sweeps it along,
 // never hurts tamed pets, and leaves mobs beside its path alone.
 gametest(
@@ -1189,14 +1189,28 @@ gametest(
     expect(player.useItemInSlot(0), "using Water Power didn't start");
     await test.idle(3);
     player.stopUsingItem();
-    await test.idle(40);
+    // The wave is made of water blocks: count them while it rolls, then they all drain away.
+    const waveBlocks = () => {
+      let n = 0;
+      for (let x = 0; x <= 12; x++) for (let z = 0; z <= 12; z++) for (let dy = 0; dy <= 4; dy++) if (test.getBlock({ x, y: y + dy, z })?.typeId === "elem:wave_water") n++;
+      return n;
+    };
+    let most = 0;
+    for (let t = 0; t < 40; t++) {
+      await test.idle(1);
+      if (t % 2 === 0) most = Math.max(most, waveBlocks());
+    }
+    await test.idle(30);
+    const left = waveBlocks();
     const lost = mobs.map((m, i) => before[i]! - healthOf(m));
     const forward = mobs.map((m, i) => (m.isValid ? m.location.x - start[i]!.x : 0));
     note(
       test,
       "souls-rng:water_wave_sweeps_mobs",
-      `lost / swept forward: pig 4 ahead ${lost[0]!.toFixed(1)} / ${forward[0]!.toFixed(2)}, pig 8 ahead ${lost[1]!.toFixed(1)} / ${forward[1]!.toFixed(2)}, pig beside ${lost[2]!.toFixed(1)} / ${forward[2]!.toFixed(2)}, tamed wolf ${lost[3]!.toFixed(1)}`,
+      `lost / swept forward: pig 4 ahead ${lost[0]!.toFixed(1)} / ${forward[0]!.toFixed(2)}, pig 8 ahead ${lost[1]!.toFixed(1)} / ${forward[1]!.toFixed(2)}, pig beside ${lost[2]!.toFixed(1)} / ${forward[2]!.toFixed(2)}, tamed wolf ${lost[3]!.toFixed(1)}; wave water blocks: up to ${most} at once, ${left} left after`,
     );
+    expect(most >= 12, `the wave was only ${most} water blocks at its biggest; expected a wall of them`);
+    expect(left === 0, `${left} wave water blocks were left behind after the wave`);
     expect(lost[0]! >= 3 && lost[1]! >= 3, `the wave did ${lost[0]!.toFixed(1)} and ${lost[1]!.toFixed(1)} to the pigs in its path; expected 3 each`);
     expect(forward[0]! >= 3 && forward[1]! >= 3, `the wave swept the pigs ${forward[0]!.toFixed(2)} and ${forward[1]!.toFixed(2)} blocks forward; expected at least 3`);
     expect(lost[2] === 0 && Math.abs(forward[2]!) < 0.3, "the wave reached the pig 5 blocks to the side");
@@ -1248,40 +1262,6 @@ gametest(
     expect(farthest >= 5, `the thrown trident only got ${farthest.toFixed(1)} blocks away`);
     expect(gone >= 0, "the thrown trident never came back");
     expect(held === "elem:water_trident", `the thrower's slot 0 holds ${held} after the throw`);
-  },
-  { maxTicks: 200 },
-);
-
-// Holding Water swims like a dolphin: two players swim forward through a pool for 2 s, one holding Water Power, one an
-// empty hand (the control); the Water one gets much further.
-async function swimDistance(test: Test, item: string | undefined, row: number): Promise<number> {
-  const y = standY(test);
-  const player = test.spawnSimulatedPlayer({ x: 1, y, z: row }, `swim_${row}`, GameMode.Survival);
-  if (item) player.setItem(new ItemStack(item), 0, true);
-  await test.idle(10);
-  player.lookAtLocation({ x: 12.5, y: y + 0.5, z: row + 0.5 }, LookDuration.Continuous);
-  player.isSprinting = true;
-  const start = player.location;
-  for (let t = 0; t < 40; t++) {
-    player.moveRelative(0, 1);
-    await test.idle(1);
-  }
-  player.stopMoving();
-  return player.location.x - start.x;
-}
-
-gametest(
-  "souls-rng",
-  "water_power_swims_fast",
-  async (test) => {
-    const y = standY(test);
-    // A pool 2 deep across the whole structure.
-    for (let x = 0; x <= 12; x++) for (let z = 1; z <= 11; z++) for (const dy of [0, 1]) test.setBlockType("minecraft:water", { x, y: y + dy, z });
-    await test.idle(5);
-    const [water, none] = await Promise.all([swimDistance(test, "elem:water_power", 3), swimDistance(test, undefined, 9)]);
-    note(test, "souls-rng:water_power_swims_fast", `swimming forward for 2 s: holding Water Power ${water.toFixed(2)} blocks, empty hand ${none.toFixed(2)}`);
-    expect(none > 0.5, `the empty-handed player didn't swim (${none.toFixed(2)}); the test can't tell anything`);
-    expect(water >= none * 1.5, `holding Water Power swam ${water.toFixed(2)} blocks, an empty hand ${none.toFixed(2)}; expected at least 1.5 times as far`);
   },
   { maxTicks: 200 },
 );

@@ -271,6 +271,34 @@ export function tridentPreview(scale = 8) {
 
 const CAPE = { base: "#1f63c4", shade: "#1a56ad", lining: "#0c2a5c", trim: "#8cc8ff", hi: "#3f8ff0", hi2: "#e8f6ff" };
 
+// Tidal wave blocks (elem:wave_water, 2026-12-23): see-through blue water with lighter ripple bands on the sides, and
+// white foam on the top face (the wave's crest).
+function waveWaterTexture() {
+  const img = new Img(16, 16);
+  const body = [[40, 110, 220, 165], [52, 126, 232, 160], [34, 98, 205, 170]];
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const band = Math.round(2.2 * Math.sin((x + y * 0.3) / 2.6)) + 4 + ((y >> 2) << 2);
+      const deep = y > 11 ? [26, 80, 185, 185] : null;
+      img.set(x, y, deep ?? body[speck(x, y, 9) % 3]);
+      if (y % 4 === band % 4 && speck(x, y, 3) % 5 !== 0) img.set(x, y, [140, 205, 255, 175]);
+    }
+  // foam flecks along the top edge
+  for (let x = 0; x < 16; x++) if (speck(x, 0, 4) % 3 !== 0) img.set(x, 0, [235, 248, 255, 215]);
+  for (let x = 0; x < 16; x++) if (speck(x, 1, 4) % 4 === 0) img.set(x, 1, [210, 238, 255, 200]);
+  return img;
+}
+
+function waveFoamTexture() {
+  const img = new Img(16, 16);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const r = speck(x, y, 11) % 7;
+      img.set(x, y, r < 3 ? [245, 252, 255, 225] : r < 5 ? [205, 235, 255, 205] : [120, 190, 250, 180]);
+    }
+  return img;
+}
+
 export default {
   id: "water",
   colours: COLOURS,
@@ -293,10 +321,12 @@ export default {
   capeIcon: { outline: COLOURS[0], badge: COLOURS[4], hem: [COLOURS[3], COLOURS[4]] },
   emblem: ["........", "...22...", "..2332..", "..2232..", "..1221..", "...11...", "........"],
   eyes: ["#1f8cff", "#8cd6ff"],
-  // Extra files only Water has: the Tide Trident's held model (attachable elem:water_trident).
+  // Extra files only Water has: the Tide Trident's held model (attachable elem:water_trident) and the tidal wave's block textures.
   extras() {
     savePng(tridentTexture(), path.join(RP, "textures", "models", "elem_water_trident.png"));
     saveJson(tridentGeometry(), path.join(RP, "models", "entity", "elem_water_trident.geo.json"));
     saveJson(tridentThrownGeometry(), path.join(RP, "models", "entity", "elem_water_trident_thrown.geo.json"));
+    savePng(waveWaterTexture(), path.join(RP, "textures", "blocks", "wave_water.png"));
+    savePng(waveFoamTexture(), path.join(RP, "textures", "blocks", "wave_foam.png"));
   },
 };
