@@ -1,6 +1,6 @@
 // Souls RNG behaviour with simulated players.
-import { Entity, EntityComponentTypes, EntityDamageCause, EquipmentSlot, GameMode, ItemStack, Vector3 } from "@minecraft/server";
-import { SimulatedPlayer, Test } from "@minecraft/server-gametest";
+import { Entity, EntityComponentTypes, EntityDamageCause, EquipmentSlot, GameMode, ItemStack, system, Vector3, world } from "@minecraft/server";
+import { LookDuration, SimulatedPlayer, Test } from "@minecraft/server-gametest";
 import { expect, gametest, note, standY } from "./harness.js";
 
 const flat = (a: Vector3, b: Vector3) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -117,25 +117,28 @@ gametest(
     const y = standY(test);
     const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "tornado_thrower", GameMode.Survival);
     player.setItem(new ItemStack("elem:wind_power"), 0, true);
-    const chicken = test.spawnWithoutBehaviors("minecraft:chicken", { x: 6, y, z: 6 });
-    const health = chicken.getComponent(EntityComponentTypes.Health)!;
+    // Several chickens round the landing spot: the funnel wobbles, and one alone is sometimes flung out before a core hit.
+    const chickens = [{ x: 6, z: 6 }, { x: 7, z: 6 }, { x: 6, z: 7 }, { x: 6, z: 5 }].map((c) => test.spawnWithoutBehaviors("minecraft:chicken", { x: c.x, y, z: c.z }));
+    const healths = chickens.map((c) => c.getComponent(EntityComponentTypes.Health)!);
     await test.idle(10);
-    player.lookAtLocation({ x: 6.5, y: y, z: 6.5 });
+    player.lookAtLocation({ x: 6.5, y: y, z: 6.5 }, LookDuration.Continuous);
     player.isSneaking = true;
     await test.idle(2);
     expect(player.useItemInSlot(0), "using Wind Power didn't start");
     const steps: number[] = [];
-    let last = health.currentValue;
+    const last = healths.map((h) => h.currentValue);
     for (let t = 0; t < 120; t++) {
       await test.idle(1);
       if (t === 3) player.stopUsingItem();
-      const now = chicken.isValid ? health.currentValue : 0;
-      if (now < last - 0.01) steps.push(last - now);
-      last = now;
-      if (!chicken.isValid) break;
+      chickens.forEach((c, i) => {
+        if (last[i] <= 0) return;
+        const now = c.isValid ? healths[i].currentValue : 0;
+        if (now < last[i] - 0.01) steps.push(last[i] - now);
+        last[i] = now;
+      });
     }
-    note(test, "souls-rng:wind_tornado_hits_for_two", `tornado hits on the chicken: ${steps.map((d) => d.toFixed(1)).join(", ") || "none"}`);
-    expect(steps.length > 0, "the tornado never hurt the chicken");
+    note(test, "souls-rng:wind_tornado_hits_for_two", `tornado hits on the chickens: ${steps.map((d) => d.toFixed(1)).join(", ") || "none"}`);
+    expect(steps.length > 0, "the tornado never hurt any of the chickens");
     expect(steps.every((d) => d >= 1.9), `a tornado hit did less than 2: ${steps.map((d) => d.toFixed(1)).join(", ")}`);
   },
   { maxTicks: 300 },
@@ -193,6 +196,30 @@ gametest(
     expect(daggerPoison >= 1, "a pig hit with the Venom Dagger isn't poisoned");
   },
   { maxTicks: 200 },
+);
+
+// The Venom Dagger also withers (2026-12-22): Wither hurts undead, which Poison can't. A husk (undead that doesn't burn in
+// daylight: a burning zombie's 1-a-second fire hides the Wither, both are 1 damage within the hurt cooldown) hit once with it
+// loses more over the next 3 seconds than one hit with an iron sword.
+gametest(
+  "souls-rng",
+  "venom_dagger_withers_undead",
+  async (test) => {
+    const [sword, dagger] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:husk", 2), hitMob(test, "elem:poison_dagger", "minecraft:husk", 8)]);
+    await test.idle(5);
+    const withered = effectLevel(dagger.mob, "wither");
+    const swordWither = effectLevel(sword.mob, "wither");
+    // Health lost after the hit only (both may burn in daylight the same way).
+    const now = (h: WeaponHit) => (h.mob.isValid ? healthOf(h.mob) : 0);
+    const [swordStart, daggerStart] = [now(sword), now(dagger)];
+    await test.idle(60);
+    const swordLost = swordStart - now(sword);
+    const daggerLost = daggerStart - now(dagger);
+    note(test, "souls-rng:venom_dagger_withers_undead", `iron sword: wither ${swordWither}, husk lost ${swordLost.toFixed(1)} after the hit; Venom Dagger: wither level ${withered}, husk lost ${daggerLost.toFixed(1)} after the hit`);
+    expect(withered >= 2, `a husk hit with the Venom Dagger has wither level ${withered}; expected Wither II`);
+    expect(daggerLost >= swordLost + 1.5, `after the hit the Venom Dagger husk lost ${daggerLost.toFixed(1)}, the iron sword one ${swordLost.toFixed(1)}; expected at least 1.5 more from Wither`);
+  },
+  { maxTicks: 300 },
 );
 
 gametest(
@@ -954,3 +981,87 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+// Poison's ball leaves a lingering cloud (2026-12-22): a pig walked into it 1.5 s after the burst still gets poisoned and hurt.
+gametest(
+  "souls-rng",
+  "poison_ball_leaves_cloud",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "cloud_thrower", GameMode.Survival);
+    player.setItem(new ItemStack("elem:poison_power"), 0, true);
+    // Out of reach of the burst (POISON_BALL_RADIUS 4.5) where the ball lands.
+    const pig = test.spawnWithoutBehaviors("minecraft:pig", { x: 11, y, z: 12 });
+    const health = pig.getComponent(EntityComponentTypes.Health)!;
+    await test.idle(10);
+    player.lookAtLocation({ x: 7.5, y: y + 0.5, z: 6.5 }, LookDuration.Continuous);
+    player.isSneaking = true;
+    await test.idle(2);
+    // The ball, caught as it spawns, and where it was on its last tick (polling between test ticks can miss a short flight).
+    let ball: Entity | undefined;
+    let landed: Vector3 | undefined;
+    const sub = world.afterEvents.entitySpawn.subscribe(({ entity }) => {
+      if (entity.typeId === "elem:poison_ball" && entity.getComponent(EntityComponentTypes.Projectile)?.owner?.id === player.id) ball = entity;
+    });
+    const watch = system.runInterval(() => {
+      if (ball?.isValid) landed = ball.location;
+    }, 1);
+    expect(player.useItemInSlot(0), "using Poison Power didn't start");
+    for (let t = 0; t < 60 && !(ball && !ball.isValid); t++) {
+      await test.idle(1);
+      if (t === 3) player.stopUsingItem();
+    }
+    world.afterEvents.entitySpawn.unsubscribe(sub);
+    system.clearRun(watch);
+    expect(!!ball && !!landed, "no elem:poison_ball was thrown");
+    await test.idle(30);
+    const poisonedByBurst = !!pig.getEffect("poison");
+    const before = health.currentValue;
+    pig.teleport(landed!);
+    await test.idle(25);
+    const lost = before - health.currentValue;
+    const poisoned = !!pig.getEffect("poison");
+    note(test, "souls-rng:poison_ball_leaves_cloud", `pig poisoned by the burst ${poisonedByBurst}; walked into the cloud 1.5 s later: poisoned ${poisoned}, lost ${lost.toFixed(1)}`);
+    expect(!poisonedByBurst, "the burst reached the pig; the test can't tell the cloud from the burst");
+    // The slime puddles round the landing spot poison too (no damage this soon), so the damage is what proves the cloud.
+    expect(poisoned, "the lingering cloud didn't poison the pig that walked in");
+    expect(lost > 0, "the lingering cloud didn't hurt the pig that walked in");
+  },
+  { maxTicks: 300 },
+);
+
+/** A pig hit once with `item`, then killed; what happens to a pig 2 blocks behind it. */
+async function deathSpread(test: Test, item: string, row: number): Promise<{ poisoned: boolean; lost: number }> {
+  const y = standY(test);
+  const player = test.spawnSimulatedPlayer({ x: 1, y, z: row }, `spread_${row}`, GameMode.Survival);
+  player.setItem(new ItemStack(item), 0, true);
+  const first = test.spawnWithoutBehaviors("minecraft:pig", { x: 3, y, z: row });
+  const next = test.spawnWithoutBehaviors("minecraft:pig", { x: 8, y, z: row });
+  const health = next.getComponent(EntityComponentTypes.Health)!;
+  await test.idle(10);
+  player.lookAtEntity(first);
+  expect(player.attackEntity(first), `${item}: the attack didn't happen`);
+  await test.idle(15);
+  // Bring it next to the other pig and finish it off.
+  first.teleport(test.worldLocation({ x: 6.5, y, z: row + 0.5 }));
+  await test.idle(2);
+  const before = health.currentValue;
+  first.applyDamage(100);
+  await test.idle(10);
+  return { poisoned: !!next.getEffect("poison"), lost: before - health.currentValue };
+}
+
+// Spreading poison (2026-12-22): a mob that dies poisoned by a Poison power bursts and poisons the mobs around it.
+gametest(
+  "souls-rng",
+  "poison_spreads_on_death",
+  async (test) => {
+    const [dagger, sword] = await Promise.all([deathSpread(test, "elem:poison_dagger", 3), deathSpread(test, "minecraft:iron_sword", 9)]);
+    note(test, "souls-rng:poison_spreads_on_death", `after a Venom Dagger hit: neighbour poisoned ${dagger.poisoned}, lost ${dagger.lost.toFixed(1)}; after an iron sword hit: poisoned ${sword.poisoned}, lost ${sword.lost.toFixed(1)}`);
+    expect(dagger.poisoned, "the pig that died poisoned didn't spread its poison to the pig next to it");
+    expect(dagger.lost >= 2, `the poison burst did ${dagger.lost.toFixed(1)} damage to the neighbour; expected 2`);
+    expect(!sword.poisoned && sword.lost === 0, "a pig that died without poison spread something anyway");
+  },
+  { maxTicks: 200 },
+);
+
