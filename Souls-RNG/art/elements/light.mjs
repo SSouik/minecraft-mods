@@ -22,6 +22,22 @@ const ICON = {
 // White cloth, gold trim, golden sunburst.
 const CAPE = { base: "#f4f1e6", shade: "#dcd6c2", lining: "#8a6a10", trim: "#e8a800", hi: "#ffd84a", hi2: "#fff3a8" };
 
+// ===== light ball (packs/RP/entity/light_ball.entity.json uses textures/items/light_ball) =====
+// A glowing ball of light, 16x16: white core, pale yellow, yellow, a gold rim and a glint.
+export function lightBallTexture() {
+  const img = new Img(16, 16);
+  const ring = [COLOURS[4], COLOURS[4], COLOURS[3], COLOURS[3], COLOURS[2], COLOURS[2], COLOURS[1]];
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const d = Math.hypot(x - 7.5, y - 7.5);
+      if (d <= 5.6) img.set(x, y, ring[Math.min(6, Math.floor(d))]);
+      else if (d <= 6.4) img.set(x, y, COLOURS[0]);
+    }
+  // glints
+  for (const [x, y] of [[5, 4], [4, 5]]) img.set(x, y, COLOURS[4]);
+  return img;
+}
+
 // ===== Sun Lance (elem:light_lance), Light's weapon =====
 // Icon (16x16): a long spear on the full diagonal like vanilla tools (butt bottom-left, tip top-right): a bright gold
 // shaft with white grip bands, a gold sun disc with eight rays where the head meets the shaft, a glowing white and
@@ -310,8 +326,9 @@ export default {
   capeIcon: { outline: COLOURS[0], badge: COLOURS[2], hem: [COLOURS[1], COLOURS[3]] },
   emblem: ["...2....", ".2.2.2..", "..333...", "223432..", "..333...", ".2.2.2..", "...2...."],
   eyes: ["#ffd84a", "#ffffff"],
-  // Extra files only this element has: the light spot block's (invisible) texture and model, the Sun Lance's held model.
+  // Extra files only this element has: the light ball texture, the light spot block's (invisible) texture and model, the Sun Lance's held model.
   extras() {
+    savePng(lightBallTexture(), path.join(RP, "textures", "items", "light_ball.png"));
     savePng(lanceTexture(), path.join(RP, "textures", "models", "elem_light_lance.png"));
     saveJson(lanceGeometry(), path.join(RP, "models", "entity", "elem_light_lance.geo.json"));
     savePng(new Img(16, 16), path.join(RP, "textures", "blocks", "light_spot.png"));
