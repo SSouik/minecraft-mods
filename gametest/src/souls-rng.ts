@@ -1,5 +1,5 @@
 // Souls RNG behaviour with simulated players.
-import { Entity, EntityComponentTypes, EquipmentSlot, GameMode, ItemStack, Vector3 } from "@minecraft/server";
+import { Entity, EntityComponentTypes, EntityDamageCause, EquipmentSlot, GameMode, ItemStack, Vector3 } from "@minecraft/server";
 import { SimulatedPlayer, Test } from "@minecraft/server-gametest";
 import { expect, gametest, note, standY } from "./harness.js";
 
@@ -388,6 +388,22 @@ gametest(
 
 gametest(
   "souls-rng",
+  "icicle_spear_freezes",
+  async (test) => {
+    const [sword, spear] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:ice_spear", "minecraft:pig", 8)]);
+    await test.idle(5);
+    const swordSlow = effectLevel(sword.mob, "slowness");
+    const spearSlow = effectLevel(spear.mob, "slowness");
+    note(test, "souls-rng:icicle_spear_freezes", `slowness level: iron sword ${swordSlow}, Icicle Spear ${spearSlow}`);
+    expect(swordSlow === 0, "a pig hit with an iron sword is slowed; the test can't tell anything");
+    // ICE_SPEAR_FREEZE_LEVEL = 4.
+    expect(spearSlow >= 4, `a pig hit with the Icicle Spear has slowness ${spearSlow}, expected 4 (frozen)`);
+  },
+  { maxTicks: 200 },
+);
+
+gametest(
+  "souls-rng",
   "amethyst_blade_slows",
   async (test) => {
     const [sword, blade] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:crystal_blade", "minecraft:pig", 8)]);
@@ -646,6 +662,115 @@ gametest(
     expect(goneTick > 60, `the volcano was gone after ${goneTick} ticks: it should erupt for a few seconds first`);
   },
   { maxTicks: 400 },
+);
+
+// Holding Ice (2026-12-22): water freezes under your feet as you walk (frost walking); an empty hand sinks in.
+gametest(
+  "souls-rng",
+  "ice_holder_frost_walks",
+  async (test) => {
+    const y = standY(test);
+    // A pool: the floor (y - 1) from x 3 to 11 is still water, in two rows.
+    for (let x = 3; x <= 11; x++) for (const z of [3, 4, 5, 8, 9, 10]) test.setBlockType("minecraft:water", { x, y: y - 1, z });
+    const walker = test.spawnSimulatedPlayer({ x: 1, y, z: 4 }, "frost_walker", GameMode.Survival);
+    walker.setItem(new ItemStack("elem:ice_power"), 0, true);
+    const control = test.spawnSimulatedPlayer({ x: 1, y, z: 9 }, "no_ice", GameMode.Survival);
+    await test.idle(10);
+    walker.moveToLocation({ x: 10, y, z: 4 });
+    control.moveToLocation({ x: 10, y, z: 9 });
+    let walkerLow = 99;
+    let controlLow = 99;
+    for (let t = 0; t < 80; t++) {
+      await test.idle(1);
+      walkerLow = Math.min(walkerLow, walker.location.y);
+      controlLow = Math.min(controlLow, control.location.y);
+    }
+    let frozen = 0;
+    for (let x = 3; x <= 11; x++) for (const z of [3, 4, 5]) if (test.getBlock({ x, y: y - 1, z })?.typeId === "minecraft:frosted_ice") frozen++;
+    const startY = test.worldLocation({ x: 1, y, z: 4 }).y;
+    const far = (p: SimulatedPlayer) => test.relativeLocation(p.location).x;
+    note(test, "souls-rng:ice_holder_frost_walks", `Ice holder: lowest ${(walkerLow - startY).toFixed(2)} below the floor top, got to x ${far(walker).toFixed(1)}, frosted ice ${frozen}; empty hand: lowest ${(controlLow - startY).toFixed(2)}, got to x ${far(control).toFixed(1)}`);
+    expect(controlLow < startY - 0.3, `the empty-handed player didn't sink into the water (lowest ${(controlLow - startY).toFixed(2)}); the test can't tell anything`);
+    expect(far(walker) > 7, `the Ice holder only got to x ${far(walker).toFixed(1)}`);
+    expect(walkerLow > startY - 0.2, `the Ice holder sank into the water (lowest ${(walkerLow - startY).toFixed(2)})`);
+    expect(frozen >= 10, `only ${frozen} water blocks froze`);
+  },
+  { maxTicks: 200 },
+);
+
+// Holding Ice (2026-12-22): Speed on ice and snow, and no freezing damage.
+gametest(
+  "souls-rng",
+  "ice_holder_skates_and_never_freezes",
+  async (test) => {
+    const y = standY(test);
+    test.setBlockType("minecraft:packed_ice", { x: 2, y: y - 1, z: 2 });
+    test.setBlockType("minecraft:packed_ice", { x: 2, y: y - 1, z: 6 });
+    const onIce = test.spawnSimulatedPlayer({ x: 2, y, z: 2 }, "skater", GameMode.Survival);
+    onIce.setItem(new ItemStack("elem:ice_power"), 0, true);
+    const onStone = test.spawnSimulatedPlayer({ x: 2, y, z: 10 }, "ice_on_stone", GameMode.Survival);
+    onStone.setItem(new ItemStack("elem:ice_power"), 0, true);
+    const emptyOnIce = test.spawnSimulatedPlayer({ x: 2, y, z: 6 }, "empty_on_ice", GameMode.Survival);
+    await test.idle(30);
+    const speed = (p: SimulatedPlayer) => effectLevel(p, "speed");
+    const before = [healthOf(onStone), healthOf(emptyOnIce)];
+    onStone.applyDamage(4, { cause: EntityDamageCause.freezing });
+    emptyOnIce.applyDamage(4, { cause: EntityDamageCause.freezing });
+    await test.idle(2);
+    const lost = [before[0]! - healthOf(onStone), before[1]! - healthOf(emptyOnIce)];
+    note(test, "souls-rng:ice_holder_skates_and_never_freezes", `speed level: Ice on ice ${speed(onIce)}, Ice on stone ${speed(onStone)}, empty hand on ice ${speed(emptyOnIce)}; freezing damage 4 taken: Ice holder ${lost[0]}, empty hand ${lost[1]}`);
+    expect(speed(onIce) >= 2, `holding Ice on packed ice gives speed ${speed(onIce)}, expected 2`);
+    expect(speed(onStone) === 0, `holding Ice on stone gives speed ${speed(onStone)}`);
+    expect(speed(emptyOnIce) === 0, `an empty hand on ice gets speed ${speed(emptyOnIce)}`);
+    expect(lost[1]! > 0, "the empty-handed player took no freezing damage; the test can't tell anything");
+    expect(lost[0] === 0, `the Ice holder took ${lost[0]} freezing damage`);
+  },
+  { maxTicks: 200 },
+);
+
+// The icicle (Ice's special) points where it flies, also as it drops (2026-12-22): its rotation follows its velocity.
+// A vanilla arrow shot the same way is measured too, to show the rotation the arrow's look uses.
+gametest(
+  "souls-rng",
+  "icicle_points_where_it_flies",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "icicle_thrower", GameMode.Survival);
+    player.setItem(new ItemStack("elem:ice_power"), 0, true);
+    await test.idle(10);
+    player.lookAtLocation({ x: 11, y: y + 3, z: 2 });
+    player.isSneaking = true;
+    await test.idle(2);
+    expect(player.useItemInSlot(0), "using Ice Power didn't start");
+    const arrow = test.getDimension().spawnEntity("minecraft:arrow", test.worldLocation({ x: 1, y: y + 1.5, z: 11 }));
+    arrow.getComponent(EntityComponentTypes.Projectile)!.shoot({ x: 1.2, y: 0.6, z: -0.5 });
+    const off = (e: Entity): number => {
+      const v = e.getVelocity();
+      const len = Math.hypot(v.x, v.y, v.z);
+      if (len < 0.05) return -1;
+      const r = e.getRotation();
+      const pitch = (r.x * Math.PI) / 180;
+      const yaw = (r.y * Math.PI) / 180;
+      // The arrow way (see pointAlong in Souls-RNG/src/main.ts): pitch up positive, yaw = atan2(x, z).
+      const face = { x: Math.sin(yaw) * Math.cos(pitch), y: Math.sin(pitch), z: Math.cos(yaw) * Math.cos(pitch) };
+      return (Math.acos(Math.max(-1, Math.min(1, (face.x * v.x + face.y * v.y + face.z * v.z) / len))) * 180) / Math.PI;
+    };
+    const icicleOff: number[] = [];
+    const arrowOff: number[] = [];
+    for (let t = 0; t < 12; t++) {
+      await test.idle(1);
+      if (t === 3) player.stopUsingItem();
+      for (const ball of test.getDimension().getEntities({ type: "elem:ice_ball" })) icicleOff.push(Math.round(off(ball)));
+      if (arrow.isValid) arrowOff.push(Math.round(off(arrow)));
+    }
+    note(test, "souls-rng:icicle_points_where_it_flies", `degrees between where it points and where it flies, per tick: icicle ${icicleOff.join(" ")}; vanilla arrow ${arrowOff.join(" ")}`);
+    const flying = icicleOff.filter((d) => d >= 0);
+    expect(flying.length >= 3, `the icicle was seen flying only ${flying.length} ticks`);
+    expect(Math.max(...flying) <= 15, `the icicle points up to ${Math.max(...flying)} degrees away from where it flies`);
+    const arrowFlying = arrowOff.filter((d) => d >= 0);
+    expect(arrowFlying.length > 0 && Math.max(...arrowFlying) <= 15, `the vanilla arrow isn't stored the way this test reads it (${arrowOff.join(" ")}): pointAlong's convention is wrong`);
+  },
+  { maxTicks: 200 },
 );
 
 // Light's special is a thrown ball of light (2026-12-22, was a flash around the player): it bursts where it lands,

@@ -334,8 +334,20 @@ function launchSpecial(player: Player, elementId: string): void {
   }
   projectile.owner = player;
   projectile.shoot(scale(dir, special.speed ?? FIREBALL_SPEED));
+  if (special.pointAlongFlight) pointAlong(ball, dir);
   shots.set(ball.id, { id: ball.id, entity: ball, element: elementId, source: player, dimension: player.dimension, lastLocation: at, launchTick: now, done: false });
   playAt(player.dimension, special.launchSound, origin, 1, 1);
+}
+
+/** Turns a projectile to face along `dir`, the way vanilla arrows store it (GameTest icicle_points_where_it_flies measured
+ *  an arrow 2026-12-22: pitch = up is positive, yaw = atan2(x, z)); the icicle's look (animation.elem.icicle.fly) reads
+ *  it like vanilla animation.arrow.move. Not the player look convention (pitch down positive, yaw atan2(-x, z)). */
+function pointAlong(entity: Entity, dir: Vector3): void {
+  const len = length(dir);
+  if (len < 0.01) return;
+  safe("point projectile", () =>
+    entity.setRotation({ x: (Math.asin(Math.max(-1, Math.min(1, dir.y / len))) * 180) / Math.PI, y: (Math.atan2(dir.x, dir.z) * 180) / Math.PI }),
+  );
 }
 
 function explode(shot: Shot, dimension: Dimension, at: Vector3, block?: BlockHit): void {
@@ -370,6 +382,7 @@ function shotsTick(now: number): void {
       continue;
     }
     shot.lastLocation = ball.location;
+    if (projectileOf(shot.element)?.pointAlongFlight) pointAlong(ball, ball.getVelocity());
     const trail = projectileOf(shot.element)?.projectileTrail;
     if (trail) safe("fireball trail", () => ball.dimension.spawnParticle(trail, ball.location));
     // Backup: a fireball that stopped moving has hit something the hit events missed.

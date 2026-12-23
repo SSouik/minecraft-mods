@@ -52,7 +52,7 @@ Hold a power in your hand (it looks like a little flame, icicles, whirlwind, bub
 | Power | Stream | Special | While you hold it |
 |---|---|---|---|
 | **Fire** | Flames that set mobs on fire | Fireball that bursts into flames | You can't get burned |
-| **Ice** | A blast of sharp ice shards that freezes mobs and makes them very slow (and puts out fires) | Throw an icicle! It shatters into ice shards, and the mobs it hits are frozen in ice: very slow and weak | Little ice crystals glint at your hands |
+| **Ice** | A blast of sharp ice shards that freezes mobs and makes them very slow (and puts out fires) | Throw an icicle! It flies point first, shatters into ice shards, and the mobs it hits are frozen in ice: very slow and weak | Water freezes under your feet so you can walk on it, you skate faster on ice and snow, and the cold never hurts you. Little ice crystals glint at your hands |
 | **Wind** | A gust that blows mobs away | Wind ball: where it lands, a little **tornado** touches down! It slowly moves along, sucks mobs in, spins them round, lifts them up and throws them out the top. Dropped items get whirled around too | Little swirls of wind |
 | **Poison** | A green toxic cloud that poisons mobs | Poison ball: a big green cloud, mobs get poisoned and dizzy | Poison can't hurt you |
 | **Lightning** | A crackling electric zap (short range, strong) | Lightning strike! It hits wherever you look, up to 40 blocks away | Sparks jump from your hands |
@@ -93,7 +93,7 @@ In Creative they're in the Equipment tab.
 
 The **Fire Sword** is a short, glowing gladius (a Roman gladiator's sword). It's a real sword: hit mobs with it (6 damage, like an iron sword), it **never breaks**, and you can enchant it like any sword (Sharpness, Fire Aspect...). Every hit **sets the mob on fire** for 5 seconds with a burst of flames. And it **is** your Fire Power too: hold it and you get everything Fire Power gives you, the flame stream, the fireball, flying, the fire trail, glowing eyes and the suit bonus. So you can fight with the sword, or hold just the Fire Power.
 
-The **Icicle Spear** is a long spear made of ice from end to end: a sharp icicle point, a little frozen crossbar and a shaft of clear blue ice with frosty white bands. It hits like a sword (6 damage), **never breaks** and can be enchanted like a sword. And it **is** your Ice Power too: the ice shard stream, the icicle you throw, flying, the frost trail, glowing ice-blue eyes and the suit bonus.
+The **Icicle Spear** is a long spear made of ice from end to end: a sharp icicle point, a little frozen crossbar and a shaft of clear blue ice with frosty white bands. It hits like a sword (6 damage), **never breaks** and can be enchanted like a sword. Every hit **freezes the mob** in ice for a few seconds. And it **is** your Ice Power too: the ice shard stream, the icicle you throw, flying, the frost trail, glowing ice-blue eyes and the suit bonus.
 
 The **Wind Glaive** is a long staff like a wizard's, pale silver-white with blue wind wraps spiralling round it, and at the top one curved, moon-shaped blade with a white edge and a glowing blue line. Two little ribbons flutter under the blade. It hits like a sword (6 damage), **never breaks** and can be enchanted like a sword, and every hit **blows the mob away** with a gust. It **is** your Wind Power too: the gust stream, the tornado, flying, gliding, no fall damage and higher jumps.
 
