@@ -1160,3 +1160,94 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+// ===== Nature (2026-12-23): grabbing vines, faster holder healing, the whip lash =====
+// The seed ball's vines grab a pig: knocked hard a second later it stays put, and the thorns keep hurting it.
+gametest(
+  "souls-rng",
+  "nature_vines_grab",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "vine_thrower", GameMode.Survival);
+    player.setItem(new ItemStack("elem:nature_power"), 0, true);
+    const pig = test.spawnWithoutBehaviors("minecraft:pig", { x: 6, y, z: 6 });
+    await test.idle(10);
+    player.lookAtEntity(pig, LookDuration.Continuous);
+    player.isSneaking = true;
+    await test.idle(2);
+    const before = healthOf(pig);
+    expect(player.useItemInSlot(0), "using Nature Power didn't start");
+    await test.idle(3);
+    player.stopUsingItem();
+    await test.idle(20);
+    const afterBurst = healthOf(pig);
+    const held = pig.location;
+    pig.applyKnockback({ x: 2, z: 0 }, 0.6);
+    await test.idle(15);
+    const moved = flat(held, pig.location);
+    await test.idle(50);
+    const lost = before - healthOf(pig);
+    note(test, "souls-rng:nature_vines_grab", `pig lost ${(before - afterBurst).toFixed(1)} from the burst, ${lost.toFixed(1)} in all after 4 s; knocked hard while grabbed it moved ${moved.toFixed(2)} blocks`);
+    expect(before - afterBurst >= 3, `the seed ball's burst did ${(before - afterBurst).toFixed(1)}; expected 3`);
+    expect(moved < 1, `the grabbed pig was knocked ${moved.toFixed(2)} blocks away; the vines should hold it`);
+    expect(lost >= 5, `the grabbed pig lost ${lost.toFixed(1)} in 4 s; expected the burst's 3 plus thorns every second`);
+  },
+  { maxTicks: 200 },
+);
+
+/** A hurt player (10 health) holding `item` for 5 s: health gained. */
+async function healOver(test: Test, item: string | undefined, row: number): Promise<number> {
+  const player = test.spawnSimulatedPlayer({ x: 2, y: standY(test), z: row }, `heal_${row}`, GameMode.Survival);
+  if (item) player.setItem(new ItemStack(item), 0, true);
+  await test.idle(5);
+  const health = player.getComponent(EntityComponentTypes.Health)!;
+  health.setCurrentValue(10);
+  await test.idle(100);
+  return health.currentValue - 10;
+}
+
+gametest(
+  "souls-rng",
+  "nature_holder_heals_fast",
+  async (test) => {
+    const [nature, none] = await Promise.all([healOver(test, "elem:nature_power", 3), healOver(test, undefined, 9)]);
+    note(test, "souls-rng:nature_holder_heals_fast", `hurt to 10, 5 s later: holding Nature Power +${nature}, empty hand +${none}`);
+    // Regeneration II: about 1 health every 1.25 s, so about 4 in 5 s (the old Regeneration I every 10 s: about 2).
+    expect(nature >= none + 3, `holding Nature Power healed ${nature} in 5 s, an empty hand ${none}; expected at least 3 more`);
+  },
+  { maxTicks: 200 },
+);
+
+/** A player swings `item` (at the air, out of sword reach) at a pig 5 blocks away; what happened to the pig. */
+async function lashRun(test: Test, item: string, row: number): Promise<{ lost: number; pulled: number; slow: number }> {
+  const y = standY(test);
+  const player = test.spawnSimulatedPlayer({ x: 1, y, z: row }, `lash_${row}`, GameMode.Survival);
+  player.setItem(new ItemStack(item), 0, true);
+  const pig = test.spawnWithoutBehaviors("minecraft:pig", { x: 6, y, z: row });
+  await test.idle(10);
+  player.lookAtLocation({ x: 6.5, y: y + 0.5, z: row + 0.5 }, LookDuration.Continuous);
+  await test.idle(3);
+  const start = pig.location;
+  const before = healthOf(pig);
+  player.attack();
+  let slow = 0;
+  for (let t = 0; t < 20; t++) {
+    await test.idle(1);
+    slow = Math.max(slow, effectLevel(pig, "slowness"));
+  }
+  return { lost: before - healthOf(pig), pulled: start.x - pig.location.x, slow };
+}
+
+gametest(
+  "souls-rng",
+  "thorn_whip_lashes_far",
+  async (test) => {
+    const [whip, sword] = await Promise.all([lashRun(test, "elem:nature_sword", 3), lashRun(test, "minecraft:iron_sword", 9)]);
+    note(test, "souls-rng:thorn_whip_lashes_far", `swung at a pig 5 blocks away: Thorn Whip-Sword lost ${whip.lost.toFixed(1)}, pulled ${whip.pulled.toFixed(2)} closer, slowness ${whip.slow}; iron sword lost ${sword.lost.toFixed(1)}, pulled ${sword.pulled.toFixed(2)}`);
+    expect(sword.lost === 0, `an iron sword reached a pig 5 blocks away (lost ${sword.lost}); the test can't tell anything`);
+    expect(whip.lost >= 4, `the whip lash did ${whip.lost.toFixed(1)}; expected 4`);
+    expect(whip.pulled >= 1, `the whip lash pulled the pig ${whip.pulled.toFixed(2)} blocks closer; expected at least 1`);
+    expect(whip.slow >= 5, `the lashed pig has slowness ${whip.slow}; expected the root (5)`);
+  },
+  { maxTicks: 200 },
+);
