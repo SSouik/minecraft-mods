@@ -13,6 +13,7 @@
 | `crystal_ball.entity.json` | `elem:crystal_ball` | Same item-sprite setup with our own `textures/items/crystal_ball` (a faceted pink gem, drawn by `art/elements/crystal.mjs`), `scale` 1.3 (added 2026-12-21) |
 | `light_ball.entity.json` | `elem:light_ball` | Same item-sprite setup with our own `textures/items/light_ball` (a glowing ball of light: white core, yellow, gold rim, drawn by `art/elements/light.mjs`), `scale` 1.1 (added 2026-12-22) |
 | `wind_ball.entity.json` | `elem:wind_ball` | Vanilla wind charge: material `breeze_wind`, `textures/entity/wind_charge`, `geometry.wind_charge`, `animation.wind_charge.rotate`, `controller.render.wind_charge` (hidden for its first 0.2 s, like vanilla) |
+| `spirit_wolf.entity.json`, `giant_spirit_wolf.entity.json` | `elem:spirit_wolf`, `elem:giant_spirit_wolf` | Invisible (2026-12-23): `geometry.elem_empty` (one bone, no cubes, `../models/entity/elem_empty.geo.json`); the wolves are drawn by the `elem:soul_wolf` particles |
 
 ## Related
 

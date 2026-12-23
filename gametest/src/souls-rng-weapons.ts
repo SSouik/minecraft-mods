@@ -36,7 +36,7 @@ const WEAPONS: Weapon[] = [
   { element: "lava", weapon: "elem:lava_greatsword", power: "elem:lava_power", holder: { gives: "fire_resistance" } },
   { element: "crystal", weapon: "elem:crystal_blade", power: "elem:crystal_power" },
   { element: "void", weapon: "elem:void_katana", power: "elem:void_power", randomStream: true },
-  { element: "soul", weapon: "elem:soul_staff", power: "elem:soul_power" },
+  { element: "soul", weapon: "elem:soul_staff", power: "elem:soul_power", ownSpecial: "soul blast" },
 ];
 
 const CLS = "souls-rng";

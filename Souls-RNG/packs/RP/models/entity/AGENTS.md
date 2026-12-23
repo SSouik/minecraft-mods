@@ -38,6 +38,10 @@ Our own bone names (`elem_cape`, `elem_hood`) on purpose: the player already has
 
 `geometry.elem_water_trident_thrown` for the entity `elem:thrown_trident`, **generated** by `../../../../art/elements/water.mjs` (`tridentThrownGeometry`) from the held model's cubes: turned so the prongs point to -z (the front, like the icicle), centred, shaft 2 px up, no binding, one bone `trident` (pivot 0, 2, 0) that `animation.elem.thrown_trident.fly` turns. Faces move with the turn (up -> north, down -> south, north -> down, south -> up).
 
+## Empty: `elem_empty.geo.json` (2026-12-23)
+
+`geometry.elem_empty`: one bone, no cubes. For entities that must exist but show nothing (Soul's wolf bodies).
+
 ## Sun Lance held model: `elem_light_lance.geo.json` (2026-12-21, not yet tested in game)
 
 `geometry.elem_light_lance` (format 1.16.0, texture 128x64 `textures/models/elem_light_lance`), used by `../../attachables/light_lance.json`. **Generated** by `art/elements/light.mjs` (`LANCE_ROUND`, `sunSprite`, `lanceLayout`, `lanceGeometry`): one bone `weapon` in the trident frame (pivot 0, 24, 0, `binding` `q.item_slot_to_bone_name(c.item_slot)`), pointed butt y -7, shaft y -3.5..20.5, grip y 2..10, collar y 16, a 13 px sun disc centred at y 21.5 made of flat 0.5-thick plates (one per pixel run per row) in two crossed planes, a leaf-shaped head y 24..36; 43 px, symmetric (no `turn` bone). Edit the generator, not this file.
