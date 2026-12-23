@@ -1160,3 +1160,61 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+// ===== Void (2026-12-23): stronger rift beam, endermen leave Void holders alone =====
+gametest(
+  "souls-rng",
+  "void_stream_hits_for_three",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "rifter", GameMode.Survival);
+    player.setItem(new ItemStack("elem:void_power"), 0, true);
+    const turtle = test.spawnWithoutBehaviors("minecraft:turtle", { x: 5, y, z: 6 });
+    await test.idle(10);
+    player.lookAtEntity(turtle, LookDuration.Continuous);
+    const hits: number[] = [];
+    const sub = world.afterEvents.entityHurt.subscribe(({ damage, damageSource, hurtEntity }) => {
+      if (hurtEntity.id === turtle.id && damageSource.damagingEntity?.id === player.id) hits.push(damage);
+    });
+    expect(player.useItemInSlot(0), "using Void Power didn't start");
+    await test.idle(25);
+    player.stopUsingItem();
+    await test.idle(5);
+    world.afterEvents.entityHurt.unsubscribe(sub);
+    note(test, "souls-rng:void_stream_hits_for_three", `rift beam hits on the turtle: ${hits.join(", ") || "none"}`);
+    expect(hits.length > 0, "the rift beam never hit the turtle");
+    expect(Math.max(...hits) >= 3, `the rift beam hits did ${hits.join(", ")}; expected 3 each`);
+  },
+  { maxTicks: 100 },
+);
+
+/** An enderman's walk speed: 0.45 angry, 0.3 calm (vanilla enderman.json). */
+const endermanSpeed = (e: Entity) => (e.isValid ? (e.getComponent(EntityComponentTypes.Movement)?.currentValue ?? 0) : 0);
+
+// The enderman is made really angry by a hit (it then targets the player); an angry one walks at 0.45, a calm one at 0.3.
+// Its own batch: a Void holder in a test running alongside could calm this one (radius 32), or this one's the others'.
+gametest(
+  "souls-rng",
+  "void_calms_endermen",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 4, y, z: 6 }, "ender_friend", GameMode.Survival);
+    player.setItem(new ItemStack("minecraft:stick"), 0, true);
+    const enderman = test.spawn("minecraft:enderman", { x: 6, y, z: 6 });
+    await test.idle(10);
+    player.lookAtEntity(enderman);
+    expect(player.attackEntity(enderman), "the hit on the enderman didn't happen");
+    let angryTicks = 0;
+    for (let t = 0; t < 20; t++) {
+      await test.idle(1);
+      if (endermanSpeed(enderman) > 0.4) angryTicks++;
+    }
+    player.setItem(new ItemStack("elem:void_power"), 0, true);
+    await test.idle(12);
+    const holding = endermanSpeed(enderman);
+    note(test, "souls-rng:void_calms_endermen", `hit by an empty-handed player the enderman was angry ${angryTicks} of 20 ticks; 12 ticks after the player takes out Void Power it walks at ${holding.toFixed(2)}`);
+    expect(angryTicks >= 15, `the hit enderman was angry only ${angryTicks} of 20 ticks; the test can't tell anything`);
+    expect(holding < 0.35, `the enderman still walks at ${holding.toFixed(2)} (angry) next to a player holding Void Power; expected calm (0.3)`);
+  },
+  { maxTicks: 150, batch: "void_ender_calm" },
+);
