@@ -1,6 +1,6 @@
-import type { Block, Dimension, Vector3 } from "@minecraft/server";
+import type { Block, Dimension, Entity, Vector3 } from "@minecraft/server";
 import { blockEffects, changeBlocks, LOOSE_PLANTS, lightFire } from "../core/blocks.js";
-import { burn, canHurt, FACE_STEP, NOT_TARGETS, NS, playAt, safe, STREAM_BLOCK_RADIUS } from "../core/helpers.js";
+import { add, burn, canHurt, FACE_STEP, NOT_TARGETS, NS, playAt, safe, STREAM_BLOCK_RADIUS } from "../core/helpers.js";
 import { on } from "../core/settings.js";
 import type { Element } from "../core/types.js";
 
@@ -18,6 +18,15 @@ const FIREBALL_RADIUS = 5;
 /** Extra explosion puffs in a ring around the hit, so the blast looks as big as FIREBALL_RADIUS. */
 const FIREBALL_BLAST_PUFFS = 8;
 const FIREBALL_BURN_SECONDS = 5;
+
+// --- Fire Sword hit (Element.weaponHit) ---
+/** How long a mob hit with the Fire Sword burns (fire-immune mobs like blazes don't take the burn damage). */
+const FIRE_SWORD_BURN_SECONDS = 5;
+/** The whoosh of flames on a hit. */
+const FIRE_SWORD_SOUND_VOLUME = 0.7;
+const FIRE_SWORD_SOUND_PITCH = 1.2;
+/** Small flame flares thrown off the mob on a hit (with one elem:fire_burst). */
+const FIRE_SWORD_FLARES = 4;
 
 // --- Block effects (rule "blockeffects", always on) ---
 /** Fire: chance per stream hit to light one fire, and how many snow layers / ice blocks one hit melts. */
@@ -88,6 +97,24 @@ function fireBlocks(dim: Dimension, at: Vector3, radius: number, fires: number, 
   });
 }
 
+// ===== Fire Sword hit =====
+/** Sets the mob on fire with a burst of flames. */
+function swordFlame(target: Entity): void {
+  try {
+    if (target.isValid) target.setOnFire(FIRE_SWORD_BURN_SECONDS, true);
+  } catch {
+    // Can't burn or vanished.
+  }
+  if (!target.isValid) return;
+  const dim = target.dimension;
+  const at = add(target.location, { x: 0, y: 0.8, z: 0 });
+  safe("fire sword flames", () => {
+    dim.spawnParticle(`${NS}:fire_burst`, at);
+    for (let i = 0; i < FIRE_SWORD_FLARES; i++) dim.spawnParticle("minecraft:basic_flame_particle", add(at, { x: Math.random() - 0.5, y: Math.random() * 0.6 - 0.3, z: Math.random() - 0.5 }));
+  });
+  playAt(dim, "mob.blaze.shoot", at, FIRE_SWORD_SOUND_VOLUME, FIRE_SWORD_SOUND_PITCH);
+}
+
 // ===== the element =====
 export const fire: Element = {
   label: "§6Fire",
@@ -105,6 +132,7 @@ export const fire: Element = {
   flySound: "mob.blaze.breathe",
   // The Fire Sword (packs/BP/items/fire_sword.json): a real sword that also gives every Fire power.
   weapon: `${NS}:fire_sword`,
+  weaponHit: swordFlame,
   holderEffect: "fire_resistance",
   special: {
     projectile: `${NS}:fireball`,

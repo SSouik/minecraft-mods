@@ -356,6 +356,38 @@ gametest(
 
 gametest(
   "souls-rng",
+  "fire_sword_sets_on_fire",
+  async (test) => {
+    const [sword, fire, blaze] = await Promise.all([
+      hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2),
+      hitMob(test, "elem:fire_sword", "minecraft:pig", 6),
+      hitMob(test, "elem:fire_sword", "minecraft:blaze", 10),
+    ]);
+    await test.idle(5);
+    const swordFire = fireTicks(sword.mob);
+    const fireFire = fireTicks(fire.mob);
+    const blazeFire = fireTicks(blaze.mob);
+    const pigAt = healthOf(fire.mob);
+    const blazeAt = healthOf(blaze.mob);
+    await test.idle(60);
+    const pigBurn = pigAt - healthOf(fire.mob);
+    const blazeBurn = blazeAt - healthOf(blaze.mob);
+    note(
+      test,
+      "souls-rng:fire_sword_sets_on_fire",
+      `fire ticks left: iron sword on a pig ${swordFire}, Fire Sword on a pig ${fireFire}, on a blaze ${blazeFire}; burn damage over 3 s: pig ${pigBurn}, blaze ${blazeBurn}`,
+    );
+    expect(swordFire === 0, `a pig hit with an iron sword is burning (${swordFire} ticks); the test can't tell anything`);
+    // FIRE_SWORD_BURN_SECONDS = 5 (100 ticks).
+    expect(fireFire > 60, `a pig hit with the Fire Sword burns ${fireFire} ticks, expected most of 5 s`);
+    expect(pigBurn >= 1, `a pig set on fire by the Fire Sword lost ${pigBurn} to the burn`);
+    expect(blazeBurn === 0, `a blaze (fire immune) lost ${blazeBurn} to the Fire Sword's burn`);
+  },
+  { maxTicks: 200 },
+);
+
+gametest(
+  "souls-rng",
   "amethyst_blade_slows",
   async (test) => {
     const [sword, blade] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:crystal_blade", "minecraft:pig", 8)]);
