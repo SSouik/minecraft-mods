@@ -45,7 +45,7 @@ Hold a power in your hand (it looks like a little flame, icicles, whirlwind, bub
 - Streams get hot! After 6 seconds your hand overheats and needs 2 seconds to cool down. Watch the bar above your hotbar.
 - Land after flying and you make a **landing splash** in your power's style: flames, ice shards, swirls, slime, sparks, water, dust, leaves, light, shadow smoke, lava, crystal shards, a void warp or soul flames. The higher you fall from, the bigger the splash.
 - Every power leaves a trail behind you when you move and sparkles in your hands. Trails are just for looks.
-- Powers never hurt you, your friends or your pets, and they never break blocks or set the world on fire (unless a grown-up turns on block effects, see below).
+- Powers never hurt you, your friends, your pets, villagers, iron golems or farm animals (cows, pigs, sheep, chickens, horses and the like), and they never break blocks or set the world on fire (unless a grown-up turns on block effects, see below).
 
 ## The fourteen powers
 

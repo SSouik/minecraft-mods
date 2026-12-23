@@ -1,5 +1,5 @@
 import { EntityDamageCause, Player, type Dimension, type Direction, type Entity, type Vector3 } from "@minecraft/server";
-import { on } from "./settings.js";
+import { on, SPARED_FRIENDS } from "./settings.js";
 
 // ===== SHARED TUNABLES (used by several element files) =====
 /** Seconds between two power balls of ice, wind, poison and water (fire uses FIREBALL_COOLDOWN_SECONDS in main.ts). All balls fizzle after FIREBALL_MAX_SECONDS. */
@@ -63,12 +63,14 @@ export function sideHands(player: Player): { right: Vector3; left: Vector3 } {
   return { right: add(base, scale(right, 0.4)), left: add(base, scale(right, -0.4)) };
 }
 
-/** Whether a power used by `source` may hurt `target`. */
+/** Whether a power used by `source` may hurt `target`: never yourself, other players (unless PVP), tamed pets, villagers,
+ *  iron golems or farm animals (SPARE_PETS, SPARE_VILLAGERS_AND_FARM in settings.ts). The rest are friends. */
 export function canHurt(target: Entity, source: Entity | undefined): boolean {
   if (!target.isValid) return false;
   if (source && target.id === source.id) return false;
   if (target instanceof Player && !on("pvp")) return false;
   if (on("sparepets") && target.hasComponent("minecraft:is_tamed")) return false;
+  if (on("sparevillagers") && SPARED_FRIENDS.has(target.typeId)) return false;
   return target.hasComponent("minecraft:health");
 }
 
