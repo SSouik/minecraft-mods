@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:snowman",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:christmas"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_snowman"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:snowman.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:snowman",
+        "replace_block_item": true
+      }
+    }
+  }
+}

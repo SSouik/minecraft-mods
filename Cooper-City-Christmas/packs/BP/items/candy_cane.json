@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:candy_cane",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:christmas"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_candy_cane"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:candy_cane.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:candy_cane",
+        "replace_block_item": true
+      }
+    }
+  }
+}

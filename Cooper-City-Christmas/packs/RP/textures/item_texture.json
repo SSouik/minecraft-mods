@@ -1,0 +1,63 @@
+{
+  "resource_pack_name": "furniture",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "furn_candy_cane": {
+      "textures": "textures/items/candy_cane"
+    },
+    "furn_christmas_tree": {
+      "textures": "textures/items/christmas_tree"
+    },
+    "furn_gingerbread_house": {
+      "textures": "textures/items/gingerbread_house"
+    },
+    "furn_present_blue": {
+      "textures": "textures/items/present_blue"
+    },
+    "furn_present_gold": {
+      "textures": "textures/items/present_gold"
+    },
+    "furn_present_green": {
+      "textures": "textures/items/present_green"
+    },
+    "furn_present_red": {
+      "textures": "textures/items/present_red"
+    },
+    "furn_present_stack": {
+      "textures": "textures/items/present_stack"
+    },
+    "furn_present_striped": {
+      "textures": "textures/items/present_striped"
+    },
+    "furn_santa_cookies": {
+      "textures": "textures/items/santa_cookies"
+    },
+    "furn_snowman": {
+      "textures": "textures/items/snowman"
+    },
+    "furn_snowy_christmas_tree": {
+      "textures": "textures/items/snowy_christmas_tree"
+    },
+    "furn_stocking_blue": {
+      "textures": "textures/items/stocking_blue"
+    },
+    "furn_stocking_green": {
+      "textures": "textures/items/stocking_green"
+    },
+    "furn_stocking_red": {
+      "textures": "textures/items/stocking_red"
+    },
+    "furn_stocking_striped": {
+      "textures": "textures/items/stocking_striped"
+    },
+    "furn_string_lights": {
+      "textures": "textures/items/string_lights"
+    },
+    "furn_tabletop_christmas_tree": {
+      "textures": "textures/items/tabletop_christmas_tree"
+    },
+    "furn_wreath": {
+      "textures": "textures/items/wreath"
+    }
+  }
+}

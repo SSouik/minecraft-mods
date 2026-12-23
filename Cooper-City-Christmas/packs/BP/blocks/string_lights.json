@@ -1,0 +1,149 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:string_lights",
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      },
+      "states": {
+        "furn:off": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:string_lights.name",
+      "minecraft:geometry": "geometry.furn_string_lights",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_xmas_wire"
+        },
+        "bulb_red": {
+          "texture": "furn_xmas_bulb_red_on",
+          "face_dimming": false,
+          "ambient_occlusion": 0
+        },
+        "bulb_yellow": {
+          "texture": "furn_xmas_bulb_yellow_on",
+          "face_dimming": false,
+          "ambient_occlusion": 0
+        },
+        "bulb_blue": {
+          "texture": "furn_xmas_bulb_blue_on",
+          "face_dimming": false,
+          "ambient_occlusion": 0
+        },
+        "bulb_green": {
+          "texture": "furn_xmas_bulb_green_on",
+          "face_dimming": false,
+          "ambient_occlusion": 0
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": {
+        "origin": [
+          -8,
+          8.5,
+          6
+        ],
+        "size": [
+          16,
+          5.5,
+          2
+        ]
+      },
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.1
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 3
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#ffd23a",
+      "furn:lamp": {},
+      "minecraft:light_emission": 10
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:off') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_xmas_wire"
+            },
+            "bulb_red": {
+              "texture": "furn_xmas_bulb_red_off"
+            },
+            "bulb_yellow": {
+              "texture": "furn_xmas_bulb_yellow_off"
+            },
+            "bulb_blue": {
+              "texture": "furn_xmas_bulb_blue_off"
+            },
+            "bulb_green": {
+              "texture": "furn_xmas_bulb_green_off"
+            }
+          },
+          "minecraft:light_emission": 0
+        }
+      }
+    ]
+  }
+}

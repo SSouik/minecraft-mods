@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:present_gold",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:christmas_presents"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_present_gold"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:present_gold.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:present_gold",
+        "replace_block_item": true
+      }
+    }
+  }
+}

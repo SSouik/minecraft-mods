@@ -6,8 +6,8 @@
 | File | Writes |
 |---|---|
 | `make-models.mjs` | `../packs/RP/models/blocks/*.geo.json` (the blocks share 20 models; colours and finishes are textures only) and `../packs/RP/models/entity/seat.geo.json`. Front = `-z`; `SCREEN_WINDOWS` = UV windows for screens |
-| `make-textures.mjs` | `../packs/RP/textures/{blocks,items,entity}/*.png`, both `pack_icon.png`, `../furniture_preview.png`. Colours in `C` at the top, couch / arm chair colours in `UPHOLSTERY`, cabinet finishes in `CABINET_FINISHES`; contains a tiny PNG encoder |
-| `pack-icons.mjs` | The Cooper City pack icons, used by `make-textures.mjs`: drawn on a 64x64 grid, written at 128x128. `frame()` (wood border, gold roof badge) is shared so every Cooper City icon looks like one family. Core's (2026-12-22, picked by the kids) is a dollhouse with every room, Kitchen's the big frying pan, Living Room's movie night, Bathroom's bubble bath, Bedroom's bunk beds, Game Room's arcade corner, Building's house being built; `make-textures.mjs` writes the room icons into each room's packs (`ROOM_ICONS`) |
+| `make-textures.mjs` | `../packs/RP/textures/{blocks,items,entity}/*.png`, both `pack_icon.png`, `../furniture_preview.png`. Colours in `C` at the top, couch / arm chair colours in `UPHOLSTERY`, cabinet finishes in `CABINET_FINISHES`, Christmas colours in `XMAS` (block textures `xmas_*`, icons in `PRESENTS`, `STOCKINGS`, `XMAS_ICONS`); contains a tiny PNG encoder |
+| `pack-icons.mjs` | The Cooper City pack icons, used by `make-textures.mjs`: drawn on a 64x64 grid, written at 128x128. `frame()` (wood border, gold roof badge) is shared so every Cooper City icon looks like one family. Core's (2026-12-22, picked by the kids) is a dollhouse with every room, Kitchen's the big frying pan, Living Room's movie night, Bathroom's bubble bath, Bedroom's bunk beds, Game Room's arcade corner, Building's house being built, Christmas's Christmas Eve by the fireplace; `make-textures.mjs` writes the room icons into each room's packs (`ROOM_ICONS`) |
 
 ## How to use
 

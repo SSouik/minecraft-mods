@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:snowy_christmas_tree",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:christmas"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_snowy_christmas_tree"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:snowy_christmas_tree.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:snowy_christmas_tree",
+        "replace_block_item": true
+      }
+    }
+  }
+}
