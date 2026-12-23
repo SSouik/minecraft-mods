@@ -1,10 +1,10 @@
-// Water: colours and looks for art/make-textures.mjs, plus the Tide Trident's icon and held model. Fields: see AGENTS.md in this folder.
+// Water: colours and looks for art/make-textures.mjs, plus the Tide Trident's icon, held model and thrown model. Fields: see AGENTS.md in this folder.
 import path from "node:path";
 import { Img, RP, saveJson, savePng, smallIcon, speck } from "../lib.mjs";
 
 // [outline, outer, middle, inner, core]
 const COLOURS = ["#0c2a5c", "#1f63c4", "#3f8ff0", "#8cc8ff", "#e8f6ff"];
-// Power icon: water droplet (water_power.png is also the water ball's look: packs/RP/entity/water_ball.entity.json).
+// Power icon: water droplet.
 const ICON = {
   outline: true,
   grid: [
@@ -171,6 +171,45 @@ function tridentGeometry() {
     ],
   };
 }
+// The thrown Tide Trident (entity elem:thrown_trident, 2026-12-23): the same cubes laid flat, prongs to the front (-z,
+// like the icicle) and the middle at the model's centre, shaft 2 px up. Turning y into -z also moves the faces: the
+// old up face is now north, down south, north down, south up; east and west stay. No binding (not held).
+const THROWN_FACE = { up: "north", down: "south", north: "down", south: "up", east: "east", west: "west" };
+function tridentThrownGeometry() {
+  const layout = tridentLayout();
+  const ys = layout.flatMap(({ cube }) => [cube.origin[1], cube.origin[1] + cube.size[1]]);
+  const mid = (Math.min(...ys) + Math.max(...ys)) / 2;
+  return {
+    format_version: "1.16.0",
+    "minecraft:geometry": [
+      {
+        description: {
+          identifier: "geometry.elem_water_trident_thrown",
+          texture_width: TRIDENT_TEX_W,
+          texture_height: TRIDENT_TEX_H,
+          visible_bounds_width: 4,
+          visible_bounds_height: 2,
+          visible_bounds_offset: [0, 0.5, 0],
+        },
+        bones: [
+          {
+            name: "trident",
+            pivot: [0, 2, 0],
+            cubes: layout.map(({ cube, faces }) => {
+              const [ox, oy, oz] = cube.origin;
+              const [sx, sy, sz] = cube.size;
+              return {
+                origin: [ox, oz + 2, mid - (oy + sy)],
+                size: [sx, sz, sy],
+                uv: Object.fromEntries(Object.entries(faces).map(([f, [u, v, w, h]]) => [THROWN_FACE[f], { uv: [u, v], uv_size: [w, h] }])),
+              };
+            }),
+          },
+        ],
+      },
+    ],
+  };
+}
 // Paint: head runs show their pixels on the front (north) and back (south, mirrored), the darker copy elsewhere; the shaft
 // and grip get aqua wraps winding round (a stripe that steps one row per face), with a foam fleck now and then.
 function tridentTexture() {
@@ -232,6 +271,34 @@ export function tridentPreview(scale = 8) {
 
 const CAPE = { base: "#1f63c4", shade: "#1a56ad", lining: "#0c2a5c", trim: "#8cc8ff", hi: "#3f8ff0", hi2: "#e8f6ff" };
 
+// Tidal wave blocks (elem:wave_water, 2026-12-23): see-through blue water with lighter ripple bands on the sides, and
+// white foam on the top face (the wave's crest).
+function waveWaterTexture() {
+  const img = new Img(16, 16);
+  const body = [[40, 110, 220, 165], [52, 126, 232, 160], [34, 98, 205, 170]];
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const band = Math.round(2.2 * Math.sin((x + y * 0.3) / 2.6)) + 4 + ((y >> 2) << 2);
+      const deep = y > 11 ? [26, 80, 185, 185] : null;
+      img.set(x, y, deep ?? body[speck(x, y, 9) % 3]);
+      if (y % 4 === band % 4 && speck(x, y, 3) % 5 !== 0) img.set(x, y, [140, 205, 255, 175]);
+    }
+  // foam flecks along the top edge
+  for (let x = 0; x < 16; x++) if (speck(x, 0, 4) % 3 !== 0) img.set(x, 0, [235, 248, 255, 215]);
+  for (let x = 0; x < 16; x++) if (speck(x, 1, 4) % 4 === 0) img.set(x, 1, [210, 238, 255, 200]);
+  return img;
+}
+
+function waveFoamTexture() {
+  const img = new Img(16, 16);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const r = speck(x, y, 11) % 7;
+      img.set(x, y, r < 3 ? [245, 252, 255, 225] : r < 5 ? [205, 235, 255, 205] : [120, 190, 250, 180]);
+    }
+  return img;
+}
+
 export default {
   id: "water",
   colours: COLOURS,
@@ -254,9 +321,12 @@ export default {
   capeIcon: { outline: COLOURS[0], badge: COLOURS[4], hem: [COLOURS[3], COLOURS[4]] },
   emblem: ["........", "...22...", "..2332..", "..2232..", "..1221..", "...11...", "........"],
   eyes: ["#1f8cff", "#8cd6ff"],
-  // Extra files only Water has: the Tide Trident's held model (attachable elem:water_trident).
+  // Extra files only Water has: the Tide Trident's held model (attachable elem:water_trident) and the tidal wave's block textures.
   extras() {
     savePng(tridentTexture(), path.join(RP, "textures", "models", "elem_water_trident.png"));
     saveJson(tridentGeometry(), path.join(RP, "models", "entity", "elem_water_trident.geo.json"));
+    saveJson(tridentThrownGeometry(), path.join(RP, "models", "entity", "elem_water_trident_thrown.geo.json"));
+    savePng(waveWaterTexture(), path.join(RP, "textures", "blocks", "wave_water.png"));
+    savePng(waveFoamTexture(), path.join(RP, "textures", "blocks", "wave_foam.png"));
   },
 };
