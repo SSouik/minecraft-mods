@@ -1,16 +1,18 @@
-import { EntityDamageCause, system, type Block, type Entity, type Player } from "@minecraft/server";
+import { EntityDamageCause, system, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
 import { blockEffects, changeBlocks, groundUnder, LIGHT_SPOT } from "../core/blocks.js";
 import { add, areaEffect, effect, hurt, NS, playAt, ringBurst, safe, STREAM_BLOCK_RADIUS, TICKS } from "../core/helpers.js";
 import type { Element } from "../core/types.js";
 
 // ===== LIGHT TUNABLES =====
+/** The light beam is a solid golden beam (packs/RP/particles/light_stream.json), this many blocks long (the default stream is 7). */
+const LIGHT_STREAM_RANGE = 8;
 /** Light beam: small damage, extra damage to undead (zombies, skeletons, phantoms, drowned...), which also catch fire briefly. */
 const LIGHT_STREAM_DAMAGE = 1;
 const LIGHT_UNDEAD_BONUS = 3;
 const LIGHT_UNDEAD_BURN_SECONDS = 2;
 /** Friends (players, pets) in the beam get this much health back per hit (1 = half a heart). */
 const LIGHT_FRIEND_HEAL = 1;
-/** Radiant flash (sneak + use): no projectile, a burst of light all around you. */
+/** Light ball (sneak + use): a thrown ball of light (elem:light_ball, speed FIREBALL_SPEED) that bursts into a radiant flash where it lands. */
 const LIGHT_FLASH_RADIUS = 6;
 const LIGHT_FLASH_DAMAGE = 2;
 const LIGHT_FLASH_UNDEAD_BONUS = 6;
@@ -18,7 +20,7 @@ const LIGHT_FLASH_UNDEAD_BURN_SECONDS = 4;
 const LIGHT_FLASH_BLIND_SECONDS = 5;
 const LIGHT_FLASH_WEAK_SECONDS = 5;
 const LIGHT_FLASH_WEAK_LEVEL = 1;
-/** The flash heals you (Regeneration) and friends nearby. */
+/** The flash heals friends near it (Regeneration), and you more if you're within LIGHT_FLASH_RADIUS of it. */
 const LIGHT_FLASH_REGEN_SECONDS = 4;
 const LIGHT_FLASH_REGEN_LEVEL = 2;
 const LIGHT_FLASH_FRIEND_REGEN_SECONDS = 3;
@@ -99,9 +101,8 @@ function spotTick(spot: Block): void {
 }
 
 // ===== radiant flash (the special, no projectile) =====
-function radiantFlash(player: Player): void {
-  const dim = player.dimension;
-  const center = add(player.location, { x: 0, y: 1, z: 0 });
+function radiantFlash(dim: Dimension, at: Vector3, source: Entity | undefined): void {
+  const center = add(at, { x: 0, y: 0.5, z: 0 });
   ringBurst(dim, center, LIGHT_FLASH_RADIUS, [`${NS}:light_flash`], 8);
   playAt(dim, "beacon.activate", center, 1, 1.6);
   playAt(dim, "chime.amethyst_block", center, 1, 1.2);
@@ -109,18 +110,24 @@ function radiantFlash(player: Player): void {
     dim,
     center,
     LIGHT_FLASH_RADIUS,
-    player,
+    source,
     (target) => {
       const undead = isUndead(target);
-      hurt(target, player, LIGHT_FLASH_DAMAGE + (undead ? LIGHT_FLASH_UNDEAD_BONUS : 0), EntityDamageCause.magic);
+      hurt(target, source, LIGHT_FLASH_DAMAGE + (undead ? LIGHT_FLASH_UNDEAD_BONUS : 0), EntityDamageCause.magic);
       if (undead) scorch(target, LIGHT_FLASH_UNDEAD_BURN_SECONDS);
       effect(target, "blindness", LIGHT_FLASH_BLIND_SECONDS);
       effect(target, "weakness", LIGHT_FLASH_WEAK_SECONDS, LIGHT_FLASH_WEAK_LEVEL);
     },
     (friend) => effect(friend, "regeneration", LIGHT_FLASH_FRIEND_REGEN_SECONDS),
   );
-  effect(player, "regeneration", LIGHT_FLASH_REGEN_SECONDS, LIGHT_FLASH_REGEN_LEVEL);
-  blockEffects("light flash blocks", () => changeBlocks(dim, player.location, LIGHT_FLASH_SPOT_RADIUS, LIGHT_FLASH_SPOTS, true, (b) => placeSpot(b, true)));
+  // The thrower: only when the flash is close enough to reach them.
+  safe("light flash self heal", () => {
+    if (source?.isValid && source.dimension.id === dim.id) {
+      const l = source.location;
+      if (Math.hypot(l.x - center.x, l.y - center.y, l.z - center.z) <= LIGHT_FLASH_RADIUS) effect(source, "regeneration", LIGHT_FLASH_REGEN_SECONDS, LIGHT_FLASH_REGEN_LEVEL);
+    }
+  });
+  blockEffects("light flash blocks", () => changeBlocks(dim, at, LIGHT_FLASH_SPOT_RADIUS, LIGHT_FLASH_SPOTS, true, (b) => placeSpot(b, true)));
 }
 
 // ===== Sun Lance hit =====
@@ -150,8 +157,10 @@ export const light: Element = {
   weaponHit: sunLanceHit,
   streamParticle: `${NS}:light_stream`,
   streamExtraParticle: `${NS}:light_glint`,
-  streamStartSound: "block.enchanting_table.use",
-  streamSound: "chime.amethyst_block",
+  streamRange: LIGHT_STREAM_RANGE,
+  // A solid beam: it powers up like a beacon and hums like one while held.
+  streamStartSound: "beacon.activate",
+  streamSound: "beacon.ambient",
   streamHit(target, player) {
     const undead = isUndead(target);
     hurt(target, player, LIGHT_STREAM_DAMAGE + (undead ? LIGHT_UNDEAD_BONUS : 0), EntityDamageCause.magic);
@@ -180,7 +189,10 @@ export const light: Element = {
     });
   },
   special: {
+    projectile: `${NS}:light_ball`,
+    projectileTrail: `${NS}:light_ball_trail`,
+    launchSound: "random.orb",
     cooldownSeconds: LIGHT_COOLDOWN_SECONDS,
-    cast: (player) => radiantFlash(player),
+    impact: (dimension, at, source) => radiantFlash(dimension, at, source),
   },
 };

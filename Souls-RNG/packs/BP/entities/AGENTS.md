@@ -12,6 +12,7 @@
 | `nature_ball.json` | `elem:nature_ball` (Seed Ball, 2026-12-21) | `projectile`, `elem_nature_ball` | 0.02 | `remove_on_hit` only; hit sound `dig.grass` |
 | `shadow_orb.json` | `elem:shadow_orb` (Black Hole Orb, 2026-12-21) | `projectile`, `elem_shadow_orb` | 0.02 | `remove_on_hit` only; hit sound `mob.shulker.bullet.hit`; the impact opens the black hole |
 | `crystal_ball.json` | `elem:crystal_ball` (Crystal Ball, 2026-12-21) | `projectile`, `elem_crystal_ball` | 0.02 | `remove_on_hit` only; hit sound `hit.amethyst_block` |
+| `light_ball.json` | `elem:light_ball` (Light Ball, 2026-12-22) | `projectile`, `elem_light_ball` | 0.01 | `remove_on_hit` only; hit sound `random.orb`; the impact is the radiant flash |
 
 ## How it works
 

@@ -71,6 +71,7 @@ tile.elem:magma_pool.name=Magma Pool
 tile.elem:volcano_rock.name=Volcano Rock
 item.elem:crystal_power=Crystal Power
 entity.elem:crystal_ball.name=Crystal Ball
+entity.elem:light_ball.name=Light Ball
 item.elem:crystal_cape=Crystal Cape
 item.elem:crystal_chestplate=Crystal Chestplate
 item.elem:crystal_pants=Crystal Pants
