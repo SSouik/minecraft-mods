@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:rug_striped",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:rugs"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_rug_striped"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:rug_striped.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:rug_striped",
+        "replace_block_item": true
+      }
+    }
+  }
+}

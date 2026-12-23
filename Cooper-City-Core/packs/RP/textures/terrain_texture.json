@@ -574,6 +574,93 @@
     },
     "furn_xmas_wrap_red": {
       "textures": "textures/blocks/xmas_wrap_red"
+    },
+    "furn_rug_red": {
+      "textures": "textures/blocks/rug_red"
+    },
+    "furn_rug_red_border": {
+      "textures": "textures/blocks/rug_red_border"
+    },
+    "furn_rug_blue": {
+      "textures": "textures/blocks/rug_blue"
+    },
+    "furn_rug_blue_border": {
+      "textures": "textures/blocks/rug_blue_border"
+    },
+    "furn_rug_green": {
+      "textures": "textures/blocks/rug_green"
+    },
+    "furn_rug_green_border": {
+      "textures": "textures/blocks/rug_green_border"
+    },
+    "furn_rug_grey": {
+      "textures": "textures/blocks/rug_grey"
+    },
+    "furn_rug_grey_border": {
+      "textures": "textures/blocks/rug_grey_border"
+    },
+    "furn_rug_cream": {
+      "textures": "textures/blocks/rug_cream"
+    },
+    "furn_rug_cream_border": {
+      "textures": "textures/blocks/rug_cream_border"
+    },
+    "furn_rug_pink": {
+      "textures": "textures/blocks/rug_pink"
+    },
+    "furn_rug_pink_border": {
+      "textures": "textures/blocks/rug_pink_border"
+    },
+    "furn_rug_purple": {
+      "textures": "textures/blocks/rug_purple"
+    },
+    "furn_rug_purple_border": {
+      "textures": "textures/blocks/rug_purple_border"
+    },
+    "furn_rug_navy": {
+      "textures": "textures/blocks/rug_navy"
+    },
+    "furn_rug_navy_border": {
+      "textures": "textures/blocks/rug_navy_border"
+    },
+    "furn_rug_persian": {
+      "textures": "textures/blocks/rug_persian"
+    },
+    "furn_rug_persian_border": {
+      "textures": "textures/blocks/rug_persian_border"
+    },
+    "furn_rug_striped": {
+      "textures": "textures/blocks/rug_striped"
+    },
+    "furn_rug_striped_border": {
+      "textures": "textures/blocks/rug_striped_border"
+    },
+    "furn_rug_checker": {
+      "textures": "textures/blocks/rug_checker"
+    },
+    "furn_rug_checker_border": {
+      "textures": "textures/blocks/rug_checker_border"
+    },
+    "furn_rug_shaggy": {
+      "textures": "textures/blocks/rug_shaggy"
+    },
+    "furn_rug_shaggy_border": {
+      "textures": "textures/blocks/rug_shaggy_border"
+    },
+    "furn_rug_fringe": {
+      "textures": "textures/blocks/rug_fringe"
+    },
+    "furn_round_rug_blue": {
+      "textures": "textures/blocks/round_rug_blue"
+    },
+    "furn_round_rug_pink": {
+      "textures": "textures/blocks/round_rug_pink"
+    },
+    "furn_round_rug_grey": {
+      "textures": "textures/blocks/round_rug_grey"
+    },
+    "furn_round_rug_yellow": {
+      "textures": "textures/blocks/round_rug_yellow"
     }
   }
 }

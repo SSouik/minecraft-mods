@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "furn:round_rug_floor_yellow"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "furn:round_rug_yellow"
+      },
+      {
+        "tag": "minecraft:planks"
+      }
+    ],
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:round_rug_floor_yellow",
+      "count": 1
+    }
+  }
+}

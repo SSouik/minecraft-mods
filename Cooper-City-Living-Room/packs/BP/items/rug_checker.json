@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:rug_checker",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:rugs"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_rug_checker"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:rug_checker.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:rug_checker",
+        "replace_block_item": true
+      }
+    }
+  }
+}

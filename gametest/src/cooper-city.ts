@@ -237,6 +237,148 @@ gametest(
   { maxTicks: 150 },
 );
 
+// ===== rugs (Living Room, 2026-12-22): same-id rugs join in world directions (no facing) =====
+// furn:rug_n/e/s/w = 1 where a rug of the same id is beside it (that border hidden). Test coordinates: +x east, +z south.
+/** A rug's sides as "nesw", e.g. "0110" = joined east and south. */
+const rugSides = (test: Test, p: Vector3): string => ["n", "e", "s", "w"].map((s) => num(test, p, `furn:rug_${s}`)).join("");
+
+gametest(
+  "cooper-city",
+  "rug_2x2_borders_outside",
+  async (test) => {
+    ground(test);
+    for (const [x, z] of [[5, 5], [6, 5], [5, 6], [6, 6]]) await put(test, "furn:rug_persian", at(x, z));
+    // nesw per block: the NW block joins east and south, and so on; each keeps a border on its two outer sides only.
+    const want: [number, number, string][] = [[5, 5, "0110"], [6, 5, "0011"], [5, 6, "1100"], [6, 6, "1001"]];
+    const seen = want.map(([x, z]) => `${x},${z}:${rugSides(test, at(x, z))}`).join(" ");
+    note(test, "cooper-city:rug_2x2_borders_outside", `nesw per rug: ${seen}`);
+    for (const [x, z, sides] of want) expect(rugSides(test, at(x, z)) === sides, `rug at ${x},${z} should be ${sides} (n e s w), is ${rugSides(test, at(x, z))} (${seen})`);
+  },
+  { maxTicks: 100 },
+);
+
+gametest(
+  "cooper-city",
+  "rug_row_middle_joins",
+  async (test) => {
+    ground(test);
+    for (const x of [5, 6, 7]) await put(test, "furn:rug_red", at(x, 6));
+    const row = [5, 6, 7].map((x) => rugSides(test, at(x, 6)));
+    note(test, "cooper-city:rug_row_middle_joins", `nesw per rug, west to east: ${row.join(" ")}`);
+    expect(row[1] === "0101", `the middle rug should join east and west only (${row.join(" ")})`);
+    expect(row[0] === "0100" && row[2] === "0001", `the end rugs should join only towards the middle (${row.join(" ")})`);
+  },
+  { maxTicks: 100 },
+);
+
+gametest(
+  "cooper-city",
+  "rug_break_restores_border",
+  async (test) => {
+    const player = await helper(test, "rug_break");
+    for (const x of [5, 6, 7]) await put(test, "furn:rug_striped", at(x, 6));
+    const before = [5, 7].map((x) => rugSides(test, at(x, 6)));
+    player.breakBlock(at(6, 6));
+    await test.idle(5);
+    const after = [5, 7].map((x) => rugSides(test, at(x, 6)));
+    note(test, "cooper-city:rug_break_restores_border", `ends before ${before.join(" ")}, after breaking the middle ${after.join(" ")}`);
+    expect(test.getBlock(at(6, 6)).isAir, "the middle rug wasn't broken");
+    expect(before[0] === "0100" && before[1] === "0001", `the ends should join the middle first (${before.join(" ")})`);
+    expect(after[0] === "0000" && after[1] === "0000", `after breaking the middle rug the ends kept a hidden border (${after.join(" ")})`);
+  },
+  { maxTicks: 150 },
+);
+
+gametest(
+  "cooper-city",
+  "rug_styles_dont_join",
+  async (test) => {
+    ground(test);
+    // Red beside blue (different styles) and red beside a round rug: no joins. Control: red beside red joins.
+    await put(test, "furn:rug_red", at(4, 6));
+    await put(test, "furn:rug_blue", at(5, 6));
+    await put(test, "furn:rug_red", at(8, 6));
+    await put(test, "furn:round_rug_blue", at(9, 6));
+    await put(test, "furn:rug_red", at(8, 7));
+    const red = rugSides(test, at(4, 6)), blue = rugSides(test, at(5, 6)), redByRound = rugSides(test, at(8, 6));
+    note(test, "cooper-city:rug_styles_dont_join", `red beside blue ${red}, blue ${blue}; red beside a round rug and a red rug to the south ${redByRound}`);
+    expect(red === "0000" && blue === "0000", `rugs of different styles joined (red ${red}, blue ${blue})`);
+    expect(redByRound === "0010", `a rug should join only the same rug (south), not the round rug east of it (${redByRound})`);
+  },
+  { maxTicks: 100 },
+);
+
+// Rug floors: full wood blocks with the rug on top. They join like rugs, only with rug floors of the same id
+// (not with the flat rug of their style: that lies a block higher, on top of a floor).
+gametest(
+  "cooper-city",
+  "rug_floor_2x2_joins",
+  async (test) => {
+    ground(test);
+    for (const [x, z] of [[5, 5], [6, 5], [5, 6], [6, 6]]) await put(test, "furn:rug_floor_persian", at(x, z));
+    const want: [number, number, string][] = [[5, 5, "0110"], [6, 5, "0011"], [5, 6, "1100"], [6, 6, "1001"]];
+    const seen = want.map(([x, z]) => `${x},${z}:${rugSides(test, at(x, z))}`).join(" ");
+    note(test, "cooper-city:rug_floor_2x2_joins", `nesw per rug floor: ${seen}`);
+    for (const [x, z, sides] of want) expect(rugSides(test, at(x, z)) === sides, `rug floor at ${x},${z} should be ${sides} (n e s w), is ${rugSides(test, at(x, z))} (${seen})`);
+  },
+  { maxTicks: 100 },
+);
+
+gametest(
+  "cooper-city",
+  "rug_floor_styles_dont_join",
+  async (test) => {
+    ground(test);
+    // A red rug floor between a blue rug floor (west) and a flat red rug (east), with a red rug floor south of it (control).
+    await put(test, "furn:rug_floor_blue", at(5, 6));
+    await put(test, "furn:rug_floor_red", at(6, 6));
+    await put(test, "furn:rug_red", at(7, 6));
+    await put(test, "furn:rug_floor_red", at(6, 7));
+    const red = rugSides(test, at(6, 6)), blue = rugSides(test, at(5, 6)), flat = rugSides(test, at(7, 6));
+    note(test, "cooper-city:rug_floor_styles_dont_join", `red floor ${red} (blue floor west, flat red rug east, red floor south), blue floor ${blue}, flat red rug ${flat}`);
+    expect(red === "0010", `a red rug floor should join only the red rug floor south of it (${red})`);
+    expect(blue === "0000" && flat === "0000", `a blue rug floor or a flat red rug joined a red rug floor (blue ${blue}, flat ${flat})`);
+  },
+  { maxTicks: 100 },
+);
+
+gametest(
+  "cooper-city",
+  "rug_floor_is_solid",
+  async (test) => {
+    ground(test);
+    // Players dropped just above a rug floor, a round rug floor and a flat rug: the floors hold them up a block
+    // higher; the flat rug has no collision, so its player stands on the stone floor (control).
+    const spots: [string, Vector3][] = [["furn:rug_floor_red", at(3, 6)], ["furn:round_rug_floor_blue", at(6, 6)], ["furn:rug_red", at(9, 6)]];
+    const heights: number[] = [];
+    for (const [id, p] of spots) await put(test, id, p);
+    const players = spots.map(([, p], i) => test.spawnSimulatedPlayer({ x: p.x, y: p.y + 1.2, z: p.z }, `stand_${i}`, GameMode.Survival));
+    await test.idle(30);
+    for (const [i, [, p]] of spots.entries()) heights.push(Math.round((players[i].location.y - test.worldLocation(p).y) * 100) / 100);
+    note(test, "cooper-city:rug_floor_is_solid", `feet above the block's bottom: rug floor ${heights[0]}, round rug floor ${heights[1]}, flat rug ${heights[2]}`);
+    expect(heights[0] > 0.95 && heights[1] > 0.95, `a player should stand on top of a rug floor (feet ${heights[0]}, ${heights[1]} above its bottom)`);
+    expect(heights[2] < 0.2, `the flat rug control should let the player through to the floor (feet ${heights[2]})`);
+  },
+  { maxTicks: 120 },
+);
+
+const ROUND_RUGS = ["blue", "pink", "grey", "yellow"].map((c) => `furn:round_rug_${c}`);
+gametest(
+  "cooper-city",
+  "round_rugs_place",
+  async (test) => {
+    ground(test);
+    const bad: string[] = [];
+    for (const [i, id] of ROUND_RUGS.entries()) {
+      await put(test, id, at(4 + i, 6));
+      if (test.getBlock(at(4 + i, 6)).typeId !== id) bad.push(id);
+    }
+    note(test, "cooper-city:round_rugs_place", `${ROUND_RUGS.length - bad.length}/${ROUND_RUGS.length} round rugs placed`);
+    expect(bad.length === 0, `round rugs that didn't place: ${bad.join(", ")}`);
+  },
+  { maxTicks: 100 },
+);
+
 gametest(
   "cooper-city",
   "bathtub_fill_bathe_drain",

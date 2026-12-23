@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:rug_cream"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "CCC"
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:white_carpet"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:rug_cream",
+      "count": 3
+    }
+  }
+}

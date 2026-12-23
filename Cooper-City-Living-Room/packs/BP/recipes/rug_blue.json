@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:rug_blue"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "CCC"
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:blue_carpet"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:rug_blue",
+      "count": 3
+    }
+  }
+}

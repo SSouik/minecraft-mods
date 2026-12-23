@@ -25,6 +25,13 @@ const REST_ON = ["furn:couch_", "furn:armchair", "furn:coffee_table", "furn:roun
 const SEAT_CHECK_TICKS = 10;
 /** Set to true if couch arms (and bathtub ends) show up on the joined side instead of the open ends. */
 const SWAP_COUCH_ARMS = false;
+/**
+ * Rugs (Cooper City Living Room): a rug joins the rugs of the SAME id beside it into one big rug, in world
+ * directions (rugs don't turn). Each side has a state, 1 = joined there (that side's border is hidden).
+ * Round rugs (furn:round_rug_*) don't join. Must match the states and bone_visibility in the rug block JSON.
+ */
+const RUG_PREFIX = "furn:rug_";
+const RUG_SIDES: Record<"north" | "east" | "south" | "west", string> = { north: "furn:rug_n", east: "furn:rug_e", south: "furn:rug_s", west: "furn:rug_w" };
 /** Bathroom sounds. */
 const FLUSH_SOUND = "bucket.empty_water";
 const WATER_ON_SOUND = "bucket.empty_water";
@@ -753,6 +760,29 @@ function updateCouchesAround(block: Block): void {
   for (const dir of Object.keys(STEP) as Cardinal[]) updateCouch(block.offset(STEP[dir]));
 }
 
+// ===== rugs join into big rugs of any size or shape =====
+/** Sets a rug's side states from its four neighbours: 1 where a rug of the same id is (no facing, world directions). */
+function updateRug(block: Block | undefined): void {
+  if (block === undefined || !block.typeId.startsWith(RUG_PREFIX)) return;
+  const same = (dir: Cardinal): number => {
+    try {
+      return block.offset(STEP[dir])?.typeId === block.typeId ? 1 : 0;
+    } catch {
+      return 0; // the neighbour is in an unloaded chunk or outside the world
+    }
+  };
+  const perm = block.permutation;
+  const sides = (Object.keys(RUG_SIDES) as Cardinal[]).map((dir) => [RUG_SIDES[dir], same(dir)] as const);
+  if (sides.every(([state, v]) => getNum(perm, state) === v)) return;
+  block.setPermutation(sides.reduce((p, [state, v]) => withNum(p, state, v), perm));
+}
+
+/** A rug was placed or broken here: update it and its four neighbours. */
+function updateRugsAround(block: Block): void {
+  updateRug(block);
+  for (const dir of Object.keys(STEP) as Cardinal[]) safe("rug neighbour", () => updateRug(block.offset(STEP[dir])));
+}
+
 // ===== bathroom =====
 /** A point inside the block: `back` blocks towards the back of the model, `up` blocks above the floor. */
 function inBlock(block: Block, back: number, up: number): Vector3 {
@@ -926,6 +956,11 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
   blockComponentRegistry.registerCustomComponent("furn:join_shape", {
     onPlace: ({ block }) => safe("join place", () => updateCouchesAround(block)),
     onBreak: ({ block }) => safe("join break", () => updateCouchesAround(block)),
+  });
+  // Rugs of the same id join into one big rug (borders only on the outside edges).
+  blockComponentRegistry.registerCustomComponent("furn:rug_join", {
+    onPlace: ({ block }) => safe("rug place", () => updateRugsAround(block)),
+    onBreak: ({ block }) => safe("rug break", () => updateRugsAround(block)),
   });
   blockComponentRegistry.registerCustomComponent("furn:tap", {
     onPlayerInteract: ({ block, player }) =>

@@ -485,5 +485,101 @@
   },
   "furn:chimney_pipe": {
     "sound": "metal"
+  },
+  "furn:rug_red": {
+    "sound": "cloth"
+  },
+  "furn:rug_blue": {
+    "sound": "cloth"
+  },
+  "furn:rug_green": {
+    "sound": "cloth"
+  },
+  "furn:rug_grey": {
+    "sound": "cloth"
+  },
+  "furn:rug_cream": {
+    "sound": "cloth"
+  },
+  "furn:rug_pink": {
+    "sound": "cloth"
+  },
+  "furn:rug_purple": {
+    "sound": "cloth"
+  },
+  "furn:rug_navy": {
+    "sound": "cloth"
+  },
+  "furn:rug_persian": {
+    "sound": "cloth"
+  },
+  "furn:rug_striped": {
+    "sound": "cloth"
+  },
+  "furn:rug_checker": {
+    "sound": "cloth"
+  },
+  "furn:rug_shaggy": {
+    "sound": "cloth"
+  },
+  "furn:round_rug_blue": {
+    "sound": "cloth"
+  },
+  "furn:round_rug_pink": {
+    "sound": "cloth"
+  },
+  "furn:round_rug_grey": {
+    "sound": "cloth"
+  },
+  "furn:round_rug_yellow": {
+    "sound": "cloth"
+  },
+  "furn:rug_floor_red": {
+    "sound": "wood"
+  },
+  "furn:rug_floor_blue": {
+    "sound": "wood"
+  },
+  "furn:rug_floor_green": {
+    "sound": "wood"
+  },
+  "furn:rug_floor_grey": {
+    "sound": "wood"
+  },
+  "furn:rug_floor_cream": {
+    "sound": "wood"
+  },
+  "furn:rug_floor_pink": {
+    "sound": "wood"
+  },
+  "furn:rug_floor_purple": {
+    "sound": "wood"
+  },
+  "furn:rug_floor_navy": {
+    "sound": "wood"
+  },
+  "furn:rug_floor_persian": {
+    "sound": "wood"
+  },
+  "furn:rug_floor_striped": {
+    "sound": "wood"
+  },
+  "furn:rug_floor_checker": {
+    "sound": "wood"
+  },
+  "furn:rug_floor_shaggy": {
+    "sound": "wood"
+  },
+  "furn:round_rug_floor_blue": {
+    "sound": "wood"
+  },
+  "furn:round_rug_floor_pink": {
+    "sound": "wood"
+  },
+  "furn:round_rug_floor_grey": {
+    "sound": "wood"
+  },
+  "furn:round_rug_floor_yellow": {
+    "sound": "wood"
   }
 }

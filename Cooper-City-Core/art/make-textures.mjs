@@ -1580,6 +1580,134 @@ const XMAS_ICONS = {
 };
 for (const [id, draw] of Object.entries(XMAS_ICONS)) vi(id, icon(draw));
 
+// ===== Rugs (2026-12-22, Cooper City Living Room): no rand() here. =====
+// Joining rugs (furn:rug_<style>): rug_<style> is the field and tiles across blocks (patterns repeat
+// every 16 px or a divisor, and mirror around the middle so the seams match); rug_<style>_border is a
+// frame: the outer RUG_BAND px ring of a 16x16, which the model's edge strips and corners each show
+// their part of (world-aligned UVs). Bands are symmetric across their width (outer and inner line the
+// same), so they read the same whichever way the game maps the top face. Round rugs: round_rug_<colour>,
+// concentric rings in the circle the round_rug model is cut to (radius 7, see make-models.mjs).
+const RUG_BAND = 3;
+const RUG_CREAM = "#efe3c6", RUG_GOLD = "#d9a441", RUG_NAVY = "#1f2f5a";
+// Plain rugs: field colour and a contrasting border.
+export const RUGS = {
+  red: ["#a8262c", RUG_CREAM],
+  blue: ["#2f5d9e", RUG_CREAM],
+  green: ["#3f7a3a", "#e8d9a8"],
+  grey: ["#8b9095", "#3b3e42"],
+  cream: [RUG_CREAM, "#8a5a32"],
+  pink: ["#eaa0bb", "#fbfbf8"],
+  purple: ["#6e3a9e", RUG_GOLD],
+  navy: [RUG_NAVY, RUG_GOLD],
+};
+export const ROUND_RUGS = { blue: "#3f6fb0", pink: "#eaa0bb", grey: "#9a9ea3", yellow: "#f4d03f" };
+const ring = (x, y) => Math.min(x, y, 15 - x, 15 - y); // 0 = the outer edge of the tile
+const along = (x, y) => (Math.min(y, 15 - y) <= Math.min(x, 15 - x) ? x : y); // position along the nearest edge
+const weave = (base) => pattern(base, (x, y) => shade(base, (x + y) % 2 ? 0.05 : -0.04));
+// band(d, t): the colour of ring d (0 outer .. RUG_BAND-1 inner) at t px along the edge.
+function rugFrame(band) {
+  return pattern(band(RUG_BAND - 1, 0), (x, y) => (ring(x, y) < RUG_BAND ? band(ring(x, y), along(x, y)) : null));
+}
+const plainBand = (col) => (d, t) => (d === 1 ? shade(col, t % 2 ? 0.04 : -0.02) : shade(col, -0.22));
+for (const [s, [field, border]] of Object.entries(RUGS)) {
+  blocks[`rug_${s}`] = weave(field);
+  blocks[`rug_${s}_border`] = rugFrame(plainBand(border));
+}
+// Persian: deep red with a gold and navy medallion lattice (mirrored around the middle, so it tiles).
+const PERSIAN = { field: "#8e1b22", dark: "#5e1016" };
+blocks.rug_persian = pattern(PERSIAN.field, (x, y) => {
+  const dx = Math.abs(x - 7.5), dy = Math.abs(y - 7.5), a = dx + dy;
+  if (a <= 1) return RUG_GOLD;
+  if (a <= 3) return RUG_NAVY;
+  if (a === 4) return RUG_GOLD;
+  if (a === 8 && (dx === 0.5 || dy === 0.5)) return RUG_CREAM;
+  if (a === 9) return RUG_GOLD;
+  if (a >= 14) return RUG_NAVY; // where four tiles meet: another medallion
+  if (a === 13) return RUG_GOLD;
+  if (dx === dy && a > 4 && a < 9) return PERSIAN.dark;
+  return (x + y) % 2 ? null : shade(PERSIAN.field, -0.06);
+});
+blocks.rug_persian_border = rugFrame((d, t) => (d === 1 ? (t % 4 < 2 ? RUG_GOLD : RUG_CREAM) : RUG_NAVY));
+blocks.rug_fringe = pattern(RUG_CREAM, (x, y) => ((x + y) % 3 === 0 ? shade(RUG_CREAM, -0.12) : null));
+// Striped: eight bright 2 px stripes, red to pink, then red again on the next block.
+const STRIPES = ["#d62828", "#f08a24", "#f2c230", "#2f9e44", "#16878f", "#2a6fdb", "#7a3fb8", "#f07ab0"];
+blocks.rug_striped = pattern(STRIPES[0], (x, y) => shade(STRIPES[x >> 1], y % 4 === 0 ? -0.1 : 0));
+blocks.rug_striped_border = rugFrame(plainBand("#f4efe2"));
+// Checker: black and white 4 px squares.
+const CHECK = ["#1d1d23", "#f4f4f0"];
+blocks.rug_checker = pattern(CHECK[0], (x, y) => CHECK[((x >> 2) + (y >> 2)) % 2]);
+blocks.rug_checker_border = rugFrame((d) => (d === 1 ? CHECK[1] : CHECK[0]));
+// Shaggy: fluffy white tufts; the border is the same fluff, a little greyer.
+const tufts = (base) => pattern(base, (x, y) => {
+  const h = ((x * 7 + y * 13 + ((x * y) % 5)) % 9);
+  return h === 0 ? shade(base, -0.14) : h === 4 ? shade(base, -0.07) : h === 7 ? "#ffffff" : null;
+});
+blocks.rug_shaggy = tufts("#f6f5f0");
+blocks.rug_shaggy_border = tufts("#dcd8cc");
+// Round rugs: a dark outer ring, a light line, the field and a lighter middle.
+function roundRug(col) {
+  const img = image(16, 16);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const r = Math.hypot(x + 0.5 - 8, y + 0.5 - 8);
+      if (r > 7) continue;
+      const c = r > 5.8 ? shade(col, -0.25) : r > 4.9 ? shade(col, 0.55) : r > 2.2 ? col : shade(col, 0.25);
+      px(img, x, y, shade(c, (x + y) % 2 ? 0.04 : -0.03));
+    }
+  return img;
+}
+for (const [c, col] of Object.entries(ROUND_RUGS)) blocks[`round_rug_${c}`] = roundRug(col);
+// Icons: the rug seen from above, 14 x 10 with a 2 px border, drawn from its own textures (fringe at the ends).
+function rugIcon(s) {
+  const field = blocks[`rug_${s}`], frame = blocks[`rug_${s}_border`];
+  return icon((g) => {
+    for (let y = 3; y < 13; y++)
+      for (let x = 1; x < 15; x++) {
+        const dy = Math.min(y - 3, 12 - y), dx = Math.min(x - 1, 14 - x);
+        let c = Math.min(dx, dy) < 2 ? (dy <= dx ? get(frame, x, dy) : get(frame, dx, y)) : get(field, x, y);
+        if (s === "checker" && Math.min(dx, dy) >= 2) c = CHECK[((x >> 1) + (y >> 1)) % 2]; // smaller squares read better at icon size
+        if (s === "shaggy" && Math.min(dx, dy) === 0 && (x + y) % 2) continue; // a ragged, fluffy edge
+        px(g, x, y, c);
+      }
+    if (s === "persian") for (let y = 3; y < 13; y += 2) { px(g, 0, y, RUG_CREAM); px(g, 15, y, RUG_CREAM); }
+  });
+}
+for (const s of [...Object.keys(RUGS), "persian", "striped", "checker", "shaggy"]) vi(`rug_${s}`, rugIcon(s));
+for (const c of Object.keys(ROUND_RUGS)) vi(`round_rug_${c}`, icon((g) => blit(g, blocks[`round_rug_${c}`], 0, 0)));
+// Rug floor icons: a floor block seen a little from above, the rug on its top (rows 0-10), the wood side below
+// (rows 11-15, the furn_wood_light colours), so they read differently from the flat rugs.
+function floorSide(g) {
+  rect(g, 0, 11, 16, 5, shade(C.woodLight, -0.12));
+  rect(g, 0, 11, 16, 1, shade(C.woodLight, -0.3));
+  for (const [x, y] of [[4, 13], [11, 12], [7, 14], [14, 14], [1, 12]]) rect(g, x, y, 2, 1, C.woodLightGrain);
+  rect(g, 0, 15, 16, 1, shade(C.woodLight, -0.3));
+}
+function rugFloorIcon(s) {
+  const field = blocks[`rug_${s}`], frame = blocks[`rug_${s}_border`];
+  return icon((g) => {
+    for (let y = 0; y < 11; y++)
+      for (let x = 0; x < 16; x++) {
+        const dy = Math.min(y, 10 - y), dx = Math.min(x, 15 - x);
+        let c = Math.min(dx, dy) < 2 ? (dy <= dx ? get(frame, x, dy) : get(frame, dx, y)) : get(field, x, y);
+        if (s === "checker" && Math.min(dx, dy) >= 2) c = CHECK[((x >> 1) + (y >> 1)) % 2];
+        px(g, x, y, c);
+      }
+    floorSide(g);
+  });
+}
+function roundFloorIcon(c) {
+  const rug = blocks[`round_rug_${c}`];
+  return icon((g) => {
+    rect(g, 0, 0, 16, 11, C.woodLight);
+    for (const y of [3, 7]) rect(g, 0, y, 16, 1, C.woodLightGrain);
+    // the round rug squashed to the 16 x 11 top (seen from a slant it is an oval)
+    for (let y = 0; y < 11; y++) for (let x = 0; x < 16; x++) { const t = get(rug, x, Math.min(15, Math.floor((y + 0.5) * 16 / 11))); if (t[3]) px(g, x, y, t); }
+    floorSide(g);
+  });
+}
+for (const s of [...Object.keys(RUGS), "persian", "striped", "checker", "shaggy"]) vi(`rug_floor_${s}`, rugFloorIcon(s));
+for (const c of Object.keys(ROUND_RUGS)) vi(`round_rug_floor_${c}`, roundFloorIcon(c));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));

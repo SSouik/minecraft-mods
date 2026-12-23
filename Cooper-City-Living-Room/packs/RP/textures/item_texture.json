@@ -487,6 +487,102 @@
     },
     "furn_xl_wall_tv": {
       "textures": "textures/items/xl_wall_tv"
+    },
+    "furn_round_rug_blue": {
+      "textures": "textures/items/round_rug_blue"
+    },
+    "furn_round_rug_grey": {
+      "textures": "textures/items/round_rug_grey"
+    },
+    "furn_round_rug_pink": {
+      "textures": "textures/items/round_rug_pink"
+    },
+    "furn_round_rug_yellow": {
+      "textures": "textures/items/round_rug_yellow"
+    },
+    "furn_rug_blue": {
+      "textures": "textures/items/rug_blue"
+    },
+    "furn_rug_checker": {
+      "textures": "textures/items/rug_checker"
+    },
+    "furn_rug_cream": {
+      "textures": "textures/items/rug_cream"
+    },
+    "furn_rug_green": {
+      "textures": "textures/items/rug_green"
+    },
+    "furn_rug_grey": {
+      "textures": "textures/items/rug_grey"
+    },
+    "furn_rug_navy": {
+      "textures": "textures/items/rug_navy"
+    },
+    "furn_rug_persian": {
+      "textures": "textures/items/rug_persian"
+    },
+    "furn_rug_pink": {
+      "textures": "textures/items/rug_pink"
+    },
+    "furn_rug_purple": {
+      "textures": "textures/items/rug_purple"
+    },
+    "furn_rug_red": {
+      "textures": "textures/items/rug_red"
+    },
+    "furn_rug_shaggy": {
+      "textures": "textures/items/rug_shaggy"
+    },
+    "furn_rug_striped": {
+      "textures": "textures/items/rug_striped"
+    },
+    "furn_round_rug_floor_blue": {
+      "textures": "textures/items/round_rug_floor_blue"
+    },
+    "furn_round_rug_floor_grey": {
+      "textures": "textures/items/round_rug_floor_grey"
+    },
+    "furn_round_rug_floor_pink": {
+      "textures": "textures/items/round_rug_floor_pink"
+    },
+    "furn_round_rug_floor_yellow": {
+      "textures": "textures/items/round_rug_floor_yellow"
+    },
+    "furn_rug_floor_blue": {
+      "textures": "textures/items/rug_floor_blue"
+    },
+    "furn_rug_floor_checker": {
+      "textures": "textures/items/rug_floor_checker"
+    },
+    "furn_rug_floor_cream": {
+      "textures": "textures/items/rug_floor_cream"
+    },
+    "furn_rug_floor_green": {
+      "textures": "textures/items/rug_floor_green"
+    },
+    "furn_rug_floor_grey": {
+      "textures": "textures/items/rug_floor_grey"
+    },
+    "furn_rug_floor_navy": {
+      "textures": "textures/items/rug_floor_navy"
+    },
+    "furn_rug_floor_persian": {
+      "textures": "textures/items/rug_floor_persian"
+    },
+    "furn_rug_floor_pink": {
+      "textures": "textures/items/rug_floor_pink"
+    },
+    "furn_rug_floor_purple": {
+      "textures": "textures/items/rug_floor_purple"
+    },
+    "furn_rug_floor_red": {
+      "textures": "textures/items/rug_floor_red"
+    },
+    "furn_rug_floor_shaggy": {
+      "textures": "textures/items/rug_floor_shaggy"
+    },
+    "furn_rug_floor_striped": {
+      "textures": "textures/items/rug_floor_striped"
     }
   }
 }

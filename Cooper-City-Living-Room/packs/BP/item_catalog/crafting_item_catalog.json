@@ -254,6 +254,54 @@
               "furn:chimney_white",
               "furn:chimney_pipe"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:rug_persian",
+              "name": "furn:rugs"
+            },
+            "items": [
+              "furn:rug_red",
+              "furn:rug_blue",
+              "furn:rug_green",
+              "furn:rug_grey",
+              "furn:rug_cream",
+              "furn:rug_pink",
+              "furn:rug_purple",
+              "furn:rug_navy",
+              "furn:rug_persian",
+              "furn:rug_striped",
+              "furn:rug_checker",
+              "furn:rug_shaggy",
+              "furn:round_rug_blue",
+              "furn:round_rug_pink",
+              "furn:round_rug_grey",
+              "furn:round_rug_yellow"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:rug_floor_persian",
+              "name": "furn:rug_floors"
+            },
+            "items": [
+              "furn:rug_floor_red",
+              "furn:rug_floor_blue",
+              "furn:rug_floor_green",
+              "furn:rug_floor_grey",
+              "furn:rug_floor_cream",
+              "furn:rug_floor_pink",
+              "furn:rug_floor_purple",
+              "furn:rug_floor_navy",
+              "furn:rug_floor_persian",
+              "furn:rug_floor_striped",
+              "furn:rug_floor_checker",
+              "furn:rug_floor_shaggy",
+              "furn:round_rug_floor_blue",
+              "furn:round_rug_floor_pink",
+              "furn:round_rug_floor_grey",
+              "furn:round_rug_floor_yellow"
+            ]
           }
         ]
       }
