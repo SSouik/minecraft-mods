@@ -12,6 +12,8 @@ export interface ProjectileSpecial {
   /** Blocks per tick (default FIREBALL_SPEED) and seconds between shots (default FIREBALL_COOLDOWN_SECONDS), both in main.ts. */
   speed?: number;
   cooldownSeconds?: number;
+  /** Turn the projectile to face the way it flies every tick (a long one like the icicle; balls look the same from every side). */
+  pointAlongFlight?: boolean;
   /** What happens where the projectile lands. `block` is set when it hit a block. */
   impact(dimension: Dimension, at: Vector3, source: Entity | undefined, block?: BlockHit): void;
 }

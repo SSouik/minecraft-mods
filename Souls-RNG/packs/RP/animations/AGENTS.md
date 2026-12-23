@@ -18,7 +18,7 @@ Queries in an attachable read the wearer (vanilla elytra uses `query.is_gliding`
 
 ## `elem_icicle.animation.json` (2026-12-21, not yet tested in game)
 
-`animation.elem.icicle.fly`, used by `../entity/ice_ball.entity.json`: rotates bone `icicle` of `geometry.elem_icicle` by `-query.target_x_rotation`, `-query.target_y_rotation` (as vanilla `animation.arrow.move`), so the icicle flies point first; scale 1.2. The point is at -z in the model (the front of a Bedrock entity model); if it flies backwards in game, flip the cubes in `art/elements/ice.mjs` (`ICICLE_CUBES`).
+`animation.elem.icicle.fly`, used by `../entity/ice_ball.entity.json`: rotates bone `icicle` of `geometry.elem_icicle` by `-query.target_x_rotation`, `-query.target_y_rotation` (as vanilla `animation.arrow.move`), so the icicle flies point first; scale 1.2. The point is at -z in the model (the front of a Bedrock entity model); if it flies backwards in game, flip the cubes in `art/elements/ice.mjs` (`ICICLE_CUBES`). The rotation it reads is set by the script every tick from the velocity, the way vanilla arrows store it (`pointAlong` in `src/main.ts`, 2026-12-22).
 
 ## `elem_weapon.animation.json` (2026-12-21, not yet tested in game)
 
