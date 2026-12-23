@@ -648,6 +648,56 @@ gametest(
   { maxTicks: 400 },
 );
 
+// Light's special is a thrown ball of light (2026-12-22, was a flash around the player): it bursts where it lands,
+// so a husk 9 blocks away (out of reach of the old flash, LIGHT_FLASH_RADIUS 6) is hurt, burnt and blinded.
+gametest(
+  "souls-rng",
+  "light_ball_flashes_where_it_lands",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "light_thrower", GameMode.Survival);
+    player.setItem(new ItemStack("elem:light_power"), 0, true);
+    const husk = test.spawnWithoutBehaviors("minecraft:husk", { x: 10, y, z: 6 });
+    const pig = test.spawnWithoutBehaviors("minecraft:pig", { x: 10, y, z: 9 });
+    const huskHealth = husk.getComponent(EntityComponentTypes.Health)!;
+    const pigHealth = pig.getComponent(EntityComponentTypes.Health)!;
+    await test.idle(10);
+    player.lookAtEntity(husk);
+    player.isSneaking = true;
+    await test.idle(2);
+    const huskStart = huskHealth.currentValue;
+    const pigStart = pigHealth.currentValue;
+    expect(player.useItemInSlot(0), "using Light Power didn't start");
+    let ballSeen = false;
+    let hitTick = -1;
+    let burning = false;
+    for (let t = 0; t < 40; t++) {
+      await test.idle(1);
+      if (t === 3) player.stopUsingItem();
+      if (!ballSeen && test.getDimension().getEntities({ type: "elem:light_ball" }).length > 0) ballSeen = true;
+      if (husk.isValid && hitTick < 0 && huskHealth.currentValue < huskStart) hitTick = t;
+      if (husk.isValid && husk.getComponent(EntityComponentTypes.OnFire)) burning = true;
+    }
+    const huskLost = huskStart - (husk.isValid ? huskHealth.currentValue : 0);
+    const pigLost = pigStart - (pig.isValid ? pigHealth.currentValue : 0);
+    const blind = (e: Entity) => e.isValid && !!e.getEffect("blindness");
+    note(
+      test,
+      "souls-rng:light_ball_flashes_where_it_lands",
+      `ball seen ${ballSeen}; husk 9 blocks away hit after ${hitTick} ticks, lost ${huskLost.toFixed(1)}, burning ${burning}, blind ${blind(husk)}; pig 3 blocks from it lost ${pigLost.toFixed(1)}, blind ${blind(pig)}; thrower blind ${blind(player)}`,
+    );
+    expect(ballSeen, "no elem:light_ball was thrown");
+    expect(hitTick > 0, "the light ball's flash didn't reach the husk 9 blocks away");
+    // LIGHT_FLASH_DAMAGE 2 + LIGHT_FLASH_UNDEAD_BONUS 6 for undead, 2 for the pig.
+    expect(huskLost >= 6, `the husk (undead) lost only ${huskLost.toFixed(1)}`);
+    expect(huskLost > pigLost, `the husk lost ${huskLost.toFixed(1)}, the pig ${pigLost.toFixed(1)}: undead should take more`);
+    expect(burning, "the flash didn't set the husk on fire");
+    expect(blind(husk) && blind(pig), "the flash didn't blind the mobs near it");
+    expect(!blind(player), "the flash blinded its own thrower");
+  },
+  { maxTicks: 200 },
+);
+
 // Earth's special is a meteor (2026-12-22, was stone pillars): it falls from the sky for about a second, then hits.
 gametest(
   "souls-rng",
