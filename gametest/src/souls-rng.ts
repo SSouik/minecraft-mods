@@ -1286,3 +1286,186 @@ gametest(
   { maxTicks: 200 },
 );
 
+
+// ===== Soul (2026-12-23): wolves without a bite limit that mobs can attack, soul speed, the staff's soul blast, souls
+// from kills and the giant soul wolf =====
+/** Damage `player` dealt to `targets` from now until stop() (entityHurt with the player as the damager). */
+function damageMeter(player: Entity, targets: Entity[]): { total: () => number; stop: () => void } {
+  const ids = new Set(targets.map((t) => t.id));
+  let total = 0;
+  const sub = world.afterEvents.entityHurt.subscribe(({ damage, damageSource, hurtEntity }) => {
+    if (damageSource.damagingEntity?.id === player.id && ids.has(hurtEntity.id)) total += damage;
+  });
+  return { total: () => total, stop: () => world.afterEvents.entityHurt.unsubscribe(sub) };
+}
+
+const bodiesNear = (test: Test, type: string) => test.getDimension().getEntities({ type, location: test.worldLocation({ x: 6, y: 2, z: 6 }), maxDistance: 30 });
+
+gametest(
+  "souls-rng",
+  "soul_wolves_keep_biting",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 6, y, z: 2 }, "wolf_caller", GameMode.Survival);
+    player.setItem(new ItemStack("elem:soul_power"), 0, true);
+    const turtles = [3, 6, 9].map((x) => test.spawnWithoutBehaviors("minecraft:turtle", { x, y, z: 8 }));
+    await test.idle(10);
+    const meter = damageMeter(player, turtles);
+    player.isSneaking = true;
+    await test.idle(2);
+    expect(player.useItemInSlot(0), "using Soul Power didn't start");
+    await test.idle(3);
+    player.stopUsingItem();
+    await test.idle(180);
+    meter.stop();
+    note(test, "souls-rng:soul_wolves_keep_biting", `3 wolves did ${meter.total().toFixed(1)} to 3 turtles in 9 s (with the old 3-bite limit at most 27)`);
+    expect(meter.total() > 27, `the wolves did ${meter.total().toFixed(1)}; more than 3 bites each (27) means no bite limit`);
+  },
+  { maxTicks: 300, batch: "soul_wolves_bite" },
+);
+
+gametest(
+  "souls-rng",
+  "soul_wolves_can_be_attacked",
+  async (test) => {
+    const y = standY(test);
+    // Creative: the husk leaves the player alone and goes for the wolves (they count as iron golems).
+    const player = test.spawnSimulatedPlayer({ x: 3, y, z: 6 }, "wolf_owner", GameMode.Creative);
+    player.setItem(new ItemStack("elem:soul_power"), 0, true);
+    const husk = test.spawn("minecraft:husk", { x: 9, y, z: 6 });
+    husk.addEffect("resistance", 600, { amplifier: 4, showParticles: false }); // the wolves can't kill it
+    await test.idle(10);
+    player.isSneaking = true;
+    await test.idle(2);
+    expect(player.useItemInSlot(0), "using Soul Power didn't start");
+    await test.idle(3);
+    player.stopUsingItem();
+    await test.idle(5);
+    const bodies = bodiesNear(test, "elem:spirit_wolf");
+    let huskHits = 0;
+    const ids = new Set(bodies.map((b) => b.id));
+    const sub = world.afterEvents.entityHurt.subscribe(({ damageSource, hurtEntity }) => {
+      if (ids.has(hurtEntity.id) && damageSource.damagingEntity?.id === husk.id) huskHits++;
+    });
+    // A player's hit never hurts a wolf.
+    const first = bodies[0]!;
+    const before = healthOf(first);
+    first.applyDamage(5, { cause: EntityDamageCause.entityAttack, damagingEntity: player });
+    await test.idle(2);
+    const afterPlayer = healthOf(first);
+    for (let t = 0; t < 120 && huskHits === 0; t++) await test.idle(1);
+    world.afterEvents.entityHurt.unsubscribe(sub);
+    // A wolf whose body is killed fades (its body goes).
+    const living = bodies.filter((b) => b.isValid);
+    living[0]?.applyDamage(100, { cause: EntityDamageCause.entityAttack, damagingEntity: husk });
+    await test.idle(5);
+    const left = bodiesNear(test, "elem:spirit_wolf").length;
+    note(test, "souls-rng:soul_wolves_can_be_attacked", `${bodies.length} wolf bodies; a player's hit: ${before} -> ${afterPlayer}; the husk hit a wolf ${huskHits} times; after one body was killed ${left} left (of ${living.length})`);
+    expect(bodies.length === 3, `found ${bodies.length} wolf bodies, expected 3`);
+    expect(afterPlayer === before, `a player's hit hurt a wolf (${before} -> ${afterPlayer})`);
+    expect(huskHits > 0, "the husk never attacked a wolf in 6 s");
+    expect(left === living.length - 1, `after killing one wolf body ${left} are left, expected ${living.length - 1}`);
+  },
+  { maxTicks: 300, batch: "soul_wolves_attacked" },
+);
+
+/** A player holding `item` (or nothing) sprints forward 1 s over soul sand; how far they got. */
+async function soulSandRun(test: Test, item: string | undefined, row: number): Promise<number> {
+  const y = standY(test);
+  const player = test.spawnSimulatedPlayer({ x: 1, y, z: row }, `soul_run_${row}`, GameMode.Survival);
+  if (item) player.setItem(new ItemStack(item), 0, true);
+  await test.idle(15);
+  player.lookAtLocation({ x: 12.5, y: y + 1.5, z: row + 0.5 }, LookDuration.Continuous);
+  const start = player.location;
+  for (let t = 0; t < 20; t++) {
+    player.moveRelative(0, 1);
+    await test.idle(1);
+  }
+  player.stopMoving();
+  return player.location.x - start.x;
+}
+
+gametest(
+  "souls-rng",
+  "soul_speed_on_soul_sand",
+  async (test) => {
+    const y = standY(test);
+    for (let x = 0; x <= 12; x++) for (const z of [2, 3, 4, 8, 9, 10]) test.setBlockType("minecraft:soul_sand", { x, y: y - 1, z });
+    const [soul, none] = await Promise.all([soulSandRun(test, "elem:soul_power", 3), soulSandRun(test, undefined, 9)]);
+    note(test, "souls-rng:soul_speed_on_soul_sand", `1 s on soul sand: holding Soul Power ${soul.toFixed(2)} blocks, empty hand ${none.toFixed(2)}`);
+    expect(none > 0.3, `the empty-handed player didn't move (${none.toFixed(2)}); the test can't tell anything`);
+    expect(soul >= none * 1.5, `holding Soul Power went ${soul.toFixed(2)} on soul sand, an empty hand ${none.toFixed(2)}; expected at least 1.5 times as far`);
+  },
+  { maxTicks: 200 },
+);
+
+gametest(
+  "souls-rng",
+  "soul_staff_blast",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "blaster", GameMode.Survival);
+    player.setItem(new ItemStack("elem:soul_staff"), 0, true);
+    const hit = test.spawnWithoutBehaviors("minecraft:turtle", { x: 10, y, z: 6 });
+    const near = test.spawnWithoutBehaviors("minecraft:turtle", { x: 10, y, z: 8 });
+    await test.idle(10);
+    const health = player.getComponent(EntityComponentTypes.Health)!;
+    health.setCurrentValue(10);
+    const [a, b] = [healthOf(hit), healthOf(near)];
+    player.lookAtLocation({ x: 10.5, y: y + 0.4, z: 6.5 }, LookDuration.Continuous);
+    player.isSneaking = true;
+    await test.idle(2);
+    expect(player.useItemInSlot(0), "using the Soul Staff didn't start");
+    await test.idle(3);
+    player.stopUsingItem();
+    await test.idle(20);
+    const lostHit = a - healthOf(hit);
+    const lostNear = b - healthOf(near);
+    const healed = health.currentValue - 10;
+    note(test, "souls-rng:soul_staff_blast", `turtle hit lost ${lostHit.toFixed(1)}, turtle 2 blocks from it ${lostNear.toFixed(1)}; the hurt thrower healed ${healed.toFixed(1)}`);
+    expect(lostHit >= 5 && lostNear >= 5, `the soul blast did ${lostHit.toFixed(1)} and ${lostNear.toFixed(1)}; expected 5 each`);
+    expect(healed >= 2, `the soul blast healed its thrower ${healed.toFixed(1)}; expected 1 per mob it hurt (2)`);
+  },
+  { maxTicks: 150 },
+);
+
+// Souls are saved in Souls RNG's own dynamic property, which this test pack can't read: counted by what a call makes.
+gametest(
+  "souls-rng",
+  "soul_collect_giant_wolf",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 2, y, z: 6 }, "soul_collector", GameMode.Survival);
+    player.setItem(new ItemStack("minecraft:stick"), 0, true);
+    await test.idle(5);
+    const kill = async (i: number) => {
+      test.spawnWithoutBehaviors("minecraft:pig", { x: 4 + (i % 5), y, z: 9 + Math.floor(i / 5) }).applyDamage(100, { cause: EntityDamageCause.entityAttack, damagingEntity: player });
+      await test.idle(1);
+    };
+    const call = async () => {
+      player.isSneaking = true;
+      await test.idle(2);
+      expect(player.useItemInSlot(0), "using Soul Power didn't start");
+      await test.idle(3);
+      player.stopUsingItem();
+      player.isSneaking = false;
+      await test.idle(5);
+      const made = `${bodiesNear(test, "elem:giant_spirit_wolf").length} giant, ${bodiesNear(test, "elem:spirit_wolf").length} pack`;
+      await test.idle(40); // the 2 s cooldown
+      return made;
+    };
+    await kill(0); // holding a stick: no soul
+    player.setItem(new ItemStack("elem:soul_power"), 0, true);
+    await test.idle(2);
+    for (let i = 1; i <= 9; i++) await kill(i);
+    const afterNine = await call();
+    await kill(10);
+    const afterTen = await call();
+    const afterSpent = await call();
+    note(test, "souls-rng:soul_collect_giant_wolf", `a stick kill, then 9 kills holding Soul: ${afterNine}; one more kill: ${afterTen}; called again: ${afterSpent}`);
+    expect(afterNine === "0 giant, 3 pack", `after 9 soul kills (and a stick kill) the call made ${afterNine}; expected the pack (a stick kill gives no soul)`);
+    expect(afterTen === "1 giant, 0 pack", `after the 10th soul kill the call made ${afterTen}; expected the giant wolf`);
+    expect(afterSpent === "0 giant, 3 pack", `called again the souls should be used up, but it made ${afterSpent}`);
+  },
+  { maxTicks: 400, batch: "soul_giant" },
+);

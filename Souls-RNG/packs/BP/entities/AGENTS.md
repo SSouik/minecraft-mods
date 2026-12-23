@@ -17,6 +17,10 @@
 
 `elem:thrown_trident`: **not** a projectile. Family `inanimate` (powers skip it), `elem_thrown_trident`; `minecraft:physics` with no gravity and no collision, a `damage_sensor` that takes no damage, collision box 0.25. `src/elements/water.ts` (`thrownTick`) moves it every tick by teleport (with the rotation), finds hits with rays and removes it when it's caught; any left after a `/reload` are removed every 5 s. (Replaced `water_ball.json`, 2026-12-23, when Water's special became the tidal wave.)
 
+## Spirit wolf bodies: `spirit_wolf.json`, `giant_spirit_wolf.json` (2026-12-23)
+
+`elem:spirit_wolf` (16 health, 0.6 x 0.85) and `elem:giant_spirit_wolf` (60 health, 1.4 x 2): the invisible bodies of Soul's wolves, so mobs can attack them. Families `elem_spirit` (skipped by every power: `NOT_TARGETS`), `irongolem` (zombies, skeletons, spiders and others that hunt iron golems go for them), `mob`. No gravity, no collision, knockback resistance 1; the damage sensor stops damage from players and from magic, wither, fire, lava, falls, suffocation and drowning. `src/elements/soul.ts` teleports each to its wolf every tick and fades the wolf when its body dies.
+
 ## How it works
 
 - Modeled on vanilla `small_fireball.json`: `minecraft:projectile` with `inertia` 1 (no air drag), `uncertainty_base` 0, `power` 1.6 (the script's `shoot()` velocity is what really counts: `FIREBALL_SPEED`, `ICE_BALL_SPEED`...).
