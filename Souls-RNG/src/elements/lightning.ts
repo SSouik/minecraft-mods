@@ -1,6 +1,6 @@
-import { EntityDamageCause, system, type Block, type Entity, type Player, type Vector3 } from "@minecraft/server";
+import { EntityDamageCause, system, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
 import { blockEffects, changeBlocks, lightFire } from "../core/blocks.js";
-import { add, areaEffect, effect, hurt, length, NOT_TARGETS, NS, playAt, push, ringBurst, safe, scale, STREAM_BLOCK_RADIUS, sub, TICKS } from "../core/helpers.js";
+import { add, areaEffect, canHurt, effect, hurt, length, NOT_TARGETS, NS, playAt, push, ringBurst, safe, scale, STREAM_BLOCK_RADIUS, sub, TICKS } from "../core/helpers.js";
 import { on } from "../core/settings.js";
 import type { Element } from "../core/types.js";
 
@@ -8,11 +8,25 @@ import type { Element } from "../core/types.js";
 /** Electric arc: shorter than the other streams, more damage per hit. */
 const LIGHTNING_STREAM_RANGE = 5;
 const LIGHTNING_STREAM_DAMAGE = 3;
+/** Chain lightning: each arc hit jumps on to up to LIGHTNING_CHAIN_JUMPS more mobs, each within LIGHTNING_CHAIN_RADIUS
+ *  of the one before (never the same mob twice), doing LIGHTNING_CHAIN_DAMAGE to each. 0 jumps = no chain. */
+const LIGHTNING_CHAIN_JUMPS = 3;
+const LIGHTNING_CHAIN_RADIUS = 4;
+const LIGHTNING_CHAIN_DAMAGE = 2;
+/** Holding Lightning: Speed (1 = Speed I), refreshed every half second, no particles. 0 = none. */
+const LIGHTNING_HOLDER_SPEED_LEVEL = 1;
+/** Every strike (the storm's bolts and the Thunder Hammer's) turns creepers it hits into charged creepers, like real lightning. */
+const LIGHTNING_CHARGES_CREEPERS = true;
 /** Lightning strike (sneak + use): hits where you look, up to this far away. No projectile. */
 const LIGHTNING_STRIKE_RANGE = 40;
 const LIGHTNING_STRIKE_DAMAGE = 8;
 const LIGHTNING_STRIKE_RADIUS = 3;
-const LIGHTNING_COOLDOWN_SECONDS = 2.5;
+/** The special is a storm: LIGHTNING_STORM_BOLTS strikes, the first where you look, then one every
+ *  LIGHTNING_STORM_EVERY_TICKS at a random spot within LIGHTNING_STORM_RADIUS of it (on the ground). */
+const LIGHTNING_STORM_BOLTS = 5;
+const LIGHTNING_STORM_EVERY_TICKS = 10;
+const LIGHTNING_STORM_RADIUS = 3;
+const LIGHTNING_COOLDOWN_SECONDS = 4;
 /** How tall the bolt looks, in blocks. */
 const LIGHTNING_BOLT_HEIGHT = 16;
 // --- Block effects (rule "blockeffects", always on) ---
@@ -83,14 +97,77 @@ function strikePoint(player: Player): Vector3 {
   return ground ? add(ground.block.location, ground.faceLocation) : far;
 }
 
-function lightningStrike(player: Player): void {
-  strikeAt(player, strikePoint(player));
+/** Ground height near `at` (block top), searching 4 up to 6 down; `at` itself when there's none. */
+function groundNear(dim: Dimension, at: Vector3): Vector3 {
+  try {
+    const hit = dim.getBlockFromRay({ x: at.x, y: at.y + 4, z: at.z }, { x: 0, y: -1, z: 0 }, { maxDistance: 10, includeLiquidBlocks: true, includePassableBlocks: false });
+    if (hit) return add(hit.block.location, hit.faceLocation);
+  } catch {
+    // Unloaded: strike where it was aimed.
+  }
+  return at;
+}
+
+/** The special: a storm of strikes round where you look. */
+function lightningStorm(player: Player): void {
+  const centre = strikePoint(player);
+  const dim = player.dimension;
+  strikeAt(player, centre);
+  let left = LIGHTNING_STORM_BOLTS - 1;
+  if (left <= 0) return;
+  const run = system.runInterval(() => {
+    if (!player.isValid || left-- <= 0) {
+      system.clearRun(run);
+      return;
+    }
+    safe("lightning storm", () => {
+      const angle = Math.random() * Math.PI * 2;
+      const r = Math.sqrt(Math.random()) * LIGHTNING_STORM_RADIUS;
+      strikeAt(player, groundNear(dim, { x: centre.x + Math.cos(angle) * r, y: centre.y, z: centre.z + Math.sin(angle) * r }), dim);
+    });
+  }, LIGHTNING_STORM_EVERY_TICKS);
+}
+
+// ===== chain lightning (the stream) =====
+/** Sparks along the line from one mob to the next. */
+function arcBetween(dim: Dimension, from: Vector3, to: Vector3): void {
+  const d = sub(to, from);
+  const steps = Math.max(2, Math.ceil(length(d) / 0.6));
+  for (let i = 1; i < steps; i++) {
+    const k = i / steps;
+    dim.spawnParticle(`${NS}:spark_pop`, { x: from.x + d.x * k + (Math.random() - 0.5) * 0.3, y: from.y + d.y * k + (Math.random() - 0.5) * 0.3, z: from.z + d.z * k + (Math.random() - 0.5) * 0.3 });
+  }
+}
+
+/** From the mob the arc hit, the lightning jumps on to the nearest mob that isn't hit yet, again and again. */
+function chainFrom(first: Entity, player: Player): void {
+  const dim = first.dimension;
+  const hit = new Set<string>([first.id, player.id]);
+  let from = first;
+  for (let jump = 0; jump < LIGHTNING_CHAIN_JUMPS; jump++) {
+    let next: Entity | undefined;
+    let best = Infinity;
+    for (const e of dim.getEntities({ location: from.location, maxDistance: LIGHTNING_CHAIN_RADIUS, ...NOT_TARGETS })) {
+      if (hit.has(e.id) || !canHurt(e, player)) continue;
+      const d = length(sub(e.location, from.location));
+      if (d < best) {
+        best = d;
+        next = e;
+      }
+    }
+    if (!next) return;
+    hit.add(next.id);
+    const up = { x: 0, y: 0.8, z: 0 };
+    safe("chain arc", () => arcBetween(dim, add(from.location, up), add(next!.location, up)));
+    hurt(next, player, LIGHTNING_CHAIN_DAMAGE, EntityDamageCause.entityAttack);
+    from = next;
+  }
 }
 
 /** The lightning strike at one point: bolt, burst, sounds, the real bolt only with "reallightning", damage to every
  *  mob canHurt allows around it (never the player who called it), block effects. Used by the special and the Thunder Hammer. */
-function strikeAt(player: Player, at: Vector3): void {
-  const dim = player.dimension;
+function strikeAt(player: Player, at: Vector3, dimension?: Dimension): void {
+  const dim = dimension ?? player.dimension;
   // The bolt: a jagged column of bright segments from the sky down to the target.
   safe("lightning bolt particles", () => {
     let x = 0;
@@ -108,7 +185,12 @@ function strikeAt(player: Player, at: Vector3): void {
   playAt(dim, "ambient.weather.thunder", at, 0.6, 1.2);
   if (on("reallightning")) safe("real lightning", () => dim.spawnEntity("minecraft:lightning_bolt", at));
   // Not cause "lightning": vanilla axolotls and turtles take 2000x lightning damage.
-  areaEffect(dim, at, LIGHTNING_STRIKE_RADIUS, player, (target) => hurt(target, player, LIGHTNING_STRIKE_DAMAGE, EntityDamageCause.entityAttack));
+  areaEffect(dim, at, LIGHTNING_STRIKE_RADIUS, player, (target) => {
+    hurt(target, player, LIGHTNING_STRIKE_DAMAGE, EntityDamageCause.entityAttack);
+    // Like real lightning: a creeper it hits becomes a charged creeper (its bigger explosion).
+    if (LIGHTNING_CHARGES_CREEPERS && target.isValid && target.typeId === "minecraft:creeper" && !target.hasComponent("minecraft:is_charged"))
+      safe("charge creeper", () => target.triggerEvent("minecraft:become_charged"));
+  });
   // Block effects: glass and clean copper around the strike, and a few small fires right where it hit.
   blockEffects("lightning blocks", () => {
     changeBlocks(dim, at, LIGHTNING_BLOCK_RADIUS, LIGHTNING_BLOCKS_MAX, true, lightningBlock);
@@ -155,6 +237,10 @@ export const lightning: Element = {
     safe("spark hit", () => {
       if (target.isValid) target.dimension.spawnParticle(`${NS}:spark_pop`, target.location);
     });
+    if (LIGHTNING_CHAIN_JUMPS > 0) safe("chain lightning", () => chainFrom(target, player));
+  },
+  holderTick(player) {
+    if (LIGHTNING_HOLDER_SPEED_LEVEL > 0) player.addEffect("speed", 30, { amplifier: LIGHTNING_HOLDER_SPEED_LEVEL - 1, showParticles: false });
   },
   streamBlocks: (dim, at) => changeBlocks(dim, at, STREAM_BLOCK_RADIUS, LIGHTNING_STREAM_BLOCKS_MAX, false, lightningBlock),
   handParticle: `${NS}:hand_spark`,
@@ -165,6 +251,6 @@ export const lightning: Element = {
   weaponHit: thunderSmack,
   special: {
     cooldownSeconds: LIGHTNING_COOLDOWN_SECONDS,
-    cast: (player) => lightningStrike(player),
+    cast: (player) => lightningStorm(player),
   },
 };

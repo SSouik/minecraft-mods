@@ -24,7 +24,7 @@ const WEAPONS: Weapon[] = [
   { element: "ice", weapon: "elem:ice_spear", power: "elem:ice_power" },
   { element: "wind", weapon: "elem:wind_glaive", power: "elem:wind_power", holder: { gives: "jump_boost" } },
   { element: "poison", weapon: "elem:poison_dagger", power: "elem:poison_power", holder: { cures: "poison" } },
-  { element: "lightning", weapon: "elem:lightning_hammer", power: "elem:lightning_power" },
+  { element: "lightning", weapon: "elem:lightning_hammer", power: "elem:lightning_power", holder: { gives: "speed" } },
   { element: "water", weapon: "elem:water_trident", power: "elem:water_power", holder: { gives: "water_breathing" } },
   { element: "earth", weapon: "elem:earth_axe", power: "elem:earth_power" },
   { element: "nature", weapon: "elem:nature_sword", power: "elem:nature_power", holder: { gives: "regeneration" } },

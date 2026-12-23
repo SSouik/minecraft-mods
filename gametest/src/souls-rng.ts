@@ -1065,3 +1065,92 @@ gametest(
   { maxTicks: 200 },
 );
 
+
+// Chain lightning (2026-12-23): the arc (5 blocks) jumps from the mob it hits to the next mob within 4, and on again.
+// Pigs 3 blocks apart in a line across the arc: only the first is in the arc; the other two are reached by the chain.
+gametest(
+  "souls-rng",
+  "lightning_arc_chains",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 2 }, "chain_caster", GameMode.Survival);
+    player.setItem(new ItemStack("elem:lightning_power"), 0, true);
+    const pigs = [2, 5, 8].map((z) => test.spawnWithoutBehaviors("minecraft:pig", { x: 4, y, z }));
+    const start = pigs.map((p) => healthOf(p));
+    await test.idle(10);
+    player.lookAtEntity(pigs[0], LookDuration.Continuous);
+    await test.idle(2);
+    expect(player.useItemInSlot(0), "using Lightning Power didn't start");
+    await test.idle(12);
+    player.stopUsingItem();
+    await test.idle(5);
+    const lost = pigs.map((p, i) => start[i] - (p.isValid ? healthOf(p) : 0));
+    note(test, "souls-rng:lightning_arc_chains", `pig in the arc lost ${lost[0].toFixed(1)}; next pig (3 away) ${lost[1].toFixed(1)}; last pig (6 away) ${lost[2].toFixed(1)}`);
+    expect(lost[0] > 0, "the arc didn't hit the pig in front; the test can't tell anything");
+    expect(lost[1] > 0, "the chain didn't jump to the second pig");
+    expect(lost[2] > 0, "the chain didn't jump on to the third pig");
+  },
+  { maxTicks: 200 },
+);
+
+/** Sneak + use Lightning Power aimed at `target`; then waits `ticks`. */
+async function castStorm(test: Test, player: SimulatedPlayer, target: Entity, ticks: number): Promise<void> {
+  await test.idle(10);
+  player.lookAtEntity(target, LookDuration.Continuous);
+  player.isSneaking = true;
+  await test.idle(2);
+  expect(player.useItemInSlot(0), "using Lightning Power didn't start");
+  for (let t = 0; t < ticks; t++) {
+    await test.idle(1);
+    if (t === 3) player.stopUsingItem();
+  }
+}
+
+// The special is a storm (2026-12-23): 5 strikes round where you look, the first on it. A turtle (30 health) right there
+// is struck by more than one bolt (each 8, LIGHTNING_STRIKE_RADIUS 3 >= LIGHTNING_STORM_RADIUS 3).
+gametest(
+  "souls-rng",
+  "lightning_storm_strikes_again",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "storm_caller", GameMode.Survival);
+    player.setItem(new ItemStack("elem:lightning_power"), 0, true);
+    const turtle = test.spawnWithoutBehaviors("minecraft:turtle", { x: 7, y, z: 6 });
+    const start = healthOf(turtle);
+    const drops: number[] = [];
+    let last = start;
+    const watch = system.runInterval(() => {
+      const now = turtle.isValid ? healthOf(turtle) : 0;
+      if (now < last - 0.01) drops.push(last - now);
+      last = now;
+    }, 1);
+    await castStorm(test, player, turtle, 60);
+    system.clearRun(watch);
+    const lost = start - (turtle.isValid ? healthOf(turtle) : 0);
+    note(test, "souls-rng:lightning_storm_strikes_again", `turtle hits ${drops.map((d) => d.toFixed(1)).join(", ")}; lost ${lost.toFixed(1)} in all`);
+    // Bolts do 8; the small fires they light do 1 now and then, so only big drops count.
+    const bolts = drops.filter((d) => d >= 4).length;
+    expect(bolts >= 2, `the turtle was struck by ${bolts} bolt(s); a storm should strike more than once`);
+  },
+  { maxTicks: 300 },
+);
+
+// Lightning charges creepers (2026-12-23), like real lightning.
+gametest(
+  "souls-rng",
+  "lightning_charges_creepers",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "creeper_charger", GameMode.Survival);
+    player.setItem(new ItemStack("elem:lightning_power"), 0, true);
+    const creeper = test.spawnWithoutBehaviors("minecraft:creeper", { x: 7, y, z: 6 });
+    const before = creeper.hasComponent("minecraft:is_charged");
+    await castStorm(test, player, creeper, 15);
+    const after = creeper.isValid && creeper.hasComponent("minecraft:is_charged");
+    note(test, "souls-rng:lightning_charges_creepers", `creeper charged before ${before}, after the strike ${after}`);
+    expect(!before, "the creeper was charged before the strike; the test can't tell anything");
+    expect(after, "the lightning strike didn't charge the creeper");
+    if (creeper.isValid) creeper.remove();
+  },
+  { maxTicks: 200 },
+);
