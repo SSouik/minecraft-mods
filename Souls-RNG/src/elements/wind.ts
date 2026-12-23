@@ -32,11 +32,12 @@ const WIND_GLIDE_MAX_FALL = 0.4;
 const WIND_GLIDE_PARTICLE_EVERY_TICKS = 2;
 const WIND_GLIDE_SOUND_EVERY_TICKS = 20;
 const WIND_GLIDE_SOUND_VOLUME = 0.35;
-// --- Wind Glaive (elem:wind_glaive): a melee hit with it also blows the mob away (only mobs canHurt allows) ---
-const WIND_GLAIVE_HIT_PUSH = 0.8;
-const WIND_GLAIVE_HIT_LIFT = 0.3;
+// --- Wind Glaive (elem:wind_glaive): a melee hit with it also launches the mob up into the air (only mobs canHurt allows) ---
+/** Upward knockback (0.9 = about 4 blocks up) and a small push away so it doesn't land on you. */
+const WIND_GLAIVE_HIT_LIFT = 0.9;
+const WIND_GLAIVE_HIT_PUSH = 0.3;
 /** Gust: pushes mobs away (blocks of push, and a little lift). Damage 0 = just a push. */
-const WIND_STREAM_PUSH = 1.2;
+const WIND_STREAM_PUSH = 1.5;
 const WIND_STREAM_LIFT = 0.25;
 const WIND_STREAM_DAMAGE = 0;
 /** Wind ball (sneak + use): flies like the other balls; a tornado touches down where it lands. */
@@ -63,7 +64,7 @@ const WIND_TORNADO_LIFT = 0.32;
 const WIND_TORNADO_EDGE_LIFT = 0.08;
 /** Mobs this close to the middle are in the core: they take damage every WIND_TORNADO_DAMAGE_EVERY_TICKS ticks. */
 const WIND_TORNADO_CORE_RADIUS = 1.5;
-const WIND_TORNADO_DAMAGE = 1;
+const WIND_TORNADO_DAMAGE = 2;
 const WIND_TORNADO_DAMAGE_EVERY_TICKS = 10;
 /** Mobs that reach the top, and everyone still inside when it ends, are flung outward and up. Flung mobs are left alone this long. */
 const WIND_TORNADO_FLING_PUSH = 2;
@@ -369,7 +370,7 @@ function touchDown(dimension: Dimension, at: Vector3, source: Entity | undefined
 }
 
 // ===== Wind Glaive hit =====
-/** A melee hit with the Wind Glaive: a gust pushes the mob away from the player, with a swirl and a soft whoosh. */
+/** A melee hit with the Wind Glaive: an updraft launches the mob into the air (a little away from the player), with a swirl and a soft whoosh. */
 function glaiveGust(target: Entity, player: Player): void {
   push(target, sub(target.location, player.location), WIND_GLAIVE_HIT_PUSH, WIND_GLAIVE_HIT_LIFT);
   safe("glaive gust", () => {
@@ -378,7 +379,7 @@ function glaiveGust(target: Entity, player: Player): void {
     const away = sub(target.location, player.location);
     const flat = Math.hypot(away.x, away.z) || 1;
     const vars = new MolangVariableMap();
-    vars.setSpeedAndDirection("variable.stream", 2, { x: away.x / flat, y: 0.2, z: away.z / flat });
+    vars.setSpeedAndDirection("variable.stream", 2, { x: (away.x / flat) * 0.3, y: 1, z: (away.z / flat) * 0.3 });
     target.dimension.spawnParticle(`${NS}:wind_puff`, at, vars);
     target.dimension.spawnParticle(`${NS}:hand_wind`, at);
   });

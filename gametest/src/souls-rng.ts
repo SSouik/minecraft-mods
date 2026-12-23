@@ -4,9 +4,11 @@ import { SimulatedPlayer, Test } from "@minecraft/server-gametest";
 import { expect, gametest, note, standY } from "./harness.js";
 
 const flat = (a: Vector3, b: Vector3) => Math.hypot(a.x - b.x, a.z - b.z);
+/** One Wind gust must move a pig at least this far (set between what push 1.2 and push 1.5 do; see wind_gust_blows_back). */
+const GUST_MIN_MOVE = 2.45; // measured 2026-12-22: push 1.2 -> 2.19, push 1.5 -> 2.73
 
-/** A player holding `item` hits a pig (no AI, so it doesn't walk) once; how far the hit moves the pig. */
-async function hitDistance(test: Test, item: string, row: number): Promise<number> {
+/** A player holding `item` hits a pig (no AI, so it doesn't walk) once; how far the hit moves the pig (flat) and how high it goes. */
+async function hitMotion(test: Test, item: string, row: number): Promise<{ flat: number; peak: number }> {
   const y = standY(test);
   const player = test.spawnSimulatedPlayer({ x: 3, y, z: row }, `hit_${row}`, GameMode.Survival);
   player.setItem(new ItemStack(item), 0, true);
@@ -15,20 +17,23 @@ async function hitDistance(test: Test, item: string, row: number): Promise<numbe
   player.lookAtEntity(pig);
   const start = pig.location;
   expect(player.attackEntity(pig), `${item}: the attack didn't happen`);
-  await test.idle(20);
-  return flat(start, pig.location);
+  let peak = 0;
+  for (let i = 0; i < 30; i++) {
+    await test.idle(1);
+    peak = Math.max(peak, pig.location.y - start.y);
+  }
+  return { flat: flat(start, pig.location), peak };
 }
 
 gametest(
   "souls-rng",
-  "wind_glaive_blows_mobs_away",
+  "wind_glaive_launches_mobs_up",
   async (test) => {
-    const sword = await hitDistance(test, "minecraft:iron_sword", 2);
-    const glaive = await hitDistance(test, "elem:wind_glaive", 8);
-    note(test, "souls-rng:wind_glaive_blows_mobs_away", `iron sword ${sword.toFixed(2)} blocks, Wind Glaive ${glaive.toFixed(2)} blocks`);
-    // Measured 2026-12-21 (BDS 1.26.71.1, deterministic, on the floor): sword 2.07, glaive 3.68 (2.48 before weapon hits
-    // waited a tick, see WEAPON_HIT_DELAY_TICKS in Souls-RNG/src/main.ts). Without the gust the two are equal.
-    expect(glaive > sword + 0.2, `the Wind Glaive pushed ${glaive.toFixed(2)} blocks, a plain sword ${sword.toFixed(2)}; expected at least 0.2 more`);
+    const sword = await hitMotion(test, "minecraft:iron_sword", 2);
+    const glaive = await hitMotion(test, "elem:wind_glaive", 8);
+    note(test, "souls-rng:wind_glaive_launches_mobs_up", `iron sword up ${sword.peak.toFixed(2)} / away ${sword.flat.toFixed(2)}; Wind Glaive up ${glaive.peak.toFixed(2)} / away ${glaive.flat.toFixed(2)} blocks`);
+    // Since 2026-12-22 the glaive launches mobs up (it used to blow them away). Without the updraft both rise under 1 block.
+    expect(glaive.peak >= 3, `the Wind Glaive lifted the pig ${glaive.peak.toFixed(2)} blocks, a plain sword ${sword.peak.toFixed(2)}; expected at least 3`);
   },
   { maxTicks: 200 },
 );
@@ -60,23 +65,80 @@ gametest(
 
 gametest(
   "souls-rng",
-  "wind_glaive_pushes_in_every_row",
+  "wind_glaive_launches_in_every_row",
   async (test) => {
-    // The gust must add to the hit's own knockback wherever the mob stands. Before the fix (2026-12-21) it replaced it
-    // in some rows (the order the game handles the hit and our script in), and the pig flew less far than with a sword.
+    // The updraft must add to the hit's own knockback wherever the mob stands. Before the fix (2026-12-21) the glaive's push
+    // replaced it in some rows (the order the game handles the hit and our script in): see WEAPON_HIT_DELAY_TICKS.
     const glaiveRows = [2, 4, 6, 8, 10];
     const [swordA, swordB, ...glaives] = await Promise.all([
-      hitDistance(test, "minecraft:iron_sword", 0),
-      hitDistance(test, "minecraft:iron_sword", 12),
-      ...glaiveRows.map((row) => hitDistance(test, "elem:wind_glaive", row)),
+      hitMotion(test, "minecraft:iron_sword", 0),
+      hitMotion(test, "minecraft:iron_sword", 12),
+      ...glaiveRows.map((row) => hitMotion(test, "elem:wind_glaive", row)),
     ]);
-    const sword = Math.max(swordA, swordB);
-    note(test, "souls-rng:wind_glaive_pushes_in_every_row", `iron sword ${swordA.toFixed(2)} / ${swordB.toFixed(2)}; Wind Glaive per row ${glaives.map((g) => g.toFixed(2)).join(", ")}`);
+    const sword = Math.max(swordA.peak, swordB.peak);
+    note(test, "souls-rng:wind_glaive_launches_in_every_row", `iron sword up ${swordA.peak.toFixed(2)} / ${swordB.peak.toFixed(2)}; Wind Glaive up per row ${glaives.map((g) => g.peak.toFixed(2)).join(", ")}`);
     glaives.forEach((glaive, i) =>
-      expect(glaive > sword + 0.5, `row ${glaiveRows[i]}: the Wind Glaive pushed ${glaive.toFixed(2)} blocks, a plain sword ${sword.toFixed(2)}; expected at least 0.5 more`),
+      expect(glaive.peak > sword + 2, `row ${glaiveRows[i]}: the Wind Glaive lifted ${glaive.peak.toFixed(2)} blocks, a plain sword ${sword.toFixed(2)}; expected at least 2 more`),
     );
   },
   { maxTicks: 200 },
+);
+
+// Wind's gust (2026-12-22: push 1.5, was 1.2): one gust hit on a pig 4 blocks away, how far it moves.
+gametest(
+  "souls-rng",
+  "wind_gust_blows_back",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "gust_blower", GameMode.Survival);
+    player.setItem(new ItemStack("elem:wind_power"), 0, true);
+    const pig = test.spawnWithoutBehaviors("minecraft:pig", { x: 5, y, z: 6 });
+    await test.idle(10);
+    player.lookAtEntity(pig);
+    await test.idle(2);
+    const start = pig.location;
+    expect(player.useItemInSlot(0), "using Wind Power didn't start");
+    // Let go as soon as the first gust lands, then let the pig settle.
+    for (let t = 0; t < 30 && flat(start, pig.location) < 0.05; t++) await test.idle(1);
+    player.stopUsingItem();
+    await test.idle(25);
+    const moved = flat(start, pig.location);
+    note(test, "souls-rng:wind_gust_blows_back", `one gust moved the pig ${moved.toFixed(2)} blocks`);
+    expect(moved >= GUST_MIN_MOVE, `one gust moved the pig ${moved.toFixed(2)} blocks; expected at least ${GUST_MIN_MOVE}`);
+  },
+  { maxTicks: 200 },
+);
+
+// The tornado's core hurts 2 a hit (2026-12-22, was 1). A chicken takes no fall damage, so every health drop is the tornado.
+gametest(
+  "souls-rng",
+  "wind_tornado_hits_for_two",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "tornado_thrower", GameMode.Survival);
+    player.setItem(new ItemStack("elem:wind_power"), 0, true);
+    const chicken = test.spawnWithoutBehaviors("minecraft:chicken", { x: 6, y, z: 6 });
+    const health = chicken.getComponent(EntityComponentTypes.Health)!;
+    await test.idle(10);
+    player.lookAtLocation({ x: 6.5, y: y, z: 6.5 });
+    player.isSneaking = true;
+    await test.idle(2);
+    expect(player.useItemInSlot(0), "using Wind Power didn't start");
+    const steps: number[] = [];
+    let last = health.currentValue;
+    for (let t = 0; t < 120; t++) {
+      await test.idle(1);
+      if (t === 3) player.stopUsingItem();
+      const now = chicken.isValid ? health.currentValue : 0;
+      if (now < last - 0.01) steps.push(last - now);
+      last = now;
+      if (!chicken.isValid) break;
+    }
+    note(test, "souls-rng:wind_tornado_hits_for_two", `tornado hits on the chicken: ${steps.map((d) => d.toFixed(1)).join(", ") || "none"}`);
+    expect(steps.length > 0, "the tornado never hurt the chicken");
+    expect(steps.every((d) => d >= 1.9), `a tornado hit did less than 2: ${steps.map((d) => d.toFixed(1)).join(", ")}`);
+  },
+  { maxTicks: 300 },
 );
 
 // ===== Element weapons: what one melee hit does to a mob =====
