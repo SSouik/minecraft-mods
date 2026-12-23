@@ -4,25 +4,25 @@ import { LookDuration, SimulatedPlayer, Test } from "@minecraft/server-gametest"
 import { expect, gametest, note, standY } from "./harness.js";
 
 const flat = (a: Vector3, b: Vector3) => Math.hypot(a.x - b.x, a.z - b.z);
-/** One Wind gust must move a pig at least this far (set between what push 1.2 and push 1.5 do; see wind_gust_blows_back). */
+/** One Wind gust must move a fox at least this far (set between what push 1.2 and push 1.5 do; see wind_gust_blows_back). */
 const GUST_MIN_MOVE = 2.45; // measured 2026-12-22: push 1.2 -> 2.19, push 1.5 -> 2.73
 
-/** A player holding `item` hits a pig (no AI, so it doesn't walk) once; how far the hit moves the pig (flat) and how high it goes. */
+/** A player holding `item` hits a fox (no AI, so it doesn't walk) once; how far the hit moves the fox (flat) and how high it goes. */
 async function hitMotion(test: Test, item: string, row: number): Promise<{ flat: number; peak: number }> {
   const y = standY(test);
   const player = test.spawnSimulatedPlayer({ x: 3, y, z: row }, `hit_${row}`, GameMode.Survival);
   player.setItem(new ItemStack(item), 0, true);
-  const pig = test.spawnWithoutBehaviors("minecraft:pig", { x: 5, y, z: row });
+  const fox = test.spawnWithoutBehaviors("minecraft:fox", { x: 5, y, z: row });
   await test.idle(10);
-  player.lookAtEntity(pig);
-  const start = pig.location;
-  expect(player.attackEntity(pig), `${item}: the attack didn't happen`);
+  player.lookAtEntity(fox);
+  const start = fox.location;
+  expect(player.attackEntity(fox), `${item}: the attack didn't happen`);
   let peak = 0;
   for (let i = 0; i < 30; i++) {
     await test.idle(1);
-    peak = Math.max(peak, pig.location.y - start.y);
+    peak = Math.max(peak, fox.location.y - start.y);
   }
-  return { flat: flat(start, pig.location), peak };
+  return { flat: flat(start, fox.location), peak };
 }
 
 gametest(
@@ -33,7 +33,7 @@ gametest(
     const glaive = await hitMotion(test, "elem:wind_glaive", 8);
     note(test, "souls-rng:wind_glaive_launches_mobs_up", `iron sword up ${sword.peak.toFixed(2)} / away ${sword.flat.toFixed(2)}; Wind Glaive up ${glaive.peak.toFixed(2)} / away ${glaive.flat.toFixed(2)} blocks`);
     // Since 2026-12-22 the glaive launches mobs up (it used to blow them away). Without the updraft both rise under 1 block.
-    expect(glaive.peak >= 3, `the Wind Glaive lifted the pig ${glaive.peak.toFixed(2)} blocks, a plain sword ${sword.peak.toFixed(2)}; expected at least 3`);
+    expect(glaive.peak >= 3, `the Wind Glaive lifted the fox ${glaive.peak.toFixed(2)} blocks, a plain sword ${sword.peak.toFixed(2)}; expected at least 3`);
   },
   { maxTicks: 200 },
 );
@@ -84,7 +84,7 @@ gametest(
   { maxTicks: 200 },
 );
 
-// Wind's gust (2026-12-22: push 1.5, was 1.2): one gust hit on a pig 4 blocks away, how far it moves.
+// Wind's gust (2026-12-22: push 1.5, was 1.2): one gust hit on a fox 4 blocks away, how far it moves.
 gametest(
   "souls-rng",
   "wind_gust_blows_back",
@@ -92,24 +92,24 @@ gametest(
     const y = standY(test);
     const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "gust_blower", GameMode.Survival);
     player.setItem(new ItemStack("elem:wind_power"), 0, true);
-    const pig = test.spawnWithoutBehaviors("minecraft:pig", { x: 5, y, z: 6 });
+    const fox = test.spawnWithoutBehaviors("minecraft:fox", { x: 5, y, z: 6 });
     await test.idle(10);
-    player.lookAtEntity(pig);
+    player.lookAtEntity(fox);
     await test.idle(2);
-    const start = pig.location;
+    const start = fox.location;
     expect(player.useItemInSlot(0), "using Wind Power didn't start");
-    // Let go as soon as the first gust lands, then let the pig settle.
-    for (let t = 0; t < 30 && flat(start, pig.location) < 0.05; t++) await test.idle(1);
+    // Let go as soon as the first gust lands, then let the fox settle.
+    for (let t = 0; t < 30 && flat(start, fox.location) < 0.05; t++) await test.idle(1);
     player.stopUsingItem();
     await test.idle(25);
-    const moved = flat(start, pig.location);
-    note(test, "souls-rng:wind_gust_blows_back", `one gust moved the pig ${moved.toFixed(2)} blocks`);
-    expect(moved >= GUST_MIN_MOVE, `one gust moved the pig ${moved.toFixed(2)} blocks; expected at least ${GUST_MIN_MOVE}`);
+    const moved = flat(start, fox.location);
+    note(test, "souls-rng:wind_gust_blows_back", `one gust moved the fox ${moved.toFixed(2)} blocks`);
+    expect(moved >= GUST_MIN_MOVE, `one gust moved the fox ${moved.toFixed(2)} blocks; expected at least ${GUST_MIN_MOVE}`);
   },
   { maxTicks: 200 },
 );
 
-// The tornado's core hurts 2 a hit (2026-12-22, was 1). A chicken takes no fall damage, so every health drop is the tornado.
+// The tornado's core hurts 2 a hit (2026-12-22, was 1). An untamed parrot takes no fall damage (parrots are farm animals, spared since 2026-12-23), so every health drop is the tornado.
 gametest(
   "souls-rng",
   "wind_tornado_hits_for_two",
@@ -117,9 +117,9 @@ gametest(
     const y = standY(test);
     const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "tornado_thrower", GameMode.Survival);
     player.setItem(new ItemStack("elem:wind_power"), 0, true);
-    // Several chickens round the landing spot: the funnel wobbles, and one alone is sometimes flung out before a core hit.
-    const chickens = [{ x: 6, z: 6 }, { x: 7, z: 6 }, { x: 6, z: 7 }, { x: 6, z: 5 }].map((c) => test.spawnWithoutBehaviors("minecraft:chicken", { x: c.x, y, z: c.z }));
-    const healths = chickens.map((c) => c.getComponent(EntityComponentTypes.Health)!);
+    // Several parrots round the landing spot: the funnel wobbles, and one alone is sometimes flung out before a core hit.
+    const parrots = [{ x: 6, z: 6 }, { x: 7, z: 6 }, { x: 6, z: 7 }, { x: 6, z: 5 }].map((c) => test.spawnWithoutBehaviors("minecraft:parrot", { x: c.x, y, z: c.z }));
+    const healths = parrots.map((c) => c.getComponent(EntityComponentTypes.Health)!);
     await test.idle(10);
     player.lookAtLocation({ x: 6.5, y: y, z: 6.5 }, LookDuration.Continuous);
     player.isSneaking = true;
@@ -130,15 +130,15 @@ gametest(
     for (let t = 0; t < 120; t++) {
       await test.idle(1);
       if (t === 3) player.stopUsingItem();
-      chickens.forEach((c, i) => {
+      parrots.forEach((c, i) => {
         if (last[i] <= 0) return;
         const now = c.isValid ? healths[i].currentValue : 0;
         if (now < last[i] - 0.01) steps.push(last[i] - now);
         last[i] = now;
       });
     }
-    note(test, "souls-rng:wind_tornado_hits_for_two", `tornado hits on the chickens: ${steps.map((d) => d.toFixed(1)).join(", ") || "none"}`);
-    expect(steps.length > 0, "the tornado never hurt any of the chickens");
+    note(test, "souls-rng:wind_tornado_hits_for_two", `tornado hits on the parrots: ${steps.map((d) => d.toFixed(1)).join(", ") || "none"}`);
+    expect(steps.length > 0, "the tornado never hurt any of the parrots");
     expect(steps.every((d) => d >= 1.9), `a tornado hit did less than 2: ${steps.map((d) => d.toFixed(1)).join(", ")}`);
   },
   { maxTicks: 300 },
@@ -186,14 +186,14 @@ gametest(
   "souls-rng",
   "venom_dagger_poisons",
   async (test) => {
-    const [sword, dagger] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:poison_dagger", "minecraft:pig", 8)]);
+    const [sword, dagger] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:fox", 2), hitMob(test, "elem:poison_dagger", "minecraft:fox", 8)]);
     await test.idle(5);
     const swordPoison = effectLevel(sword.mob, "poison");
     const daggerPoison = effectLevel(dagger.mob, "poison");
     const left = dagger.mob.isValid ? dagger.mob.getEffect("poison")?.duration ?? 0 : 0;
     note(test, "souls-rng:venom_dagger_poisons", `iron sword: poison level ${swordPoison}; Venom Dagger: poison level ${daggerPoison}, ${left} ticks left`);
-    expect(swordPoison === 0, `a pig hit with an iron sword is poisoned (level ${swordPoison}); the test can't tell anything`);
-    expect(daggerPoison >= 1, "a pig hit with the Venom Dagger isn't poisoned");
+    expect(swordPoison === 0, `a fox hit with an iron sword is poisoned (level ${swordPoison}); the test can't tell anything`);
+    expect(daggerPoison >= 1, "a fox hit with the Venom Dagger isn't poisoned");
   },
   { maxTicks: 200 },
 );
@@ -258,7 +258,7 @@ gametest(
   "souls-rng",
   "tide_trident_soaks_and_pushes",
   async (test) => {
-    const [sword, trident] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:water_trident", "minecraft:pig", 8)]);
+    const [sword, trident] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:fox", 2), hitMob(test, "elem:water_trident", "minecraft:fox", 8)]);
     await test.idle(5);
     const swordSlow = effectLevel(sword.mob, "slowness");
     const tridentSlow = effectLevel(trident.mob, "slowness");
@@ -266,8 +266,8 @@ gametest(
     const swordPush = flat(sword.start, sword.mob.location);
     const tridentPush = flat(trident.start, trident.mob.location);
     note(test, "souls-rng:tide_trident_soaks_and_pushes", `iron sword: slowness ${swordSlow}, pushed ${swordPush.toFixed(2)} blocks; Tide Trident: slowness ${tridentSlow}, pushed ${tridentPush.toFixed(2)} blocks`);
-    expect(swordSlow === 0, `a pig hit with an iron sword is slowed (level ${swordSlow}); the test can't tell anything`);
-    expect(tridentSlow === 2, `a pig hit with the Tide Trident has slowness level ${tridentSlow}, expected 2 (WATER_TRIDENT_SOAK_LEVEL)`);
+    expect(swordSlow === 0, `a fox hit with an iron sword is slowed (level ${swordSlow}); the test can't tell anything`);
+    expect(tridentSlow === 2, `a fox hit with the Tide Trident has slowness level ${tridentSlow}, expected 2 (WATER_TRIDENT_SOAK_LEVEL)`);
     // Without the push the two are equal; before weapon hits waited a tick, the push could even make it less (1.77 vs 2.07).
     expect(tridentPush > swordPush + 0.5, `the Tide Trident pushed ${tridentPush.toFixed(2)} blocks, an iron sword ${swordPush.toFixed(2)}; expected at least 0.5 more`);
   },
@@ -314,7 +314,7 @@ gametest(
   "souls-rng",
   "boulder_axe_knocks_up_and_slows",
   async (test) => {
-    const [sword, axe] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:earth_axe", "minecraft:pig", 8)]);
+    const [sword, axe] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:fox", 2), hitMob(test, "elem:earth_axe", "minecraft:fox", 8)]);
     const [swordRise, axeRise] = await peakRise(test, [sword, axe], 5);
     const swordSlow = effectLevel(sword.mob, "slowness");
     const axeSlow = effectLevel(axe.mob, "slowness");
@@ -328,9 +328,9 @@ gametest(
       "souls-rng:boulder_axe_knocks_up_and_slows",
       `iron sword: rose ${swordPeak.toFixed(2)}, pushed ${swordPush.toFixed(2)}, slowness ${swordSlow}; Boulder Axe: rose ${axePeak.toFixed(2)}, pushed ${axePush.toFixed(2)}, slowness ${axeSlow}`,
     );
-    expect(swordSlow === 0, `a pig hit with an iron sword is slowed (level ${swordSlow}); the test can't tell anything`);
-    expect(axeSlow >= 1, "a pig hit with the Boulder Axe isn't slowed");
-    expect(axePeak > swordPeak + 0.3, `the Boulder Axe lifted a pig ${axePeak.toFixed(2)} blocks, an iron sword ${swordPeak.toFixed(2)}; expected at least 0.3 more`);
+    expect(swordSlow === 0, `a fox hit with an iron sword is slowed (level ${swordSlow}); the test can't tell anything`);
+    expect(axeSlow >= 1, "a fox hit with the Boulder Axe isn't slowed");
+    expect(axePeak > swordPeak + 0.3, `the Boulder Axe lifted a fox ${axePeak.toFixed(2)} blocks, an iron sword ${swordPeak.toFixed(2)}; expected at least 0.3 more`);
     // Its push adds to the hit's knockback (never less than a plain sword).
     expect(axePush >= swordPush, `the Boulder Axe pushed ${axePush.toFixed(2)} blocks, an iron sword ${swordPush.toFixed(2)}; expected at least as far`);
   },
@@ -341,7 +341,7 @@ gametest(
   "souls-rng",
   "thorn_sword_roots_and_heals",
   async (test) => {
-    const [sword, thorn] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:nature_sword", "minecraft:pig", 8)]);
+    const [sword, thorn] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:fox", 2), hitMob(test, "elem:nature_sword", "minecraft:fox", 8)]);
     // Both players hurt to 10 right at the hit (same tick: the heal comes a tick later, WEAPON_HIT_DELAY_TICKS).
     const swordHealth = sword.player.getComponent(EntityComponentTypes.Health)!;
     const thornHealth = thorn.player.getComponent(EntityComponentTypes.Health)!;
@@ -353,8 +353,8 @@ gametest(
     const swordSlow = effectLevel(sword.mob, "slowness");
     const thornSlow = effectLevel(thorn.mob, "slowness");
     note(test, "souls-rng:thorn_sword_roots_and_heals", `iron sword: slowness ${swordSlow}, holder healed ${swordGain}; Thorn Whip-Sword: slowness ${thornSlow}, holder healed ${thornGain}`);
-    expect(swordSlow === 0, `a pig hit with an iron sword is slowed (level ${swordSlow}); the test can't tell anything`);
-    expect(thornSlow === 5, `a pig hit with the Thorn Whip-Sword has slowness level ${thornSlow}, expected 5 (THORN_SWORD_ROOT_LEVEL)`);
+    expect(swordSlow === 0, `a fox hit with an iron sword is slowed (level ${swordSlow}); the test can't tell anything`);
+    expect(thornSlow === 5, `a fox hit with the Thorn Whip-Sword has slowness level ${thornSlow}, expected 5 (THORN_SWORD_ROOT_LEVEL)`);
     // THORN_SWORD_HEAL = 2; the control shows what natural regeneration adds meanwhile.
     expect(thornGain >= swordGain + 1.5, `the Thorn Whip-Sword healed its holder ${thornGain}, an iron sword's holder ${swordGain}; expected about 2 more`);
   },
@@ -369,7 +369,7 @@ gametest(
     const [swordHusk, lanceHusk, lancePig] = await Promise.all([
       hitMob(test, "minecraft:iron_sword", "minecraft:husk", 2),
       hitMob(test, "elem:light_lance", "minecraft:husk", 6),
-      hitMob(test, "elem:light_lance", "minecraft:pig", 10),
+      hitMob(test, "elem:light_lance", "minecraft:fox", 10),
     ]);
     await test.idle(5);
     const weak = effectLevel(lancePig.mob, "weakness");
@@ -379,12 +379,12 @@ gametest(
     const swordLost = swordHusk.health - healthOf(swordHusk.mob);
     const lanceLost = lanceHusk.health - healthOf(lanceHusk.mob);
     const pigLost = lancePig.health - healthOf(lancePig.mob);
-    note(test, "souls-rng:sun_lance_weakens_and_burns_undead", `husk: iron sword lost ${swordLost}, Sun Lance lost ${lanceLost}; pig: Sun Lance lost ${pigLost}, weakness ${weak} (sword on husk: ${swordWeak})`);
+    note(test, "souls-rng:sun_lance_weakens_and_burns_undead", `husk: iron sword lost ${swordLost}, Sun Lance lost ${lanceLost}; fox: Sun Lance lost ${pigLost}, weakness ${weak} (sword on husk: ${swordWeak})`);
     expect(swordWeak === 0, `a husk hit with an iron sword is weakened (level ${swordWeak}); the test can't tell anything`);
-    expect(weak >= 1, "a pig hit with the Sun Lance isn't weakened");
+    expect(weak >= 1, "a fox hit with the Sun Lance isn't weakened");
     // SUN_LANCE_UNDEAD_BONUS = 4 (magic, armour doesn't stop it).
     expect(lanceLost >= swordLost + 3, `the Sun Lance took ${lanceLost} from a husk, an iron sword ${swordLost}; expected the undead bonus to add about 4`);
-    expect(lanceLost >= pigLost + 3, `the Sun Lance took ${lanceLost} from a husk but ${pigLost} from a pig; expected undead to lose about 4 more`);
+    expect(lanceLost >= pigLost + 3, `the Sun Lance took ${lanceLost} from a husk but ${pigLost} from a fox; expected undead to lose about 4 more`);
   },
   { maxTicks: 200 },
 );
@@ -393,13 +393,13 @@ gametest(
   "souls-rng",
   "shadow_scythe_blinds_and_weakens",
   async (test) => {
-    const [sword, scythe] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:shadow_scythe", "minecraft:pig", 8)]);
+    const [sword, scythe] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:fox", 2), hitMob(test, "elem:shadow_scythe", "minecraft:fox", 8)]);
     await test.idle(5);
     const effects = (hit: WeaponHit) => `blindness ${effectLevel(hit.mob, "blindness")}, weakness ${effectLevel(hit.mob, "weakness")}`;
     note(test, "souls-rng:shadow_scythe_blinds_and_weakens", `iron sword: ${effects(sword)}; Shadow Scythe: ${effects(scythe)}`);
-    expect(effectLevel(sword.mob, "blindness") === 0 && effectLevel(sword.mob, "weakness") === 0, "a pig hit with an iron sword is blinded or weakened; the test can't tell anything");
-    expect(effectLevel(scythe.mob, "blindness") >= 1, "a pig hit with the Shadow Scythe isn't blinded");
-    expect(effectLevel(scythe.mob, "weakness") >= 1, "a pig hit with the Shadow Scythe isn't weakened");
+    expect(effectLevel(sword.mob, "blindness") === 0 && effectLevel(sword.mob, "weakness") === 0, "a fox hit with an iron sword is blinded or weakened; the test can't tell anything");
+    expect(effectLevel(scythe.mob, "blindness") >= 1, "a fox hit with the Shadow Scythe isn't blinded");
+    expect(effectLevel(scythe.mob, "weakness") >= 1, "a fox hit with the Shadow Scythe isn't weakened");
   },
   { maxTicks: 200 },
 );
@@ -415,15 +415,15 @@ gametest(
   "magma_greatsword_sets_on_fire",
   async (test) => {
     const [sword, magma, blaze] = await Promise.all([
-      hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2),
-      hitMob(test, "elem:lava_greatsword", "minecraft:pig", 6),
+      hitMob(test, "minecraft:iron_sword", "minecraft:fox", 2),
+      hitMob(test, "elem:lava_greatsword", "minecraft:fox", 6),
       hitMob(test, "elem:lava_greatsword", "minecraft:blaze", 10),
     ]);
     await test.idle(5);
     const swordFire = fireTicks(sword.mob);
     const magmaFire = fireTicks(magma.mob);
     const blazeFire = fireTicks(blaze.mob);
-    // The burn afterwards: a pig keeps losing health, a blaze (fire immune) doesn't, even if it shows as burning.
+    // The burn afterwards: a fox keeps losing health, a blaze (fire immune) doesn't, even if it shows as burning.
     const pigAt = healthOf(magma.mob);
     const blazeAt = healthOf(blaze.mob);
     await test.idle(60);
@@ -432,12 +432,12 @@ gametest(
     note(
       test,
       "souls-rng:magma_greatsword_sets_on_fire",
-      `fire ticks left: iron sword on a pig ${swordFire}, Magma Greatsword on a pig ${magmaFire}, on a blaze ${blazeFire}; burn damage over 3 s: pig ${pigBurn}, blaze ${blazeBurn}`,
+      `fire ticks left: iron sword on a fox ${swordFire}, Magma Greatsword on a fox ${magmaFire}, on a blaze ${blazeFire}; burn damage over 3 s: fox ${pigBurn}, blaze ${blazeBurn}`,
     );
-    expect(swordFire === 0, `a pig hit with an iron sword is burning (${swordFire} ticks); the test can't tell anything`);
+    expect(swordFire === 0, `a fox hit with an iron sword is burning (${swordFire} ticks); the test can't tell anything`);
     // MAGMA_GREATSWORD_BURN_SECONDS = 4 (80 ticks).
-    expect(magmaFire > 40, `a pig hit with the Magma Greatsword burns ${magmaFire} ticks, expected most of 4 s`);
-    expect(pigBurn >= 1, `a pig set on fire by the Magma Greatsword lost ${pigBurn} to the burn`);
+    expect(magmaFire > 40, `a fox hit with the Magma Greatsword burns ${magmaFire} ticks, expected most of 4 s`);
+    expect(pigBurn >= 1, `a fox set on fire by the Magma Greatsword lost ${pigBurn} to the burn`);
     expect(blazeBurn === 0, `a blaze (fire immune) lost ${blazeBurn} to the Magma Greatsword's burn`);
   },
   { maxTicks: 200 },
@@ -448,8 +448,8 @@ gametest(
   "fire_sword_sets_on_fire",
   async (test) => {
     const [sword, fire, blaze] = await Promise.all([
-      hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2),
-      hitMob(test, "elem:fire_sword", "minecraft:pig", 6),
+      hitMob(test, "minecraft:iron_sword", "minecraft:fox", 2),
+      hitMob(test, "elem:fire_sword", "minecraft:fox", 6),
       hitMob(test, "elem:fire_sword", "minecraft:blaze", 10),
     ]);
     await test.idle(5);
@@ -464,12 +464,12 @@ gametest(
     note(
       test,
       "souls-rng:fire_sword_sets_on_fire",
-      `fire ticks left: iron sword on a pig ${swordFire}, Fire Sword on a pig ${fireFire}, on a blaze ${blazeFire}; burn damage over 3 s: pig ${pigBurn}, blaze ${blazeBurn}`,
+      `fire ticks left: iron sword on a fox ${swordFire}, Fire Sword on a fox ${fireFire}, on a blaze ${blazeFire}; burn damage over 3 s: fox ${pigBurn}, blaze ${blazeBurn}`,
     );
-    expect(swordFire === 0, `a pig hit with an iron sword is burning (${swordFire} ticks); the test can't tell anything`);
+    expect(swordFire === 0, `a fox hit with an iron sword is burning (${swordFire} ticks); the test can't tell anything`);
     // FIRE_SWORD_BURN_SECONDS = 5 (100 ticks).
-    expect(fireFire > 60, `a pig hit with the Fire Sword burns ${fireFire} ticks, expected most of 5 s`);
-    expect(pigBurn >= 1, `a pig set on fire by the Fire Sword lost ${pigBurn} to the burn`);
+    expect(fireFire > 60, `a fox hit with the Fire Sword burns ${fireFire} ticks, expected most of 5 s`);
+    expect(pigBurn >= 1, `a fox set on fire by the Fire Sword lost ${pigBurn} to the burn`);
     expect(blazeBurn === 0, `a blaze (fire immune) lost ${blazeBurn} to the Fire Sword's burn`);
   },
   { maxTicks: 200 },
@@ -479,14 +479,14 @@ gametest(
   "souls-rng",
   "icicle_spear_freezes",
   async (test) => {
-    const [sword, spear] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:ice_spear", "minecraft:pig", 8)]);
+    const [sword, spear] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:fox", 2), hitMob(test, "elem:ice_spear", "minecraft:fox", 8)]);
     await test.idle(5);
     const swordSlow = effectLevel(sword.mob, "slowness");
     const spearSlow = effectLevel(spear.mob, "slowness");
     note(test, "souls-rng:icicle_spear_freezes", `slowness level: iron sword ${swordSlow}, Icicle Spear ${spearSlow}`);
-    expect(swordSlow === 0, "a pig hit with an iron sword is slowed; the test can't tell anything");
+    expect(swordSlow === 0, "a fox hit with an iron sword is slowed; the test can't tell anything");
     // ICE_SPEAR_FREEZE_LEVEL = 4.
-    expect(spearSlow >= 4, `a pig hit with the Icicle Spear has slowness ${spearSlow}, expected 4 (frozen)`);
+    expect(spearSlow >= 4, `a fox hit with the Icicle Spear has slowness ${spearSlow}, expected 4 (frozen)`);
   },
   { maxTicks: 200 },
 );
@@ -495,13 +495,13 @@ gametest(
   "souls-rng",
   "amethyst_blade_slows",
   async (test) => {
-    const [sword, blade] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:crystal_blade", "minecraft:pig", 8)]);
+    const [sword, blade] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:fox", 2), hitMob(test, "elem:crystal_blade", "minecraft:fox", 8)]);
     await test.idle(5);
     const swordSlow = effectLevel(sword.mob, "slowness");
     const bladeSlow = effectLevel(blade.mob, "slowness");
     note(test, "souls-rng:amethyst_blade_slows", `slowness level: iron sword ${swordSlow}, Amethyst Blade ${bladeSlow}`);
-    expect(swordSlow === 0, `a pig hit with an iron sword is slowed (level ${swordSlow}); the test can't tell anything`);
-    expect(bladeSlow === 2, `a pig hit with the Amethyst Blade has slowness level ${bladeSlow}, expected 2 (CRYSTAL_BLADE_SLOW_LEVEL)`);
+    expect(swordSlow === 0, `a fox hit with an iron sword is slowed (level ${swordSlow}); the test can't tell anything`);
+    expect(bladeSlow === 2, `a fox hit with the Amethyst Blade has slowness level ${bladeSlow}, expected 2 (CRYSTAL_BLADE_SLOW_LEVEL)`);
   },
   { maxTicks: 200 },
 );
@@ -523,16 +523,16 @@ gametest(
   "souls-rng",
   "rift_katana_warps_mobs_away",
   async (test) => {
-    const [sword, katana] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:pig", 2), hitMob(test, "elem:void_katana", "minecraft:pig", 8)]);
+    const [sword, katana] = await Promise.all([hitMob(test, "minecraft:iron_sword", "minecraft:fox", 2), hitMob(test, "elem:void_katana", "minecraft:fox", 8)]);
     const [swordStep, katanaStep] = await biggestStep(test, [sword, katana], 20);
     const swordMoved = flat(sword.start, sword.mob.location);
     const katanaMoved = flat(katana.start, katana.mob.location);
     note(test, "souls-rng:rift_katana_warps_mobs_away", `iron sword: moved ${swordMoved.toFixed(2)}, biggest step ${swordStep.toFixed(2)}; Rift Katana: moved ${katanaMoved.toFixed(2)}, biggest step ${katanaStep.toFixed(2)}`);
-    expect(swordStep < 1, `a pig hit with an iron sword jumped ${swordStep.toFixed(2)} blocks in one tick; the test can't tell anything`);
+    expect(swordStep < 1, `a fox hit with an iron sword jumped ${swordStep.toFixed(2)} blocks in one tick; the test can't tell anything`);
     // VOID_KATANA_WARP_DISTANCE = 4: a jump of several blocks in one tick, and it ends beyond a sword's knockback
     // (measured 2026-12-21: 4.00 vs 2.07; the teleport stops the knockback).
-    expect(katanaStep > 2, `a pig hit with the Rift Katana moved at most ${katanaStep.toFixed(2)} blocks in one tick; expected a warp of more than 2`);
-    expect(katanaMoved > swordMoved + 1, `the Rift Katana moved a pig ${katanaMoved.toFixed(2)} blocks, an iron sword ${swordMoved.toFixed(2)}; expected at least 1 more`);
+    expect(katanaStep > 2, `a fox hit with the Rift Katana moved at most ${katanaStep.toFixed(2)} blocks in one tick; expected a warp of more than 2`);
+    expect(katanaMoved > swordMoved + 1, `the Rift Katana moved a fox ${katanaMoved.toFixed(2)} blocks, an iron sword ${swordMoved.toFixed(2)}; expected at least 1 more`);
   },
   { maxTicks: 200 },
 );
@@ -872,9 +872,9 @@ gametest(
     const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "light_thrower", GameMode.Survival);
     player.setItem(new ItemStack("elem:light_power"), 0, true);
     const husk = test.spawnWithoutBehaviors("minecraft:husk", { x: 10, y, z: 6 });
-    const pig = test.spawnWithoutBehaviors("minecraft:pig", { x: 10, y, z: 9 });
+    const fox = test.spawnWithoutBehaviors("minecraft:fox", { x: 10, y, z: 9 });
     const huskHealth = husk.getComponent(EntityComponentTypes.Health)!;
-    const pigHealth = pig.getComponent(EntityComponentTypes.Health)!;
+    const pigHealth = fox.getComponent(EntityComponentTypes.Health)!;
     await test.idle(10);
     player.lookAtEntity(husk);
     player.isSneaking = true;
@@ -893,20 +893,20 @@ gametest(
       if (husk.isValid && husk.getComponent(EntityComponentTypes.OnFire)) burning = true;
     }
     const huskLost = huskStart - (husk.isValid ? huskHealth.currentValue : 0);
-    const pigLost = pigStart - (pig.isValid ? pigHealth.currentValue : 0);
+    const pigLost = pigStart - (fox.isValid ? pigHealth.currentValue : 0);
     const blind = (e: Entity) => e.isValid && !!e.getEffect("blindness");
     note(
       test,
       "souls-rng:light_ball_flashes_where_it_lands",
-      `ball seen ${ballSeen}; husk 9 blocks away hit after ${hitTick} ticks, lost ${huskLost.toFixed(1)}, burning ${burning}, blind ${blind(husk)}; pig 3 blocks from it lost ${pigLost.toFixed(1)}, blind ${blind(pig)}; thrower blind ${blind(player)}`,
+      `ball seen ${ballSeen}; husk 9 blocks away hit after ${hitTick} ticks, lost ${huskLost.toFixed(1)}, burning ${burning}, blind ${blind(husk)}; fox 3 blocks from it lost ${pigLost.toFixed(1)}, blind ${blind(fox)}; thrower blind ${blind(player)}`,
     );
     expect(ballSeen, "no elem:light_ball was thrown");
     expect(hitTick > 0, "the light ball's flash didn't reach the husk 9 blocks away");
-    // LIGHT_FLASH_DAMAGE 2 + LIGHT_FLASH_UNDEAD_BONUS 6 for undead, 2 for the pig.
+    // LIGHT_FLASH_DAMAGE 2 + LIGHT_FLASH_UNDEAD_BONUS 6 for undead, 2 for the fox.
     expect(huskLost >= 6, `the husk (undead) lost only ${huskLost.toFixed(1)}`);
-    expect(huskLost > pigLost, `the husk lost ${huskLost.toFixed(1)}, the pig ${pigLost.toFixed(1)}: undead should take more`);
+    expect(huskLost > pigLost, `the husk lost ${huskLost.toFixed(1)}, the fox ${pigLost.toFixed(1)}: undead should take more`);
     expect(burning, "the flash didn't set the husk on fire");
-    expect(blind(husk) && blind(pig), "the flash didn't blind the mobs near it");
+    expect(blind(husk) && blind(fox), "the flash didn't blind the mobs near it");
     expect(!blind(player), "the flash blinded its own thrower");
   },
   { maxTicks: 200 },
@@ -982,7 +982,7 @@ gametest(
   { maxTicks: 200 },
 );
 
-// Poison's ball leaves a lingering cloud (2026-12-22): a pig walked into it 1.5 s after the burst still gets poisoned and hurt.
+// Poison's ball leaves a lingering cloud (2026-12-22): a fox walked into it 1.5 s after the burst still gets poisoned and hurt.
 gametest(
   "souls-rng",
   "poison_ball_leaves_cloud",
@@ -991,8 +991,8 @@ gametest(
     const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "cloud_thrower", GameMode.Survival);
     player.setItem(new ItemStack("elem:poison_power"), 0, true);
     // Out of reach of the burst (POISON_BALL_RADIUS 4.5) where the ball lands.
-    const pig = test.spawnWithoutBehaviors("minecraft:pig", { x: 11, y, z: 12 });
-    const health = pig.getComponent(EntityComponentTypes.Health)!;
+    const fox = test.spawnWithoutBehaviors("minecraft:fox", { x: 11, y, z: 12 });
+    const health = fox.getComponent(EntityComponentTypes.Health)!;
     await test.idle(10);
     player.lookAtLocation({ x: 7.5, y: y + 0.5, z: 6.5 }, LookDuration.Continuous);
     player.isSneaking = true;
@@ -1015,34 +1015,34 @@ gametest(
     system.clearRun(watch);
     expect(!!ball && !!landed, "no elem:poison_ball was thrown");
     await test.idle(30);
-    const poisonedByBurst = !!pig.getEffect("poison");
+    const poisonedByBurst = !!fox.getEffect("poison");
     const before = health.currentValue;
-    pig.teleport(landed!);
+    fox.teleport(landed!);
     await test.idle(25);
     const lost = before - health.currentValue;
-    const poisoned = !!pig.getEffect("poison");
-    note(test, "souls-rng:poison_ball_leaves_cloud", `pig poisoned by the burst ${poisonedByBurst}; walked into the cloud 1.5 s later: poisoned ${poisoned}, lost ${lost.toFixed(1)}`);
-    expect(!poisonedByBurst, "the burst reached the pig; the test can't tell the cloud from the burst");
+    const poisoned = !!fox.getEffect("poison");
+    note(test, "souls-rng:poison_ball_leaves_cloud", `fox poisoned by the burst ${poisonedByBurst}; walked into the cloud 1.5 s later: poisoned ${poisoned}, lost ${lost.toFixed(1)}`);
+    expect(!poisonedByBurst, "the burst reached the fox; the test can't tell the cloud from the burst");
     // The slime puddles round the landing spot poison too (no damage this soon), so the damage is what proves the cloud.
-    expect(poisoned, "the lingering cloud didn't poison the pig that walked in");
-    expect(lost > 0, "the lingering cloud didn't hurt the pig that walked in");
+    expect(poisoned, "the lingering cloud didn't poison the fox that walked in");
+    expect(lost > 0, "the lingering cloud didn't hurt the fox that walked in");
   },
   { maxTicks: 300 },
 );
 
-/** A pig hit once with `item`, then killed; what happens to a pig 2 blocks behind it. */
+/** A fox hit once with `item`, then killed; what happens to a fox 2 blocks behind it. */
 async function deathSpread(test: Test, item: string, row: number): Promise<{ poisoned: boolean; lost: number }> {
   const y = standY(test);
   const player = test.spawnSimulatedPlayer({ x: 1, y, z: row }, `spread_${row}`, GameMode.Survival);
   player.setItem(new ItemStack(item), 0, true);
-  const first = test.spawnWithoutBehaviors("minecraft:pig", { x: 3, y, z: row });
-  const next = test.spawnWithoutBehaviors("minecraft:pig", { x: 8, y, z: row });
+  const first = test.spawnWithoutBehaviors("minecraft:fox", { x: 3, y, z: row });
+  const next = test.spawnWithoutBehaviors("minecraft:fox", { x: 8, y, z: row });
   const health = next.getComponent(EntityComponentTypes.Health)!;
   await test.idle(10);
   player.lookAtEntity(first);
   expect(player.attackEntity(first), `${item}: the attack didn't happen`);
   await test.idle(15);
-  // Bring it next to the other pig and finish it off.
+  // Bring it next to the other fox and finish it off.
   first.teleport(test.worldLocation({ x: 6.5, y, z: row + 0.5 }));
   await test.idle(2);
   const before = health.currentValue;
@@ -1058,16 +1058,16 @@ gametest(
   async (test) => {
     const [dagger, sword] = await Promise.all([deathSpread(test, "elem:poison_dagger", 3), deathSpread(test, "minecraft:iron_sword", 9)]);
     note(test, "souls-rng:poison_spreads_on_death", `after a Venom Dagger hit: neighbour poisoned ${dagger.poisoned}, lost ${dagger.lost.toFixed(1)}; after an iron sword hit: poisoned ${sword.poisoned}, lost ${sword.lost.toFixed(1)}`);
-    expect(dagger.poisoned, "the pig that died poisoned didn't spread its poison to the pig next to it");
+    expect(dagger.poisoned, "the fox that died poisoned didn't spread its poison to the fox next to it");
     expect(dagger.lost >= 2, `the poison burst did ${dagger.lost.toFixed(1)} damage to the neighbour; expected 2`);
-    expect(!sword.poisoned && sword.lost === 0, "a pig that died without poison spread something anyway");
+    expect(!sword.poisoned && sword.lost === 0, "a fox that died without poison spread something anyway");
   },
   { maxTicks: 200 },
 );
 
 
 // Chain lightning (2026-12-23): the arc (5 blocks) jumps from the mob it hits to the next mob within 4, and on again.
-// Pigs 3 blocks apart in a line across the arc: only the first is in the arc; the other two are reached by the chain.
+// Foxes 3 blocks apart in a line across the arc: only the first is in the arc; the other two are reached by the chain.
 gametest(
   "souls-rng",
   "lightning_arc_chains",
@@ -1075,20 +1075,20 @@ gametest(
     const y = standY(test);
     const player = test.spawnSimulatedPlayer({ x: 1, y, z: 2 }, "chain_caster", GameMode.Survival);
     player.setItem(new ItemStack("elem:lightning_power"), 0, true);
-    const pigs = [2, 5, 8].map((z) => test.spawnWithoutBehaviors("minecraft:pig", { x: 4, y, z }));
-    const start = pigs.map((p) => healthOf(p));
+    const foxes = [2, 5, 8].map((z) => test.spawnWithoutBehaviors("minecraft:fox", { x: 4, y, z }));
+    const start = foxes.map((p) => healthOf(p));
     await test.idle(10);
-    player.lookAtEntity(pigs[0], LookDuration.Continuous);
+    player.lookAtEntity(foxes[0], LookDuration.Continuous);
     await test.idle(2);
     expect(player.useItemInSlot(0), "using Lightning Power didn't start");
     await test.idle(12);
     player.stopUsingItem();
     await test.idle(5);
-    const lost = pigs.map((p, i) => start[i] - (p.isValid ? healthOf(p) : 0));
-    note(test, "souls-rng:lightning_arc_chains", `pig in the arc lost ${lost[0].toFixed(1)}; next pig (3 away) ${lost[1].toFixed(1)}; last pig (6 away) ${lost[2].toFixed(1)}`);
-    expect(lost[0] > 0, "the arc didn't hit the pig in front; the test can't tell anything");
-    expect(lost[1] > 0, "the chain didn't jump to the second pig");
-    expect(lost[2] > 0, "the chain didn't jump on to the third pig");
+    const lost = foxes.map((p, i) => start[i] - (p.isValid ? healthOf(p) : 0));
+    note(test, "souls-rng:lightning_arc_chains", `fox in the arc lost ${lost[0].toFixed(1)}; next fox (3 away) ${lost[1].toFixed(1)}; last fox (6 away) ${lost[2].toFixed(1)}`);
+    expect(lost[0] > 0, "the arc didn't hit the fox in front; the test can't tell anything");
+    expect(lost[1] > 0, "the chain didn't jump to the second fox");
+    expect(lost[2] > 0, "the chain didn't jump on to the third fox");
   },
   { maxTicks: 200 },
 );
@@ -1198,9 +1198,9 @@ gametest(
     const player = test.spawnSimulatedPlayer({ x: 0, y, z: 6 }, "wave_maker", GameMode.Survival);
     player.setItem(new ItemStack("elem:water_power"), 0, true);
     const owner = test.spawnSimulatedPlayer({ x: 0, y, z: 12 }, "wave_pet_owner", GameMode.Survival);
-    const near = test.spawnWithoutBehaviors("minecraft:pig", { x: 4, y, z: 6 });
-    const far = test.spawnWithoutBehaviors("minecraft:pig", { x: 8, y, z: 7 });
-    const beside = test.spawnWithoutBehaviors("minecraft:pig", { x: 6, y, z: 11 });
+    const near = test.spawnWithoutBehaviors("minecraft:fox", { x: 4, y, z: 6 });
+    const far = test.spawnWithoutBehaviors("minecraft:fox", { x: 8, y, z: 7 });
+    const beside = test.spawnWithoutBehaviors("minecraft:fox", { x: 6, y, z: 11 });
     const wolf = test.spawnWithoutBehaviors("minecraft:wolf", { x: 6, y, z: 5 });
     await test.idle(2);
     wolf.getComponent(EntityComponentTypes.Tameable)?.tame(owner);
@@ -1233,19 +1233,19 @@ gametest(
     note(
       test,
       "souls-rng:water_wave_sweeps_mobs",
-      `lost / swept forward: pig 4 ahead ${lost[0]!.toFixed(1)} / ${forward[0]!.toFixed(2)}, pig 8 ahead ${lost[1]!.toFixed(1)} / ${forward[1]!.toFixed(2)}, pig beside ${lost[2]!.toFixed(1)} / ${forward[2]!.toFixed(2)}, tamed wolf ${lost[3]!.toFixed(1)}; wave water blocks: up to ${most} at once, ${left} left after`,
+      `lost / swept forward: fox 4 ahead ${lost[0]!.toFixed(1)} / ${forward[0]!.toFixed(2)}, fox 8 ahead ${lost[1]!.toFixed(1)} / ${forward[1]!.toFixed(2)}, fox beside ${lost[2]!.toFixed(1)} / ${forward[2]!.toFixed(2)}, tamed wolf ${lost[3]!.toFixed(1)}; wave water blocks: up to ${most} at once, ${left} left after`,
     );
     expect(most >= 12, `the wave was only ${most} water blocks at its biggest; expected a wall of them`);
     expect(left === 0, `${left} wave water blocks were left behind after the wave`);
-    expect(lost[0]! >= 3 && lost[1]! >= 3, `the wave did ${lost[0]!.toFixed(1)} and ${lost[1]!.toFixed(1)} to the pigs in its path; expected 3 each`);
-    expect(forward[0]! >= 3 && forward[1]! >= 3, `the wave swept the pigs ${forward[0]!.toFixed(2)} and ${forward[1]!.toFixed(2)} blocks forward; expected at least 3`);
-    expect(lost[2] === 0 && Math.abs(forward[2]!) < 0.3, "the wave reached the pig 5 blocks to the side");
+    expect(lost[0]! >= 3 && lost[1]! >= 3, `the wave did ${lost[0]!.toFixed(1)} and ${lost[1]!.toFixed(1)} to the foxes in its path; expected 3 each`);
+    expect(forward[0]! >= 3 && forward[1]! >= 3, `the wave swept the foxes ${forward[0]!.toFixed(2)} and ${forward[1]!.toFixed(2)} blocks forward; expected at least 3`);
+    expect(lost[2] === 0 && Math.abs(forward[2]!) < 0.3, "the wave reached the fox 5 blocks to the side");
     expect(lost[3] === 0, `the wave hurt the tamed wolf (${lost[3]!.toFixed(1)})`);
   },
   { maxTicks: 200 },
 );
 
-// The Tide Trident thrown (sneak + use): it flies, hits the pig hard and soaks it, then flies back and is gone; the
+// The Tide Trident thrown (sneak + use): it flies, hits the fox hard and soaks it, then flies back and is gone; the
 // trident never leaves the thrower's hand.
 gametest(
   "souls-rng",
@@ -1254,9 +1254,9 @@ gametest(
     const y = standY(test);
     const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "trident_thrower", GameMode.Survival);
     player.setItem(new ItemStack("elem:water_trident"), 0, true);
-    const pig = test.spawnWithoutBehaviors("minecraft:pig", { x: 9, y, z: 6 });
+    const fox = test.spawnWithoutBehaviors("minecraft:fox", { x: 9, y, z: 6 });
     await test.idle(10);
-    const before = healthOf(pig);
+    const before = healthOf(fox);
     let flying: Entity | undefined;
     const sub = world.afterEvents.entitySpawn.subscribe(({ entity }) => {
       if (entity.typeId === "elem:thrown_trident") flying = entity;
@@ -1266,7 +1266,7 @@ gametest(
     let slowed = 0;
     const watch = system.runInterval(() => {
       if (flying?.isValid) farthest = Math.max(farthest, flat(flying.location, player.location));
-      slowed = Math.max(slowed, effectLevel(pig, "slowness"));
+      slowed = Math.max(slowed, effectLevel(fox, "slowness"));
     }, 1);
     player.lookAtLocation({ x: 9.5, y: y + 0.5, z: 6.5 }, LookDuration.Continuous);
     player.isSneaking = true;
@@ -1279,12 +1279,12 @@ gametest(
     }
     world.afterEvents.entitySpawn.unsubscribe(sub);
     system.clearRun(watch);
-    const lost = before - healthOf(pig);
+    const lost = before - healthOf(fox);
     const held = player.getComponent(EntityComponentTypes.Inventory)!.container.getItem(0)?.typeId ?? "empty";
-    note(test, "souls-rng:tide_trident_throw_returns", `pig lost ${lost.toFixed(1)}, slowness ${slowed}; the trident flew ${farthest.toFixed(1)} blocks out, back after ${gone} ticks; slot 0 holds ${held}`);
+    note(test, "souls-rng:tide_trident_throw_returns", `fox lost ${lost.toFixed(1)}, slowness ${slowed}; the trident flew ${farthest.toFixed(1)} blocks out, back after ${gone} ticks; slot 0 holds ${held}`);
     expect(!!flying, "sneak + use with the Tide Trident threw nothing");
     expect(lost >= 8, `the thrown trident did ${lost.toFixed(1)} damage; expected 8`);
-    expect(slowed >= 1, "the thrown trident didn't soak the pig (no Slowness)");
+    expect(slowed >= 1, "the thrown trident didn't soak the fox (no Slowness)");
     expect(farthest >= 5, `the thrown trident only got ${farthest.toFixed(1)} blocks away`);
     expect(gone >= 0, "the thrown trident never came back");
     expect(held === "elem:water_trident", `the thrower's slot 0 holds ${held} after the throw`);
@@ -1461,7 +1461,7 @@ gametest(
     player.setItem(new ItemStack("minecraft:stick"), 0, true);
     await test.idle(5);
     const kill = async (i: number) => {
-      test.spawnWithoutBehaviors("minecraft:pig", { x: 4 + (i % 5), y, z: 9 + Math.floor(i / 5) }).applyDamage(100, { cause: EntityDamageCause.entityAttack, damagingEntity: player });
+      test.spawnWithoutBehaviors("minecraft:fox", { x: 4 + (i % 5), y, z: 9 + Math.floor(i / 5) }).applyDamage(100, { cause: EntityDamageCause.entityAttack, damagingEntity: player });
       await test.idle(1);
     };
     const call = async () => {
