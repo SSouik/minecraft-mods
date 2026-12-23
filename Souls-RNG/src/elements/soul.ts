@@ -70,9 +70,10 @@ const SOUL_GIANT_SPEED = 0.5;
 // --- Soul speed (2026-12-23): holding Soul on soul sand or soul soil gives Speed at this level (like the Soul Speed
 // enchantment: soul sand no longer slows you, it speeds you up). ---
 const SOUL_SPEED_LEVEL = 4;
-// --- Soul blast (sneak + use with the Soul Staff, 2026-12-23): a ball of souls flies where you look and bursts on the
-// first mob or block (or at the end of its range): every mob near it is hurt and drained, health back to you. ---
-const SOUL_BLAST_COOLDOWN_SECONDS = 1.5;
+// --- Soul blast (use with the Soul Staff, instead of the soul fire stream; 2026-12-23): a ball of souls flies where you
+// look and bursts on the first mob or block (or at the end of its range): every mob near it is hurt and drained, health
+// back to you. A tap fires one; holding use fires one every SOUL_BLAST_COOLDOWN_SECONDS. Sneak + use is the wolves. ---
+const SOUL_BLAST_COOLDOWN_SECONDS = 1;
 const SOUL_BLAST_SPEED = 1.2;
 const SOUL_BLAST_RANGE = 24;
 /** It bursts on a mob whose middle is this close to its path. */
@@ -694,7 +695,7 @@ export const soul: Element = {
     cooldownSeconds: SOUL_COOLDOWN_SECONDS,
     cast: (player) => safe("soul wolves", () => summon(player)),
   },
-  weaponSpecial: {
+  weaponUse: {
     cooldownSeconds: SOUL_BLAST_COOLDOWN_SECONDS,
     cast: (player, origin, dir) => safe("soul blast", () => soulBlast(player, origin, dir)),
   },

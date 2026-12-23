@@ -18,6 +18,9 @@ interface Weapon {
   /** Sneak + use with the weapon is its own special (Element.weaponSpecial: the Tide Trident is thrown), not the power
    *  item's: weapon_special only checks that it does something. */
   ownSpecial?: string;
+  /** Use with the weapon is its own attack (Element.weaponUse: the Soul Staff's soul blast), not the stream:
+   *  weapon_stream only checks that it hurts. */
+  ownUse?: string;
 }
 
 // Element.weapon of every element (Souls-RNG/src/elements/*.ts). weapons_table_complete fails when the pack has a
@@ -36,7 +39,7 @@ const WEAPONS: Weapon[] = [
   { element: "lava", weapon: "elem:lava_greatsword", power: "elem:lava_power", holder: { gives: "fire_resistance" } },
   { element: "crystal", weapon: "elem:crystal_blade", power: "elem:crystal_power" },
   { element: "void", weapon: "elem:void_katana", power: "elem:void_power", randomStream: true },
-  { element: "soul", weapon: "elem:soul_staff", power: "elem:soul_power", ownSpecial: "soul blast" },
+  { element: "soul", weapon: "elem:soul_staff", power: "elem:soul_power", ownUse: "soul blast" },
 ];
 
 const CLS = "souls-rng";
@@ -195,6 +198,10 @@ perWeapon("stream", async (test, w) => {
   const did = (r: StreamResult) => r.damage > 0 || r.moved > 0.5 || r.effects.length > 0 || r.burning;
   expect(did(power), `the ${w.power} stream did nothing to the turtle; the test can't tell anything`);
   expect(did(weapon), `the ${w.weapon} stream did nothing to the turtle (power item: ${streamText(power)})`);
+  if (w.ownUse) {
+    expect(weapon.damage > 0, `the ${w.weapon} use (${w.ownUse}) didn't hurt the turtle: ${streamText(weapon)}`);
+    return;
+  }
   if (w.randomStream) expect(weapon.damage > 0, `the ${w.weapon} stream did no damage, the power item ${r2(power.damage)}`);
   else expect(Math.abs(weapon.damage - power.damage) <= Math.max(1, power.damage * 0.25), `the ${w.weapon} stream did ${r2(weapon.damage)} damage, the power item ${r2(power.damage)}`);
   expect(same(weapon.effects, power.effects), `the ${w.weapon} stream gave ${list(weapon.effects)}, the power item ${list(power.effects)}`);

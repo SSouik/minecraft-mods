@@ -104,6 +104,9 @@ export interface Element {
   /** Optional: sneak + use with the weapon does this instead of `special` (water: throw the Tide Trident). Its own cooldown.
    *  Instant only: projectile hits are looked up through `special`. */
   weaponSpecial?: InstantSpecial;
+  /** Optional: use (not sneaking) with the weapon does this instead of the stream (soul: the Soul Staff's soul blast).
+   *  A tap fires once; holding use fires again every `cooldownSeconds`. */
+  weaponUse?: InstantSpecial;
 }
 
 export const isInstant = (special: ProjectileSpecial | InstantSpecial): special is InstantSpecial => "cast" in special;

@@ -1392,8 +1392,8 @@ gametest(
     health.setCurrentValue(10);
     const [a, b] = [healthOf(hit), healthOf(near)];
     player.lookAtLocation({ x: 10.5, y: y + 0.4, z: 6.5 }, LookDuration.Continuous);
-    player.isSneaking = true;
     await test.idle(2);
+    // A tap (plain use, not sneaking): one blast.
     expect(player.useItemInSlot(0), "using the Soul Staff didn't start");
     await test.idle(3);
     player.stopUsingItem();
@@ -1401,9 +1401,26 @@ gametest(
     const lostHit = a - healthOf(hit);
     const lostNear = b - healthOf(near);
     const healed = health.currentValue - 10;
-    note(test, "souls-rng:soul_staff_blast", `turtle hit lost ${lostHit.toFixed(1)}, turtle 2 blocks from it ${lostNear.toFixed(1)}; the hurt thrower healed ${healed.toFixed(1)}`);
+    // Holding use 2.5 s: a blast every second, at a fresh turtle straight ahead (the blasts knock it back along the same line).
+    hit.remove();
+    near.remove();
+    const target = test.spawnWithoutBehaviors("minecraft:turtle", { x: 7, y, z: 6 });
+    const blastTicks = new Set<number>();
+    const sub = world.afterEvents.entityHurt.subscribe(({ damageSource, hurtEntity }) => {
+      if (hurtEntity.id === target.id && damageSource.damagingEntity?.id === player.id) blastTicks.add(system.currentTick);
+    });
+    player.lookAtLocation({ x: 7.5, y: y + 0.4, z: 6.5 }, LookDuration.Continuous);
+    await test.idle(5);
+    expect(player.useItemInSlot(0), "holding use on the Soul Staff didn't start");
+    await test.idle(50);
+    player.stopUsingItem();
+    await test.idle(25);
+    world.afterEvents.entityHurt.unsubscribe(sub);
+    const blasts = blastTicks.size;
+    note(test, "souls-rng:soul_staff_blast", `a tap: turtle hit lost ${lostHit.toFixed(1)}, turtle 2 blocks from it ${lostNear.toFixed(1)}, the hurt thrower healed ${healed.toFixed(1)}; holding use 2.5 s: ${blasts} blasts hit`);
     expect(lostHit >= 5 && lostNear >= 5, `the soul blast did ${lostHit.toFixed(1)} and ${lostNear.toFixed(1)}; expected 5 each`);
     expect(healed >= 2, `the soul blast healed its thrower ${healed.toFixed(1)}; expected 1 per mob it hurt (2)`);
+    expect(blasts >= 2, `holding use on the Soul Staff for 2.5 s hit with ${blasts} blasts; expected one a second`);
   },
   { maxTicks: 150 },
 );

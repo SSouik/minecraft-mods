@@ -309,13 +309,23 @@ function projectileOf(elementId: string): ProjectileSpecial | undefined {
   return special && !isInstant(special) ? special : undefined;
 }
 
-/** Sneak + use with `itemId`: the element's special, or its weaponSpecial when the item is its weapon (own cooldown). */
-function launchSpecial(player: Player, elementId: string, itemId: string | undefined): void {
+/** True when use (not sneaking) with this item is the element's weaponUse instead of the stream. */
+function usesWeaponUse(elementId: string, itemId: string | undefined): boolean {
+  const element = ELEMENTS[elementId];
+  return !!element?.weaponUse && itemId === element.weapon;
+}
+
+/** Players holding use on a weapon with a weaponUse: fired again every cooldown while held (player id -> element). */
+const weaponUseHeld = new Map<string, { player: Player; elementId: string }>();
+
+/** Sneak + use with `itemId`: the element's special, or its weaponSpecial when the item is its weapon (own cooldown).
+ *  `use` = plain use with a weapon that has a weaponUse (own cooldown too). */
+function launchSpecial(player: Player, elementId: string, itemId: string | undefined, use = false): void {
   const now = system.currentTick;
   const element = ELEMENTS[elementId]!;
-  const fromWeapon = !!element.weaponSpecial && itemId === element.weapon;
-  const special: ProjectileSpecial | InstantSpecial = fromWeapon ? element.weaponSpecial! : element.special;
-  const key = fromWeapon ? `${player.id}:weapon` : player.id;
+  const fromWeapon = !use && !!element.weaponSpecial && itemId === element.weapon;
+  const special: ProjectileSpecial | InstantSpecial = use ? element.weaponUse! : fromWeapon ? element.weaponSpecial! : element.special;
+  const key = use ? `${player.id}:use` : fromWeapon ? `${player.id}:weapon` : player.id;
   const readyAt = specialReadyAt.get(key) ?? 0;
   if (now < readyAt) {
     // Also swallows the second trigger of one press (onUse + itemStartUse).
@@ -607,6 +617,10 @@ system.beforeEvents.startup.subscribe(({ itemComponentRegistry }) => {
         safe("special", () => launchSpecial(source, elementId, itemStack?.typeId));
         return;
       }
+      if (usesWeaponUse(elementId, itemStack?.typeId)) {
+        safe("weapon use", () => launchSpecial(source, elementId, itemStack?.typeId, true));
+        return;
+      }
       const usedAt = system.currentTick;
       system.runTimeout(() => {
         safe("tap stream", () => {
@@ -624,10 +638,30 @@ world.afterEvents.itemStartUse.subscribe(({ itemStack, source }) => {
   if (!elementId) return;
   lastStartUse.set(source.id, system.currentTick);
   if (source.isSneaking) safe("special", () => launchSpecial(source, elementId, itemStack?.typeId));
-  else safe("start stream", () => startStream(source, elementId, "hold"));
+  else if (usesWeaponUse(elementId, itemStack?.typeId)) {
+    weaponUseHeld.set(source.id, { player: source, elementId });
+    safe("weapon use", () => launchSpecial(source, elementId, itemStack?.typeId, true));
+  } else safe("start stream", () => startStream(source, elementId, "hold"));
 });
 
+// Holding use on a weapon with a weaponUse: fire again whenever its cooldown is over (launchSpecial checks it, quietly).
+system.runInterval(() => {
+  for (const [id, h] of weaponUseHeld) {
+    if (!h.player.isValid || h.player.isSneaking) {
+      weaponUseHeld.delete(id);
+      continue;
+    }
+    const itemId = h.player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId;
+    if (!usesWeaponUse(h.elementId, itemId)) {
+      weaponUseHeld.delete(id);
+      continue;
+    }
+    if (system.currentTick >= (specialReadyAt.get(`${id}:use`) ?? 0)) safe("weapon use", () => launchSpecial(h.player, h.elementId, itemId, true));
+  }
+}, 1);
+
 function endHold({ source }: { source: Player }): void {
+  weaponUseHeld.delete(source.id);
   if (streams.get(source.id)?.mode === "hold") stopStream(source);
 }
 world.afterEvents.itemStopUse.subscribe(endHold);
@@ -670,7 +704,8 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   streams.delete(playerId);
   heat.delete(playerId);
   cooledAtTick.delete(playerId);
-  for (const key of [playerId, `${playerId}:weapon`]) {
+  weaponUseHeld.delete(playerId);
+  for (const key of [playerId, `${playerId}:weapon`, `${playerId}:use`]) {
     specialReadyAt.delete(key);
     specialUsedAt.delete(key);
   }
