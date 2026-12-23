@@ -17,6 +17,12 @@
     "elem_crystal_cage": {
       "textures": "textures/blocks/crystal_cage"
     },
+    "elem_wave_water": {
+      "textures": "textures/blocks/wave_water"
+    },
+    "elem_wave_foam": {
+      "textures": "textures/blocks/wave_foam"
+    },
     "elem_warp_pad": {
       "textures": "textures/blocks/warp_pad"
     },

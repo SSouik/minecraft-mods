@@ -21,15 +21,15 @@
       },
       "minecraft:particle_motion_parametric": {
         "relative_position": [
-          "variable.s = variable.particle_random_1 < 0.5 ? -0.08 : 0.08; return 0.66 * variable.wolf_dx - variable.s * variable.wolf_dz;",
-          "0.74 + Math.sin(variable.wolf_step * 2) * 0.03",
-          "variable.s = variable.particle_random_1 < 0.5 ? -0.08 : 0.08; return 0.66 * variable.wolf_dz + variable.s * variable.wolf_dx;"
+          "variable.s = variable.particle_random_1 < 0.5 ? -0.08 : 0.08; return (0.66 * variable.wolf_dx - variable.s * variable.wolf_dz) * variable.wolf_size;",
+          "(0.74 + Math.sin(variable.wolf_step * 2) * 0.03) * variable.wolf_size",
+          "variable.s = variable.particle_random_1 < 0.5 ? -0.08 : 0.08; return (0.66 * variable.wolf_dz + variable.s * variable.wolf_dx) * variable.wolf_size;"
         ]
       },
       "minecraft:particle_appearance_billboard": {
         "size": [
-          "0.07 * variable.wolf_fade",
-          "0.07 * variable.wolf_fade"
+          "(0.07 * variable.wolf_fade) * variable.wolf_size",
+          "(0.07 * variable.wolf_fade) * variable.wolf_size"
         ],
         "facing_camera_mode": "rotate_xyz",
         "uv": {
