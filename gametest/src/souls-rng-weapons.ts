@@ -15,6 +15,12 @@ interface Weapon {
   /** The stream blinks the mob away at random (void), sometimes out of the stream: only that the weapon's stream hurts
    *  is checked, not how much or how far it moved the mob. */
   randomStream?: boolean;
+  /** Sneak + use with the weapon is its own special (Element.weaponSpecial: the Tide Trident is thrown), not the power
+   *  item's: weapon_special only checks that it does something. */
+  ownSpecial?: string;
+  /** Use with the weapon is its own attack (Element.weaponUse: the Soul Staff's soul blast), not the stream:
+   *  weapon_stream only checks that it hurts. */
+  ownUse?: string;
 }
 
 // Element.weapon of every element (Souls-RNG/src/elements/*.ts). weapons_table_complete fails when the pack has a
@@ -25,7 +31,7 @@ const WEAPONS: Weapon[] = [
   { element: "wind", weapon: "elem:wind_glaive", power: "elem:wind_power", holder: { gives: "jump_boost" } },
   { element: "poison", weapon: "elem:poison_dagger", power: "elem:poison_power", holder: { cures: "poison" } },
   { element: "lightning", weapon: "elem:lightning_hammer", power: "elem:lightning_power", holder: { gives: "speed" } },
-  { element: "water", weapon: "elem:water_trident", power: "elem:water_power", holder: { gives: "water_breathing" } },
+  { element: "water", weapon: "elem:water_trident", power: "elem:water_power", holder: { gives: "water_breathing" }, ownSpecial: "thrown trident" },
   { element: "earth", weapon: "elem:earth_axe", power: "elem:earth_power" },
   { element: "nature", weapon: "elem:nature_sword", power: "elem:nature_power", holder: { gives: "regeneration" } },
   { element: "light", weapon: "elem:light_lance", power: "elem:light_power", holder: { gives: "night_vision" } },
@@ -33,7 +39,7 @@ const WEAPONS: Weapon[] = [
   { element: "lava", weapon: "elem:lava_greatsword", power: "elem:lava_power", holder: { gives: "fire_resistance" } },
   { element: "crystal", weapon: "elem:crystal_blade", power: "elem:crystal_power" },
   { element: "void", weapon: "elem:void_katana", power: "elem:void_power", randomStream: true },
-  { element: "soul", weapon: "elem:soul_staff", power: "elem:soul_power" },
+  { element: "soul", weapon: "elem:soul_staff", power: "elem:soul_power", ownUse: "soul blast" },
 ];
 
 const CLS = "souls-rng";
@@ -192,6 +198,10 @@ perWeapon("stream", async (test, w) => {
   const did = (r: StreamResult) => r.damage > 0 || r.moved > 0.5 || r.effects.length > 0 || r.burning;
   expect(did(power), `the ${w.power} stream did nothing to the turtle; the test can't tell anything`);
   expect(did(weapon), `the ${w.weapon} stream did nothing to the turtle (power item: ${streamText(power)})`);
+  if (w.ownUse) {
+    expect(weapon.damage > 0, `the ${w.weapon} use (${w.ownUse}) didn't hurt the turtle: ${streamText(weapon)}`);
+    return;
+  }
   if (w.randomStream) expect(weapon.damage > 0, `the ${w.weapon} stream did no damage, the power item ${r2(power.damage)}`);
   else expect(Math.abs(weapon.damage - power.damage) <= Math.max(1, power.damage * 0.25), `the ${w.weapon} stream did ${r2(weapon.damage)} damage, the power item ${r2(power.damage)}`);
   expect(same(weapon.effects, power.effects), `the ${w.weapon} stream gave ${list(weapon.effects)}, the power item ${list(power.effects)}`);
@@ -249,6 +259,11 @@ perWeapon(
     const did = (r: SpecialResult) => r.damage > 0 || r.shots.length > 0 || r.playerJump > 2 || r.mobRise > 0.5;
     expect(did(power), `the ${w.power} special did nothing; the test can't tell anything`);
     expect(did(weapon), `the ${w.weapon} special did nothing (power item: ${specialText(power)})`);
+    if (w.ownSpecial) {
+      expect(weapon.damage > 0, `the ${w.weapon} special (${w.ownSpecial}) didn't hurt the turtle: ${specialText(weapon)}`);
+      await test.idle(130);
+      return;
+    }
     expect(same(weapon.shots, power.shots), `the ${w.weapon} special shot ${list(weapon.shots)}, the power item ${list(power.shots)}`);
     // Some damage is a matter of luck (whether the wind tornado's wobbling core passes over the turtle: 0 or 1).
     expect(weapon.damage >= power.damage * 0.5 - 1, `the ${w.weapon} special did ${r2(weapon.damage)} damage, the power item ${r2(power.damage)}`);
