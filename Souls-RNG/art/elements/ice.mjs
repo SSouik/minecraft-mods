@@ -264,7 +264,8 @@ function shardSprites() {
 }
 
 // Ice spikes (elem:ice_spike block, Ice's special since 2026-12-23): a jagged spike of clear ice bursting from the
-// ground, up to 30 px tall (the most a block model may be). Bones: low (stub), mid (body and two leaning shards),
+// ground, 27 px tall: a block model may span at most 30 px on each axis, tilted corners included (a 30 px
+// spike failed to load in game, 2026-12-23). Bones: low (stub), mid (body and two leaning shards),
 // top (the point); the block's state elem:grow shows low, then mid, then top as it shoots up.
 function iceSpikeTexture() {
   const img = new Img(16, 16);
@@ -301,8 +302,9 @@ function iceSpikeGeometry() {
         description: { identifier: "geometry.elem_ice_spike", texture_width: 16, texture_height: 16, visible_bounds_width: 2, visible_bounds_height: 3, visible_bounds_offset: [0, 1, 0] },
         bones: [
           bone("low", [cube(0, 0, 0, 10, 6, 10), cube(3, 0, -2, 6, 4, 6)]),
-          bone("mid", [cube(0, 6, 0, 7, 9, 7), cube(-4, 0, 3, 4, 11, 4, [22.5, 0, 22.5]), cube(4, 0, 3, 3, 9, 3, [22.5, 0, -22.5])]),
-          bone("top", [cube(0, 15, 0, 5, 8, 5), cube(0, 23, 0, 3, 5, 3), cube(0, 28, 0, 1, 2, 1)]),
+          // the leaning shards start 2 px up, so their tilted bottom corners stay above the block's floor
+          bone("mid", [cube(0, 6, 0, 7, 8, 7), cube(-4, 2, 3, 4, 10, 4, [22.5, 0, 22.5]), cube(4, 2, 3, 3, 8, 3, [22.5, 0, -22.5])]),
+          bone("top", [cube(0, 14, 0, 5, 7, 5), cube(0, 21, 0, 3, 4, 3), cube(0, 25, 0, 1, 2, 1)]),
         ],
       },
     ],
