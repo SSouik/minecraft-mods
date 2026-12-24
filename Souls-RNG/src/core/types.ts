@@ -101,10 +101,10 @@ export interface Element {
   onStartup?(event: StartupEvent): void;
   /** Sneak + use. */
   special: ProjectileSpecial | InstantSpecial;
-  /** Optional: sneak + use with the weapon does this instead of `special` (water: throw the Tide Trident). Its own cooldown.
+  /** Optional: sneak + use with the weapon does this instead of `special` (none use it now). Its own cooldown.
    *  Instant only: projectile hits are looked up through `special`. */
   weaponSpecial?: InstantSpecial;
-  /** Optional: use (not sneaking) with the weapon does this instead of the stream (soul: the Soul Staff's soul blast).
+  /** Optional: use (not sneaking) with the weapon does this instead of the stream (soul: the Soul Staff's soul blast; water: throwing the Tide Trident).
    *  A tap fires once; holding use fires again every `cooldownSeconds`. */
   weaponUse?: InstantSpecial;
 }
