@@ -1,6 +1,6 @@
-import { EntityDamageCause, system, type Block, type Entity, type Player } from "@minecraft/server";
+import { EntityDamageCause, system, world, type Block, type Entity, type Player, type Vector3 } from "@minecraft/server";
 import { blockEffects, changeBlocks } from "../core/blocks.js";
-import { add, areaEffect, BALL_COOLDOWN_SECONDS, effect, hurt, length, NS, playAt, push, ringBurst, safe, STREAM_BLOCK_RADIUS, sub, TICKS } from "../core/helpers.js";
+import { add, areaEffect, BALL_COOLDOWN_SECONDS, canHurt, effect, hurt, length, NOT_TARGETS, NS, playAt, push, ringBurst, safe, scale, STREAM_BLOCK_RADIUS, sub, TICKS } from "../core/helpers.js";
 import type { Element } from "../core/types.js";
 
 // ===== NATURE TUNABLES =====
@@ -16,22 +16,38 @@ const NATURE_PULL_MIN_DISTANCE = 2.5;
 const NATURE_FRIEND_HEAL = true;
 const NATURE_FRIEND_REGEN_SECONDS = 3;
 const NATURE_FRIEND_REGEN_LEVEL = 2;
-/** Seed ball (sneak + use): bursts into thorny vines that hurt and root mobs (Slowness 7 = can't walk). */
+/** Seed ball (sneak + use): bursts into thorny vines that hurt mobs and grab them (2026-12-23). */
 const NATURE_BALL_SPEED = 1.4;
 const NATURE_BALL_DAMAGE = 3;
 const NATURE_BALL_RADIUS = 4;
-const NATURE_BALL_ROOT_SECONDS = 4;
+/** Grabbed: held to the spot (pulled down to the ground if in the air, pulled back if knocked or dragged more than
+ *  NATURE_GRAB_SLACK blocks away) for NATURE_GRAB_SECONDS, rooted (Slowness NATURE_BALL_ROOT_LEVEL), and the thorns
+ *  hurt NATURE_GRAB_DAMAGE every NATURE_GRAB_EVERY_TICKS. */
+const NATURE_GRAB_SECONDS = 5;
 const NATURE_BALL_ROOT_LEVEL = 7;
-/** Holder bonus: if hurt, a weak Regeneration I every so often (5 s of Regeneration I heals about 1 heart, so about 1 heart per NATURE_HOLDER_REGEN_EVERY_SECONDS). false = none. */
+const NATURE_GRAB_SLACK = 0.4;
+const NATURE_GRAB_DAMAGE = 1;
+const NATURE_GRAB_EVERY_TICKS = 20;
+/** Holder bonus (faster since 2026-12-23): while hurt, Regeneration NATURE_HOLDER_REGEN_LEVEL nonstop (topped up with
+ *  NATURE_HOLDER_REGEN_SECONDS whenever it is nearly out). Regeneration II heals about 1 heart every 2.5 s. false = none. */
 const HOLDER_NATURE_REGEN = true;
-const NATURE_HOLDER_REGEN_EVERY_SECONDS = 10;
-const NATURE_HOLDER_REGEN_SECONDS = 5;
+const NATURE_HOLDER_REGEN_LEVEL = 2;
+const NATURE_HOLDER_REGEN_SECONDS = 4;
 // --- Thorn Whip-Sword (elem:nature_sword): a melee hit with it roots the mob and heals the holder a little (only mobs canHurt allows) ---
 /** Rooted: Slowness THORN_SWORD_ROOT_LEVEL for THORN_SWORD_ROOT_SECONDS. */
 const THORN_SWORD_ROOT_SECONDS = 1.5;
 const THORN_SWORD_ROOT_LEVEL = 5;
 /** Health given back to the holder per hit (half-hearts: 2 = 1 heart), never above their max health. */
 const THORN_SWORD_HEAL = 2;
+/** Whip lash (2026-12-23): swinging it at a mob out of sword reach (farther than NATURE_WHIP_MIN_REACH, up to
+ *  NATURE_WHIP_REACH blocks) cracks a vine whip at it: NATURE_WHIP_DAMAGE, pulled toward you, then rooted and healing
+ *  you like a hit. At most one lash every NATURE_WHIP_COOLDOWN_TICKS. */
+const NATURE_WHIP_REACH = 6;
+const NATURE_WHIP_MIN_REACH = 3;
+const NATURE_WHIP_DAMAGE = 4;
+const NATURE_WHIP_PULL = 0.9;
+const NATURE_WHIP_PULL_LIFT = 0.35;
+const NATURE_WHIP_COOLDOWN_TICKS = 10;
 // --- Block effects (rule "blockeffects", always on) ---
 /** Stream: most blocks one hit changes; chance an open grass spot gets a plant; share of those plants that are flowers. */
 const NATURE_STREAM_BLOCKS_MAX = 2;
@@ -82,18 +98,15 @@ function growSparkle(block: Block): void {
 }
 
 // ===== holder regeneration =====
-/** Last tick each holder got the holder Regeneration (by player id). */
-const lastHolderRegen = new Map<string, number>();
-
+/** While hurt: Regeneration NATURE_HOLDER_REGEN_LEVEL, topped up when nearly out (holderTick runs every 10 ticks;
+ *  re-adding it while it runs would reset its healing timer). A stronger or longer potion is left alone. */
 function holderRegen(player: Player): void {
-  if (!HOLDER_NATURE_REGEN || player.getEffect("regeneration")) return;
+  if (!HOLDER_NATURE_REGEN) return;
   const health = player.getComponent("minecraft:health");
   if (!health || health.currentValue >= health.effectiveMax) return;
-  const now = system.currentTick;
-  const last = lastHolderRegen.get(player.id);
-  if (last !== undefined && now - last < NATURE_HOLDER_REGEN_EVERY_SECONDS * TICKS) return;
-  lastHolderRegen.set(player.id, now);
-  player.addEffect("regeneration", NATURE_HOLDER_REGEN_SECONDS * TICKS, { amplifier: 0, showParticles: false });
+  const regen = player.getEffect("regeneration");
+  if (regen && regen.duration > 10) return;
+  player.addEffect("regeneration", NATURE_HOLDER_REGEN_SECONDS * TICKS, { amplifier: NATURE_HOLDER_REGEN_LEVEL - 1, showParticles: false });
 }
 
 /** Short Regeneration for a friend, unless they have one already (re-adding it every hit would reset its healing timer). */
@@ -108,6 +121,68 @@ function healFriend(target: Entity): void {
 }
 
 // ===== Thorn Whip-Sword hit =====
+// ===== Grabbing vines (seed ball) =====
+interface Grab {
+  entity: Entity;
+  source: Entity | undefined;
+  anchor: Vector3;
+  until: number;
+  nextHurt: number;
+}
+/** Mob id -> its grab, while the vines hold it. */
+const grabs = new Map<string, Grab>();
+
+/** Where a grabbed mob is held: where it stands, or the ground under it (within 4 blocks) if it is in the air. The ray
+ *  starts half a block up: started at the feet it can begin inside the floor and pin the mob in it (suffocating). */
+function groundBelow(target: Entity): Vector3 {
+  const at = target.location;
+  if (target.isOnGround) return at;
+  const hit = target.dimension.getBlockFromRay(add(at, { x: 0, y: 0.5, z: 0 }), { x: 0, y: -1, z: 0 }, { maxDistance: 4.5, includeLiquidBlocks: true, includePassableBlocks: false });
+  if (!hit || hit.face !== "Up") return at;
+  return { x: at.x, y: Math.min(at.y, hit.block.location.y + 1), z: at.z };
+}
+
+/** Vines grab a mob: held where it stands for NATURE_GRAB_SECONDS (a new grab starts over). */
+function grab(target: Entity, source: Entity | undefined): void {
+  const now = system.currentTick;
+  const anchor = groundBelow(target);
+  grabs.set(target.id, { entity: target, source, anchor, until: now + NATURE_GRAB_SECONDS * TICKS, nextHurt: now + NATURE_GRAB_EVERY_TICKS });
+  effect(target, "slowness", NATURE_GRAB_SECONDS, NATURE_BALL_ROOT_LEVEL);
+}
+
+function grabTick(g: Grab, now: number): boolean {
+  const { entity } = g;
+  if (!entity.isValid || now >= g.until) return false;
+  if (length(sub(entity.location, g.anchor)) > NATURE_GRAB_SLACK) {
+    entity.teleport(g.anchor);
+    try {
+      entity.clearVelocity();
+    } catch {
+      // Some entities can't.
+    }
+  }
+  if (now % 5 === 0) safe("grab vines", () => entity.dimension.spawnParticle(`${NS}:nature_vines`, add(g.anchor, { x: 0, y: 0.3, z: 0 })));
+  if (now >= g.nextHurt) {
+    g.nextHurt = now + NATURE_GRAB_EVERY_TICKS;
+    hurt(entity, g.source?.isValid ? g.source : undefined, NATURE_GRAB_DAMAGE, EntityDamageCause.thorns);
+    safe("grab thorns", () => entity.dimension.spawnParticle(`${NS}:nature_thorns`, add(entity.location, { x: 0, y: 0.5, z: 0 })));
+    playAt(entity.dimension, "block.sweet_berry_bush.hurt", entity.location, 0.5, 1.1);
+  }
+  return true;
+}
+
+system.runInterval(() => {
+  if (grabs.size === 0) return;
+  const now = system.currentTick;
+  for (const [id, g] of grabs) {
+    let keep = false;
+    safe("grab", () => {
+      keep = grabTick(g, now);
+    });
+    if (!keep) grabs.delete(id);
+  }
+}, 1);
+
 /** A melee hit with the Thorn Whip-Sword: vines root the mob for a moment, leaves burst, and the holder heals a little. */
 function thornSwordHit(target: Entity, player: Player): void {
   effect(target, "slowness", THORN_SWORD_ROOT_SECONDS, THORN_SWORD_ROOT_LEVEL);
@@ -127,6 +202,47 @@ function thornSwordHit(target: Entity, player: Player): void {
 }
 
 // ===== the element =====
+// ===== Whip lash (Thorn Whip-Sword swung at a mob out of sword reach) =====
+const lastLash = new Map<string, number>();
+
+function whipLash(player: Player): void {
+  const now = system.currentTick;
+  if (now - (lastLash.get(player.id) ?? -Infinity) < NATURE_WHIP_COOLDOWN_TICKS) return;
+  const head = player.getHeadLocation();
+  const dir = player.getViewDirection();
+  const dim = player.dimension;
+  const hit = dim
+    .getEntitiesFromRay(head, dir, { maxDistance: NATURE_WHIP_REACH, ...NOT_TARGETS })
+    .find((h) => h.entity.id !== player.id && h.entity.isValid && h.entity.hasComponent("minecraft:health"));
+  if (!hit || hit.distance < NATURE_WHIP_MIN_REACH || !canHurt(hit.entity, player)) return;
+  const wall = dim.getBlockFromRay(head, dir, { maxDistance: hit.distance, includeLiquidBlocks: false, includePassableBlocks: false });
+  if (wall) return;
+  lastLash.set(player.id, now);
+  const target = hit.entity;
+  // The vine whip: leaves along the line from the hand to the mob.
+  safe("whip particles", () => {
+    for (let d = 0.8; d < hit.distance; d += 0.5) dim.spawnParticle(`${NS}:nature_vines`, add(head, add(scale(dir, d), { x: 0, y: -0.3, z: 0 })));
+  });
+  playAt(dim, "item.trident.throw", player.location, 0.8, 1.6);
+  playAt(dim, "block.sweet_berry_bush.hurt", target.location, 0.8, 1.2);
+  hurt(target, player, NATURE_WHIP_DAMAGE, EntityDamageCause.thorns);
+  // Pull a tick later, so it adds to the hit's own knockback (as weapon hits do), then root and heal like a hit.
+  system.runTimeout(() => {
+    safe("whip pull", () => {
+      if (!target.isValid || !player.isValid) return;
+      push(target, sub(player.location, target.location), NATURE_WHIP_PULL, NATURE_WHIP_PULL_LIFT);
+      thornSwordHit(target, player);
+    });
+  }, 1);
+}
+
+world.afterEvents.playerSwingStart.subscribe(({ heldItemStack, player, swingSource }) => {
+  if (swingSource !== "Attack" || heldItemStack?.typeId !== `${NS}:nature_sword`) return;
+  safe("whip lash", () => whipLash(player));
+});
+
+world.afterEvents.playerLeave.subscribe(({ playerId }) => lastLash.delete(playerId));
+
 export const nature: Element = {
   label: "§2Nature",
   streamParticle: `${NS}:nature_stream`,
@@ -168,7 +284,7 @@ export const nature: Element = {
         source,
         (target) => {
           hurt(target, source, NATURE_BALL_DAMAGE, EntityDamageCause.thorns);
-          effect(target, "slowness", NATURE_BALL_ROOT_SECONDS, NATURE_BALL_ROOT_LEVEL);
+          if (target.isValid) grab(target, source);
         },
         healFriend,
       );
