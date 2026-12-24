@@ -6,7 +6,7 @@
 //   models/entity/townsperson.geo.json         geometry.furn_townsperson (a player-style humanoid, 4 px arms)
 //   entity/townsperson.entity.json             the client entity (lists every skin)
 //   render_controllers/townsperson.render_controllers.json   picks the skin from query.variant
-//   textures/items/cooper_coin.png, townsperson_spawn_egg.png   16x16 icons
+//   textures/items/cooper_coin.png, townsperson_spawn_egg.png, goodbye_wave.png   16x16 icons
 // --preview <folder>: also writes enlarged pictures there (front views of every look, the raw skins, the icons).
 //
 // A new look: add a row to LOOKS, run this, then add the matching component group and event
@@ -281,6 +281,21 @@ export function eggIcon() {
   return g;
 }
 
+/** The Wave Goodbye item: a white-gloved hand waving, with little swish lines. */
+export function waveIcon() {
+  const g = image(16, 16), glove = "#f8f8f4", dim = "#d9dbe0", line = "#6f7682", cuff = "#3f6fb0", swish = "#f2c14e";
+  // four fingers (2 wide, a dark line between them), the palm, the thumb sticking out, a blue cuff
+  const fingers = [[4, 3], [7, 1], [10, 2], [13, 4]];
+  for (const [x, top] of fingers) { rect(g, x - 1, top, 4, 9 - top, line); rect(g, x, top + 1, 2, 8 - top, glove); px(g, x + 1, top + 1, dim); }
+  rect(g, 3, 8, 13, 5, line); rect(g, 4, 8, 11, 4, glove); rect(g, 5, 12, 9, 1, glove); rect(g, 13, 9, 2, 3, dim);
+  for (const x of [6, 9, 12]) px(g, x, 8, dim);
+  rect(g, 0, 7, 4, 4, line); rect(g, 1, 8, 3, 2, glove); px(g, 2, 10, glove); px(g, 3, 10, glove); px(g, 0, 7, [0, 0, 0, 0]); px(g, 0, 10, [0, 0, 0, 0]);
+  rect(g, 5, 13, 9, 3, cuff); rect(g, 5, 13, 9, 1, shade(cuff, 0.3)); rect(g, 5, 15, 9, 1, shade(cuff, -0.3));
+  // swish lines: it is waving
+  for (const [x, y] of [[0, 5], [0, 4], [1, 3], [2, 2], [0, 2], [1, 1], [2, 0]]) px(g, x, y, swish);
+  return g;
+}
+
 // ---------- model, client entity, render controller ----------
 function geometry() {
   const box = (name, parent, pivot, origin, size, part, extra = {}) => [
@@ -315,8 +330,9 @@ function clientEntity() {
         materials: { default: "entity_alphatest" },
         textures: Object.fromEntries(LOOKS.map((_, i) => [`look_${i}`, `textures/entity/townsperson/look_${i}`])),
         geometry: { default: "geometry.furn_townsperson" },
-        animations: { walk: "animation.furn_townsperson.walk", idle: "animation.furn_townsperson.idle", look_at_target: "animation.common.look_at_target" },
-        scripts: { animate: ["walk", "idle", "look_at_target"] },
+        animations: { walk: "animation.furn_townsperson.walk", idle: "animation.furn_townsperson.idle", wave: "animation.furn_townsperson.wave", look_at_target: "animation.common.look_at_target" },
+        // wave: while the furn:waving property is on (the Wave Goodbye item)
+        scripts: { animate: ["walk", "idle", { wave: "query.property('furn:waving')" }, "look_at_target"] },
         render_controllers: ["controller.render.furn_townsperson"],
         spawn_egg: { texture: "furn_townsperson_spawn_egg" },
       },
@@ -345,10 +361,11 @@ const skins = LOOKS.map(drawSkin);
 skins.forEach((s, i) => writePng(join(LIFE_RP, "textures", "entity", "townsperson", `look_${i}.png`), s));
 writePng(join(LIFE_RP, "textures", "items", "cooper_coin.png"), coinIcon());
 writePng(join(LIFE_RP, "textures", "items", "townsperson_spawn_egg.png"), eggIcon());
+writePng(join(LIFE_RP, "textures", "items", "goodbye_wave.png"), waveIcon());
 writeJson(join(LIFE_RP, "models", "entity", "townsperson.geo.json"), geometry());
 writeJson(join(LIFE_RP, "entity", "townsperson.entity.json"), clientEntity());
 writeJson(join(LIFE_RP, "render_controllers", "townsperson.render_controllers.json"), renderController());
-console.log(`Wrote ${skins.length} townsperson skins, the model, client entity, render controller and 2 icons`);
+console.log(`Wrote ${skins.length} townsperson skins, the model, client entity, render controller and 3 icons`);
 
 const previewAt = process.argv.indexOf("--preview");
 if (previewAt > 0 && process.argv[previewAt + 1]) {
@@ -363,7 +380,7 @@ if (previewAt > 0 && process.argv[previewAt + 1]) {
   const raw = image(6 * (64 * 4 + 16) + 16, Math.ceil(skins.length / 6) * (64 * 4 + 16) + 16, "#2b2d33");
   skins.forEach((s, i) => { const x = 16 + (i % 6) * 272, y = 16 + Math.floor(i / 6) * 272; rect(raw, x, y, 256, 256, bg); blit(raw, s, x, y, 4); });
   writePng(join(out, "townspeople_skins_raw.png"), raw);
-  for (const [name, icon] of [["cooper_coin", coinIcon()], ["townsperson_spawn_egg", eggIcon()]]) { const big = image(16 * 16 + 32, 16 * 16 + 32, bg); blit(big, icon, 16, 16, 16); writePng(join(out, `${name}.png`), big); }
+  for (const [name, icon] of [["cooper_coin", coinIcon()], ["townsperson_spawn_egg", eggIcon()], ["goodbye_wave", waveIcon()]]) { const big = image(16 * 16 + 32, 16 * 16 + 32, bg); blit(big, icon, 16, 16, 16); writePng(join(out, `${name}.png`), big); }
   console.log(`Previews in ${out}`);
 }
 

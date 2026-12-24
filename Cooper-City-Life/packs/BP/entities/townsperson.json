@@ -17,6 +17,11 @@
           ],
           "default": "none",
           "client_sync": true
+        },
+        "furn:waving": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
         }
       }
     },
@@ -93,7 +98,10 @@
         },
         "minecraft:timer": {
           "looping": false,
-          "time": { "min": 4, "max": 4 },
+          "time": {
+            "min": 4,
+            "max": 4
+          },
           "time_down_event": {
             "event": "furn:stop_chatting",
             "target": "self"
@@ -174,8 +182,38 @@
                     "test": "has_equipment",
                     "domain": "hand",
                     "subject": "other",
-                    "operator": "not",
-                    "value": "name_tag"
+                    "value": "furn:goodbye_wave"
+                  }
+                ]
+              },
+              "event": "furn:goodbye",
+              "target": "self"
+            },
+            "swing": true,
+            "interact_text": "action.interact.furn_goodbye"
+          },
+          {
+            "on_interact": {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_equipment",
+                    "domain": "hand",
+                    "subject": "other",
+                    "value": "name_tag",
+                    "operator": "not"
+                  },
+                  {
+                    "test": "has_equipment",
+                    "domain": "hand",
+                    "subject": "other",
+                    "value": "furn:goodbye_wave",
+                    "operator": "not"
                   }
                 ]
               },
@@ -667,6 +705,16 @@
           "component_groups": [
             "furn:chatting"
           ]
+        }
+      },
+      "furn:goodbye": {
+        "add": {
+          "component_groups": [
+            "furn:chatting"
+          ]
+        },
+        "set_property": {
+          "furn:waving": true
         }
       }
     }

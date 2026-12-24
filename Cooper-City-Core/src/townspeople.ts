@@ -1,7 +1,7 @@
 // The townspeople of Cooper City Life (the furn:townsperson entity lives in ../../Cooper-City-Life/packs).
 // Core runs this, like every other furn: behaviour, so Cooper City Life needs no script of its own.
 // With Cooper City Life turned off there are no townspeople and nothing here ever runs.
-import { system, world, type Entity, type Player } from "@minecraft/server";
+import { system, world, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 export const TOWNSPERSON = "furn:townsperson";
@@ -29,6 +29,13 @@ const LINES = [
   "Good to see you! I'm {name}. Is that a new house over there?",
   "Hi hi! It's me, {name}. I heard there will be shops here soon!",
 ];
+/** What a townsperson says when it is waved goodbye (the Wave Goodbye item), before it goes. */
+const GOODBYE_LINES = [
+  "Bye bye! {name} is off on a new adventure.",
+  "{name} waves goodbye. See you around, Cooper City!",
+  "Time to go! {name} had a lovely time here. Bye!",
+  "Goodbye, friends! {name} is moving to another town.",
+];
 /** A townsperson without a name (a name tag that was wiped) calls itself this. */
 const NO_NAME = "your neighbour";
 /** Colour of the name in the chat line (a Minecraft colour code). */
@@ -40,6 +47,39 @@ const TALK_EVENT = "furn:talk";
 /** A tap is matched to that event for this many ticks; after that the nearest player within TALK_REACH blocks is answered. */
 const TAP_MEMORY_TICKS = 2;
 const TALK_REACH = 8;
+/** Everybody within this many blocks of the townsperson reads what it says. */
+const CHAT_RANGE = 16;
+/** The entity event the Wave Goodbye item runs (it also starts the wave: the furn:waving property). */
+const GOODBYE_EVENT = "furn:goodbye";
+/** How long a townsperson waves before it goes (ticks), and what its going looks and sounds like. */
+const GOODBYE_WAVE_TICKS = 30;
+const GOODBYE_PARTICLE = "minecraft:large_explosion";
+const GOODBYE_SOUND = "random.pop";
+/**
+ * Cooper City Building's front doors. A townsperson walking at a closed one opens it, walks through and it closes
+ * behind them. The game's pathfinder only knows its own doors and takes a custom block with any collision for a
+ * wall. So the open door has no collision (the block JSON), which lets them plan a way through a door that is open;
+ * a closed one they only meet when they happen to walk at it, and then this script opens it and walks them straight
+ * through the doorway (a steady push each tick, facing forward; never a teleport). Stable scripts can't give a mob
+ * a place to walk to, and minecraft:behavior.move_to_block starts late or not at all (measured), so it isn't used.
+ */
+const DOOR_PREFIX = "furn:front_door_";
+const DOOR_OPEN_STATE = "furn:open";
+const DOOR_CELL_STATE = "furn:cell";
+/** How often the townspeople are checked for a door ahead (ticks), and only those walking at least this fast (blocks a tick). */
+const DOOR_CHECK_TICKS = 5;
+const DOOR_MIN_SPEED = 0.02;
+/** How far ahead of a walking townsperson a door is noticed (blocks). */
+const DOOR_LOOK_AHEAD = [0.8, 1.6];
+/** A door a townsperson opened closes this many ticks after the last townsperson within DOOR_NEAR blocks of its middle (in the doorway) left. */
+const DOOR_CLOSE_AFTER_TICKS = 20;
+const DOOR_NEAR = 0.9;
+/** Walking through: speed (blocks a tick), how far past the middle of the door it goes (blocks), and when it gives up (ticks). */
+const DOOR_WALK_SPEED = 0.1;
+const DOOR_WALK_PAST = 1.4;
+const DOOR_WALK_TICKS = 60;
+/** How hard it is pulled back to the middle of the doorway (part of its sideways distance, each tick). */
+const DOOR_WALK_CENTRING = 0.15;
 /** Shown above the head and heard when a townsperson says hello. */
 const TALK_PARTICLE = "minecraft:heart_particle";
 const TALK_SOUND = "random.pop";
@@ -92,17 +132,134 @@ function nextLine(player: Player, name: string): string {
   return LINES[line]!.replaceAll("{name}", `${NAME_COLOUR}${name}§r`);
 }
 
-/** A tap: the townsperson says a line to that player (in chat), turns to them, and a heart pops up. */
+/** Everybody near the townsperson reads the line. */
+function say(person: Entity, line: string): void {
+  for (const listener of person.dimension.getPlayers({ location: person.location, maxDistance: CHAT_RANGE })) listener.sendMessage(line);
+}
+
+/** A tap: the townsperson says a line (in chat, to everybody near), turns to the player, and a heart pops up. */
 function talk(person: Entity, player: Player): void {
   const last = lastTalk.get(player.id);
   if (last && system.currentTick - last.tick < TALK_COOLDOWN_TICKS) return;
-  player.sendMessage(nextLine(player, person.nameTag || NO_NAME));
+  say(person, nextLine(player, person.nameTag || NO_NAME));
   person.teleport(person.location, { facingLocation: player.getHeadLocation() });
   const { x, y, z } = person.getHeadLocation();
   safe("hello effects", () => {
     person.dimension.spawnParticle(TALK_PARTICLE, { x, y: y + 0.6, z });
     person.dimension.playSound(TALK_SOUND, { x, y, z });
   });
+}
+
+/** Townspeople that are waving goodbye, so a second wave doesn't start again. */
+const leaving = new Set<string>();
+
+/** The Wave Goodbye item: the townsperson says goodbye, waves for a moment (the entity's furn:waving property), then is gone in a puff. No drops. */
+function goodbye(person: Entity, player: Player | undefined): void {
+  if (leaving.has(person.id)) return;
+  leaving.add(person.id);
+  const id = person.id;
+  say(person, pick(GOODBYE_LINES).replaceAll("{name}", `${NAME_COLOUR}${person.nameTag || NO_NAME}§r`));
+  person.addEffect("slowness", GOODBYE_WAVE_TICKS + 20, { amplifier: 255, showParticles: false });
+  if (player) person.teleport(person.location, { facingLocation: player.getHeadLocation() });
+  system.runTimeout(() => {
+    leaving.delete(id);
+    safe("goodbye", () => {
+      if (!person.isValid) return;
+      const { x, y, z } = person.location;
+      const dimension = person.dimension;
+      person.remove();
+      safe("goodbye effects", () => {
+        dimension.spawnParticle(GOODBYE_PARTICLE, { x, y: y + 1, z });
+        dimension.playSound(GOODBYE_SOUND, { x, y: y + 1, z });
+      });
+    });
+  }, GOODBYE_WAVE_TICKS);
+}
+
+// ===== Front doors =====
+/** Doors a townsperson opened (by the place of the bottom half), to close them again. */
+const openedDoors = new Map<string, { dimension: Dimension; at: Vector3; lastNear: number; opener: string }>();
+/** Townspeople on their way through a door: the middle of the door, which way (a unit step along x or z), and the tick they give up. */
+const walkingThrough = new Map<string, { person: Entity; from: Vector3; dx: number; dz: number; until: number }>();
+const isDoor = (block: Block | undefined): block is Block => block !== undefined && block.typeId.startsWith(DOOR_PREFIX);
+const doorOpen = (door: Block): boolean => door.permutation.getState(DOOR_OPEN_STATE as never) === (1 as never);
+
+/** A walking townsperson with a closed front door ahead, across its way: open it and walk through. */
+function useDoorAhead(person: Entity, toggleDoor: (door: Block) => void): void {
+  const now = system.currentTick;
+  if (walkingThrough.has(person.id) || leaving.has(person.id)) return;
+  const v = person.getVelocity();
+  const speed = Math.hypot(v.x, v.z);
+  if (speed < DOOR_MIN_SPEED) return;
+  const { x, y, z } = person.location;
+  for (const ahead of DOOR_LOOK_AHEAD) {
+    const found = person.dimension.getBlock({ x: x + (v.x / speed) * ahead, y: y + 0.5, z: z + (v.z / speed) * ahead });
+    if (!isDoor(found)) continue;
+    const door = found.permutation.getState(DOOR_CELL_STATE as never) === (1 as never) ? found.below() : found;
+    if (!isDoor(door) || doorOpen(door)) return;
+    // The way through: across the door (a door facing north or south is walked through along z).
+    const facing = String(door.permutation.getState("minecraft:cardinal_direction" as never));
+    const alongZ = facing === "north" || facing === "south";
+    if (Math.abs(alongZ ? v.z : v.x) < speed * 0.5) return;
+    const centre = door.center();
+    toggleDoor(door);
+    openedDoors.set(`${door.dimension.id} ${door.x} ${door.y} ${door.z}`, { dimension: door.dimension, at: door.location, lastNear: now, opener: person.id });
+    walkingThrough.set(person.id, {
+      person,
+      from: centre,
+      dx: alongZ ? 0 : Math.sign(centre.x - x),
+      dz: alongZ ? Math.sign(centre.z - z) : 0,
+      until: now + DOOR_WALK_TICKS,
+    });
+    return;
+  }
+}
+
+/** Every tick, and only while somebody is in a doorway: keep them walking straight through the door they opened. */
+function walkThroughDoors(): void {
+  if (walkingThrough.size === 0) return;
+  const now = system.currentTick;
+  for (const [id, walk] of walkingThrough) {
+    safe("door walk", () => {
+      const { person, from, dx, dz } = walk;
+      if (!person.isValid || now >= walk.until || leaving.has(id)) return void walkingThrough.delete(id);
+      const { x, z } = person.location;
+      if ((x - from.x) * dx + (z - from.z) * dz >= DOOR_WALK_PAST) return void walkingThrough.delete(id); // through
+      // Forward at walking speed, and back to the middle of the doorway; the push is what its own speed lacks.
+      const v = person.getVelocity();
+      const wantX = dx * DOOR_WALK_SPEED + (dx === 0 ? (from.x - x) * DOOR_WALK_CENTRING : 0);
+      const wantZ = dz * DOOR_WALK_SPEED + (dz === 0 ? (from.z - z) * DOOR_WALK_CENTRING : 0);
+      person.applyImpulse({ x: wantX - v.x, y: 0, z: wantZ - v.z });
+      person.setRotation({ x: 0, y: (Math.atan2(-dx, dz) * 180) / Math.PI });
+    });
+  }
+}
+
+/** Doors the townspeople opened close once nobody is in the doorway any more. A door a player closed or broke is forgotten. */
+function closeDoorsBehind(toggleDoor: (door: Block) => void): void {
+  const now = system.currentTick;
+  for (const [key, opened] of openedDoors) {
+    safe("door close", () => {
+      const door = opened.dimension.getBlock(opened.at);
+      if (!door) return; // not loaded right now
+      if (!isDoor(door) || !doorOpen(door)) return void openedDoors.delete(key);
+      // Open while the townsperson that opened it is still on its way through, and while anybody stands in the doorway.
+      if (walkingThrough.has(opened.opener) || opened.dimension.getEntities({ type: TOWNSPERSON, location: door.center(), maxDistance: DOOR_NEAR }).length > 0) opened.lastNear = now;
+      else if (now - opened.lastNear >= DOOR_CLOSE_AFTER_TICKS) {
+        toggleDoor(door);
+        openedDoors.delete(key);
+      }
+    });
+  }
+}
+
+function doorTick(toggleDoor: (door: Block) => void): void {
+  for (const id of ["overworld", "nether", "the_end"]) {
+    safe("doors", () => {
+      for (const person of world.getDimension(id).getEntities({ type: TOWNSPERSON })) safe("door ahead", () => useDoorAhead(person, toggleDoor));
+    });
+  }
+  closeDoorsBehind(toggleDoor);
 }
 
 /** Who tapped which townsperson, and when (from the tap itself, just before the townsperson's own event). */
@@ -116,10 +273,17 @@ function tapperOf(person: Entity): Player | undefined {
   return person.dimension.getPlayers({ location: person.location, maxDistance: TALK_REACH, closest: 1 })[0];
 }
 
+/** What townspeople need from the rest of Core's script. */
+export interface TownspeopleHooks {
+  /** Opens or closes a Cooper City front door, both halves, with its sound: the same as a player's tap. */
+  toggleDoor(door: Block): void;
+}
+
 /** Called once by main.ts. */
-export function registerTownspeople(): void {
+export function registerTownspeople(hooks: TownspeopleHooks): void {
   world.afterEvents.entitySpawn.subscribe(({ entity }) => safe("name", () => nameNewcomer(entity)));
-  // A tap runs the entity's own event furn:talk (its minecraft:interact component; not with a name tag in hand).
+  // A tap runs the entity's own event furn:talk (its minecraft:interact component; not with a name tag in hand),
+  // or furn:goodbye with the Wave Goodbye item.
   // That event doesn't say who tapped, so the tap is remembered here first.
   world.beforeEvents.playerInteractWithEntity.subscribe(({ player, target }) => {
     if (target.typeId === TOWNSPERSON) lastTap.set(target.id, { player, tick: system.currentTick });
@@ -127,11 +291,15 @@ export function registerTownspeople(): void {
   world.afterEvents.dataDrivenEntityTrigger.subscribe(
     ({ entity, eventId }) =>
       safe("talk", () => {
-        if (eventId !== TALK_EVENT || !entity.isValid) return;
+        if (!entity.isValid) return;
         const player = tapperOf(entity);
-        if (player) talk(entity, player);
+        if (eventId === GOODBYE_EVENT) goodbye(entity, player);
+        else if (eventId === TALK_EVENT && player) talk(entity, player);
       }),
-    { entityTypes: [TOWNSPERSON], eventTypes: [TALK_EVENT] },
+    { entityTypes: [TOWNSPERSON], eventTypes: [TALK_EVENT, GOODBYE_EVENT] },
   );
+  system.runInterval(() => doorTick(hooks.toggleDoor), DOOR_CHECK_TICKS);
+  system.runInterval(walkThroughDoors, 1);
+  world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => void walkingThrough.delete(removedEntityId));
   world.afterEvents.playerLeave.subscribe(({ playerId }) => void lastTalk.delete(playerId));
 }

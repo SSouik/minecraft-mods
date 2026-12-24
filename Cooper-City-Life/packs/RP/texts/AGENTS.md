@@ -1,6 +1,6 @@
 # Cooper-City-Life/packs/RP/texts
 
-**What:** `en_US.lang`: the names of the townsperson, its spawn egg, the Cooper Coin and the "Say hello" button.
+**What:** `en_US.lang`: the names of the townsperson, its spawn egg, the Cooper Coin and the "Say hello" button. Also the Wave Goodbye item and its "Wave goodbye" button.
 **Why:** The people and money of Cooper City (2026-12-23), in their own add-on like every Cooper City part.
 
 ## Related

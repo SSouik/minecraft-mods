@@ -9,8 +9,9 @@ Cooper City needs people! This add-on brings **townspeople** who live in your to
 | Thing | What it does |
 |---|---|
 | **Townsperson Spawn Egg** | Use it on the ground and a new townsperson moves in. Every one gets a **look** (12 different ones) and a **name** that floats above their head. |
-| **Townspeople** | They walk around town, look at you when you come close, open doors and swim. **Tap one to say hello**: it turns to you and tells you its name in the chat. |
+| **Townspeople** | They walk around town, look at you when you come close, open doors and swim. **Tap one to say hello**: it turns to you and tells you its name in the chat. They open Cooper City front doors, walk through and close them again. Everyone nearby can read what they say. |
 | **Cooper Coin** | A gold coin with a C on it. Soon you'll pay with it in the shops. |
+| **Wave Goodbye** | A waving glove (paper + feather). Use it on a townsperson: they wave, say goodbye and go home in a puff. You keep the glove. |
 
 Good to know:
 

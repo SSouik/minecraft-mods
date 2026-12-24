@@ -58,3 +58,34 @@ test("a gold nugget makes two Cooper Coins", () => {
   assert.deepEqual(recipe.result, { item: "furn:cooper_coin", count: 2 });
   assert.equal(recipe.unlock.context, "AlwaysUnlocked");
 });
+
+test("paper and a feather make the Wave Goodbye item, and waving it runs the townsperson's goodbye", () => {
+  const recipe = readJson(join(life, "BP", "recipes", "goodbye_wave.json"))["minecraft:recipe_shapeless"];
+  assert.deepEqual(recipe.ingredients, [{ item: "minecraft:paper" }, { item: "minecraft:feather" }]);
+  assert.deepEqual(recipe.result, { item: "furn:goodbye_wave", count: 1 });
+  assert.equal(recipe.unlock.context, "AlwaysUnlocked");
+  const item = readJson(join(life, "BP", "items", "goodbye_wave.json"))["minecraft:item"];
+  assert.equal(item.description.identifier, "furn:goodbye_wave");
+  const script = readFileSync(join(repoRoot, "Cooper-City-Core", "src", "townspeople.ts"), "utf8");
+  const event = /const GOODBYE_EVENT = "([^"]+)"/.exec(script)[1];
+  assert.ok(entity.events[event], `the entity has no event ${event}`);
+  const waves = entity.components["minecraft:interact"].interactions.filter((i) => i.on_interact.event === event);
+  assert.equal(waves.length, 1, "one interaction runs the goodbye");
+  assert.ok(JSON.stringify(waves[0].on_interact.filters).includes("furn:goodbye_wave"), "only with the Wave Goodbye item in hand");
+  // Not used up: no use_item / swing that would take it out of the hand.
+  assert.ok(!waves[0].use_item, "waving doesn't use the item up");
+});
+
+test("an open Cooper City front door has no collision, so townspeople can find a way through it", () => {
+  // The pathfinder takes a custom block with any collision box for a wall, even an open door's side panel.
+  const blocks = join(repoRoot, "Cooper-City-Building", "packs", "BP", "blocks");
+  const doors = readdirSync(blocks).filter((f) => f.startsWith("front_door_"));
+  assert.ok(doors.length >= 5, `only ${doors.length} front doors`);
+  for (const file of doors) {
+    const block = readJson(join(blocks, file))["minecraft:block"];
+    const open = block.permutations.filter((p) => /furn:open'\) == 1/.test(p.condition) && "minecraft:collision_box" in p.components);
+    assert.ok(open.length >= 1, `${file}: no open permutation sets the collision box`);
+    for (const p of open) assert.equal(p.components["minecraft:collision_box"], false, `${file}: ${p.condition}`);
+    assert.notEqual(block.components["minecraft:collision_box"], false, `${file}: a closed door stays solid`);
+  }
+});

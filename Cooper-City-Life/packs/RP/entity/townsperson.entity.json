@@ -26,12 +26,16 @@
       "animations": {
         "walk": "animation.furn_townsperson.walk",
         "idle": "animation.furn_townsperson.idle",
+        "wave": "animation.furn_townsperson.wave",
         "look_at_target": "animation.common.look_at_target"
       },
       "scripts": {
         "animate": [
           "walk",
           "idle",
+          {
+            "wave": "query.property('furn:waving')"
+          },
           "look_at_target"
         ]
       },

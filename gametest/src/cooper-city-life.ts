@@ -1,7 +1,7 @@
 // Cooper City Life: the townspeople (furn:townsperson, run by Core's script in townspeople.ts) and the Cooper Coin.
 // What a script can't see stays an in-game check: the skins and model, the walking animation, the chat line itself
 // (another pack can't read a player's chat; the tap test sees the townsperson turn to the player instead), the heart,
-// and walking through doors.
+// vanilla doors, and whether everybody nearby gets the chat line (16 blocks; the same reason).
 import { Direction, EntityComponentTypes, GameMode, ItemStack, type Entity, type EntityVariantComponent, type Vector3 } from "@minecraft/server";
 import { Test } from "@minecraft/server-gametest";
 import { expect, gametest, note, standY } from "./harness.js";
@@ -10,6 +10,9 @@ const CLS = "cooper-city-life";
 const PERSON = "furn:townsperson";
 const EGG = "furn:townsperson_spawn_egg";
 const COIN = "furn:cooper_coin";
+const WAVE = "furn:goodbye_wave";
+/** A front door of Cooper City Building (2 blocks high; Core's script fills in the top half). */
+const DOOR = "furn:front_door_red";
 /** Number of looks (skins): the minecraft:variant values 0 .. LOOKS - 1. tools/test/cooper-city-life.test.mjs checks the packs agree. */
 const LOOKS = 12;
 
@@ -233,6 +236,110 @@ gametest(
     await test.idle(40);
     note(test, `${CLS}:townsperson_job_and_removal`, `furn:job starts as "${String(job)}" and takes farmer, barista, grocer; /kill ${person.isValid ? "did NOT remove" : "removed"} the townsperson`);
     expect(!person.isValid, "/kill didn't remove the townsperson");
+  },
+  { maxTicks: 200 },
+);
+
+gametest(
+  CLS,
+  "townsperson_walks_through_a_front_door",
+  async (test) => {
+    const y = standY(test);
+    // A stone wall across the test with a closed Cooper City front door in the middle.
+    for (let x = 0; x <= 12; x++) for (let up = 0; up < 3; up++) if (!(x === 6 && up < 2)) test.setBlockType("minecraft:stone", { x, y: y + up, z: 6 });
+    test.setBlockType(DOOR, { x: 6, y, z: 6 });
+    await test.idle(5);
+    const open = (up: number): unknown => test.getBlock({ x: 6, y: y + up, z: 6 }).permutation.getState("furn:open" as never);
+    expect(test.getBlock({ x: 6, y: y + 1, z: 6 }).typeId === DOOR && open(0) === 0 && open(1) === 0, "the closed two-block door isn't there");
+    const person = test.spawn(PERSON, { x: 6, y, z: 3 });
+    await test.idle(5);
+    // Walk up to the door only (the block in front of it): going through is the townsperson's own doing.
+    test.walkTo(person, { x: 6, y, z: 5 }, 1);
+    const z0 = test.worldLocation({ x: 0, y, z: 0 }).z;
+    let opened = -1, both = false, through = -1, closed = -1, far = 0;
+    for (let tick = 2; tick <= 400 && closed < 0; tick += 2) {
+      await test.idle(2);
+      const z = person.location.z - z0;
+      far = Math.max(far, z);
+      if (opened < 0 && open(0) === 1) {
+        opened = tick;
+        both = open(1) === 1;
+      }
+      if (through < 0 && z > 7.3) through = tick;
+      if (opened >= 0 && through >= 0 && open(0) === 0 && open(1) === 0) closed = tick;
+    }
+    person.remove();
+    const s = (t: number): string => (t < 0 ? "never" : `after ${(t / 20).toFixed(1)} s`);
+    note(test, `${CLS}:townsperson_walks_through_a_front_door`, `walking at a closed front door: it opened ${s(opened)} (both halves: ${both}), the townsperson was through ${s(through)} (got ${(far - 6.5).toFixed(1)} blocks past the door), the door closed again ${s(closed)}`);
+    expect(opened >= 0, "the townsperson never opened the front door it walked up to");
+    expect(both, "only the bottom half of the door opened");
+    expect(through >= 0, `the door opened but the townsperson never walked through (it got to ${(far - 6.5).toFixed(1)} blocks past the door)`);
+    // Straight through, not by wandering in later: measured 1.7 s after the door opens.
+    expect(through - opened <= 60, `the townsperson took ${((through - opened) / 20).toFixed(1)} s to get through the door it opened (it should walk straight through, in under 3 s)`);
+    expect(closed >= 0, "the door never closed behind the townsperson");
+  },
+  { maxTicks: 500 },
+);
+
+gametest(
+  CLS,
+  "townsperson_finds_its_way_through_an_open_front_door",
+  async (test) => {
+    const y = standY(test);
+    for (let x = 0; x <= 12; x++) for (let up = 0; up < 3; up++) if (!(x === 6 && up < 2)) test.setBlockType("minecraft:stone", { x, y: y + up, z: 6 });
+    test.setBlockType(DOOR, { x: 6, y, z: 6 });
+    await test.idle(5);
+    // Opened the way a player leaves it open. The pathfinder only plans a way through if the open door has no collision.
+    for (const up of [0, 1]) {
+      const half = test.getBlock({ x: 6, y: y + up, z: 6 });
+      half.setPermutation(half.permutation.withState("furn:open" as never, 1 as never));
+    }
+    await test.idle(5);
+    const person = test.spawn(PERSON, { x: 4, y, z: 3 });
+    await test.idle(5);
+    test.walkTo(person, { x: 8, y, z: 9 }, 1);
+    const z0 = test.worldLocation({ x: 0, y, z: 0 }).z;
+    let through = -1, far = 0;
+    for (let tick = 2; tick <= 200 && through < 0; tick += 2) {
+      await test.idle(2);
+      far = Math.max(far, person.location.z - z0);
+      if (far > 7.3) through = tick;
+    }
+    const stillOpen = test.getBlock({ x: 6, y, z: 6 }).permutation.getState("furn:open" as never) === (1 as never);
+    person.remove();
+    note(test, `${CLS}:townsperson_finds_its_way_through_an_open_front_door`, `sent to the far side of a wall with an open front door: ${through < 0 ? `never got through (reached z ${far.toFixed(1)}, the door is at 6)` : `through after ${(through / 20).toFixed(1)} s`}; the door a player left open stayed open: ${stillOpen}`);
+    expect(through >= 0, `the townsperson found no way through the open front door (it reached z ${far.toFixed(1)}, the door is at 6)`);
+    expect(stillOpen, "a townsperson closed a door it didn't open");
+  },
+  { maxTicks: 300 },
+);
+
+gametest(
+  CLS,
+  "wave_goodbye_sends_a_townsperson_away",
+  async (test) => {
+    const y = standY(test);
+    const person = still(test, { x: 6, y, z: 6 });
+    const player = test.spawnSimulatedPlayer({ x: 6, y, z: 8 }, "waver", GameMode.Survival);
+    player.setItem(new ItemStack(WAVE), 0, true);
+    await test.idle(10);
+    const name = person.nameTag;
+    const wavingBefore = person.getProperty("furn:waving");
+    player.lookAtEntity(person);
+    player.interactWithEntity(person);
+    await test.idle(5);
+    const waving = person.isValid && person.getProperty("furn:waving");
+    const stillThere = person.isValid;
+    await test.idle(45);
+    const centre = test.worldLocation({ x: 6.5, y, z: 6.5 });
+    const drops = test.getDimension().getEntities({ type: "minecraft:item", location: centre, maxDistance: 8 }).length;
+    const held = player.getComponent(EntityComponentTypes.Inventory)?.container?.getItem(0);
+    note(test, `${CLS}:wave_goodbye_sends_a_townsperson_away`, `${name}: waving ${String(waving)} a quarter second after the wave, ${person.isValid ? "still there" : "gone"} 2.5 s after; ${drops} dropped items; the player still holds ${held?.amount ?? 0} ${held?.typeId ?? "nothing"}`);
+    expect(wavingBefore === false, "a townsperson waves before anybody waved goodbye");
+    expect(stillThere && waving === true, "the townsperson didn't wave first (furn:waving) or was gone at once");
+    expect(!person.isValid, "the Wave Goodbye item didn't send the townsperson away");
+    expect(drops === 0, `the townsperson dropped ${drops} items`);
+    expect(held?.typeId === WAVE && held.amount === 1, "the Wave Goodbye item was used up");
   },
   { maxTicks: 200 },
 );

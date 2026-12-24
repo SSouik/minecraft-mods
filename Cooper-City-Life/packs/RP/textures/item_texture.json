@@ -5,6 +5,9 @@
     "furn_cooper_coin": {
       "textures": "textures/items/cooper_coin"
     },
+    "furn_goodbye_wave": {
+      "textures": "textures/items/goodbye_wave"
+    },
     "furn_townsperson_spawn_egg": {
       "textures": "textures/items/townsperson_spawn_egg"
     }

@@ -1,6 +1,6 @@
 # Cooper-City-Life/packs/RP/animations
 
-**What:** `townsperson.animation.json`: `animation.furn_townsperson.walk` (arms and legs swing with the distance walked) and `.idle` (arms sway a little). Written by hand; the head uses the game's `animation.common.look_at_target`.
+**What:** `townsperson.animation.json`: `animation.furn_townsperson.walk` (arms and legs swing with the distance walked) `.idle` (arms sway a little) and `.wave` (right arm up and waving; played while the entity property `furn:waving` is true, set by the goodbye). Written by hand; the head uses the game's `animation.common.look_at_target`.
 **Why:** The people and money of Cooper City (2026-12-23), in their own add-on like every Cooper City part.
 
 ## Related

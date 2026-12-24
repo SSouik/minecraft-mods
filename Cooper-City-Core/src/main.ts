@@ -1004,5 +1004,5 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation })
   }),
 );
 
-// Cooper City Life: the townspeople (names, saying hello). All of it is in townspeople.ts.
-registerTownspeople();
+// Cooper City Life: the townspeople (names, saying hello, front doors). All of it is in townspeople.ts.
+registerTownspeople({ toggleDoor: toggleFridge });

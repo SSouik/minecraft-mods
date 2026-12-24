@@ -2,3 +2,5 @@ entity.furn:townsperson.name=Townsperson
 item.spawn_egg.entity.furn:townsperson.name=Townsperson Spawn Egg
 action.interact.furn_talk=Say hello
 item.furn:cooper_coin=Cooper Coin
+action.interact.furn_goodbye=Wave goodbye
+item.furn:goodbye_wave=Wave Goodbye
