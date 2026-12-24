@@ -1,0 +1,61 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "elem:ice_spike",
+      "menu_category": {
+        "category": "none"
+      },
+      "states": {
+        "elem:grow": [
+          0,
+          1,
+          2
+        ]
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.elem:ice_spike.name",
+      "minecraft:geometry": {
+        "identifier": "geometry.elem_ice_spike",
+        "bone_visibility": {
+          "low": true,
+          "mid": "query.block_state('elem:grow') >= 1",
+          "top": "query.block_state('elem:grow') >= 2"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "elem_ice_spike",
+          "render_method": "blend",
+          "ambient_occlusion": 0.0,
+          "face_dimming": false
+        }
+      },
+      "minecraft:collision_box": false,
+      "minecraft:selection_box": false,
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 0.0
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 0.0
+      },
+      "minecraft:loot": "loot_tables/blocks/ice_spike.json",
+      "minecraft:replaceable": {},
+      "minecraft:movable": {
+        "movement_type": "popped"
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:light_emission": 3,
+      "minecraft:map_color": "#a5d8ff",
+      "minecraft:tick": {
+        "interval_range": [
+          20,
+          20
+        ],
+        "looping": true
+      },
+      "elem:ice_spike": {}
+    }
+  }
+}

@@ -817,47 +817,70 @@ gametest(
   { maxTicks: 200 },
 );
 
-// The icicle (Ice's special) points where it flies, also as it drops (2026-12-22): its rotation follows its velocity.
-// A vanilla arrow shot the same way is measured too, to show the rotation the arrow's look uses.
+// Ice's special is a line of ice spikes bursting out of the ground (2026-12-23, was a thrown icicle): they start at the
+// player's feet and run the way they look, one after another. Foxes 3 and 7 blocks ahead are hit (the far one later),
+// frozen and tossed up; a fox 4 blocks to the side is left alone; the spike blocks grow, then all shatter.
 gametest(
   "souls-rng",
-  "icicle_points_where_it_flies",
+  "ice_spikes_burst_in_a_line",
   async (test) => {
     const y = standY(test);
-    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "icicle_thrower", GameMode.Survival);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "spike_caller", GameMode.Survival);
     player.setItem(new ItemStack("elem:ice_power"), 0, true);
+    const near = test.spawnWithoutBehaviors("minecraft:fox", { x: 4, y, z: 6 });
+    const far = test.spawnWithoutBehaviors("minecraft:fox", { x: 8, y, z: 6 });
+    const aside = test.spawnWithoutBehaviors("minecraft:fox", { x: 6, y, z: 10 });
     await test.idle(10);
-    player.lookAtLocation({ x: 11, y: y + 3, z: 2 });
+    const foxes = [near, far, aside];
+    const before = foxes.map(healthOf);
+    const startY = foxes.map((f) => f.location.y);
+    const hitAt = [-1, -1, -1];
+    const rose = [0, 0, 0];
+    const slow = [0, 0, 0];
+    let most = 0;
+    let fullGrown = 0;
+    const count = (): { n: number; full: number } => {
+      let n = 0;
+      let full = 0;
+      for (let x = 0; x <= 12; x++)
+        for (let z = 0; z <= 12; z++)
+          for (let dy = -1; dy <= 2; dy++) {
+            const b = test.getBlock({ x, y: y + dy, z });
+            if (b?.typeId !== "elem:ice_spike") continue;
+            n++;
+            if (b.permutation.getState("elem:grow" as never) === 2) full++;
+          }
+      return { n, full };
+    };
+    player.lookAtLocation({ x: 12.5, y: y + 0.5, z: 6.5 }, LookDuration.Continuous);
     player.isSneaking = true;
     await test.idle(2);
     expect(player.useItemInSlot(0), "using Ice Power didn't start");
-    const arrow = test.getDimension().spawnEntity("minecraft:arrow", test.worldLocation({ x: 1, y: y + 1.5, z: 11 }));
-    arrow.getComponent(EntityComponentTypes.Projectile)!.shoot({ x: 1.2, y: 0.6, z: -0.5 });
-    const off = (e: Entity): number => {
-      const v = e.getVelocity();
-      const len = Math.hypot(v.x, v.y, v.z);
-      if (len < 0.05) return -1;
-      const r = e.getRotation();
-      const pitch = (r.x * Math.PI) / 180;
-      const yaw = (r.y * Math.PI) / 180;
-      // The arrow way (see pointAlong in Souls-RNG/src/main.ts): pitch up positive, yaw = atan2(x, z).
-      const face = { x: Math.sin(yaw) * Math.cos(pitch), y: Math.sin(pitch), z: Math.cos(yaw) * Math.cos(pitch) };
-      return (Math.acos(Math.max(-1, Math.min(1, (face.x * v.x + face.y * v.y + face.z * v.z) / len))) * 180) / Math.PI;
-    };
-    const icicleOff: number[] = [];
-    const arrowOff: number[] = [];
-    for (let t = 0; t < 12; t++) {
+    for (let t = 0; t < 30; t++) {
       await test.idle(1);
       if (t === 3) player.stopUsingItem();
-      for (const ball of test.getDimension().getEntities({ type: "elem:ice_ball" })) icicleOff.push(Math.round(off(ball)));
-      if (arrow.isValid) arrowOff.push(Math.round(off(arrow)));
+      foxes.forEach((f, i) => {
+        if (!f.isValid) return;
+        if (hitAt[i] < 0 && healthOf(f) < before[i]) hitAt[i] = t;
+        rose[i] = Math.max(rose[i], f.location.y - startY[i]);
+        slow[i] = Math.max(slow[i], effectLevel(f, "slowness"));
+      });
+      const c = count();
+      most = Math.max(most, c.n);
+      fullGrown = Math.max(fullGrown, c.full);
     }
-    note(test, "souls-rng:icicle_points_where_it_flies", `degrees between where it points and where it flies, per tick: icicle ${icicleOff.join(" ")}; vanilla arrow ${arrowOff.join(" ")}`);
-    const flying = icicleOff.filter((d) => d >= 0);
-    expect(flying.length >= 3, `the icicle was seen flying only ${flying.length} ticks`);
-    expect(Math.max(...flying) <= 15, `the icicle points up to ${Math.max(...flying)} degrees away from where it flies`);
-    const arrowFlying = arrowOff.filter((d) => d >= 0);
-    expect(arrowFlying.length > 0 && Math.max(...arrowFlying) <= 15, `the vanilla arrow isn't stored the way this test reads it (${arrowOff.join(" ")}): pointAlong's convention is wrong`);
+    await test.idle(40);
+    const left = count().n;
+    const lost = foxes.map((f, i) => before[i] - healthOf(f));
+    note(test, "souls-rng:ice_spikes_burst_in_a_line", `lost: near ${lost[0]}, far ${lost[1]}, aside ${lost[2]}; hit at tick near ${hitAt[0]}, far ${hitAt[1]}; tossed up near ${rose[0].toFixed(2)}, far ${rose[1].toFixed(2)}; slowness near ${slow[0]}, far ${slow[1]}; spike blocks up to ${most} (${fullGrown} full grown), ${left} left after`);
+    expect(lost[0] >= 4 && lost[1] >= 4, `the spikes did ${lost[0]} and ${lost[1]} to the foxes in the line; expected 4 each`);
+    expect(hitAt[1] > hitAt[0], `the far fox was hit at tick ${hitAt[1]}, the near one at ${hitAt[0]}: the spikes should run outwards`);
+    expect(lost[2] === 0, `the fox 4 blocks to the side lost ${lost[2]}`);
+    expect(slow[0] >= 4 && slow[1] >= 4, `the hit foxes have slowness ${slow[0]} and ${slow[1]}; expected the freeze (4)`);
+    expect(rose[0] >= 0.5 && rose[1] >= 0.5, `the spikes tossed the foxes up only ${rose[0].toFixed(2)} and ${rose[1].toFixed(2)}`);
+    expect(most >= 6, `only ${most} spike blocks were seen at once`);
+    expect(fullGrown >= 1, "no spike grew to full size");
+    expect(left === 0, `${left} spike blocks were left behind`);
   },
   { maxTicks: 200 },
 );

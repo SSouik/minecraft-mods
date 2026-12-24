@@ -23,6 +23,9 @@
     "elem_wave_foam": {
       "textures": "textures/blocks/wave_foam"
     },
+    "elem_ice_spike": {
+      "textures": "textures/blocks/ice_spike"
+    },
     "elem_warp_pad": {
       "textures": "textures/blocks/warp_pad"
     },

@@ -1,6 +1,6 @@
-import { EntityDamageCause, EquipmentSlot, MolangVariableMap, Player, system, world, type Block, type Entity } from "@minecraft/server";
-import { blockEffects, changeBlocks, putOutFire } from "../core/blocks.js";
-import { areaEffect, BALL_COOLDOWN_SECONDS, douse, effect, hurt, NS, playAt, ringBurst, safe, STREAM_BLOCK_RADIUS, TICKS } from "../core/helpers.js";
+import { EntityDamageCause, EquipmentSlot, MolangVariableMap, Player, system, world, type Block, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
+import { blockEffects, changeBlocks, ICE_SPIKE, putOutFire } from "../core/blocks.js";
+import { add, canHurt, douse, effect, hurt, NOT_TARGETS, NS, playAt, push, safe, scale, STREAM_BLOCK_RADIUS, sub, TICKS } from "../core/helpers.js";
 import { elementOfItemId } from "../core/items.js";
 import type { Element } from "../core/types.js";
 
@@ -10,13 +10,30 @@ import type { Element } from "../core/types.js";
 const ICE_STREAM_DAMAGE = 1;
 const ICE_STREAM_SLOW_SECONDS = 3;
 const ICE_STREAM_SLOW_LEVEL = 3;
-/** Icicle (sneak + use): speed in blocks per tick, then it shatters in an icy blast. */
-const ICE_BALL_SPEED = 1.5;
-const ICE_BALL_DAMAGE = 4;
-const ICE_BALL_RADIUS = 4;
-const ICE_BALL_SLOW_SECONDS = 6;
+/** Ice spikes (sneak + use, since 2026-12-23; was a thrown icicle): a line of spikes bursts out of the ground, starting
+ *  at your feet and running the way you look, one after another. Each mob a spike bursts under is hurt once, frozen
+ *  (Slowness, ice shell, Weakness) and tossed up. */
+const ICE_SPIKE_DISTANCE = 10;
+/** Blocks between spikes along the line, and ticks between one spike and the next (1 = 20 blocks a second at spacing 1). */
+const ICE_SPIKE_SPACING = 1;
+const ICE_SPIKE_EVERY_TICKS = 1;
+/** A mob this close to the line (blocks, sideways) and near a new spike gets hit. */
+const ICE_SPIKE_HIT_HALF_WIDTH = 1.2;
+const ICE_SPIKE_DAMAGE = 4;
+const ICE_SPIKE_TOSS = 0.7;
+const ICE_SPIKE_COOLDOWN_SECONDS = 1.5;
+/** How the line follows the ground: up a step of at most this many blocks, down a drop of at most this many. */
+const ICE_SPIKE_STEP_UP = 1;
+const ICE_SPIKE_STEP_DOWN = 3;
+/** The spike blocks (elem:ice_spike): grow a stage every ICE_SPIKE_GROW_TICKS (3 stages), shatter after this long. */
+const ICE_SPIKE_GROW_TICKS = 1;
+const ICE_SPIKE_LIFE_TICKS = 30;
+/** Every other spike gets a smaller one beside it (this far to the side), so the line looks jagged. */
+const ICE_SPIKE_SIDE_OFFSET = 1;
+/** Freeze on the mobs hit (also used by the ice shell). */
+const ICE_BALL_SLOW_SECONDS = 4;
 const ICE_BALL_SLOW_LEVEL = 4;
-const ICE_BALL_WEAKNESS_SECONDS = 6;
+const ICE_BALL_WEAKNESS_SECONDS = 4;
 /** Mobs the icicle hits look frozen: a shell of ice crystals shows on them every this many ticks while they are slowed. */
 const ICE_SHELL_EVERY_TICKS = 10;
 /** Shatter sounds (volume, pitch). */
@@ -41,9 +58,9 @@ const ICE_NO_FREEZE_DAMAGE = true;
 // --- Block effects (rule "blockeffects", always on) ---
 /** Ice: most blocks one stream hit changes (still water -> frosted ice, fire out). */
 const ICE_STREAM_BLOCKS_MAX = 2;
-/** Icicle shatter: radius and most blocks changed (water -> frosted ice, fire out). */
-const ICE_BALL_BLOCK_RADIUS = 3.5;
-const ICE_BALL_BLOCKS_MAX = 30;
+/** Each spike: radius and most blocks changed round its foot (water -> frosted ice, fire out). */
+const ICE_SPIKE_BLOCK_RADIUS = 1.5;
+const ICE_SPIKE_BLOCKS_MAX = 4;
 
 // ===== ice block effects =====
 /** Ice: still surface water -> frosted ice (melts back by itself, like Frost Walker), fires out. No snow. */
@@ -81,6 +98,97 @@ function iceShell(target: Entity, seconds = ICE_BALL_SLOW_SECONDS): void {
         }),
       i * ICE_SHELL_EVERY_TICKS,
     );
+}
+
+// ===== ice spikes (the special) =====
+/** Named ticks on a spike block: grow to stage 1, to stage 2 (its own names, so one never replaces the other), shatter. */
+const SPIKE_GROW_TICKS = [`${NS}:grow1`, `${NS}:grow2`];
+const SPIKE_SHATTER_TICK = `${NS}:shatter`;
+
+/** The top of the ground (y) under `at`, searching down `depth` blocks; undefined over a drop or the void. */
+function groundUnder(dim: Dimension, at: Vector3, depth: number): number | undefined {
+  const hit = dim.getBlockFromRay(at, { x: 0, y: -1, z: 0 }, { maxDistance: depth, includeLiquidBlocks: true, includePassableBlocks: false });
+  if (!hit || hit.block.typeId === ICE_SPIKE) return undefined;
+  // The top of the block hit (faceLocation.y came back 0 for a top face on BDS, 2026-12-23: not used).
+  return hit.block.location.y + 1;
+}
+
+/** A spike block in the air block at `at` (nothing if it isn't air): it grows, then shatters by itself. */
+function placeSpike(dim: Dimension, at: Vector3): void {
+  const block = dim.getBlock({ x: at.x, y: Math.floor(at.y + 0.01), z: at.z });
+  if (!block?.isAir) return;
+  block.setType(ICE_SPIKE);
+  SPIKE_GROW_TICKS.forEach((name, i) => block.scheduleNamedTick(name, (i + 1) * ICE_SPIKE_GROW_TICKS));
+  block.scheduleNamedTick(SPIKE_SHATTER_TICK, ICE_SPIKE_LIFE_TICKS);
+}
+
+/** Shatters a spike block: shards and the crack of ice. */
+function shatterSpike(block: Block): void {
+  const at = { x: block.location.x + 0.5, y: block.location.y + 0.8, z: block.location.z + 0.5 };
+  block.setType("minecraft:air");
+  safe("ice spike shards", () => block.dimension.spawnParticle(`${NS}:ice_shards`, at));
+  playAt(block.dimension, "random.glass", at, 0.35, 1.5);
+}
+
+/** Sneak + use: spikes burst up one after another from your feet along the ground the way you look, up a step and
+ *  down a drop, until ICE_SPIKE_DISTANCE or a wall. */
+function iceSpikes(player: Player): void {
+  const look = player.getViewDirection();
+  const flat = Math.hypot(look.x, look.z);
+  const f = flat > 0.01 ? { x: look.x / flat, y: 0, z: look.z / flat } : { x: 0, y: 0, z: 1 };
+  const side = { x: -f.z, y: 0, z: f.x };
+  const dim = player.dimension;
+  const hit = new Set<string>();
+  const start = player.location;
+  let ground = start.y;
+  let step = 0;
+  playAt(dim, "block.ice.break", player.location, 1, 0.7);
+  playAt(dim, "mob.player.hurt_freeze", player.location, 0.8, 0.8);
+  const run = system.runInterval(() => {
+    safe("ice spikes", () => {
+      step++;
+      const d = step * ICE_SPIKE_SPACING;
+      const base = { x: start.x + f.x * d, y: ground, z: start.z + f.z * d };
+      // follow the ground: from a step up above, look down past a drop
+      const floor = groundUnder(dim, add(base, { x: 0, y: ICE_SPIKE_STEP_UP + 0.5, z: 0 }), ICE_SPIKE_STEP_UP + 0.5 + ICE_SPIKE_STEP_DOWN);
+      if (floor === undefined || floor > ground + ICE_SPIKE_STEP_UP + 0.01 || d > ICE_SPIKE_DISTANCE) {
+        system.clearRun(run);
+        return;
+      }
+      ground = floor;
+      const foot = { x: base.x, y: ground, z: base.z };
+          blockEffects("ice spike", () => {
+        placeSpike(dim, foot);
+        if (step % 2 === 0) {
+          const off = add(foot, scale(side, (step % 4 === 0 ? 1 : -1) * ICE_SPIKE_SIDE_OFFSET));
+          const sideFloor = groundUnder(dim, add(off, { x: 0, y: 1.5, z: 0 }), 3);
+          if (sideFloor !== undefined && Math.abs(sideFloor - ground) <= 1.01) placeSpike(dim, { x: off.x, y: sideFloor, z: off.z });
+        }
+        changeBlocks(dim, foot, ICE_SPIKE_BLOCK_RADIUS, ICE_SPIKE_BLOCKS_MAX, false, iceBlock);
+      });
+      const burst = add(foot, { x: 0, y: 0.6, z: 0 });
+      dim.spawnParticle(`${NS}:ice_shards`, burst);
+      dim.spawnParticle(`${NS}:ice_burst`, burst);
+      playAt(dim, "random.glass", burst, 0.5, 1.8 - Math.min(0.6, step * 0.05));
+      // mobs at this spike: hurt once, frozen, tossed up
+      for (const target of dim.getEntities({ location: burst, maxDistance: ICE_SPIKE_SPACING + ICE_SPIKE_HIT_HALF_WIDTH + 1, ...NOT_TARGETS })) {
+        if (!target.isValid || target.id === player.id || hit.has(target.id)) continue;
+        const rel = sub(target.location, foot);
+        const along = rel.x * f.x + rel.z * f.z;
+        const across = Math.abs(rel.x * side.x + rel.z * side.z);
+        if (Math.abs(along) > ICE_SPIKE_SPACING * 0.75 || across > ICE_SPIKE_HIT_HALF_WIDTH || rel.y < -1 || rel.y > 2.5) continue;
+        hit.add(target.id);
+        douse(target);
+        if (!canHurt(target, player.isValid ? player : undefined)) continue;
+        hurt(target, player.isValid ? player : undefined, ICE_SPIKE_DAMAGE, EntityDamageCause.freezing);
+        effect(target, "slowness", ICE_BALL_SLOW_SECONDS, ICE_BALL_SLOW_LEVEL);
+        effect(target, "weakness", ICE_BALL_WEAKNESS_SECONDS);
+        push(target, f, 0, ICE_SPIKE_TOSS);
+        if (target.isValid) iceShell(target);
+        playAt(dim, "mob.player.hurt_freeze", burst, 1, 1.1);
+      }
+    });
+  }, ICE_SPIKE_EVERY_TICKS);
 }
 
 // ===== Icicle Spear hit =====
@@ -157,7 +265,25 @@ export const ice: Element = {
   weapon: `${NS}:ice_spear`,
   weaponHit: spearFreeze,
   holderTick: (player) => safe("ice skating", () => skate(player)),
-  onStartup() {
+  onStartup({ blockComponentRegistry }) {
+    // The special's spike blocks grow and shatter by themselves.
+    blockComponentRegistry.registerCustomComponent(ICE_SPIKE, {
+      // Backup (placed by /setblock, left from before a /reload, or the tick got lost): shatter now.
+      onTick: ({ block }) =>
+        safe("ice spike", () => {
+          if (block.getScheduledNamedTickCount() === 0) shatterSpike(block);
+        }),
+      onNamedTick: (event) =>
+        safe("ice spike growing", () => {
+          const block = event.block;
+          if (block.typeId !== ICE_SPIKE) return;
+          if (event.name === SPIKE_SHATTER_TICK) shatterSpike(block);
+          else {
+            const stage = SPIKE_GROW_TICKS.indexOf(event.name) + 1;
+            if (stage > 0) block.setPermutation(block.permutation.withState("elem:grow" as never, stage as never));
+          }
+        }),
+    });
     system.runInterval(() => {
       for (const player of world.getAllPlayers()) if (holdsIce(player)) safe("frost walk", () => frostWalk(player));
     }, FROST_WALK_EVERY_TICKS);
@@ -169,36 +295,5 @@ export const ice: Element = {
         { allowedDamageCauses: [EntityDamageCause.freezing], entityFilter: { type: "minecraft:player" } },
       );
   },
-  special: {
-    // The entity id stays elem:ice_ball (worlds may have one); it looks like an icicle (packs/RP/entity/ice_ball.entity.json).
-    projectile: `${NS}:ice_ball`,
-    projectileTrail: `${NS}:ice_ball_trail`,
-    launchSound: "entity.ice_ball.throw",
-    // The icicle turns to point the way it flies (also while it drops), every tick: main.ts shotsTick.
-    pointAlongFlight: true,
-    speed: ICE_BALL_SPEED,
-    cooldownSeconds: BALL_COOLDOWN_SECONDS,
-    impact(dimension, at, source) {
-      ringBurst(dimension, at, ICE_BALL_RADIUS, [`${NS}:ice_shards`, `${NS}:ice_burst`]);
-      safe("frost ring", () => dimension.spawnParticle(`${NS}:ice_frost_ring`, at));
-      playAt(dimension, "block.ice.break", at, ICE_SHATTER_VOLUME, ICE_SHATTER_PITCH);
-      playAt(dimension, "random.glass", at, ICE_SHATTER_VOLUME, ICE_SHATTER_PITCH);
-      playAt(dimension, "mob.player.hurt_freeze", at, 1, 1);
-      areaEffect(
-        dimension,
-        at,
-        ICE_BALL_RADIUS,
-        source,
-        (target) => {
-          hurt(target, source, ICE_BALL_DAMAGE, EntityDamageCause.freezing);
-          effect(target, "slowness", ICE_BALL_SLOW_SECONDS, ICE_BALL_SLOW_LEVEL);
-          effect(target, "weakness", ICE_BALL_WEAKNESS_SECONDS);
-          douse(target);
-          if (target.isValid) iceShell(target);
-        },
-        douse,
-      );
-      blockEffects("icicle blocks", () => changeBlocks(dimension, at, ICE_BALL_BLOCK_RADIUS, ICE_BALL_BLOCKS_MAX, true, iceBlock));
-    },
-  },
+  special: { cooldownSeconds: ICE_SPIKE_COOLDOWN_SECONDS, cast: (player) => iceSpikes(player) },
 };
