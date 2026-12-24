@@ -27,7 +27,7 @@ const LEVEL = "gametest";
 const args = process.argv.slice(2);
 const keep = args.includes("--keep");
 const timeoutArg = args.indexOf("--timeout");
-const TIMEOUT_S = timeoutArg >= 0 ? Number(args[timeoutArg + 1]) : 180;
+const TIMEOUT_S = timeoutArg >= 0 ? Number(args[timeoutArg + 1]) : 300; // the whole run, server start to last test (raised from 180 on 2026-12-24: Emberwood brought it to about 160 s)
 // --report <file>: also write the results as markdown (CI puts it in a PR comment and the run summary).
 const reportArg = args.indexOf("--report");
 const REPORT = reportArg >= 0 ? args[reportArg + 1] : undefined;
