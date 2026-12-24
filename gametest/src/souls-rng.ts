@@ -1556,3 +1556,31 @@ gametest(
   },
   { maxTicks: 400, batch: "soul_giant" },
 );
+
+// ===== Friends (2026-12-23): villagers, iron golems and farm animals are spared like pets =====
+// A tidal wave rolls through a villager, an iron golem, a cow, a sheep and a fox: only the fox (a wild mob) is hurt.
+gametest(
+  "souls-rng",
+  "villagers_and_farm_animals_spared",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 0, y, z: 6 }, "friend_waver", GameMode.Survival);
+    player.setItem(new ItemStack("elem:water_power"), 0, true);
+    const kinds = ["minecraft:villager_v2", "minecraft:iron_golem", "minecraft:cow", "minecraft:sheep", "minecraft:fox"];
+    const mobs = kinds.map((id, i) => test.spawnWithoutBehaviors(id, { x: 3 + i * 2, y, z: 6 }));
+    await test.idle(10);
+    const before = mobs.map((m) => healthOf(m));
+    player.lookAtLocation({ x: 12.5, y: y + 1, z: 6.5 }, LookDuration.Continuous);
+    player.isSneaking = true;
+    await test.idle(2);
+    expect(player.useItemInSlot(0), "using Water Power didn't start");
+    await test.idle(3);
+    player.stopUsingItem();
+    await test.idle(40);
+    const lost = mobs.map((m, i) => (m.isValid ? before[i]! - healthOf(m) : before[i]!));
+    note(test, "souls-rng:villagers_and_farm_animals_spared", kinds.map((id, i) => `${id.slice(10)} lost ${lost[i]!.toFixed(1)}`).join(", "));
+    expect(lost[4]! >= 3, `the wave did ${lost[4]!.toFixed(1)} to the fox; expected 3 (the test can't tell anything)`);
+    for (let i = 0; i < 4; i++) expect(lost[i] === 0, `the wave hurt the ${kinds[i]!.slice(10)} (${lost[i]!.toFixed(1)}); villagers, iron golems and farm animals are friends`);
+  },
+  { maxTicks: 200 },
+);
