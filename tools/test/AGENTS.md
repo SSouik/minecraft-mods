@@ -12,6 +12,7 @@
 | `changelog.test.mjs` | Changelog format rules, the release step on temp changelogs (output still passes the format check), change files (checked, folded in by category, listed for removal), the version suggestion, PR title / change-file / one-add-on rules |
 | `lifecycle.test.mjs` | PR kinds and labels, playtest label states and the `playtest` check |
 | `gametest-report.test.mjs` | The markdown GameTest report (headline, failures, measurements) |
+| `geometry.test.mjs` | Block model sizes: a model that fits (exactly 30 px too), a plain cube over 30 px, a rotated cube whose corners go over, bone rotation and `inflate`, item models exempt |
 | `check.test.mjs` | Strict JSON: trailing commas, comments, broken files rejected; a BOM allowed |
 | `package.test.mjs` | Packages the real Starter-Addon twice into temp folders: all files written, packs and compiled script inside, no `.md`, byte-identical output; then `--beta`: only `-Beta` files and notes, new uuids, beta version, `[Beta]` name, BP depends on the beta RP. Skipped if `Starter-Addon/build/` is missing |
 | `changes.test.mjs` | Which changes skip the CI code jobs (docs only) and which don't (changelogs, code, workflows) |

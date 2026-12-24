@@ -72,7 +72,7 @@ Pretend-life add-ons for the kids (furniture, decorating, cooking, driving, role
 | `npm run build -- Ninja-Pack` | Just one add-on (any list of folder names works) |
 | `npm run deploy` | Build, then copy every add-on to Minecraft's development folders as `<Addon>-BP` / `<Addon>-RP` |
 | `npm run deploy -- Starter-Addon` | Build all, deploy just one |
-| `npm run check` | Strict JSON parse of every `.json` under each add-on's `packs/`, then the cross-reference check (`tools/xref.mjs`: missing items, textures, models, translations). CI runs it on every PR |
+| `npm run check` | Strict JSON parse of every `.json` under each add-on's `packs/`, then the cross-reference check (`tools/xref.mjs`: missing items, textures, models, translations) and block model sizes (`tools/geometry.mjs`: at most 30 px per axis). CI runs it on every PR |
 | `npm run size` | Size report per add-on (blocks, block variants, ticking blocks, items, entities, model cubes, textures, files) and for all together, with budgets; over budget is a warning (also on the PR in CI), never a failure. `npm run check` prints it too. Budgets and why: `tools/size.mjs`; keep each add-on under them, split or slim it instead |
 | `npm test` | Run the tool tests in `tools/test/` (run `npm run build` first). CI runs them on every PR |
 | `npm run gametest` | Build everything and run the GameTests in `gametest/` on a Bedrock Dedicated Server (downloaded once, no game window): items, blocks and entities load; behaviour tests with simulated players. Prints pass/fail per test and measured numbers. CI runs it on every PR (job `gametest`). See `gametest/AGENTS.md` |
