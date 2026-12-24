@@ -1,6 +1,6 @@
 # Emberwood: design note
 
-**Status:** draft. Most questions are answered (2026-12-24); the few still open are at the end. No code yet.
+**Status:** agreed with Samuel and the kids 2026-12-24. No code yet.
 **Name:** **Emberwood** (folder `Emberwood/`, namespace `ember:`). The forest is **the Hushwood**.
 
 A co-op survival game mode for the family: everyone plays in one world on the home Wi-Fi (PC or iPad hosts), and together you live through as many nights as you can in a dark forest. It is our own game in the "survive the nights by the campfire" genre, with our own name, creature, characters, story, map and look.
@@ -22,7 +22,8 @@ DAWN:           the night counter goes up; back out again
 - **The Ember** is one special block in the middle of camp. It burns down over time; feed it **wood, coal or charcoal**.
 - **The fire is your only protection.** Its light makes a safe circle. No monster comes inside it: not the Mossmaw, not zombies, skeletons or spiders. A bigger fire makes a bigger circle.
 - **The fire goes out:** nothing protects you any more. The Mossmaw and the other monsters walk right into camp until you get it burning again. The game doesn't end; it just gets very scary.
-- **The fire levels up** from what you feed it. Every log, plank, coal and charcoal also fills a level bar; coal and charcoal count for more. Each level makes the circle bigger and the fire burn longer.
+- **The fire levels up** from what you feed it. Every log, plank, coal and charcoal also fills a level bar; coal and charcoal count for more. Each level makes the circle bigger, but a bigger fire also **eats fuel faster**, so keeping a high-level fire going takes more wood and coal.
+- **Relighting:** when the fire goes out it **keeps its level**. Feed it again and it comes back just as big (and just as hungry).
 - **Dying:** you respawn at the Ember with nothing. Your things drop where you died, so you can go back and pick them up (if you dare).
 
 ## The night creature: the Mossmaw
@@ -55,17 +56,22 @@ Four hikers are lost in the Hushwood: stuck in a cave, up a tree, on a rock in a
 | **Guard** | Carries a sword, fights monsters that come near camp and defends it |
 | **Hunter** | Hunts rabbits, pigs, cows and sheep for food, and fishes when there is water near camp |
 
-The kids name them. Rescuing all four turns the camp from "just surviving" into a little working town, which is what makes the later nights possible.
+The kids name them.
+
+**Hikers live like you do.** They need **food** (from the camp chest), **water** (a well or water near camp), **a bed** each to sleep in at night and **the fire** to stay safe. A hiker who is hungry, thirsty or tired works slowly and then stops until they're looked after. They can get hurt by the Mossmaw and other monsters; a hiker who dies comes back at camp the next morning.
+
+Rescuing all four turns the camp from "just surviving" into a little working town, which is what makes the later nights possible.
 
 ## How it works in Bedrock
 
 - **One add-on**, Script API `@minecraft/server` 2.12.0 stable like the rest of the repo; no beta APIs.
-- **Day and night:** a day lasts 10 minutes and a night 5. The script runs the clock itself (`doDaylightCycle` off, `world.setTimeOfDay` a little every second, faster at night), with both lengths as named constants. It counts nights and keeps the camp's state (night number, fire level, fuel, rescued hikers) in world dynamic properties, so it survives saving. Action bar shows the fire's fuel and level; a title at dawn says "Night 3 survived!".
+- **Day and night:** a day lasts 10 minutes and a night 5. The script runs the clock itself (`doDaylightCycle` off, `world.setTimeOfDay` a little every second, faster at night), with both lengths as named constants. It counts nights and keeps the camp's state (night number, fire level, fuel, rescued hikers and their needs) in world dynamic properties, so it survives saving. Action bar shows the fire's fuel and level; a title at dawn says "Night 3 survived!".
 - **The Ember:** a custom block with `light_emission` and a `fire_level` block state. Fuel goes down on a script timer. The safe circle is worked out by the script, not by the light level: every second, any hostile mob inside the radius is pushed out (`applyKnockback`) and turned away. A ring of particles shows where the edge is.
 - **The Mossmaw and the hikers:** our own entities (JSON, models, textures from art generators, like the other add-ons). The Guard and Hunter use Minecraft's own mob behaviours (attack nearby monsters, hunt nearby animals, stay near home). The Lumberjack and Gardener try Minecraft's farmer behaviours first, with the script doing the chopping, planting and harvesting in their plot if those don't work for our own mobs.
+- **Hiker needs:** food, water and rest as entity properties the script lowers over time and refills when a hiker eats from the chest, drinks at the well or sleeps in their bed at night; their work speed follows them. A dead hiker is put back at camp by the script at dawn.
 - **Starting a game:** a custom command, `/emberwood start`, in a new world: builds the starting camp (Ember, chest, tree farm and garden plots) where you stand, hides the four hikers around it, sets the game rules (items drop on death, respawn at camp) and resets the counter. A hand-built Hushwood world template can come later.
 - **Co-op over LAN:** the host (PC or iPad) opens the world with "Visible to LAN Players" on; others on the same Wi-Fi join from Play -> Friends and the packs download by themselves. The host's script runs everything, so all players share one fire and one night counter.
-- **Tests:** GameTests for what a script can see: fuel burning down, feeding wood and coal, levelling up, the circle pushing mobs out, the fire going out, the night counter, freeing a hiker, each hiker's job.
+- **Tests:** GameTests for what a script can see: fuel burning down, feeding wood and coal, levelling up, the circle pushing mobs out, the fire going out, the night counter, freeing a hiker, each hiker's job, hikers eating, drinking and sleeping, a dead hiker coming back at dawn.
 
 ## First playable version
 
@@ -88,10 +94,8 @@ The hikers are the biggest piece; if it gets long, they come in two steps (Guard
 
 ## Answered (2026-12-24)
 
-Name Emberwood, forest the Hushwood; the Mossmaw as described and the only new monster for now; no set number of nights; days 10 minutes, nights 5; die and respawn at the fire with nothing, your things can be picked up again; the fire going out leaves you unprotected, the fire levels up with wood, coal and charcoal; four lost hikers with jobs; a command to start for now.
+Name Emberwood, forest the Hushwood; the Mossmaw as described and the only new monster for now; no set number of nights; days 10 minutes, nights 5; die and respawn at the fire with nothing, your things can be picked up again; the fire going out leaves you unprotected, the fire levels up with wood, coal and charcoal; four lost hikers with jobs; a command to start for now; the fire keeps its level when relit but higher levels burn fuel faster; hikers can get hurt and come back at camp the next morning; hikers need food, water, a bed and the fire.
 
 ## Still open
 
-1. **When the fire goes out,** does it keep its level when you light it again, or drop back a level?
-2. **Can the hikers get hurt** (by the Mossmaw or other monsters)? If one dies, do they come back at the fire the next morning, or get lost again?
-3. **Do the hikers need anything** from you (food, the fire kept going), or do they just work?
+- Should **players** get a water bar too, or is water only something the hikers need? (Can be decided while building.)
