@@ -1,0 +1,9 @@
+# Cooper City Town
+
+### Added
+- House Kit: a cosy brick house with a bed, a fireplace, a kitchen, a dining table, couches and a TV.
+- Coffee Shop Kit: a shop with big windows, a counter, a coffee machine that works, and tables and chairs.
+- Grocery Store Kit: a shop full of food, with fridges and a checkout by the door.
+- Farm Kit: a fenced farm with wheat, carrots, potatoes and beetroot ready to pick, and a little barn.
+- The building faces you: stand where you want the front door to look, put the kit down and tap it.
+- Kits never break what you built. If something is in the way they say "Not enough room" and tell you which block.

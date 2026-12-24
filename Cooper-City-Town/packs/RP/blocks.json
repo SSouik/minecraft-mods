@@ -1,0 +1,15 @@
+{
+  "format_version": "1.21.40",
+  "furn:kit_house": {
+    "sound": "wood"
+  },
+  "furn:kit_coffee_shop": {
+    "sound": "wood"
+  },
+  "furn:kit_grocery_store": {
+    "sound": "wood"
+  },
+  "furn:kit_farm": {
+    "sound": "wood"
+  }
+}

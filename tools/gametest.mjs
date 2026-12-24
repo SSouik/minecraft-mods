@@ -266,6 +266,9 @@ async function main() {
   copyPack(join(repoRoot, "gametest", "pack"), testTo);
   copyPack(join(repoRoot, "gametest", "build"), join(testTo, "scripts"));
   writeFileSync(join(testTo, "scripts", "generated.js"), `export const CONTENT = ${JSON.stringify(content, null, 2)};\n`);
+  // Cooper City build kit blueprints (Core's compiled data, no game imports), for gametest/src/cooper-city-town.ts.
+  cpSync(join(repoRoot, "Cooper-City-Core", "build", "blueprints"), join(testTo, "scripts", "blueprints"), { recursive: true });
+  writeFileSync(join(testTo, "scripts", "blueprints.js"), `export * from "./blueprints/index.js";\n`);
   mkdirSync(join(testTo, "structures", "mcmods"), { recursive: true });
   writeFileSync(join(testTo, "structures", "mcmods", "floor.mcstructure"), floorStructure());
   const tm = readJson(join(repoRoot, "gametest", "pack", "manifest.json"));

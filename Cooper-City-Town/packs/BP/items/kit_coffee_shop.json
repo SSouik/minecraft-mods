@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:kit_coffee_shop",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:build_kits"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_kit_coffee_shop"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:kit_coffee_shop.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:kit_coffee_shop",
+        "replace_block_item": true
+      }
+    }
+  }
+}

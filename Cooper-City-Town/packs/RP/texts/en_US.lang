@@ -1,0 +1,5 @@
+tile.furn:kit_house.name=House Kit
+tile.furn:kit_coffee_shop.name=Coffee Shop Kit
+tile.furn:kit_grocery_store.name=Grocery Store Kit
+tile.furn:kit_farm.name=Farm Kit
+furn:build_kits=Build Kits

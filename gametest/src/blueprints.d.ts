@@ -1,0 +1,22 @@
+// Types for build/blueprints.js, which tools/gametest.mjs writes before each run: it re-exports Cooper City Core's
+// compiled build kit blueprints (Cooper-City-Core/src/blueprints/, copied next to it). Only what the tests use.
+export type Cardinal = "north" | "east" | "south" | "west";
+export interface Spec {
+  id: string;
+  states?: Record<string, string | number | boolean>;
+}
+export interface Entry extends Spec {
+  fallback?: Spec;
+  part?: boolean;
+}
+export interface Blueprint {
+  id: string;
+  name: string;
+  kit: [number, number, number];
+  foundation: Spec;
+  worker: { job: string; spot: [number, number, number] };
+  palette: Record<string, Entry>;
+  layers: string[][];
+}
+export declare const BLUEPRINTS: Record<string, Blueprint>;
+export declare const SELFTEST: Blueprint;
