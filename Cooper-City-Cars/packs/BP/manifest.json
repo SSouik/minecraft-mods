@@ -1,0 +1,47 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Cars (Behavior)",
+    "description": "Cars you can drive: a family car in 8 colours, a police car with a siren, a fire truck, an ice cream truck and a school bus. Needs Cooper City Core.",
+    "uuid": "b01fd870-52bb-4767-a397-2bcf57f213e4",
+    "version": [
+      0,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "7394840b-9005-41fa-ab90-69d6f6be4102",
+      "version": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "8fafa384-705d-43e4-ae01-4e6a42b75eeb",
+      "version": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "uuid": "424bfe93-bc2d-42f2-9266-5eb86adfde1e",
+      "version": [
+        0,
+        0,
+        1
+      ]
+    }
+  ]
+}

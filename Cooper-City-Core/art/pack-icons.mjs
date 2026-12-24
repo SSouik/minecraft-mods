@@ -305,3 +305,34 @@ export function christmasPackIcon() {
   for (let y = 50; y < 54; y++) rect(g, 6 - (y - 50), y, 24 + (y - 50) * 2, 1, mix("#d89a52", "#9c7446", (y - 50) / 4));
   frame(g); return toImage(g);
 }
+
+// Cars: a sunny drive, the red family car on the road with the ice cream truck behind it
+export function carsPackIcon() {
+  const g = img();
+  for (let y = 0; y < 64; y++) rect(g, 0, y, 64, 1, mix("#63b9ff", "#d6f0ff", y / 44));
+  disc(g, 50, 12, 5, "#ffe04a"); disc(g, 50, 12, 3, "#fff2a0");
+  for (const [x, y, r] of [[18, 13, 3], [22, 12, 4], [27, 14, 3]]) disc(g, x, y, r, "#ffffff");
+  // hills, a little house and a tree on the horizon
+  ell(g, 14, 44, 22, 10, "#4caf3c"); ell(g, 50, 46, 24, 11, "#3f9a34");
+  rect(g, 38, 29, 9, 7, "#fff4dc"); for (let i = 0; i < 6; i++) rect(g, 42 - i, 24 + i, i * 2 + 1, 1, "#b5332e"); rect(g, 41, 32, 3, 4, "#7a4f2c");
+  rect(g, 53, 30, 2, 6, "#6e472a"); disc(g, 54, 28, 3, "#2e8b3e");
+  // the road
+  rect(g, 0, 44, 64, 17, "#4a4d55"); rect(g, 0, 44, 64, 1, "#6a6e78"); rect(g, 0, 60, 64, 1, "#34363c");
+  for (let x = 2; x < 64; x += 12) rect(g, x, 55, 7, 2, "#f4f4f0");
+  const wheel = (x, y, r) => { disc(g, x, y, r, "#1d1d23"); disc(g, x, y, r - 2, "#c3c7cc"); px(g, x, y, "#7d8187"); };
+  // ice cream truck, small, further back
+  rect(g, 6, 27, 14, 13, "#fbf3df"); rect(g, 6, 27, 14, 2, "#f58cb6"); rect(g, 6, 36, 18, 2, "#f58cb6");
+  rect(g, 20, 32, 5, 8, "#fbf3df"); rect(g, 21, 33, 3, 3, "#9fd8ff"); rect(g, 9, 31, 8, 4, "#9fd8ff");
+  for (let x = 8; x < 18; x++) px(g, x, 30, x % 2 ? "#e2463f" : "#ffffff");
+  rect(g, 12, 25, 2, 2, "#d9a25a"); disc(g, 13, 23, 2, "#f58cb6"); px(g, 13, 20, "#d4252a");
+  rect(g, 6, 40, 19, 1, "#26262c"); wheel(10, 41, 3); wheel(21, 41, 3);
+  // the red family car, big, in front
+  const red = "#c8302c";
+  rect(g, 30, 36, 18, 8, red); rect(g, 31, 36, 16, 1, shade(red, -0.15));
+  rect(g, 32, 38, 6, 5, "#9fd8ff"); rect(g, 40, 38, 6, 5, "#9fd8ff"); px(g, 33, 39, "#ffffff"); px(g, 41, 39, "#ffffff");
+  rect(g, 22, 44, 36, 8, red); rect(g, 22, 44, 36, 1, shade(red, 0.25)); rect(g, 22, 50, 36, 2, shade(red, -0.2));
+  rect(g, 39, 45, 1, 6, shade(red, -0.25)); rect(g, 35, 46, 2, 1, "#dde0e4"); rect(g, 42, 46, 2, 1, "#dde0e4");
+  rect(g, 56, 46, 2, 2, "#fff3b0"); rect(g, 22, 46, 1, 2, "#ff3b30"); rect(g, 21, 51, 38, 1, "#8b9095");
+  wheel(29, 53, 4); wheel(51, 53, 4);
+  frame(g); return toImage(g);
+}

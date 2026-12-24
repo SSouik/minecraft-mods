@@ -19,6 +19,7 @@
 | `nbt.test.mjs` | NBT write/read round trip, `level.dat` header |
 | `souls-weapons.test.mjs` | Souls RNG, on the real pack: every weapon (item with `elem:power` that isn't `elem:<element>_power`) has exactly one recipe that makes it, uses its element's power item in the pattern, and is unlocked by it; plus copies of the recipes broken on purpose to show each rule reports |
 | `cooper-city-fun.test.mjs` | Cooper City, on the real packs: every block with `furn:fun` (any Cooper City add-on) is named in Core's `src/main.ts` (a `KITCHEN_FUN` / `CHRISTMAS_FUN` entry or a `useFun()` case), so no tap is silent; plus a made-up id to show it reports |
+| `cooper-city-cars.test.mjs` | Cooper City Cars, on the real packs: every vehicle entity has a row in `VEHICLES` in Core's `src/cars.ts` (or nobody could drive it; plus a made-up id to show it reports), the script's `CAR_COLOURS` are the family car's variants in order, every vehicle and colour has a spawn item that places it (`furn:family_car<furn:blue>`), a recipe, an icon and a name, and every vehicle takes the Car Key, can't be hurt and never despawns |
 | `beta.test.mjs` | Branch name -> beta release tag (must match `beta.yml`) |
 
 ## How to use

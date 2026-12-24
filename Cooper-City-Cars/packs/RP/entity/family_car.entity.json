@@ -1,0 +1,36 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "furn:family_car",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "red": "textures/entity/cars/family_car_red",
+        "blue": "textures/entity/cars/family_car_blue",
+        "green": "textures/entity/cars/family_car_green",
+        "yellow": "textures/entity/cars/family_car_yellow",
+        "white": "textures/entity/cars/family_car_white",
+        "black": "textures/entity/cars/family_car_black",
+        "pink": "textures/entity/cars/family_car_pink",
+        "purple": "textures/entity/cars/family_car_purple"
+      },
+      "geometry": {
+        "default": "geometry.furn_family_car"
+      },
+      "animations": {
+        "drive": "animation.furn_car.drive_4"
+      },
+      "scripts": {
+        "animate": [
+          "drive"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.furn_car_family_car"
+      ]
+    }
+  }
+}

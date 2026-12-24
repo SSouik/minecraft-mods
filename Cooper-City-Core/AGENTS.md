@@ -1,6 +1,6 @@
 # Minecraft-Mods/Cooper-City-Core
 
-**Core of the Cooper City add-ons (2026-12-21):** this add-on keeps the pack UUIDs, the whole script (it registers every `furn:` block behaviour, for every room), the seat entity, particles, all block textures (`terrain_texture.json`) and the art generators. Since 2026-12-21 it has **no blocks of its own**: every room is its own add-on: **Cooper City Kitchen**, **Living Room**, **Bathroom**, **Bedroom**, **Game Room** and **Building** (`../Cooper-City-<Room>/`, see "Rooms"), plus **Cooper City Christmas** (2026-12-22, the holiday decorations, built as a room). Each room's AGENTS.md has its block table.
+**Core of the Cooper City add-ons (2026-12-21):** this add-on keeps the pack UUIDs, the whole script (it registers every `furn:` block behaviour, for every room), the seat entity, particles, all block textures (`terrain_texture.json`) and the art generators. Since 2026-12-21 it has **no blocks of its own**: every room is its own add-on: **Cooper City Kitchen**, **Living Room**, **Bathroom**, **Bedroom**, **Game Room** and **Building** (`../Cooper-City-<Room>/`, see "Rooms"), plus **Cooper City Christmas** (2026-12-22, the holiday decorations, built as a room) and **Cooper City Cars** (2026-12-24: vehicles, not blocks; Core's `src/cars.ts` drives them). Each room's AGENTS.md has its block table.
 
 **What:** Bedrock add-on (`furn:`) that makes the Cooper City furniture work: the script with every custom component (`furn:seat`, `furn:open`, `furn:on`, `furn:big_tv`, `furn:fridge`, `furn:bed`, `furn:fireplace`, `furn:gadget`, ...), the invisible seat entity, the water / splash / steam / smoke particles, every block texture, and the generators for every model, icon and texture of every room (`art/`). Rooms have blocks, items, recipes, creative groups, models, icons and names, no script.
 **Why:** The kids asked for a furniture mod to build houses with. Private family add-on. Everything is generic: no real brand names or logos (the iPad / iPhone blocks became `furn:tablet` / `furn:phone` on 2026-12-21; placed old ones vanish from worlds, part of the 1.0.0 major release).
@@ -55,6 +55,7 @@ Each room is its own add-on, `Cooper-City-<Room>/`, with blocks still in the `fu
 - **Open / close:** `furn:open` toggles `furn:open` (0-1) with door or trapdoor sounds (`OPEN_SOUNDS`). Custom blocks can't hold items in stable script API 2.12.0, so the cabinets only show their contents.
 - **See-through blocks:** every material instance of a block must use the same `render_method`, so the shower glass and window use `blend` for their frames too.
 - **Textures:** `art/make-textures.mjs` draws everything (colours at the top) and writes the PNGs, pack icons and `furniture_preview.png`.
+- **Cars (Cooper City Cars, 2026-12-24):** `src/cars.ts`, its own module (`registerCars()`, called once at the end of `main.ts`). Each tick it finds the players who drive a `furn_car` entity and, from their movement input, turns the car (`setRotation`) and sets its velocity (`applyImpulse`); the game's physics does the rest. Also the horn (Jump button), the police siren, the ice cream jingle, the Car Key and the night headlights (block component `furn:car_light`). Its header comment says why it moves cars this way; the vehicles and what to check in game are in `../Cooper-City-Cars/AGENTS.md`.
 - **Errors:** every handler runs inside `safe()`, which logs each kind of error once.
 
 ## Tunables (`src/main.ts`)
@@ -66,6 +67,8 @@ Each room is its own add-on, `Cooper-City-<Room>/`, with blocks still in the `fu
 | Path | What |
 |---|---|
 | `src/main.ts` | Custom components `furn:big_tv` (multi-block TVs), `furn:fridge` (multi-block fridges), `furn:lamp`, `furn:bed` (multi-block bed: sleep / sit), `furn:fireplace` (multi-block fire: light, cook, flames and smoke on tick), `furn:chimney` (roof chimney stacks: crown on the top one), `furn:multi` (multi-block with no tap action: picture windows), `furn:clothes`, `furn:rest` (sink onto a couch seat / coffee table: `furn:low`, plus a playerBreakBlock handler that stands it back up), `furn:power`, `furn:device`, `furn:seat`, `furn:couch_shape`, `furn:join_shape`, `furn:rug_join` (rugs join into big rugs), `furn:tap`, `furn:shower`, `furn:bathtub`, `furn:stove`, `furn:gadget`, `furn:fun`, `furn:open`; seat cleanup (+ flush / drain) |
+| `src/cars.ts` | Cooper City Cars: driving, horn, siren, jingle, Car Key, headlights (tunables at its top: `VEHICLES` speeds and turning per vehicle, `STEER_SIGN`, `WATER_SPEED`, the horns' notes, `LIGHT_*`) |
+| `art/make-cars.mjs` | Everything of the Cooper City Cars vehicles, written into `../Cooper-City-Cars/packs` (see `art/AGENTS.md`) |
 | `art/` | `make-models.mjs` (geometry) and `make-textures.mjs` (PNGs) for every room, written into the add-on that owns each file (`route.mjs`); `pack-icons.mjs` the pack icons (Core: a dollhouse with every room); `move-to-room.mjs` moves blocks to a room; re-run after editing |
 | `packs/BP/` | manifest, `entities/seat.json`; `blocks/`, `items/`, `recipes/`, `item_catalog/` are empty landing places for newly generated blocks until they move to their room |
 | `packs/RP/` | manifest, `models/`, `entity/seat.entity.json`, `particles/` (water drops, splash, steam), `textures/`, `blocks.json` (sounds), `texts/` |
@@ -95,5 +98,6 @@ Each room is its own add-on, `Cooper-City-<Room>/`, with blocks still in the `fu
 ## Related
 
 - `../AGENTS.md` (build, deploy, commit routine), `README.md` (the kids' version)
+- `../Cooper-City-Cars/AGENTS.md` — the vehicles `src/cars.ts` drives
 - `../../../04-Reference/Minecraft-Bedrock/blocks-and-furniture.md` — what was learned building this
 - `../../../04-Reference/Minecraft-Bedrock/vendor/bedrock-samples/metadata/json_schemas/server/block/` — block schemas checked against

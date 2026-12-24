@@ -1,0 +1,45 @@
+{
+  "resource_pack_name": "furniture",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "furn_car_key": {
+      "textures": "textures/items/car_key"
+    },
+    "furn_family_car_black": {
+      "textures": "textures/items/family_car_black"
+    },
+    "furn_family_car_blue": {
+      "textures": "textures/items/family_car_blue"
+    },
+    "furn_family_car_green": {
+      "textures": "textures/items/family_car_green"
+    },
+    "furn_family_car_pink": {
+      "textures": "textures/items/family_car_pink"
+    },
+    "furn_family_car_purple": {
+      "textures": "textures/items/family_car_purple"
+    },
+    "furn_family_car_red": {
+      "textures": "textures/items/family_car_red"
+    },
+    "furn_family_car_white": {
+      "textures": "textures/items/family_car_white"
+    },
+    "furn_family_car_yellow": {
+      "textures": "textures/items/family_car_yellow"
+    },
+    "furn_fire_truck": {
+      "textures": "textures/items/fire_truck"
+    },
+    "furn_ice_cream_truck": {
+      "textures": "textures/items/ice_cream_truck"
+    },
+    "furn_police_car": {
+      "textures": "textures/items/police_car"
+    },
+    "furn_school_bus": {
+      "textures": "textures/items/school_bus"
+    }
+  }
+}

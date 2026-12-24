@@ -1,0 +1,9 @@
+{
+  "resource_pack_name": "furniture",
+  "texture_name": "atlas.terrain",
+  "texture_data": {
+    "furn_car_light": {
+      "textures": "textures/blocks/car_light"
+    }
+  }
+}
