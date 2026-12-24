@@ -7,6 +7,7 @@
 - `magma_pool.json`: `elem:magma_pool` "Magma Pool", a thin glowing lava splat (not real lava) left by Lava Power (added 2026-12-21).
 - `crystal_cage.json`: `elem:crystal_cage` "Crystal Cage", see-through solid crystal that Crystal Power's ball builds around rooted mobs (added 2026-12-21).
 - `wave_water.json`: `elem:wave_water` "Tidal Wave", the see-through water blocks Water Power's tidal wave is made of (added 2026-12-23).
+- `ice_spike.json`: `elem:ice_spike` "Ice Spike", a jagged spike of clear ice (no collision, faint light) that Ice Power's special bursts out of the ground; state `elem:grow` 0..2 shows more of the model (bones `low`, `mid`, `top`) as it grows, then it shatters by itself (added 2026-12-23).
 - `volcano_rock.json`: `elem:volcano_rock` "Volcano Rock", the solid basalt blocks of Lava Power's volcano (added 2026-12-22).
 - `warp_pad.json`: `elem:warp_pad` "Warp Pad", a thin glowing teal swirl; Void Power's blinks leave linked pairs that teleport players and pets (added 2026-12-21).
 **Why:** The user asked for element effects on blocks: "poison would leave slime"; Earth, Light, Lava, Crystal and Void got their own when they were added.

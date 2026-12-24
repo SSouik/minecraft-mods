@@ -64,7 +64,7 @@ const NO_TELEPORT = new Set(["minecraft:ender_dragon", "minecraft:wither"]);
 /** Named tick (scheduled on each pad block) that fades it away. */
 const PAD_FADE_TICK = `${NS}:warp_fade`;
 /** Thin things you can stand in (feet or head): besides air and loose plants. */
-const PASSABLE = new Set([`${NS}:slime_puddle`, `${NS}:light_spot`, `${NS}:magma_pool`, WARP_PAD, `${NS}:wave_water`]);
+const PASSABLE = new Set([`${NS}:slime_puddle`, `${NS}:light_spot`, `${NS}:magma_pool`, WARP_PAD, `${NS}:wave_water`, `${NS}:ice_spike`]);
 /** Never stand a blinked mob on these. */
 const BAD_FLOOR_PARTS = ["lava", "magma", "fire", "cactus", "campfire", "sweet_berry", "powder_snow", "pointed_dripstone", "water"];
 
