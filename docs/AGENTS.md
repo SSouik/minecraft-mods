@@ -9,6 +9,7 @@
 |---|---|
 | `pr-lifecycle.md` | Before opening or updating any PR: worktrees and branches, draft PRs, the automatic labels, beta and GameTests comments, the playtest labels (`needs-playtest`, `playtest-ok`, `changes-requested`), auto-merge, cleanup |
 | `releases.md` | Versioning, the Release button (**Start a release**) and what merging the Release PR does, beta builds for phones and iPads, iPad known issues |
+| `designs/` | Design notes for planned add-ons, written before any code and agreed with Samuel: `forest-survival.md` (a co-op survive-the-nights forest game, draft 2026-12-23) |
 
 ## Rules
 
