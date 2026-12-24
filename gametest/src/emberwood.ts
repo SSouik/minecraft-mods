@@ -480,7 +480,7 @@ gametest(
         const e = hikersOf(test, job)[0];
         expect(Math.hypot(e.location.x - camp.x, e.location.z - camp.z) >= 15, `the ${job} should be hidden away from camp`);
       }
-      expect(moved.every((m) => m < 1), `lost hikers should wait where they are (moved ${moved.join(", ")})`);
+      expect(moved.every((m) => m < 2.5), `lost hikers should wait where they are (put back within a second if they drift) (moved ${moved.join(", ")})`);
       expect(extras.well === "minecraft:water" && extras.garden === "minecraft:water" && extras.farmland === 8, "the camp needs a well and a watered 3 x 3 garden");
       expect(extras.saplings === 2 && extras.beds === 4, `the camp needs 2 saplings and 4 beds (${extras.saplings}, ${extras.beds})`);
 

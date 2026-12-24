@@ -556,6 +556,19 @@ export function hikerSecond(): void {
       return;
     }
     if (h.status === "lost") {
+      // Lost hikers wait where they were hidden: one that drifted away with nobody near (pushed, knocked,
+      // or its "lost" group didn't take, seen once on CI) is put back and told to wait again.
+      if (
+        h.lostAt &&
+        Math.hypot(e.location.x - (h.lostAt.x + 0.5), e.location.z - (h.lostAt.z + 0.5)) > 1 &&
+        e.dimension.getPlayers({ location: e.location, maxDistance: 8 }).length === 0
+      )
+        try {
+          e.teleport({ x: h.lostAt.x + 0.5, y: h.lostAt.y, z: h.lostAt.z + 0.5 });
+          e.triggerEvent("ember:lost");
+        } catch {
+          // unloaded
+        }
       if (seconds % HIKER_MARKER_EVERY_SECONDS === 0) {
         try {
           e.dimension.spawnParticle(SPARK_PARTICLE, { x: e.location.x, y: e.location.y + 2.3, z: e.location.z });
