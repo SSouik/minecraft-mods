@@ -57,6 +57,7 @@ item.elem:light_pants=Light Pants
 item.elem:light_boots=Light Boots
 tile.elem:light_spot.name=Light Spot
 tile.elem:wave_water.name=Tidal Wave
+tile.elem:ice_spike.name=Ice Spike
 item.elem:shadow_power=Shadow Power
 entity.elem:shadow_orb.name=Black Hole Orb
 item.elem:shadow_cape=Shadow Cape

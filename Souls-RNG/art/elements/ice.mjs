@@ -263,6 +263,54 @@ function shardSprites() {
   return img;
 }
 
+// Ice spikes (elem:ice_spike block, Ice's special since 2026-12-23): a jagged spike of clear ice bursting from the
+// ground, 27 px tall: a block model may span at most 30 px on each axis, tilted corners included (a 30 px
+// spike failed to load in game, 2026-12-23). Bones: low (stub), mid (body and two leaning shards),
+// top (the point); the block's state elem:grow shows low, then mid, then top as it shoots up.
+function iceSpikeTexture() {
+  const img = new Img(16, 16);
+  for (let y = 0; y < 16; y++)
+    for (let x = 0; x < 16; x++) {
+      const r = speck(x, y, 21) % 9;
+      // pale clear ice, darker blue towards the bottom, with white streaks running up the spike
+      const deep = y / 15;
+      let c = [Math.round(185 - 70 * deep), Math.round(228 - 45 * deep), 255, Math.round(190 + 30 * deep)];
+      if (r === 0) c = [120, 185, 245, 215];
+      if ((x + (y >> 2)) % 6 === 0 && speck(x, y, 5) % 4 !== 0) c = [245, 252, 255, 225];
+      img.set(x, y, c);
+    }
+  return img;
+}
+
+function iceSpikeGeometry() {
+  // [x, y, z, w, h, d] in px from the block's bottom centre; rotation = lean of a side shard.
+  const cube = (x, y, z, w, h, d, rotation) => {
+    const face = (fw, fh) => ({ uv: [0, 16 - Math.min(16, fh)], uv_size: [Math.min(16, fw), Math.min(16, fh)] });
+    const c = {
+      origin: [x - w / 2, y, z - d / 2],
+      size: [w, h, d],
+      uv: { north: face(w, h), south: face(w, h), east: face(d, h), west: face(d, h), up: face(w, d), down: face(w, d) },
+    };
+    if (rotation) Object.assign(c, { pivot: [x, y, z], rotation });
+    return c;
+  };
+  const bone = (name, cubes) => ({ name, pivot: [0, 0, 0], cubes });
+  return {
+    format_version: "1.21.0",
+    "minecraft:geometry": [
+      {
+        description: { identifier: "geometry.elem_ice_spike", texture_width: 16, texture_height: 16, visible_bounds_width: 2, visible_bounds_height: 3, visible_bounds_offset: [0, 1, 0] },
+        bones: [
+          bone("low", [cube(0, 0, 0, 10, 6, 10), cube(3, 0, -2, 6, 4, 6)]),
+          // the leaning shards start 2 px up, so their tilted bottom corners stay above the block's floor
+          bone("mid", [cube(0, 6, 0, 7, 8, 7), cube(-4, 2, 3, 4, 10, 4, [22.5, 0, 22.5]), cube(4, 2, 3, 3, 8, 3, [22.5, 0, -22.5])]),
+          bone("top", [cube(0, 14, 0, 5, 7, 5), cube(0, 21, 0, 3, 4, 3), cube(0, 25, 0, 1, 2, 1)]),
+        ],
+      },
+    ],
+  };
+}
+
 export default {
   id: "ice",
   colours: COLOURS,
@@ -289,7 +337,8 @@ export default {
   // an ice crystal pointing up, lit on the left
   emblem: ["...3....", "..332...", "..3321..", "..3321..", "..3321..", "...21...", "........"],
   eyes: ["#4fb4ff", "#bfe8ff"],
-  // Extra files only Ice has: the icicle projectile's texture and model, and the shard sprites its particles use.
+  // Extra files only Ice has: the icicle projectile's texture and model (no longer thrown since 2026-12-23), the shard
+  // sprites its particles use, and the ice spike block.
   extras() {
     savePng(icicleTexture(), path.join(RP, "textures", "items", "ice_icicle.png"));
     saveJson(icicleGeometry(), path.join(RP, "models", "entity", "elem_icicle.geo.json"));
@@ -297,5 +346,8 @@ export default {
     // the Icicle Spear's held model (attachable elem:ice_spear)
     savePng(spearModelTexture(), path.join(RP, "textures", "models", "elem_ice_spear.png"));
     saveJson(spearModelGeometry(), path.join(RP, "models", "entity", "elem_ice_spear.geo.json"));
+    // the ice spikes of the special (block elem:ice_spike)
+    savePng(iceSpikeTexture(), path.join(RP, "textures", "blocks", "ice_spike.png"));
+    saveJson(iceSpikeGeometry(), path.join(RP, "models", "blocks", "ice_spike.geo.json"));
   },
 };

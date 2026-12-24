@@ -1,11 +1,13 @@
-import { EntityDamageCause, Player, system, world, type Block, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
+import { EntityDamageCause, EquipmentSlot, Player, system, world, type Block, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
 import { blockEffects, groundUnder, LOOSE_PLANTS, WARP_PAD } from "../core/blocks.js";
 import { add, canHurt, hurt, length, NOT_TARGETS, NS, playAt, safe, scale, sub, TICKS } from "../core/helpers.js";
+import { elementOfItemId } from "../core/items.js";
 import type { Element } from "../core/types.js";
 
 // ===== VOID TUNABLES =====
 // --- Rift beam (hold use): small damage, and now and then the mob hit blinks away to a random safe spot nearby. ---
-const VOID_STREAM_DAMAGE = 1;
+/** Damage per hit (every half second; 3 since 2026-12-23, was 1). */
+const VOID_STREAM_DAMAGE = 3;
 /** Chance per hit (every STREAM_HIT_EVERY_TICKS in main.ts) that the mob blinks away. */
 const VOID_STREAM_BLINK_CHANCE = 0.25;
 /** A blinked mob lands within this many blocks (sideways) of where it was, and up to VOID_MOB_BLINK_UP_DOWN up or down. */
@@ -49,12 +51,20 @@ const VOID_KATANA_WARP_MIN_DISTANCE = 1.5;
 const VOID_KATANA_WARP_SEARCH_STEP = 0.5;
 const VOID_KATANA_WARP_UP_DOWN = 2;
 
+/** Ender perk (2026-12-23): endermen within this many blocks of a player holding Void Power or the Rift Katana stay
+ *  calm (an angry one is calmed within VOID_ENDER_CALM_EVERY_TICKS), so looking at them or even hitting them is safe. */
+const VOID_ENDER_CALM = true;
+const VOID_ENDER_CALM_RADIUS = 32;
+const VOID_ENDER_CALM_EVERY_TICKS = 5;
+/** An angry enderman walks at 0.45, a calm one at 0.3 (vanilla enderman.json): above this it is angry. */
+const ENDERMAN_ANGRY_SPEED = 0.38;
+
 /** Never blinked or swapped: bosses. */
 const NO_TELEPORT = new Set(["minecraft:ender_dragon", "minecraft:wither"]);
 /** Named tick (scheduled on each pad block) that fades it away. */
 const PAD_FADE_TICK = `${NS}:warp_fade`;
 /** Thin things you can stand in (feet or head): besides air and loose plants. */
-const PASSABLE = new Set([`${NS}:slime_puddle`, `${NS}:light_spot`, `${NS}:magma_pool`, WARP_PAD, `${NS}:wave_water`]);
+const PASSABLE = new Set([`${NS}:slime_puddle`, `${NS}:light_spot`, `${NS}:magma_pool`, WARP_PAD, `${NS}:wave_water`, `${NS}:ice_spike`]);
 /** Never stand a blinked mob on these. */
 const BAD_FLOOR_PARTS = ["lava", "magma", "fire", "cactus", "campfire", "sweet_berry", "powder_snow", "pointed_dripstone", "water"];
 
@@ -397,6 +407,23 @@ function cast(player: Player): void {
   if (mob) swap(player, mob);
   else blink(player);
 }
+
+// ===== Ender perk: endermen leave Void holders alone =====
+/** Calms every angry enderman near a player holding Void (vanilla event minecraft:on_calm: back to the calm group,
+ *  no melee attack). The angry state isn't readable, so its walk speed tells (angry 0.45, calm 0.3). */
+function calmEndermen(player: Player): void {
+  const held = player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId;
+  if (elementOfItemId(held) !== "void") return;
+  for (const enderman of player.dimension.getEntities({ type: "minecraft:enderman", location: player.location, maxDistance: VOID_ENDER_CALM_RADIUS })) {
+    const speed = enderman.getComponent("minecraft:movement")?.currentValue ?? 0;
+    if (speed > ENDERMAN_ANGRY_SPEED) enderman.triggerEvent("minecraft:on_calm");
+  }
+}
+
+if (VOID_ENDER_CALM)
+  system.runInterval(() => {
+    for (const player of world.getAllPlayers()) safe("ender calm", () => calmEndermen(player));
+  }, VOID_ENDER_CALM_EVERY_TICKS);
 
 // ===== the element =====
 export const voidElement: Element = {

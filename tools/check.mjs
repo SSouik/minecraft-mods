@@ -2,13 +2,14 @@
 // (no comments, no trailing commas). Minecraft is more forgiving, but strict JSON
 // keeps the tools able to read the files and catches typos before the game does.
 // Then runs the cross-reference check in xref.mjs (missing items, textures, models, translations),
-// the changelog check, and prints the size report (size.mjs; over budget is a warning, not a failure).
+// the block model size check in geometry.mjs (30 px per axis), the changelog check, and prints the size report (size.mjs; over budget is a warning, not a failure).
 // Usage: node tools/check.mjs [Addon-Name ...]   (no names = all add-ons)
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { pathToFileURL } from "node:url";
 import { repoRoot, selectAddons } from "./addons.mjs";
 import { checkRefs } from "./xref.mjs";
+import { checkBlockModels, MAX_BLOCK_MODEL_PX } from "./geometry.mjs";
 import { lintAll } from "./changelog.mjs";
 import { printReport, sizeReport } from "./size.mjs";
 
@@ -59,6 +60,15 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     process.exit(1);
   }
   console.log(`Cross-reference check: ${refs.refs} references OK`);
+
+  // Then the block model sizes (tools/geometry.mjs): the game drops a block whose model is over 30 px on an axis.
+  const models = checkBlockModels(addons);
+  if (models.problems.length > 0) {
+    console.error(`Block model size check FAILED (${models.problems.length}):`);
+    for (const p of models.problems) console.error(`  ${p}`);
+    process.exit(1);
+  }
+  console.log(`Block model size check: ${models.models} block models fit in ${MAX_BLOCK_MODEL_PX} px`);
 
   // Then the changelogs (tools/changelog.mjs): every add-on has one, all in the agreed format.
   const changelogs = lintAll(repoRoot, addons);

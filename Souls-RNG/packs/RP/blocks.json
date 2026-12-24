@@ -18,6 +18,9 @@
   "elem:wave_water": {
     "sound": "glass"
   },
+  "elem:ice_spike": {
+    "sound": "glass"
+  },
   "elem:warp_pad": {
     "sound": "glass"
   },
