@@ -17,7 +17,7 @@
 
 ## The contract with the art (models, textures, particles are made in `art/`)
 
-- `ember:ember`: geometry `geometry.ember_fire`, bones `ring`, `logs` (always), `coals` (unlit), `flame_1`..`flame_5` (lit and level n); materials `*` = `ember_fire` (alpha_test), `flames` = `ember_flames` (blend). States `ember:level` 1..5, `ember:lit` bool. Light 3 out, 15 lit.
+- `ember:ember`: geometry `geometry.ember_fire`, bones `ring`, `logs` (always), `coals` (unlit), `flame_1`..`flame_5` (lit and level n); materials `*` = `ember_fire`, `flames` = `ember_flames`, both `blend` (one render_method per block). States `ember:level` 1..5, `ember:lit` bool. Light 3 out, 15 lit.
 - `ember:mossmaw`: hit box 1.2 x 2.8. Particles `ember:safe_ring`, `ember:fog_puff`, `ember:ember_spark` (spawned by script; a missing one is skipped).
 - Hikers `ember:hiker_lumberjack|gardener|guard|hunter`: names are in the lang file; BP entities come with the hikers PR. They will have family `ember_hiker` (the Mossmaw already hunts it).
 

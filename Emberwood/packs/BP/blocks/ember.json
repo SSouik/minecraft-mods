@@ -37,7 +37,7 @@
       "minecraft:material_instances": {
         "*": {
           "texture": "ember_fire",
-          "render_method": "alpha_test"
+          "render_method": "blend"
         },
         "flames": {
           "texture": "ember_flames",
