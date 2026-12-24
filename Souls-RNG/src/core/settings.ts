@@ -20,6 +20,18 @@ export const HOLDER_FIRE_RESISTANCE = true;
 export const PVP = false;
 /** true = tamed pets (dogs, cats, parrots, horses...) are never hurt. */
 export const SPARE_PETS = true;
+/** true = villagers, wandering traders, iron golems and farm animals (SPARED_FRIENDS) are friends too: never hurt, and
+ *  the friendly powers (healing, putting out fire) work on them (2026-12-23). */
+export const SPARE_VILLAGERS_AND_FARM = true;
+/** Who SPARE_VILLAGERS_AND_FARM spares, tamed or not. */
+export const SPARED_FRIENDS = new Set(
+  [
+    // villagers and the golem that guards them
+    "villager", "villager_v2", "wandering_trader", "iron_golem",
+    // farm animals
+    "cow", "mooshroom", "pig", "sheep", "chicken", "goat", "rabbit", "horse", "donkey", "mule", "llama", "camel",
+  ].map((id) => `minecraft:${id}`),
+);
 /** Kid-world safety. true = the fireball makes a real explosion that breaks blocks (it also lights fires, as block effects are on). */
 export const BREAK_BLOCKS = false;
 /** Kid-world safety. true = powers change blocks: fire lights fires and melts snow, ice freezes water into frosted ice,
@@ -37,6 +49,7 @@ export const SETTING_DEFAULTS: Record<string, boolean> = {
   fireresistance: HOLDER_FIRE_RESISTANCE,
   pvp: PVP,
   sparepets: SPARE_PETS,
+  sparevillagers: SPARE_VILLAGERS_AND_FARM,
   breakblocks: BREAK_BLOCKS,
   blockeffects: BLOCK_EFFECTS,
   reallightning: REAL_LIGHTNING,

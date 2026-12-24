@@ -1252,6 +1252,91 @@ gametest(
   { maxTicks: 200 },
 );
 
+// ===== Shadow (2026-12-23): the smoke withers =====
+// Half a second of shadow smoke on a turtle: it gets Wither II, which keeps hurting it after the smoke stops.
+gametest(
+  "souls-rng",
+  "shadow_smoke_withers",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "smoker", GameMode.Survival);
+    player.setItem(new ItemStack("elem:shadow_power"), 0, true);
+    const turtle = test.spawnWithoutBehaviors("minecraft:turtle", { x: 5, y, z: 6 });
+    await test.idle(10);
+    player.lookAtEntity(turtle, LookDuration.Continuous);
+    expect(player.useItemInSlot(0), "using Shadow Power didn't start");
+    await test.idle(12);
+    player.stopUsingItem();
+    await test.idle(5);
+    const withered = effectLevel(turtle, "wither");
+    const after = healthOf(turtle);
+    await test.idle(60);
+    const later = after - healthOf(turtle);
+    note(test, "souls-rng:shadow_smoke_withers", `after the smoke: wither level ${withered}; lost ${later.toFixed(1)} more in the next 3 s`);
+    expect(withered === 2, `the smoked turtle has wither level ${withered}, expected 2`);
+    expect(later >= 2, `the turtle lost ${later.toFixed(1)} in the 3 s after the smoke stopped; expected the Wither to keep hurting it (about 1 a second)`);
+  },
+  { maxTicks: 200 },
+);
+
+// ===== Void (2026-12-23): stronger rift beam, endermen leave Void holders alone =====
+gametest(
+  "souls-rng",
+  "void_stream_hits_for_three",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 1, y, z: 6 }, "rifter", GameMode.Survival);
+    player.setItem(new ItemStack("elem:void_power"), 0, true);
+    const turtle = test.spawnWithoutBehaviors("minecraft:turtle", { x: 5, y, z: 6 });
+    await test.idle(10);
+    player.lookAtEntity(turtle, LookDuration.Continuous);
+    const hits: number[] = [];
+    const sub = world.afterEvents.entityHurt.subscribe(({ damage, damageSource, hurtEntity }) => {
+      if (hurtEntity.id === turtle.id && damageSource.damagingEntity?.id === player.id) hits.push(damage);
+    });
+    expect(player.useItemInSlot(0), "using Void Power didn't start");
+    await test.idle(25);
+    player.stopUsingItem();
+    await test.idle(5);
+    world.afterEvents.entityHurt.unsubscribe(sub);
+    note(test, "souls-rng:void_stream_hits_for_three", `rift beam hits on the turtle: ${hits.join(", ") || "none"}`);
+    expect(hits.length > 0, "the rift beam never hit the turtle");
+    expect(Math.max(...hits) >= 3, `the rift beam hits did ${hits.join(", ")}; expected 3 each`);
+  },
+  { maxTicks: 100 },
+);
+
+/** An enderman's walk speed: 0.45 angry, 0.3 calm (vanilla enderman.json). */
+const endermanSpeed = (e: Entity) => (e.isValid ? (e.getComponent(EntityComponentTypes.Movement)?.currentValue ?? 0) : 0);
+
+// The enderman is made really angry by a hit (it then targets the player); an angry one walks at 0.45, a calm one at 0.3.
+// Its own batch: a Void holder in a test running alongside could calm this one (radius 32), or this one's the others'.
+gametest(
+  "souls-rng",
+  "void_calms_endermen",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 4, y, z: 6 }, "ender_friend", GameMode.Survival);
+    player.setItem(new ItemStack("minecraft:stick"), 0, true);
+    const enderman = test.spawn("minecraft:enderman", { x: 6, y, z: 6 });
+    await test.idle(10);
+    player.lookAtEntity(enderman);
+    expect(player.attackEntity(enderman), "the hit on the enderman didn't happen");
+    let angryTicks = 0;
+    for (let t = 0; t < 20; t++) {
+      await test.idle(1);
+      if (endermanSpeed(enderman) > 0.4) angryTicks++;
+    }
+    player.setItem(new ItemStack("elem:void_power"), 0, true);
+    await test.idle(12);
+    const holding = endermanSpeed(enderman);
+    note(test, "souls-rng:void_calms_endermen", `hit by an empty-handed player the enderman was angry ${angryTicks} of 20 ticks; 12 ticks after the player takes out Void Power it walks at ${holding.toFixed(2)}`);
+    expect(angryTicks >= 15, `the hit enderman was angry only ${angryTicks} of 20 ticks; the test can't tell anything`);
+    expect(holding < 0.35, `the enderman still walks at ${holding.toFixed(2)} (angry) next to a player holding Void Power; expected calm (0.3)`);
+  },
+  { maxTicks: 150, batch: "void_ender_calm" },
+);
+
 // ===== Water (2026-12-23): the tidal wave, the thrown Tide Trident =====
 // The tidal wave: a wall of water rolls forward along the ground, hits every mob in its path once, sweeps it along,
 // never hurts tamed pets, and leaves mobs beside its path alone.
@@ -1555,4 +1640,32 @@ gametest(
     expect(afterSpent === "0 giant, 3 pack", `called again the souls should be used up, but it made ${afterSpent}`);
   },
   { maxTicks: 400, batch: "soul_giant" },
+);
+
+// ===== Friends (2026-12-23): villagers, iron golems and farm animals are spared like pets =====
+// A tidal wave rolls through a villager, an iron golem, a cow, a sheep and a fox: only the fox (a wild mob) is hurt.
+gametest(
+  "souls-rng",
+  "villagers_and_farm_animals_spared",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 0, y, z: 6 }, "friend_waver", GameMode.Survival);
+    player.setItem(new ItemStack("elem:water_power"), 0, true);
+    const kinds = ["minecraft:villager_v2", "minecraft:iron_golem", "minecraft:cow", "minecraft:sheep", "minecraft:fox"];
+    const mobs = kinds.map((id, i) => test.spawnWithoutBehaviors(id, { x: 3 + i * 2, y, z: 6 }));
+    await test.idle(10);
+    const before = mobs.map((m) => healthOf(m));
+    player.lookAtLocation({ x: 12.5, y: y + 1, z: 6.5 }, LookDuration.Continuous);
+    player.isSneaking = true;
+    await test.idle(2);
+    expect(player.useItemInSlot(0), "using Water Power didn't start");
+    await test.idle(3);
+    player.stopUsingItem();
+    await test.idle(40);
+    const lost = mobs.map((m, i) => (m.isValid ? before[i]! - healthOf(m) : before[i]!));
+    note(test, "souls-rng:villagers_and_farm_animals_spared", kinds.map((id, i) => `${id.slice(10)} lost ${lost[i]!.toFixed(1)}`).join(", "));
+    expect(lost[4]! >= 3, `the wave did ${lost[4]!.toFixed(1)} to the fox; expected 3 (the test can't tell anything)`);
+    for (let i = 0; i < 4; i++) expect(lost[i] === 0, `the wave hurt the ${kinds[i]!.slice(10)} (${lost[i]!.toFixed(1)}); villagers, iron golems and farm animals are friends`);
+  },
+  { maxTicks: 200 },
 );
