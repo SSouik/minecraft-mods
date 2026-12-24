@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Life (Resources)",
+    "description": "Models, skins, icons and names for the Cooper City Life add-on.",
+    "uuid": "0dced4aa-6ba8-45aa-9d14-df76e238ba61",
+    "version": [
+      0,
+      0,
+      1
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "112024cc-f93e-4853-bc54-119aba1a2e32",
+      "version": [
+        0,
+        0,
+        1
+      ]
+    }
+  ]
+}

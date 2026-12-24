@@ -1,0 +1,674 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "furn:townsperson",
+      "is_summonable": true,
+      "is_spawnable": true,
+      "is_experimental": false,
+      "properties": {
+        "furn:job": {
+          "type": "enum",
+          "values": [
+            "none",
+            "farmer",
+            "barista",
+            "grocer"
+          ],
+          "default": "none",
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "furn:look_0": {
+        "minecraft:variant": {
+          "value": 0
+        }
+      },
+      "furn:look_1": {
+        "minecraft:variant": {
+          "value": 1
+        }
+      },
+      "furn:look_2": {
+        "minecraft:variant": {
+          "value": 2
+        }
+      },
+      "furn:look_3": {
+        "minecraft:variant": {
+          "value": 3
+        }
+      },
+      "furn:look_4": {
+        "minecraft:variant": {
+          "value": 4
+        }
+      },
+      "furn:look_5": {
+        "minecraft:variant": {
+          "value": 5
+        }
+      },
+      "furn:look_6": {
+        "minecraft:variant": {
+          "value": 6
+        }
+      },
+      "furn:look_7": {
+        "minecraft:variant": {
+          "value": 7
+        }
+      },
+      "furn:look_8": {
+        "minecraft:variant": {
+          "value": 8
+        }
+      },
+      "furn:look_9": {
+        "minecraft:variant": {
+          "value": 9
+        }
+      },
+      "furn:look_10": {
+        "minecraft:variant": {
+          "value": 10
+        }
+      },
+      "furn:look_11": {
+        "minecraft:variant": {
+          "value": 11
+        }
+      },
+      "furn:chatting": {
+        "minecraft:behavior.look_at_player": {
+          "priority": 1,
+          "look_distance": 8,
+          "probability": 1.0,
+          "look_time": {
+            "min": 4,
+            "max": 5
+          }
+        },
+        "minecraft:timer": {
+          "looping": false,
+          "time": { "min": 4, "max": 4 },
+          "time_down_event": {
+            "event": "furn:stop_chatting",
+            "target": "self"
+          }
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "furn_townsperson",
+          "townsperson",
+          "mob"
+        ]
+      },
+      "minecraft:variant": {
+        "value": 0
+      },
+      "minecraft:collision_box": {
+        "width": 0.6,
+        "height": 1.8
+      },
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:damage_sensor": {
+        "triggers": [
+          {
+            "cause": "all",
+            "deals_damage": "no"
+          }
+        ]
+      },
+      "minecraft:nameable": {
+        "always_show": true,
+        "allow_name_tag_renaming": true
+      },
+      "minecraft:persistent": {},
+      "minecraft:physics": {},
+      "minecraft:pushable_by_entity": {},
+      "minecraft:pushable_by_block": {},
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0
+      },
+      "minecraft:movement": {
+        "value": 0.5
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:can_climb": {},
+      "minecraft:navigation.walk": {
+        "avoid_water": true,
+        "avoid_damage_blocks": true,
+        "can_open_doors": true,
+        "can_pass_doors": true,
+        "can_path_over_water": true
+      },
+      "minecraft:annotation.open_door": {},
+      "minecraft:home": {
+        "restriction_radius": 24,
+        "restriction_type": "random_movement"
+      },
+      "minecraft:conditional_bandwidth_optimization": {},
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_equipment",
+                    "domain": "hand",
+                    "subject": "other",
+                    "operator": "not",
+                    "value": "name_tag"
+                  }
+                ]
+              },
+              "event": "furn:talk",
+              "target": "self"
+            },
+            "swing": true,
+            "interact_text": "action.interact.furn_talk"
+          }
+        ]
+      },
+      "minecraft:behavior.float": {
+        "priority": 0
+      },
+      "minecraft:behavior.open_door": {
+        "priority": 2,
+        "close_door_after": true
+      },
+      "minecraft:behavior.move_towards_home_restriction": {
+        "priority": 5,
+        "speed_multiplier": 0.5
+      },
+      "minecraft:behavior.random_stroll": {
+        "priority": 6,
+        "speed_multiplier": 0.5,
+        "xz_dist": 10,
+        "y_dist": 4,
+        "interval": 100
+      },
+      "minecraft:behavior.look_at_player": {
+        "priority": 7,
+        "look_distance": 6,
+        "probability": 0.08,
+        "look_time": {
+          "min": 2,
+          "max": 5
+        }
+      },
+      "minecraft:behavior.random_look_around": {
+        "priority": 8
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "randomize": [
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "furn:look_0"
+              ]
+            }
+          },
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "furn:look_1"
+              ]
+            }
+          },
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "furn:look_2"
+              ]
+            }
+          },
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "furn:look_3"
+              ]
+            }
+          },
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "furn:look_4"
+              ]
+            }
+          },
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "furn:look_5"
+              ]
+            }
+          },
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "furn:look_6"
+              ]
+            }
+          },
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "furn:look_7"
+              ]
+            }
+          },
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "furn:look_8"
+              ]
+            }
+          },
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "furn:look_9"
+              ]
+            }
+          },
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "furn:look_10"
+              ]
+            }
+          },
+          {
+            "weight": 1,
+            "add": {
+              "component_groups": [
+                "furn:look_11"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:look_0": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:look_1",
+                "furn:look_2",
+                "furn:look_3",
+                "furn:look_4",
+                "furn:look_5",
+                "furn:look_6",
+                "furn:look_7",
+                "furn:look_8",
+                "furn:look_9",
+                "furn:look_10",
+                "furn:look_11"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:look_0"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:look_1": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:look_0",
+                "furn:look_2",
+                "furn:look_3",
+                "furn:look_4",
+                "furn:look_5",
+                "furn:look_6",
+                "furn:look_7",
+                "furn:look_8",
+                "furn:look_9",
+                "furn:look_10",
+                "furn:look_11"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:look_1"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:look_2": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:look_0",
+                "furn:look_1",
+                "furn:look_3",
+                "furn:look_4",
+                "furn:look_5",
+                "furn:look_6",
+                "furn:look_7",
+                "furn:look_8",
+                "furn:look_9",
+                "furn:look_10",
+                "furn:look_11"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:look_2"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:look_3": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:look_0",
+                "furn:look_1",
+                "furn:look_2",
+                "furn:look_4",
+                "furn:look_5",
+                "furn:look_6",
+                "furn:look_7",
+                "furn:look_8",
+                "furn:look_9",
+                "furn:look_10",
+                "furn:look_11"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:look_3"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:look_4": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:look_0",
+                "furn:look_1",
+                "furn:look_2",
+                "furn:look_3",
+                "furn:look_5",
+                "furn:look_6",
+                "furn:look_7",
+                "furn:look_8",
+                "furn:look_9",
+                "furn:look_10",
+                "furn:look_11"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:look_4"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:look_5": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:look_0",
+                "furn:look_1",
+                "furn:look_2",
+                "furn:look_3",
+                "furn:look_4",
+                "furn:look_6",
+                "furn:look_7",
+                "furn:look_8",
+                "furn:look_9",
+                "furn:look_10",
+                "furn:look_11"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:look_5"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:look_6": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:look_0",
+                "furn:look_1",
+                "furn:look_2",
+                "furn:look_3",
+                "furn:look_4",
+                "furn:look_5",
+                "furn:look_7",
+                "furn:look_8",
+                "furn:look_9",
+                "furn:look_10",
+                "furn:look_11"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:look_6"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:look_7": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:look_0",
+                "furn:look_1",
+                "furn:look_2",
+                "furn:look_3",
+                "furn:look_4",
+                "furn:look_5",
+                "furn:look_6",
+                "furn:look_8",
+                "furn:look_9",
+                "furn:look_10",
+                "furn:look_11"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:look_7"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:look_8": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:look_0",
+                "furn:look_1",
+                "furn:look_2",
+                "furn:look_3",
+                "furn:look_4",
+                "furn:look_5",
+                "furn:look_6",
+                "furn:look_7",
+                "furn:look_9",
+                "furn:look_10",
+                "furn:look_11"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:look_8"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:look_9": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:look_0",
+                "furn:look_1",
+                "furn:look_2",
+                "furn:look_3",
+                "furn:look_4",
+                "furn:look_5",
+                "furn:look_6",
+                "furn:look_7",
+                "furn:look_8",
+                "furn:look_10",
+                "furn:look_11"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:look_9"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:look_10": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:look_0",
+                "furn:look_1",
+                "furn:look_2",
+                "furn:look_3",
+                "furn:look_4",
+                "furn:look_5",
+                "furn:look_6",
+                "furn:look_7",
+                "furn:look_8",
+                "furn:look_9",
+                "furn:look_11"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:look_10"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:look_11": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:look_0",
+                "furn:look_1",
+                "furn:look_2",
+                "furn:look_3",
+                "furn:look_4",
+                "furn:look_5",
+                "furn:look_6",
+                "furn:look_7",
+                "furn:look_8",
+                "furn:look_9",
+                "furn:look_10"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:look_11"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:talk": {
+        "add": {
+          "component_groups": [
+            "furn:chatting"
+          ]
+        }
+      },
+      "furn:stop_chatting": {
+        "remove": {
+          "component_groups": [
+            "furn:chatting"
+          ]
+        }
+      }
+    }
+  }
+}

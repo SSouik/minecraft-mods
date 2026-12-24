@@ -1,0 +1,22 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:cooper_coin",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_cooper_coin"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.furn:cooper_coin"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

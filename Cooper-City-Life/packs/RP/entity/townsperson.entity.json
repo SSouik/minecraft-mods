@@ -1,0 +1,46 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "furn:townsperson",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "look_0": "textures/entity/townsperson/look_0",
+        "look_1": "textures/entity/townsperson/look_1",
+        "look_2": "textures/entity/townsperson/look_2",
+        "look_3": "textures/entity/townsperson/look_3",
+        "look_4": "textures/entity/townsperson/look_4",
+        "look_5": "textures/entity/townsperson/look_5",
+        "look_6": "textures/entity/townsperson/look_6",
+        "look_7": "textures/entity/townsperson/look_7",
+        "look_8": "textures/entity/townsperson/look_8",
+        "look_9": "textures/entity/townsperson/look_9",
+        "look_10": "textures/entity/townsperson/look_10",
+        "look_11": "textures/entity/townsperson/look_11"
+      },
+      "geometry": {
+        "default": "geometry.furn_townsperson"
+      },
+      "animations": {
+        "walk": "animation.furn_townsperson.walk",
+        "idle": "animation.furn_townsperson.idle",
+        "look_at_target": "animation.common.look_at_target"
+      },
+      "scripts": {
+        "animate": [
+          "walk",
+          "idle",
+          "look_at_target"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.furn_townsperson"
+      ],
+      "spawn_egg": {
+        "texture": "furn_townsperson_spawn_egg"
+      }
+    }
+  }
+}

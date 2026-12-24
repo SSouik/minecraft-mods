@@ -16,6 +16,7 @@ Cooper City Core is the engine of Cooper City: it makes all the furniture work. 
 | **Cooper City Bedroom** | Beds you can sleep in, bunk beds, nightstands, dressers, wardrobes and clothes racks |
 | **Cooper City Game Room** | Gaming PCs, laptops and desks, consoles, arcade machines, phones and tablets, gaming chairs, headsets and controllers |
 | **Cooper City Building** | Bricks, stairs, roofs, windows and front doors |
+| **Cooper City Life** | Townspeople who walk around and say hello, and Cooper Coins |
 
 Each room's README says what everything does and how to make it.
 

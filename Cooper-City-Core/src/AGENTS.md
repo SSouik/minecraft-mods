@@ -1,12 +1,13 @@
 # Cooper-City-Core/src
 
-**What:** TypeScript source of the Cooper City script (in Core; it serves every Cooper City add-on). `main.ts` is the entry; compiled to `../build/main.js`, copied to `BP/scripts/main.js` at deploy.
+**What:** TypeScript source of the Cooper City script (in Core; it serves every Cooper City add-on). `main.ts` is the entry; every file here is compiled to `../build/<name>.js` and the whole folder is copied to `BP/scripts/` at deploy and in packages (so more files just work; import them with the `.js` ending: `import { x } from "./townspeople.js"`).
 
 ## Contents
 
 | File | What |
 |---|---|
 | `main.ts` | Tunables at the top; registers block custom components `furn:power` (on/off), `furn:device` (tablet / phone screens + chat message), `furn:bed` (2-deep multi-block beds: sleep at night, sit in the day), `furn:fireplace` (2 x 2 fireplaces and the 1 x 2 wood stove: light / put out, cook raw food, flames and smoke on tick, smoke out of a roof chimney), `furn:chimney` (crown on the top of a chimney stack), `furn:multi` (picture windows: multi-block, no tap), `furn:clothes` (clothes rack outfits), `furn:rest` (pillows, blankets, lamps, flowers sink onto a couch seat or coffee table below), `furn:seat` (sit via invisible `furn:seat` entity), `furn:couch_shape` / `furn:join_shape` (join couches and bathtubs, couch corners), bathroom components `furn:tap`, `furn:shower`, `furn:bathtub`, `furn:open`; a `runInterval` that removes empty seats (and flushes / drains). `seatHeight()` decides which blocks are seats |
+| `townspeople.ts` | Cooper City Life's townspeople (`furn:townsperson`, in `../../Cooper-City-Life/`), kept out of `main.ts` so parallel work doesn't collide there: tunables at the top (`NAMES`, `LINES`, cooldown, reach, particle, sound), `registerTownspeople()` (called once at the end of `main.ts`): a first name on spawn when it has none, the chat line and turn when the entity's `furn:talk` event runs, and `jobOf()` / `JOBS` / `JOB_PROPERTY` for the jobs to come |
 
 ## How to use
 

@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "furniture",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "furn_cooper_coin": {
+      "textures": "textures/items/cooper_coin"
+    },
+    "furn_townsperson_spawn_egg": {
+      "textures": "textures/items/townsperson_spawn_egg"
+    }
+  }
+}

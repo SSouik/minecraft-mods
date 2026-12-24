@@ -1,4 +1,5 @@
 import { system, world, Direction, ItemStack, Player, type Block, type BlockPermutation, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
+import { registerTownspeople } from "./townspeople.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 const SEAT_ENTITY = "furn:seat";
@@ -1002,3 +1003,6 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation })
     if (above && above.permutation.getState(LOW_STATE as never) !== undefined) settle(above);
   }),
 );
+
+// Cooper City Life: the townspeople (names, saying hello). All of it is in townspeople.ts.
+registerTownspeople();
