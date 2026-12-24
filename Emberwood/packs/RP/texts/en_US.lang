@@ -1,0 +1,11 @@
+tile.ember:ember.name=The Ember
+entity.ember:mossmaw.name=Mossmaw
+item.spawn_egg.entity.ember:mossmaw.name=Mossmaw Spawn Egg
+entity.ember:hiker_lumberjack.name=Lumberjack
+item.spawn_egg.entity.ember:hiker_lumberjack.name=Lumberjack Spawn Egg
+entity.ember:hiker_gardener.name=Gardener
+item.spawn_egg.entity.ember:hiker_gardener.name=Gardener Spawn Egg
+entity.ember:hiker_guard.name=Guard
+item.spawn_egg.entity.ember:hiker_guard.name=Guard Spawn Egg
+entity.ember:hiker_hunter.name=Hunter
+item.spawn_egg.entity.ember:hiker_hunter.name=Hunter Spawn Egg

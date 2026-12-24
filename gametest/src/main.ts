@@ -6,6 +6,7 @@ import "./cooper-city-life.js";
 import "./cooper-city-cars.js";
 import "./cooper-city-town.js";
 import "./souls-rng-weapons.js";
+import "./emberwood.js";
 
 // Souls RNG gives every player a random power on first join (rollPower in Souls-RNG/src/main.ts), which would fill the
 // hotbar and armour of every simulated player. This scoreboard objective turns that off on the test server; the roll

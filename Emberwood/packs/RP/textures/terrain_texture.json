@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "ember",
+  "texture_name": "atlas.terrain",
+  "texture_data": {
+    "ember_fire": {
+      "textures": "textures/blocks/ember/ember_fire"
+    },
+    "ember_flames": {
+      "textures": "textures/blocks/ember/ember_flames"
+    }
+  }
+}

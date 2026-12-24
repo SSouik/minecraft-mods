@@ -1,0 +1,17 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Emberwood (Resources)",
+    "description": "Models, textures and names for Emberwood: the Ember, the Mossmaw and the lost hikers.",
+    "uuid": "a049d83b-35ee-47e7-91d3-d8919ab99a0b",
+    "version": [0, 0, 1],
+    "min_engine_version": [1, 26, 70]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "f17bd3fb-4ce4-4aa5-be4e-c8686dfb8853",
+      "version": [0, 0, 1]
+    }
+  ]
+}

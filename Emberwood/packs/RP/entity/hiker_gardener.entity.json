@@ -1,0 +1,56 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ember:hiker_gardener",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/ember/hiker_gardener"
+      },
+      "geometry": {
+        "default": "geometry.ember_hiker_gardener"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.tcos0 = math.cos(q.modified_distance_moved * 38.17) * q.modified_move_speed * 57.3;",
+          "v.is_holding_right = q.is_item_equipped(0);",
+          "v.is_holding_left = q.is_item_equipped(1);"
+        ],
+        "animate": [
+          "look_at_target_controller",
+          "move_controller",
+          "holding_controller",
+          "attack_controller",
+          "bob_controller",
+          "sleep_controller"
+        ]
+      },
+      "animations": {
+        "look_at_target_default": "animation.humanoid.look_at_target.default",
+        "look_at_target_gliding": "animation.humanoid.look_at_target.gliding",
+        "look_at_target_swimming": "animation.humanoid.look_at_target.swimming",
+        "move": "animation.humanoid.move",
+        "holding": "animation.humanoid.holding",
+        "attack.rotations": "animation.humanoid.attack.rotations",
+        "bob": "animation.humanoid.bob",
+        "sleep": "animation.ember_hiker.sleep",
+        "look_at_target_controller": "controller.animation.humanoid.look_at_target",
+        "move_controller": "controller.animation.humanoid.move",
+        "holding_controller": "controller.animation.humanoid.holding",
+        "attack_controller": "controller.animation.humanoid.attack",
+        "bob_controller": "controller.animation.humanoid.bob",
+        "sleep_controller": "controller.animation.ember_hiker.sleep"
+      },
+      "render_controllers": [
+        "controller.render.ember_hiker"
+      ],
+      "enable_attachables": true,
+      "spawn_egg": {
+        "base_color": "#4f9a3e",
+        "overlay_color": "#e5c56a"
+      }
+    }
+  }
+}
