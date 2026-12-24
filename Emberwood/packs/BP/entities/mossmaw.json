@@ -33,23 +33,10 @@
       },
       "minecraft:fire_immune": {},
       "minecraft:damage_sensor": {
-        "triggers": [
-          { "cause": "fall", "deals_damage": "no" },
-          { "cause": "fire", "deals_damage": "no" },
-          { "cause": "fire_tick", "deals_damage": "no" },
-          { "cause": "lava", "deals_damage": "no" },
-          { "cause": "drowning", "deals_damage": "no" },
-          { "cause": "suffocation", "deals_damage": "no" }
-        ]
+        "triggers": [{ "cause": "all", "deals_damage": "no" }]
       },
       "minecraft:mob_effect_immunity": {
         "mob_effects": ["freezing"]
-      },
-      "minecraft:experience_reward": {
-        "on_death": "query.last_hit_by_player ? 10 : 0"
-      },
-      "minecraft:behavior.hurt_by_target": {
-        "priority": 1
       },
       "minecraft:behavior.nearest_attackable_target": {
         "priority": 2,

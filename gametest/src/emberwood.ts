@@ -1,9 +1,10 @@
-// Emberwood: the Ember (fuel, feeding, levels, going out), the safe circle and the clock.
+// Emberwood: the Ember (fuel, feeding, levels, going out), the safe circle (only the Mossmaw fears it),
+// the invincible Mossmaw, night raids and the clock.
 // The add-on's state is per pack (dynamic properties), so it mirrors each Ember into hidden scoreboards
 // (ember_fuel in tenths, ember_progress in tenths, ember_level, ember_lit; name "x,y,z") and the camp into
-// ember_camp (started, survived, best, night). Test hooks: /scriptevent ember:test radii|clock|fuel|stop.
-// Every test here is in its own batch: a lit Ember pushes monsters out of other tests' structures.
-import { BlockPermutation, GameMode, ItemStack, world, type Entity, type Vector3 } from "@minecraft/server";
+// ember_camp (started, survived, best, night). Test hooks: /scriptevent ember:test radii|clock|raid|fuel|stop.
+// Every test here is in the emberwood batch, apart from other add-ons: a lit Ember pushes Mossmaws out of other tests' structures.
+import { BlockPermutation, GameMode, ItemStack, world, type Entity, type EntityHealthComponent, type Vector3 } from "@minecraft/server";
 import type { Test } from "@minecraft/server-gametest";
 import { expect, gametest, note, standY } from "./harness.js";
 
@@ -140,18 +141,18 @@ gametest(
     await setup(test);
     const at = await ember(test, 6, 6);
     // 3.5 blocks away: outside the level 1 circle (3), inside level 2 (4).
-    const zombie = await mobNear(test, "minecraft:zombie", at, 3.5);
+    const zombie = await mobNear(test, "ember:mossmaw", at, 3.5);
     drop(test, at, "minecraft:oak_log", 1);
     await test.idle(30);
     const level1 = { level: level(at), d: distance(zombie, at) };
     drop(test, at, "minecraft:oak_log", 7); // 8 logs = 160 = the level 1 -> 2 bar
     await test.idle(40);
     const level2 = { level: level(at), state: blockState(test, at, "ember:level"), bar: progress(at), d: distance(zombie, at) };
-    note(test, `${CLS}:level_up_grows_circle`, `1 log: level ${level1.level}, zombie at ${level1.d.toFixed(2)}; 8 logs: level ${level2.level} (block ${String(level2.state)}), bar ${level2.bar}, zombie at ${level2.d.toFixed(2)}`);
-    expect(level1.level === 1 && Math.abs(level1.d - 3.5) < 0.3, `at level 1 a zombie 3.5 away should be left alone (level ${level1.level}, at ${level1.d})`);
+    note(test, `${CLS}:level_up_grows_circle`, `1 log: level ${level1.level}, Mossmaw at ${level1.d.toFixed(2)}; 8 logs: level ${level2.level} (block ${String(level2.state)}), bar ${level2.bar}, Mossmaw at ${level2.d.toFixed(2)}`);
+    expect(level1.level === 1 && Math.abs(level1.d - 3.5) < 0.3, `at level 1 a Mossmaw 3.5 away should be left alone (level ${level1.level}, at ${level1.d})`);
     expect(level2.level === 2 && level2.state === 2, `8 logs should reach level 2 (level ${level2.level}, block ${String(level2.state)})`);
     expect(level2.bar === 0, `the level bar should start again at 0 (${level2.bar})`);
-    expect(level2.d > 4, `at level 2 the bigger circle should push the zombie out past 4 (at ${level2.d})`);
+    expect(level2.d > 4, `at level 2 the bigger circle should push the Mossmaw out past 4 (at ${level2.d})`);
   },
   { batch: BATCH },
 );
@@ -176,44 +177,123 @@ gametest(
   { batch: BATCH },
 );
 
-// ===== The safe circle =====
-for (const type of ["minecraft:zombie", "ember:mossmaw"]) {
-  const name = type.split(":")[1];
-  gametest(
-    CLS,
-    `circle_pushes_${name}_out`,
-    async (test) => {
-      await setup(test);
-      const litAt = await ember(test, 3, 4, 1, true);
-      const outAt = await ember(test, 10, 4, 1, false);
-      const inLit = await mobNear(test, type, litAt, 1.5);
-      const byOut = await mobNear(test, type, outAt, 1.5);
-      await test.idle(40);
-      const d = { lit: distance(inLit, litAt), out: distance(byOut, outAt) };
-      note(test, `${CLS}:circle_pushes_${name}_out`, `after 2 s: ${name} by the lit Ember (radius 3) at ${d.lit.toFixed(2)}, by the unlit one at ${d.out.toFixed(2)} (both started at 1.5)`);
-      expect(d.lit > 3, `the lit Ember should push the ${name} out past its radius 3 (at ${d.lit})`);
-      expect(Math.abs(d.out - 1.5) < 0.3, `an unlit Ember should push nothing (${name} moved to ${d.out})`);
-    },
-    { batch: BATCH },
-  );
-}
+// ===== The safe circle: only the Mossmaw is afraid of it =====
+gametest(
+  CLS,
+  "circle_pushes_mossmaw_out",
+  async (test) => {
+    await setup(test);
+    const litAt = await ember(test, 3, 4, 1, true);
+    const outAt = await ember(test, 10, 4, 1, false);
+    const inLit = await mobNear(test, "ember:mossmaw", litAt, 1.5);
+    const byOut = await mobNear(test, "ember:mossmaw", outAt, 1.5);
+    await test.idle(40);
+    const d = { lit: distance(inLit, litAt), out: distance(byOut, outAt) };
+    note(test, `${CLS}:circle_pushes_mossmaw_out`, `after 2 s: Mossmaw by the lit Ember (radius 3) at ${d.lit.toFixed(2)}, by the unlit one at ${d.out.toFixed(2)} (both started at 1.5)`);
+    expect(d.lit > 3, `the lit Ember should push the Mossmaw out past its radius 3 (at ${d.lit})`);
+    expect(Math.abs(d.out - 1.5) < 0.3, `an unlit Ember should push nothing (Mossmaw moved to ${d.out})`);
+  },
+  { batch: BATCH },
+);
 
 gametest(
   CLS,
-  "no_spawning_inside_circle",
+  "circle_lets_raiders_in",
+  async (test) => {
+    await setup(test);
+    const litAt = await ember(test, 6, 6, 1, true);
+    const mossmaw = await mobNear(test, "ember:mossmaw", litAt, 1.5);
+    const zombie = await mobNear(test, "minecraft:zombie", litAt, -1.5);
+    await test.idle(40);
+    const d = { mossmaw: distance(mossmaw, litAt), zombie: distance(zombie, litAt) };
+    note(test, `${CLS}:circle_lets_raiders_in`, `after 2 s in a lit circle (radius 3): zombie at ${d.zombie.toFixed(2)}, Mossmaw at ${d.mossmaw.toFixed(2)} (both started at 1.5)`);
+    expect(Math.abs(d.zombie - 1.5) < 0.3, `ordinary monsters aren't afraid of the fire: the zombie should stay (moved to ${d.zombie})`);
+    expect(d.mossmaw > 3, `the Mossmaw in the same circle should be pushed out (at ${d.mossmaw})`);
+  },
+  { batch: BATCH },
+);
+
+gametest(
+  CLS,
+  "no_mossmaw_appears_inside_circle",
   async (test) => {
     await setup(test);
     const y = standY(test);
     await ember(test, 3, 6, 1, true);
     await ember(test, 10, 6, 1, false);
-    const inLit = test.spawn("minecraft:zombie", { x: 3, y, z: 8 });
-    const byOut = test.spawn("minecraft:zombie", { x: 10, y, z: 8 });
-    const cow = test.spawn("minecraft:cow", { x: 4, y, z: 7 });
+    const dim = test.getDimension();
+    const inLit = dim.spawnEntity("ember:mossmaw", test.worldLocation({ x: 3.5, y, z: 8.5 }));
+    const byOut = dim.spawnEntity("ember:mossmaw", test.worldLocation({ x: 10.5, y, z: 8.5 }));
+    const zombie = test.spawn("minecraft:zombie", { x: 4, y, z: 7 });
     await test.idle(5);
-    note(test, `${CLS}:no_spawning_inside_circle`, `zombie spawned in the lit circle: ${inLit.isValid ? "still there" : "removed"}; by the unlit Ember: ${byOut.isValid ? "still there" : "removed"}; cow in the circle: ${cow.isValid ? "still there" : "removed"}`);
-    expect(!inLit.isValid, "a zombie spawned inside a lit circle should be removed");
-    expect(byOut.isValid, "a zombie next to an unlit Ember should stay");
-    expect(cow.isValid, "animals may stay inside the circle");
+    const state = (e: Entity) => (e.isValid ? "still there" : "removed");
+    note(test, `${CLS}:no_mossmaw_appears_inside_circle`, `Mossmaw spawned in the lit circle: ${state(inLit)}; by the unlit Ember: ${state(byOut)}; zombie in the lit circle: ${state(zombie)}`);
+    expect(!inLit.isValid, "a Mossmaw appearing inside a lit circle should be taken away");
+    expect(byOut.isValid, "a Mossmaw next to an unlit Ember should stay");
+    expect(zombie.isValid, "ordinary monsters may come into the circle (they raid the camp)");
+  },
+  { batch: BATCH },
+);
+
+// ===== The Mossmaw: can't be hurt, but light scares it =====
+function health(e: Entity): number {
+  return (e.getComponent("minecraft:health") as EntityHealthComponent | undefined)?.currentValue ?? Number.NaN;
+}
+
+gametest(
+  CLS,
+  "mossmaw_is_invincible",
+  async (test) => {
+    await setup(test);
+    const y = standY(test);
+    const dim = test.getDimension();
+    const mossmaw = dim.spawnEntity("ember:mossmaw", test.worldLocation({ x: 3.5, y, z: 6.5 }));
+    mossmaw.addEffect("slowness", 400, { amplifier: 20, showParticles: false });
+    const zombie = test.spawnWithoutBehaviors("minecraft:zombie", { x: 9, y, z: 6 });
+    await test.idle(2);
+    const start = { mossmaw: health(mossmaw), zombie: health(zombie) };
+    for (const e of [mossmaw, zombie]) {
+      e.applyDamage(6, { cause: "entityAttack" as never });
+      e.applyDamage(6, { cause: "magic" as never });
+      e.setOnFire(3, true);
+    }
+    await test.idle(40);
+    const end = { mossmaw: health(mossmaw), zombie: zombie.isValid ? health(zombie) : 0 };
+    note(test, `${CLS}:mossmaw_is_invincible`, `after a hit, magic and 2 s burning: Mossmaw ${start.mossmaw} -> ${end.mossmaw}, zombie ${start.zombie} -> ${end.zombie}`);
+    expect(mossmaw.isValid && end.mossmaw === start.mossmaw, `the Mossmaw should take no damage (${start.mossmaw} -> ${end.mossmaw})`);
+    expect(end.zombie < start.zombie, `the zombie control should be hurt (${start.zombie} -> ${end.zombie})`);
+  },
+  { batch: BATCH },
+);
+
+gametest(
+  CLS,
+  "torch_hit_scares_mossmaw",
+  async (test) => {
+    await setup(test);
+    const y = standY(test);
+    const dim = test.getDimension();
+    const moved: Record<string, number> = {};
+    const rows: [string, string, number][] = [
+      ["torch", "minecraft:torch", 3],
+      ["stick", "minecraft:stick", 10],
+    ];
+    for (const [name, item, x] of rows) {
+      const m = dim.spawnEntity("ember:mossmaw", test.worldLocation({ x: x + 0.5, y, z: 7.5 }));
+      m.addEffect("slowness", 400, { amplifier: 20, showParticles: false });
+      const p = test.spawnSimulatedPlayer({ x, y, z: 5 }, `ember_${name}`, GameMode.Survival);
+      await test.idle(5);
+      p.setItem(new ItemStack(item, 1), 0, true);
+      p.lookAtEntity(m);
+      await test.idle(2);
+      const before = { x: m.location.x, z: m.location.z };
+      p.attackEntity(m);
+      await test.idle(20);
+      moved[name] = Math.hypot(m.location.x - before.x, m.location.z - before.z);
+    }
+    note(test, `${CLS}:torch_hit_scares_mossmaw`, `Mossmaw thrown ${moved.torch.toFixed(2)} blocks by a torch hit, ${moved.stick.toFixed(2)} by a stick hit`);
+    expect(moved.torch > 2, `a torch hit should scare the Mossmaw well back (moved ${moved.torch})`);
+    expect(moved.torch > moved.stick + 1.5, `a torch should throw it much further than a stick (${moved.torch} vs ${moved.stick})`);
   },
   { batch: BATCH },
 );
@@ -228,6 +308,7 @@ gametest(
     const DAY = 400;
     const NIGHT = 200;
     hook(test, `clock ${DAY} ${NIGHT}`);
+    hook(test, "raid 20 60");
     const at = test.worldBlockLocation({ x: 6, y: standY(test), z: 6 });
     try {
       test.getDimension().runCommand(`emberwood start ${at.x} ${at.y} ${at.z}`);
@@ -273,27 +354,33 @@ gametest(
       await test.idle(40);
       const nightRate = (world.getTimeOfDay() - n0) / 40;
       const mossmaws = dim.getEntities({ type: "ember:mossmaw" }).length;
+      await test.idle(40);
+      const raiders = dim.getEntities({ tags: ["ember_raider"] }).length;
       waited = 0;
       while (campScore("night") === 1 && waited < NIGHT + 40) {
         await test.idle(5);
         waited += 5;
       }
       await test.idle(4);
-      const after = { survived: campScore("survived"), best: campScore("best"), time: world.getTimeOfDay(), mossmaws: dim.getEntities({ type: "ember:mossmaw" }).length };
+      const after = { survived: campScore("survived"), best: campScore("best"), time: world.getTimeOfDay(), mossmaws: dim.getEntities({ type: "ember:mossmaw" }).length, raiders: dim.getEntities({ tags: ["ember_raider"] }).length };
       note(
         test,
         `${CLS}:start_camp_and_clock`,
-        `day ${DAY} ticks, night ${NIGHT}: by day +${dayRate.toFixed(1)} time a tick, at night +${nightRate.toFixed(1)}; dusk at time ${duskTime}; Mossmaws at night ${mossmaws}; after dawn survived ${after.survived}, best ${after.best}, time ${after.time}, Mossmaws ${after.mossmaws}`,
+        `day ${DAY} ticks, night ${NIGHT}: by day +${dayRate.toFixed(1)} time a tick, at night +${nightRate.toFixed(1)}; dusk at time ${duskTime}; Mossmaws at night ${mossmaws}, raiders ${raiders}; after dawn survived ${after.survived}, best ${after.best}, time ${after.time}, Mossmaws ${after.mossmaws}, raiders ${after.raiders}`,
       );
       expect(dayRate > 25 && dayRate < 40, `by day the time should go about 13000/${DAY} a tick (${dayRate})`);
       expect(nightRate > dayRate * 1.4, `the night should go faster than the day (${nightRate} vs ${dayRate})`);
       expect(duskTime >= 13000, `night should start at time 13000 (${duskTime})`);
       expect(after.survived === 1 && after.best === 1, `dawn should count the night (survived ${after.survived}, best ${after.best})`);
       expect(after.time < 2000, `after dawn it should be morning (time ${after.time})`);
+      expect(mossmaws === 1, `exactly one Mossmaw should come out at night (${mossmaws})`);
+      expect(raiders >= 2, `waves of raiders should come at the camp at night (night 1: waves of 2; saw ${raiders})`);
       expect(after.mossmaws === 0, `dawn should send the Mossmaws away (${after.mossmaws} left)`);
+      expect(after.raiders === 0, `dawn should send the raiders away (${after.raiders} left)`);
     } finally {
       hook(test, "stop");
       hook(test, "clock 0 0");
+      hook(test, "raid 0 0");
       rules.doDayLightCycle = saved.cycle;
       rules.keepInventory = saved.keep;
       rules.doImmediateRespawn = saved.respawn;

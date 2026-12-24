@@ -1,13 +1,14 @@
-// Emberwood: the safe circle. While an Ember burns, monsters inside its radius are pushed out and
-// monsters never appear inside it. A torch in hand keeps the Mossmaw a few blocks away.
+// Emberwood: the safe circle. While an Ember burns, the Mossmaw is pushed out of its radius and never
+// appears inside it. A torch in hand keeps it a few blocks away, and a hit with a torch scares it off.
+// Other monsters are not afraid of the fire: they raid the camp at night (raid.ts).
 import { EntityComponentTypes, EquipmentSlot, world, type Entity, type EntityEquippableComponent, type Vector3 } from "@minecraft/server";
-import { MOSSMAW, PUSH_LIFT, PUSH_STRENGTH, RING_POINTS, SAFE_RING_PARTICLE, TORCH_BUBBLE_RADIUS } from "./config.js";
+import { MOSSMAW, PUSH_LIFT, PUSH_STRENGTH, RING_POINTS, SAFE_RING_PARTICLE, TORCH_BUBBLE_RADIUS, TORCH_SCARE_LIFT, TORCH_SCARE_STRENGTH } from "./config.js";
 import { center, dimensionOf, fires, radiusOf, type Fire } from "./state.js";
 
-const HOSTILE = { families: ["monster"] };
+const AFRAID = { type: MOSSMAW };
 
 /** Push an entity away from a point, horizontally. */
-function pushAway(entity: Entity, from: Vector3): void {
+function pushAway(entity: Entity, from: Vector3, strength = PUSH_STRENGTH, lift = PUSH_LIFT): void {
   let dx = entity.location.x - from.x;
   let dz = entity.location.z - from.z;
   let len = Math.hypot(dx, dz);
@@ -17,17 +18,17 @@ function pushAway(entity: Entity, from: Vector3): void {
     dz = Math.sin(a);
     len = 1;
   }
-  entity.applyKnockback({ x: (dx / len) * PUSH_STRENGTH, z: (dz / len) * PUSH_STRENGTH }, PUSH_LIFT);
+  entity.applyKnockback({ x: (dx / len) * strength, z: (dz / len) * strength }, lift);
 }
 
-/** Every monster inside a lit circle is pushed outwards. */
+/** A Mossmaw inside a lit circle is pushed outwards. */
 export function pushOut(): void {
   for (const fire of fires.values()) {
     if (!fire.lit) continue;
     const at = center(fire);
     let mobs: Entity[];
     try {
-      mobs = dimensionOf(fire).getEntities({ ...HOSTILE, location: at, maxDistance: radiusOf(fire) });
+      mobs = dimensionOf(fire).getEntities({ ...AFRAID, location: at, maxDistance: radiusOf(fire) });
     } catch {
       continue;
     }
@@ -51,14 +52,14 @@ export function litCircleAt(dimensionId: string, at: Vector3): Fire | undefined 
   return undefined;
 }
 
-/** A monster that appears inside a lit circle (naturally, a spawn egg, a command) is taken away at once. */
+/** A Mossmaw that appears inside a lit circle (a spawn egg, a command) is taken away at once. */
 export function removeIfInside(entity: Entity): void {
-  if (!entity.isValid || !entity.matches(HOSTILE)) return;
+  if (!entity.isValid || entity.typeId !== MOSSMAW) return;
   if (litCircleAt(entity.dimension.id, entity.location)) entity.remove();
 }
 
 const LIGHTS = /(torch|lantern)$/;
-function holdsLight(player: { getComponent(id: string): unknown }): boolean {
+export function holdsLight(player: { getComponent(id: string): unknown }): boolean {
   const eq = player.getComponent(EntityComponentTypes.Equippable) as EntityEquippableComponent | undefined;
   if (!eq) return false;
   for (const slot of [EquipmentSlot.Mainhand, EquipmentSlot.Offhand]) {
@@ -85,6 +86,11 @@ export function torchBubbles(): void {
         // gone
       }
   }
+}
+
+/** A Mossmaw hit by someone holding a light is scared off: thrown back hard. */
+export function torchScare(mossmaw: Entity, from: Vector3): void {
+  pushAway(mossmaw, from, TORCH_SCARE_STRENGTH, TORCH_SCARE_LIFT);
 }
 
 // Ring sparks march round the edge with the golden angle, so a few per pulse cover it evenly.

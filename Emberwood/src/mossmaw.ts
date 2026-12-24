@@ -1,26 +1,24 @@
-// Emberwood: the Mossmaw. It comes out of the forest at nightfall, 30-45 blocks from the Ember, and
-// goes back into the fog at dawn. More of them, and faster, every night.
+// Emberwood: the Mossmaw. One comes out of the forest at nightfall, 30-45 blocks from the Ember, and
+// goes back into the fog at dawn. It can't be hurt; light and fire scare it. A bit faster every few nights.
 import { world, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
 import {
   FOG_PUFF_PARTICLE,
   MOSSMAW,
-  MOSSMAW_BASE_COUNT,
-  MOSSMAW_MAX_COUNT,
+  MOSSMAW_COUNT,
   MOSSMAW_MAX_DISTANCE,
   MOSSMAW_MAX_SPEED_LEVEL,
   MOSSMAW_MIN_DISTANCE,
   MOSSMAW_MIN_PLAYER_DISTANCE,
   MOSSMAW_NIGHTS_PER_SPEED,
-  MOSSMAW_PER_NIGHT,
   MOSSMAW_SPAWN_TRIES,
   NIGHT_TICKS,
 } from "./config.js";
 import { litCircleAt } from "./circle.js";
 import { center, dimensionOf, type Fire } from "./state.js";
 
-/** How many Mossmaws come out on night n (1 = the first night). */
-export function mossmawCount(night: number): number {
-  return Math.min(MOSSMAW_MAX_COUNT, MOSSMAW_BASE_COUNT + Math.floor((night - 1) * MOSSMAW_PER_NIGHT));
+/** How many Mossmaws come out on a night: always MOSSMAW_COUNT (one). */
+export function mossmawCount(): number {
+  return MOSSMAW_COUNT;
 }
 
 /** Speed effect level on night n (0 = none). */
@@ -41,7 +39,7 @@ function isGround(typeId: string): boolean {
 }
 
 /** A spot on the ground (not on the leaves), with room for a 3-block-tall body, or undefined. */
-function groundSpot(dim: Dimension, x: number, z: number, nearY: number): Vector3 | undefined {
+export function groundSpot(dim: Dimension, x: number, z: number, nearY: number): Vector3 | undefined {
   for (let y = nearY + 12; y >= nearY - 12; y--) {
     try {
       const block = dim.getBlock({ x, y, z });
@@ -69,7 +67,7 @@ export function mossmawsNear(fire: Fire): Entity[] {
 /** Bring the Mossmaws round this fire up to the night's count. Returns how many came out. */
 export function spawnMossmaws(fire: Fire, night: number): number {
   const dim = dimensionOf(fire);
-  const want = mossmawCount(night) - mossmawsNear(fire).length;
+  const want = mossmawCount() - mossmawsNear(fire).length;
   const players = world.getAllPlayers().filter((p) => p.dimension.id === fire.dim);
   let made = 0;
   for (let i = 0; i < want; i++) {

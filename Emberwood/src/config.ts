@@ -41,8 +41,8 @@ export const ABSORB_EVERY_TICKS = 10;
 /** Most Embers tracked at once (the camp's plus any placed in creative). */
 export const MAX_FIRES = 32;
 
-// ===== The safe circle =====
-/** How often monsters inside a lit circle are pushed out (ticks). */
+// ===== The safe circle (only the Mossmaw is afraid of it; other monsters raid the camp) =====
+/** How often a Mossmaw inside a lit circle is pushed out (ticks). */
 export const PUSH_EVERY_TICKS = 4;
 /** Sideways push strength, and the little hop with it. */
 export const PUSH_STRENGTH = 0.9;
@@ -55,11 +55,12 @@ export const RING_POINTS = 6;
 /** Players this far outside the circle still see the fire's status in the action bar. */
 export const STATUS_EXTRA_DISTANCE = 24;
 
-// ===== The Mossmaw =====
-/** Mossmaws at night n: BASE + (n - 1) * PER_NIGHT (rounded down), never more than MAX. */
-export const MOSSMAW_BASE_COUNT = 1;
-export const MOSSMAW_PER_NIGHT = 0.5;
-export const MOSSMAW_MAX_COUNT = 8;
+// ===== The Mossmaw (one, invincible; light and fire scare it) =====
+/** How many Mossmaws come out each night. Samuel: always just one. */
+export const MOSSMAW_COUNT = 1;
+/** Hitting it with a torch, soul torch or lantern scares it off: push strength and hop. */
+export const TORCH_SCARE_STRENGTH = 3;
+export const TORCH_SCARE_LIFT = 0.4;
 /** Speed: one Speed level more every this many nights, at most MOSSMAW_MAX_SPEED_LEVEL. */
 export const MOSSMAW_NIGHTS_PER_SPEED = 3;
 export const MOSSMAW_MAX_SPEED_LEVEL = 3;
@@ -70,8 +71,35 @@ export const MOSSMAW_MAX_DISTANCE = 45;
 export const MOSSMAW_MIN_PLAYER_DISTANCE = 16;
 /** Spots tried per Mossmaw before giving up for now. */
 export const MOSSMAW_SPAWN_TRIES = 12;
-/** During the night, missing Mossmaws (killed or not placed yet) come back this often (ticks). */
+/** During the night, a missing Mossmaw (not placed yet, /kill) comes back this often (ticks). */
 export const MOSSMAW_TOPUP_TICKS = 45 * 20;
+
+// ===== Night raids: ordinary monsters come out of the woods and attack the camp =====
+/** First wave this long after dusk, then one every RAID_WAVE_EVERY_TICKS until dawn. */
+export const RAID_FIRST_WAVE_TICKS = 20 * 20;
+export const RAID_WAVE_EVERY_TICKS = 80 * 20;
+/** Monsters per wave on night n: BASE + (n - 1) * PER_NIGHT (rounded down), never more than MAX. */
+export const RAID_BASE_SIZE = 2;
+export const RAID_PER_NIGHT = 1;
+export const RAID_MAX_SIZE = 10;
+/** Who comes, from which night on, and how often (weight). Add or remove rows to change the raids. */
+export const RAID_MOBS: { id: string; fromNight: number; weight: number }[] = [
+  { id: "minecraft:zombie", fromNight: 1, weight: 4 },
+  { id: "minecraft:skeleton", fromNight: 2, weight: 2 },
+  { id: "minecraft:spider", fromNight: 3, weight: 2 },
+  { id: "minecraft:husk", fromNight: 5, weight: 1 },
+];
+/** They come out this far from the Ember (blocks). */
+export const RAID_MIN_DISTANCE = 22;
+export const RAID_MAX_DISTANCE = 30;
+/** Raiders farther than this from the Ember (blocks) with no player near are nudged towards camp. */
+export const RAID_NUDGE_FROM = 6;
+export const RAID_NUDGE_PLAYER_DISTANCE = 10;
+export const RAID_NUDGE_STRENGTH = 0.35;
+export const RAID_NUDGE_EVERY_TICKS = 20;
+/** Tag on every raider (dawn sends the ones left back into the fog). */
+export const RAIDER_TAG = "ember_raider";
+export const RAID_SOUND = "mob.zombie.say";
 
 // ===== The camp =====
 /** Blocks cleared round the camp (radius), and how high. */

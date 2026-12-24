@@ -50,7 +50,7 @@ export const fires = new Map<string, Fire>();
 export let camp: Camp = { started: false, survived: 0, best: 0, phase: "day", phaseTicks: 0, hikers: [] };
 
 /** Test-only overrides (set by /scriptevent ember:test, see main.ts); never saved. */
-export const overrides: { radii?: number[]; dayTicks?: number; nightTicks?: number } = {};
+export const overrides: { radii?: number[]; dayTicks?: number; nightTicks?: number; raidFirst?: number; raidEvery?: number } = {};
 
 export function fireKey(dim: string, at: Vector3): string {
   return `${dim}|${Math.floor(at.x)},${Math.floor(at.y)},${Math.floor(at.z)}`;

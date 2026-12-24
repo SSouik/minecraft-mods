@@ -12,14 +12,14 @@ The Ember is the last warm fire in the Hushwood, a forest where the fog comes in
 2. Stand where you want your camp and type **`/emberwood start`**. You get a small clearing with the Ember, a chest with tools, torches and bread, and a crafting table.
 3. **By day (10 minutes):** chop wood, mine coal, find food.
 4. **At dusk** a horn sounds and the screen says "Night 1". Get back to the fire.
-5. **At night (5 minutes):** stay inside the fire's light. The Mossmaw and the other monsters can't come in. If you have to go out, hold a torch: the Mossmaw won't come close to it.
-6. **At dawn** the screen says "Night 1 survived!" and the next day starts. Every night is a little harder.
+5. **At night (5 minutes):** stay inside the fire's light: the Mossmaw can't come in. Nothing can hurt the Mossmaw, but light and fire scare it: hold a torch and it won't come close, hit it with a torch and it jumps back. The other monsters aren't afraid of the fire: zombies, skeletons and spiders come out of the woods in waves and attack the camp, so fight them off!
+6. **At dawn** the Mossmaw and the monsters left go back into the fog, the screen says "Night 1 survived!" and the next day starts. Every night the waves are bigger.
 
 ## The Ember
 
 - **Feed it:** use wood, planks, sticks, coal or charcoal on the fire (sneak to put in the whole stack), or just drop them on it. Coal and charcoal burn much longer than wood.
 - **It grows:** everything you feed it also fills its level bar. There are 5 levels; a bigger fire has a bigger safe circle, but it also eats fuel faster.
-- **If it goes out,** nothing keeps the monsters away. Feed it again and it comes back just as big.
+- **If it goes out,** nothing keeps the Mossmaw away. Feed it again and it comes back just as big.
 - Near the fire, the bar at the bottom of the screen shows its level, fuel and the night.
 - If you die you wake up at the fire with nothing. Your things are where you died, so you can go and get them (if you dare).
 

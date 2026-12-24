@@ -20,8 +20,9 @@ DAWN:           the night counter goes up; back out again
 
 - **Endless:** there is no last night. The night counter just keeps going (shown on screen for everyone), and each night is a little harder than the one before. `/emberwood reset` starts over from night 1.
 - **The Ember** is one special block in the middle of camp. It burns down over time; feed it **wood, coal or charcoal**.
-- **The fire is your only protection.** Its light makes a safe circle. No monster comes inside it: not the Mossmaw, not zombies, skeletons or spiders. A bigger fire makes a bigger circle.
-- **The fire goes out:** nothing protects you any more. The Mossmaw and the other monsters walk right into camp until you get it burning again. The game doesn't end; it just gets very scary.
+- **The fire keeps the Mossmaw away.** Its light makes a safe circle the Mossmaw can't enter. A bigger fire makes a bigger circle.
+- **Night raids (Samuel, 2026-12-24):** ordinary monsters aren't afraid of the fire. Through the night, waves of zombies, skeletons and spiders come out of the woods and attack the camp, bigger every night. Players and the Guard fight them off.
+- **The fire goes out:** nothing protects you any more. The Mossmaw walks right into camp until you get it burning again. The game doesn't end; it just gets very scary.
 - **The fire levels up** from what you feed it. Every log, plank, coal and charcoal also fills a level bar; coal and charcoal count for more. Each level makes the circle bigger, but a bigger fire also **eats fuel faster**, so keeping a high-level fire going takes more wood and coal.
 - **Relighting:** when the fire goes out it **keeps its level**. Feed it again and it comes back just as big (and just as hungry).
 - **Dying:** you respawn at the Ember with nothing. Your things drop where you died, so you can go back and pick them up (if you dare).
@@ -33,12 +34,13 @@ A tall, hunched shape made of wet moss, roots and fog, with a wide mouth like a 
 - Only comes out at night, from the edge of the forest.
 - Walks around the edge of the firelight, watching. If you step out of the light, it chases you.
 - A torch in your hand makes a small safe bubble, so a quick wood run at night is possible but scary.
-- It gets braver each night (faster, closer, longer chases).
+- **There is only one, and it can't be hurt** (Samuel, 2026-12-24). Light and fire scare it: hit it with a torch and it jumps back.
+- It gets a little faster every few nights.
 - Not gory: when it catches you, a puff of fog and you're back at the fire.
 
 Things the kids can tweak (all numbers at the top of the code): its speed, size, how close it dares to come, how much it hurts, its colour and eyes, and how much braver it gets each night.
 
-It is the only new monster for now. The normal Minecraft monsters still come out at night too, and the fire keeps them out the same way.
+It is the only new monster for now. The normal Minecraft monsters raid the camp at night instead (see the core loop).
 
 ## Gathering and crafting
 
@@ -66,7 +68,7 @@ Rescuing all four turns the camp from "just surviving" into a little working tow
 
 - **One add-on**, Script API `@minecraft/server` 2.12.0 stable like the rest of the repo; no beta APIs.
 - **Day and night:** a day lasts 10 minutes and a night 5. The script runs the clock itself (`doDaylightCycle` off, `world.setTimeOfDay` a little every second, faster at night), with both lengths as named constants. It counts nights and keeps the camp's state (night number, fire level, fuel, rescued hikers and their needs) in world dynamic properties, so it survives saving. Action bar shows the fire's fuel and level; a title at dawn says "Night 3 survived!".
-- **The Ember:** a custom block with `light_emission` and a `fire_level` block state. Fuel goes down on a script timer. The safe circle is worked out by the script, not by the light level: every second, any hostile mob inside the radius is pushed out (`applyKnockback`) and turned away. A ring of particles shows where the edge is.
+- **The Ember:** a custom block with `light_emission` and a `fire_level` block state. Fuel goes down on a script timer. The safe circle is worked out by the script, not by the light level: a Mossmaw inside the radius is pushed out (`applyKnockback`); other monsters may come in. A ring of particles shows where the edge is.
 - **The Mossmaw and the hikers:** our own entities (JSON, models, textures from art generators, like the other add-ons). The Guard and Hunter use Minecraft's own mob behaviours (attack nearby monsters, hunt nearby animals, stay near home). The Lumberjack and Gardener try Minecraft's farmer behaviours first, with the script doing the chopping, planting and harvesting in their plot if those don't work for our own mobs.
 - **Hiker needs:** food, water and rest as entity properties the script lowers over time and refills when a hiker eats from the chest, drinks at the well or sleeps in their bed at night; their work speed follows them. A dead hiker is put back at camp by the script at dawn.
 - **Starting a game:** a custom command, `/emberwood start`, in a new world: builds the starting camp (Ember, chest, tree farm and garden plots) where you stand, hides the four hikers around it, sets the game rules (items drop on death, respawn at camp) and resets the counter. A hand-built Hushwood world template can come later.
