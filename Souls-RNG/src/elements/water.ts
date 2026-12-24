@@ -49,7 +49,7 @@ const WATER_TRIDENT_SOAK_LEVEL = 2;
 /** Splash sound on the hit. */
 const WATER_TRIDENT_SPLASH_VOLUME = 0.7;
 const WATER_TRIDENT_SPLASH_PITCH = 1.2;
-// --- Thrown Tide Trident (sneak + use with the Tide Trident, 2026-12-23): flies, hits, then flies back like Loyalty.
+// --- Thrown Tide Trident (use with the Tide Trident, instead of the stream, 2026-12-23; sneak + use is the tidal wave): flies, hits, then flies back like Loyalty.
 // The trident stays in your hand while a copy flies (no item ever leaves the inventory, so none can get lost); you can
 // throw again once it is back. ---
 /** Damage of the thrown trident (vanilla trident: 8), plus WATER_FIRE_MOB_BONUS on fire mobs, then a wave smack. */
@@ -433,5 +433,5 @@ export const water: Element = {
   weapon: `${NS}:water_trident`,
   weaponHit: waveSmack,
   special: { cooldownSeconds: WATER_WAVE_COOLDOWN_SECONDS, cast: (player) => tidalWave(player) },
-  weaponSpecial: { cooldownSeconds: WATER_TRIDENT_THROW_COOLDOWN_SECONDS, cast: (player, origin, dir) => throwTrident(player, origin, dir) },
+  weaponUse: { cooldownSeconds: WATER_TRIDENT_THROW_COOLDOWN_SECONDS, cast: (player, origin, dir) => throwTrident(player, origin, dir) },
 };
