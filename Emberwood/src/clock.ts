@@ -3,6 +3,7 @@
 // brings out the Mossmaw and, through the night, waves of raiders; dawn sends them away and counts the night.
 import { world } from "@minecraft/server";
 import { CLOCK_EVERY_TICKS, DAWN_SOUND, DAY_TICKS, DUSK_SOUND, FULL_DAY_TIME, MOSSMAW_TOPUP_TICKS, NIGHT_START_TIME, NIGHT_TICKS, RAID_FIRST_WAVE_TICKS, RAID_WAVE_EVERY_TICKS } from "./config.js";
+import { hikersAtDawn } from "./hikers.js";
 import { removeMossmaws, spawnMossmaws } from "./mossmaw.js";
 import { endRaid, sendWave } from "./raid.js";
 import { camp, campFire, dimensionOf, overrides, saveCamp } from "./state.js";
@@ -49,6 +50,7 @@ export function dawn(): void {
     removeMossmaws(dimensionOf(fire));
     endRaid(dimensionOf(fire));
   }
+  hikersAtDawn();
   saveCamp();
 }
 

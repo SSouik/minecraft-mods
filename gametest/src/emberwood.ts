@@ -381,10 +381,261 @@ gametest(
       hook(test, "stop");
       hook(test, "clock 0 0");
       hook(test, "raid 0 0");
+      for (const job of ["lumberjack", "gardener", "guard", "hunter"]) for (const e of test.getDimension().getEntities({ type: `ember:hiker_${job}` })) e.remove();
       rules.doDayLightCycle = saved.cycle;
       rules.keepInventory = saved.keep;
       rules.doImmediateRespawn = saved.respawn;
     }
   },
   { batch: "emberwood_clock", maxTicks: 1200 },
+);
+
+// ===== The lost hikers =====
+// Each test builds a camp in its own structure (Ember at 6, standY, 6) and runs alone (its own batch): there is
+// one camp per world. Camp offsets (src/config.ts): chest +2,0,+1; well 0,0,-4; garden centre +4,-1,+3;
+// tree spots -5,0,-3 and -5,0,+3; bed foot per job (lumberjack, gardener, guard, hunter) x -3,-1,+1,+3 at z +5.
+const JOBS = ["lumberjack", "gardener", "guard", "hunter"];
+const hikerScore = (job: string, key: string) => world.scoreboard.getObjective("ember_hikers")?.getScore(`${job}_${key}`) ?? Number.NaN;
+
+function hikersOf(test: Test, job: string): Entity[] {
+  return test.getDimension().getEntities({ type: `ember:hiker_${job}` });
+}
+
+function chestCount(test: Test, camp: Vector3, id: string): number {
+  const block = test.getDimension().getBlock({ x: camp.x + 2, y: camp.y, z: camp.z + 1 });
+  const c = (block?.getComponent("minecraft:inventory") as unknown as { container?: { size: number; getItem(i: number): ItemStack | undefined } })?.container;
+  let n = 0;
+  if (c) for (let i = 0; i < c.size; i++) if (c.getItem(i)?.typeId === id) n += c.getItem(i)!.amount;
+  return n;
+}
+
+/** Build a camp in the middle of the test (small circles: level 1 = 3 blocks), run fn, always clean up. */
+async function withCamp(test: Test, fn: (camp: Vector3) => Promise<void>): Promise<void> {
+  const rules = world.gameRules;
+  const saved = { cycle: rules.doDayLightCycle, keep: rules.keepInventory, respawn: rules.doImmediateRespawn, sleep: rules.playersSleepingPercentage };
+  hook(test, `radii ${TEST_RADII.join(" ")}`);
+  const camp = test.worldBlockLocation({ x: 6, y: standY(test), z: 6 });
+  try {
+    test.getDimension().runCommand(`emberwood start ${camp.x} ${camp.y} ${camp.z}`);
+    await test.idle(10);
+    await fn(camp);
+  } finally {
+    for (const h of ["stop", "clock 0 0", "raid 0 0", "needs 0", "work 0"]) hook(test, h);
+    for (const job of JOBS) for (const e of hikersOf(test, job)) e.remove();
+    Object.assign(rules, {
+      doDayLightCycle: saved.cycle,
+      keepInventory: saved.keep,
+      doImmediateRespawn: saved.respawn,
+      playersSleepingPercentage: saved.sleep,
+    });
+  }
+}
+
+/** Put a hiker at a test-relative spot (rescued = settled at camp; lost = waiting to be found). */
+async function placeHiker(test: Test, job: string, status: "lost" | "rescued", rel: Vector3): Promise<Entity> {
+  const at = test.worldLocation(rel);
+  hook(test, `hiker ${job} ${status} ${at.x} ${at.y} ${at.z}`);
+  await test.idle(3);
+  const found = hikersOf(test, job);
+  expect(found.length === 1, `expected one ${job} after placing it, found ${found.length}`);
+  return found[0];
+}
+
+// Four batches, one camp each (the full run must stay inside the runner's 180 s).
+
+gametest(
+  CLS,
+  "start_hides_lost_hikers_freed_one_follows",
+  async (test) => {
+    await withCamp(test, async (camp) => {
+      await test.idle(20);
+      const dim = test.getDimension();
+      const seen: string[] = [];
+      const first = new Map<string, Vector3>();
+      for (const job of JOBS) {
+        const e = hikersOf(test, job);
+        const d = e[0] ? Math.hypot(e[0].location.x - camp.x - 0.5, e[0].location.z - camp.z - 0.5) : -1;
+        if (e[0]) first.set(job, { ...e[0].location });
+        seen.push(`${job}: status ${hikerScore(job, "status")}, ${e.length} entity, ${d.toFixed(0)} blocks out`);
+      }
+      await test.idle(40);
+      const moved = JOBS.map((job) => {
+        const e = hikersOf(test, job)[0];
+        const a = first.get(job);
+        return e && a ? Math.hypot(e.location.x - a.x, e.location.z - a.z) : 0;
+      });
+      const block = (dx: number, dy: number, dz: number) => dim.getBlock({ x: camp.x + dx, y: camp.y + dy, z: camp.z + dz })?.typeId;
+      let farmland = 0;
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if (block(4 + dx, -1, 3 + dz) === "minecraft:farmland") farmland++;
+      const extras = {
+        well: block(0, 0, -4),
+        garden: block(4, -1, 3),
+        farmland,
+        saplings: [block(-5, 0, -3), block(-5, 0, 3)].filter((t) => t === "minecraft:oak_sapling").length,
+        beds: [-3, -1, 1, 3].filter((x) => block(x, 0, 5) === "minecraft:bed" && block(x, 0, 6) === "minecraft:bed").length,
+      };
+      note(test, `${CLS}:start_hides_lost_hikers_freed_one_follows`, `${seen.join("; ")}; moved in 2 s: ${moved.map((m) => m.toFixed(2)).join(", ")}; camp: ${JSON.stringify(extras)}`);
+      for (const job of JOBS) {
+        expect(hikerScore(job, "status") === 0 && hikersOf(test, job).length === 1, `the ${job} should be placed and lost (status ${hikerScore(job, "status")})`);
+        const e = hikersOf(test, job)[0];
+        expect(Math.hypot(e.location.x - camp.x, e.location.z - camp.z) >= 15, `the ${job} should be hidden away from camp`);
+      }
+      expect(moved.every((m) => m < 1), `lost hikers should wait where they are (moved ${moved.join(", ")})`);
+      expect(extras.well === "minecraft:water" && extras.garden === "minecraft:water" && extras.farmland === 8, "the camp needs a well and a watered 3 x 3 garden");
+      expect(extras.saplings === 2 && extras.beds === 4, `the camp needs 2 saplings and 4 beds (${extras.saplings}, ${extras.beds})`);
+
+      // Find one (brought next to the player, just outside the small test circle), talk, lead it home.
+      const y = standY(test);
+      const player = test.spawnSimulatedPlayer({ x: 1, y, z: 8 }, "ember_rescuer", GameMode.Survival);
+      const hiker = await placeHiker(test, "lumberjack", "lost", { x: 1.5, y, z: 9.5 });
+      await test.idle(10);
+      const before = hikerScore("lumberjack", "status");
+      player.lookAtEntity(hiker);
+      const talked = player.interactWithEntity(hiker);
+      await test.idle(5);
+      const freed = hikerScore("lumberjack", "status");
+      player.teleport(test.worldLocation({ x: 5.5, y, z: 6.5 }));
+      const start = { ...hiker.location };
+      let ticks = 0;
+      while (hikerScore("lumberjack", "status") !== 2 && ticks < 160) {
+        await test.idle(5);
+        ticks += 5;
+      }
+      const walked = Math.hypot(hiker.location.x - start.x, hiker.location.z - start.z);
+      note(test, `${CLS}:start_hides_lost_hikers_freed_one_follows`, `status before ${before}, talk accepted ${talked}, after talking ${freed}, rescued after ${ticks} ticks (status ${hikerScore("lumberjack", "status")}), walked ${walked.toFixed(2)} blocks`);
+      expect(freed === 1, `talking to a lost hiker should free it to follow (${freed})`);
+      expect(hikerScore("lumberjack", "status") === 2 && walked > 1, `a following hiker should walk after the player and settle inside the circle (status ${hikerScore("lumberjack", "status")}, walked ${walked})`);
+    });
+  },
+  { batch: "emberwood_hikers_start", maxTicks: 400 },
+);
+
+gametest(
+  CLS,
+  "hiker_needs_drop_refill_and_set_work_speed",
+  async (test) => {
+    await withCamp(test, async (camp) => {
+      const y = standY(test);
+      await placeHiker(test, "gardener", "rescued", { x: 7.5, y, z: 9.5 });
+      hook(test, "needs 20");
+      await test.idle(2);
+      const start = { food: hikerScore("gardener", "food"), water: hikerScore("gardener", "water"), rest: hikerScore("gardener", "rest") };
+      await test.idle(60);
+      const later = { food: hikerScore("gardener", "food"), water: hikerScore("gardener", "water"), rest: hikerScore("gardener", "rest") };
+      hook(test, "needs 0");
+      const bread = chestCount(test, camp, "minecraft:bread");
+      hook(test, "hikerneeds gardener 30 20 100");
+      await test.idle(30);
+      const refilled = { food: hikerScore("gardener", "food"), water: hikerScore("gardener", "water"), bread: chestCount(test, camp, "minecraft:bread") };
+      note(test, `${CLS}:hiker_needs_drop_refill_and_set_work_speed`, `x20 for 3 s: food ${start.food} -> ${later.food}, water ${start.water} -> ${later.water}, rest ${start.rest} -> ${later.rest}; set food 30 water 20: food ${refilled.food}, water ${refilled.water}, bread in chest ${bread} -> ${refilled.bread}`);
+      expect(later.food < start.food && later.water < start.water && later.rest < start.rest, "needs should go down over time");
+      expect(later.water < later.food, "water should go down faster than food");
+      expect(refilled.food >= 55 && refilled.bread === bread - 1, `a hungry hiker should eat one bread from the chest (food ${refilled.food}, bread ${bread} -> ${refilled.bread})`);
+      expect(refilled.water >= 95, `a thirsty hiker should drink at the well (water ${refilled.water})`);
+
+      // Work speed: no food in the chest, so a hungry hiker can't eat.
+      const block = test.getDimension().getBlock({ x: camp.x + 2, y: camp.y, z: camp.z + 1 });
+      (block?.getComponent("minecraft:inventory") as unknown as { container: { clearAll(): void } }).container.clearAll();
+      hook(test, "work 1");
+      const rounds = async (food: number) => {
+        hook(test, `hikerneeds gardener ${food} 100 100`);
+        await test.idle(2);
+        const a = hikerScore("gardener", "done");
+        await test.idle(60);
+        return { done: hikerScore("gardener", "done") - a, mode: hikerScore("gardener", "mode") };
+      };
+      const fed = await rounds(100);
+      const hungry = await rounds(15);
+      const starving = await rounds(0);
+      note(test, `${CLS}:hiker_needs_drop_refill_and_set_work_speed`, `job rounds in 3 s (1 s a round): fed ${fed.done}, food 15 ${hungry.done}, food 0 ${starving.done} (mode ${starving.mode}: 2 = idle)`);
+      expect(fed.done >= 2, `a fed hiker should work every second (${fed.done} rounds)`);
+      expect(hungry.done < fed.done && hungry.done >= 1, `a hungry hiker should work slower (${hungry.done} vs ${fed.done})`);
+      expect(starving.done === 0 && starving.mode === 2, `a starving hiker should stop working (${starving.done} rounds, mode ${starving.mode})`);
+    });
+  },
+  { batch: "emberwood_hikers_needs", maxTicks: 500 },
+);
+
+gametest(
+  CLS,
+  "lumberjack_gardener_hunter_fill_the_chest",
+  async (test) => {
+    await withCamp(test, async (camp) => {
+      const y = standY(test);
+      const dim = test.getDimension();
+      // A grown tree on the first tree spot, a ripe wheat in the garden corner, a cow near camp.
+      const spot = { x: camp.x - 5, y: camp.y, z: camp.z - 3 };
+      for (let i = 0; i < 5; i++) dim.getBlock({ x: spot.x, y: spot.y + i, z: spot.z })?.setType("minecraft:oak_log");
+      const crop = { x: camp.x + 3, y: camp.y, z: camp.z + 2 };
+      dim.getBlock(crop)?.setPermutation(BlockPermutation.resolve("minecraft:wheat", { growth: 7 } as never));
+      const before = { logs: chestCount(test, camp, "minecraft:oak_log"), bread: chestCount(test, camp, "minecraft:bread"), beef: chestCount(test, camp, "minecraft:cooked_beef") };
+      await placeHiker(test, "lumberjack", "rescued", { x: 4.5, y, z: 3.5 });
+      await placeHiker(test, "gardener", "rescued", { x: 7.5, y, z: 9.5 });
+      await placeHiker(test, "hunter", "rescued", { x: 4.5, y, z: 9.5 });
+      const cow = test.spawnWithoutBehaviors("minecraft:cow", { x: 10, y, z: 2 });
+      hook(test, "work 1");
+      await test.idle(30);
+      const chopped = { logs: chestCount(test, camp, "minecraft:oak_log"), spot: dim.getBlock(spot)?.typeId };
+      const harvested = { bread: chestCount(test, camp, "minecraft:bread"), type: dim.getBlock(crop)?.typeId, growth: dim.getBlock(crop)?.permutation.getState("growth" as never) };
+      let ticks = 30;
+      while (cow.isValid && ticks < 300) {
+        await test.idle(10);
+        ticks += 10;
+      }
+      await test.idle(5);
+      const beef = chestCount(test, camp, "minecraft:cooked_beef");
+      note(
+        test,
+        `${CLS}:lumberjack_gardener_hunter_fill_the_chest`,
+        `after 1.5 s: oak logs ${before.logs} -> ${chopped.logs}, tree spot ${chopped.spot}; bread ${before.bread} -> ${harvested.bread}, ripe wheat now ${harvested.type} growth ${String(harvested.growth)}; cow ${cow.isValid ? "still alive" : `brought down by ${ticks} ticks`}, cooked beef ${before.beef} -> ${beef}`,
+      );
+      expect(chopped.logs >= before.logs + 5, `the 5-log tree should end up in the chest (${before.logs} -> ${chopped.logs})`);
+      expect(chopped.spot === "minecraft:oak_sapling" || chopped.spot === "minecraft:oak_log", `the tree spot should be replanted (${chopped.spot})`);
+      expect(harvested.bread >= before.bread + 1, `harvesting ripe wheat should put bread in the chest (${before.bread} -> ${harvested.bread})`);
+      expect(harvested.type === "minecraft:wheat" && Number(harvested.growth) <= 2, `the wheat should be replanted (${harvested.type}, growth ${String(harvested.growth)})`);
+      expect(!cow.isValid, "the Hunter should bring down a cow near camp");
+      expect(beef === before.beef + 1, `the cooked beef should go to the camp chest (${before.beef} -> ${beef})`);
+    });
+  },
+  { batch: "emberwood_hikers_jobs", maxTicks: 500 },
+);
+
+gametest(
+  CLS,
+  "guard_fights_and_comes_back_at_dawn",
+  async (test) => {
+    await withCamp(test, async (camp) => {
+      const y = standY(test);
+      hook(test, "dusk"); // the Guard keeps watch at night
+      hook(test, `fuel ${camp.x} ${camp.y} ${camp.z} 0`); // fire out, so the circle can't be what moves the zombie
+      const guard = await placeHiker(test, "guard", "rescued", { x: 9.5, y, z: 2.5 });
+      const zombie = test.spawnWithoutBehaviors("minecraft:zombie", { x: 11, y, z: 4 });
+      let byGuard = 0;
+      const sub = world.afterEvents.entityHurt.subscribe((e) => {
+        if (e.hurtEntity.id === zombie.id && e.damageSource.damagingEntity?.id === guard.id) byGuard += e.damage;
+      });
+      try {
+        await test.idle(100);
+      } finally {
+        world.afterEvents.entityHurt.unsubscribe(sub);
+      }
+      note(test, `${CLS}:guard_fights_and_comes_back_at_dawn`, `damage the Guard did to a zombie in 5 s: ${byGuard.toFixed(1)} (zombie ${zombie.isValid ? "alive" : "dead"})`);
+      expect(byGuard > 0, "the Guard should attack a zombie near camp");
+
+      guard.kill();
+      await test.idle(10);
+      const dead = { dead: hikerScore("guard", "dead"), entities: hikersOf(test, "guard").length };
+      hook(test, "dawn");
+      await test.idle(10);
+      const back = hikersOf(test, "guard")[0];
+      const bed = { x: camp.x + 1.5, z: camp.z + 5.5 };
+      const health = (back?.getComponent("minecraft:health") as unknown as { currentValue: number } | undefined)?.currentValue;
+      const d = back ? Math.hypot(back.location.x - bed.x, back.location.z - bed.z) : -1;
+      note(test, `${CLS}:guard_fights_and_comes_back_at_dawn`, `after dying: dead ${dead.dead}, ${dead.entities} guards; after dawn: dead ${hikerScore("guard", "dead")}, status ${hikerScore("guard", "status")}, ${d.toFixed(2)} from its bed, health ${health}, food ${hikerScore("guard", "food")}`);
+      expect(dead.dead === 1 && dead.entities === 0, `the dead Guard should be marked dead and gone (dead ${dead.dead}, ${dead.entities} entities)`);
+      expect(back !== undefined && hikerScore("guard", "dead") === 0 && hikerScore("guard", "status") === 2, "the Guard should be back and rescued at dawn");
+      expect(d >= 0 && d < 1.5 && health === 20, `the Guard should come back on its bed with full health (${d} away, health ${health})`);
+    });
+  },
+  { batch: "emberwood_hikers_guard", maxTicks: 300 },
 );
