@@ -57,7 +57,8 @@ Things the kids can tweak (all numbers at the top of the code): its speed, size,
 ## How it works in Bedrock
 
 - **One add-on**, Script API `@minecraft/server` 2.12.0 stable like the rest of the repo; no beta APIs.
-- **Day and night counter:** the script reads `world.getDay()` and `world.getTimeOfDay()` and keeps the run's state (night number, fire level, fuel, rescued campers) in world dynamic properties, so it survives saving and reloading. Shown with the action bar and a title at dawn ("Night 3 survived!"). Day and night length can be shortened with a setting.
+- **Day and night counter:** the script reads `world.getDay()` and `world.getTimeOfDay()` and keeps the run's state (night number, fire level, fuel, rescued campers) in world dynamic properties, so it survives saving and reloading. Shown with the action bar and a title at dawn ("Night 3 survived!").
+- **Short days and nights (Samuel, 2026-12-24):** a day lasts **10 minutes** and a night **5 minutes**, so a full day and night is 15 minutes instead of Minecraft's 20. The script runs the clock itself (`doDaylightCycle` off, `world.setTimeOfDay` a little every second, faster at night), with both lengths as named constants at the top of `src/main.ts`.
 - **The Ember's light:** a custom block with `light_emission` and a `fire_level` block state for the upgrades. Fuel goes down on a script timer; the light radius in the script (not just the visual light level) is what keeps the creature out: every second, any Mossmaw inside the radius is pushed out and turned away (`applyKnockback`, then pathing away). A ring of particles shows where the edge is.
 - **Custom entities:** the Mossmaw, the campers (and later Wisplings, Bramblers) as our own entity JSON, models and textures, made with art generators like the other add-ons. Vanilla hostile mob spawning is turned off so only our creatures come.
 - **Starting a world (first version):** a custom command, `/emberwood start`, run in a new world: it builds the starting camp where you stand, places the lost campers, sets the game rules and resets the counter. `/emberwood reset` starts a run over. Later: a **world template** with a hand-built Hushwood map that installs on the iPad from the release.
@@ -81,7 +82,7 @@ Small enough to play over a weekend, so the kids can tell us what's fun before w
 - More campers, each with a job at camp.
 - Tool tiers, more recipes, base walls and traps.
 - A hand-made Hushwood world template.
-- Difficulty settings (easy / normal / hard) and day length.
+- Difficulty settings (easy / normal / hard).
 - Our own music and sounds.
 
 ## Open questions for Samuel and the kids
@@ -90,6 +91,6 @@ Small enough to play over a weekend, so the kids can tell us what's fun before w
 2. **The creature:** do they like the Mossmaw (moss and roots, lantern eyes)? Scarier or sillier? What colour, how big?
 3. **How many nights** to win: 5, 10, or more? (We suggest 10.)
 4. **Difficulty:** how scary for the youngest player? Should getting caught drop your stuff, or just send you back to the fire?
-5. **Day length:** normal Minecraft days (20 minutes), or shorter so a whole run fits in an evening?
+5. ~~**Day length**~~ Answered (2026-12-24): days 10 minutes, nights 5 minutes.
 6. **Lost campers:** what are they called and what do they do once rescued? (Or lost animal friends instead of campers?)
 7. **Starting a game:** a command in any new world is fine for now, or should the first version already come as a ready-made map?
