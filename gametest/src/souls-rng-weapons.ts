@@ -15,10 +15,10 @@ interface Weapon {
   /** The stream blinks the mob away at random (void), sometimes out of the stream: only that the weapon's stream hurts
    *  is checked, not how much or how far it moved the mob. */
   randomStream?: boolean;
-  /** Sneak + use with the weapon is its own special (Element.weaponSpecial: the Tide Trident is thrown), not the power
+  /** Sneak + use with the weapon is its own special (Element.weaponSpecial; no weapon has one now), not the power
    *  item's: weapon_special only checks that it does something. */
   ownSpecial?: string;
-  /** Use with the weapon is its own attack (Element.weaponUse: the Soul Staff's soul blast), not the stream:
+  /** Use with the weapon is its own attack (Element.weaponUse: the Soul Staff's soul blast, the thrown Tide Trident), not the stream:
    *  weapon_stream only checks that it hurts. */
   ownUse?: string;
 }
@@ -31,7 +31,7 @@ const WEAPONS: Weapon[] = [
   { element: "wind", weapon: "elem:wind_glaive", power: "elem:wind_power", holder: { gives: "jump_boost" } },
   { element: "poison", weapon: "elem:poison_dagger", power: "elem:poison_power", holder: { cures: "poison" } },
   { element: "lightning", weapon: "elem:lightning_hammer", power: "elem:lightning_power", holder: { gives: "speed" } },
-  { element: "water", weapon: "elem:water_trident", power: "elem:water_power", holder: { gives: "water_breathing" }, ownSpecial: "thrown trident" },
+  { element: "water", weapon: "elem:water_trident", power: "elem:water_power", holder: { gives: "water_breathing" }, ownUse: "thrown trident" },
   { element: "earth", weapon: "elem:earth_axe", power: "elem:earth_power" },
   { element: "nature", weapon: "elem:nature_sword", power: "elem:nature_power", holder: { gives: "regeneration" } },
   { element: "light", weapon: "elem:light_lance", power: "elem:light_power", holder: { gives: "night_vision" } },

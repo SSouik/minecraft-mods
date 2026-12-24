@@ -1395,7 +1395,7 @@ gametest(
   { maxTicks: 200 },
 );
 
-// The Tide Trident thrown (sneak + use): it flies, hits the fox hard and soaks it, then flies back and is gone; the
+// The Tide Trident thrown (plain use, instead of the stream, since 2026-12-23): it flies, hits the fox hard and soaks it, then flies back and is gone; the
 // trident never leaves the thrower's hand.
 gametest(
   "souls-rng",
@@ -1419,7 +1419,7 @@ gametest(
       slowed = Math.max(slowed, effectLevel(fox, "slowness"));
     }, 1);
     player.lookAtLocation({ x: 9.5, y: y + 0.5, z: 6.5 }, LookDuration.Continuous);
-    player.isSneaking = true;
+    player.isSneaking = false;
     await test.idle(2);
     expect(player.useItemInSlot(0), "using the Tide Trident didn't start");
     for (let t = 0; t < 80; t++) {
@@ -1432,7 +1432,7 @@ gametest(
     const lost = before - healthOf(fox);
     const held = player.getComponent(EntityComponentTypes.Inventory)!.container.getItem(0)?.typeId ?? "empty";
     note(test, "souls-rng:tide_trident_throw_returns", `fox lost ${lost.toFixed(1)}, slowness ${slowed}; the trident flew ${farthest.toFixed(1)} blocks out, back after ${gone} ticks; slot 0 holds ${held}`);
-    expect(!!flying, "sneak + use with the Tide Trident threw nothing");
+    expect(!!flying, "use with the Tide Trident threw nothing (still the stream?)");
     expect(lost >= 8, `the thrown trident did ${lost.toFixed(1)} damage; expected 8`);
     expect(slowed >= 1, "the thrown trident didn't soak the fox (no Slowness)");
     expect(farthest >= 5, `the thrown trident only got ${farthest.toFixed(1)} blocks away`);
