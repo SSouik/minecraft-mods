@@ -10,7 +10,7 @@ Build a whole town in a minute! A **build kit** is a crate with a building insid
 2. Put the kit down. Its building will go **behind the kit**, away from you.
 3. **Tap the kit.** Stand back and watch: first the floor, then the walls, then the roof!
 
-A kit never breaks what you built. If something is in the way it says **"Not enough room"** and tells you which block. Grass, flowers, snow and leaves don't count, but **trees do: cut them down first.**
+A kit never breaks what you built. If something is in the way it says **"Not enough room"** and tells you which block. Grass, flowers and snow don't count, and neither do **trees**: a tree in the way is cleared, the whole tree. The builders only clear what is surely a tree, so your log cabin is safe: logs without leaves, a tree that touches something you built and giant trees stay (cut them down first). Leaves you placed yourself, stripped logs and planks are yours too.
 
 ## The kits
 

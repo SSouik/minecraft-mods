@@ -440,3 +440,200 @@ gametest(
   },
   { maxTicks: 800, batch: BATCH },
 );
+
+// ===== trees are natural: a kit clears them, the whole tree, also what sticks out of the spot =====
+gametest(
+  "cooper-city",
+  "kit_clears_a_tree_in_the_way",
+  async (test) => {
+    // The hut is 3 x 3 and 1 high. A tree stands in its middle: the trunk grows out of the top of the spot, a branch
+    // and the leaves reach out beside it. Next to it stands a second tree whose leaves touch the first one's.
+    const site = siteFor(SELFTEST, "south");
+    const at = (c: number, r: number, l: number): Vector3 => cellPos(site, c, r, l);
+    const tree: Vector3[] = [];
+    const put = (id: string, p: Vector3, list?: Vector3[]): void => {
+      if (test.getBlock(p).typeId !== id) test.setBlockType(id, p);
+      list?.push(p);
+    };
+    for (let l = 1; l <= 5; l++) put("minecraft:oak_log", at(1, 1, l), tree);
+    put("minecraft:oak_log", at(2, 1, 5), tree);
+    put("minecraft:oak_log", at(3, 1, 6), tree); // a branch, only touching at a corner
+    const logs = tree.length;
+    put("minecraft:bee_nest", at(0, 1, 3), tree);
+    const leaf = (c: number, r: number, l: number): void => {
+      if (test.getBlock(at(c, r, l)).isAir) put("minecraft:oak_leaves", at(c, r, l), tree);
+    };
+    for (let c = -1; c <= 3; c++) for (let r = -1; r <= 3; r++) leaf(c, r, 5);
+    for (let c = -1; c <= 5; c++) for (let r = 0; r <= 2; r++) leaf(c, r, 6);
+    for (let c = 0; c <= 2; c++) for (let r = 0; r <= 2; r++) leaf(c, r, 7);
+    const outside = tree.filter((p) => { const dx = p.x - site.kit.x, dz = p.z - at(1, 1, 1).z; return Math.abs(dx) > 1 || Math.abs(dz) > 1; }).length;
+    // Not this tree: the neighbour's trunk, and things a player put near the tree (not touching it).
+    const neighbour: Vector3[] = [];
+    for (let l = 1; l <= 6; l++) put("minecraft:oak_log", at(6, 1, l), neighbour);
+    const placedLeaves = at(-3, 1, 5);
+    test.setBlockPermutation(BlockPermutation.resolve("minecraft:oak_leaves", { persistent_bit: true } as never), placedLeaves);
+    const stripped = at(1, -1, 3);
+    put("minecraft:stripped_oak_log", stripped);
+    await test.idle(2);
+
+    const { done, ticks } = await buildHut(test, FLOOR_Y + 1);
+    const left = tree.filter((p) => !test.getBlock(p).isAir).map((p) => `${test.getBlock(p).typeId} at ${p.x},${p.y},${p.z}`);
+    const neighbourLeft = neighbour.filter((p) => test.getBlock(p).typeId === "minecraft:oak_log").length;
+    const placedId = test.getBlock(placedLeaves).typeId;
+    const strippedId = test.getBlock(stripped).typeId;
+    const floor = test.getBlock(at(1, 1, 0)).typeId;
+    note(
+      test,
+      "cooper-city:kit_clears_a_tree_in_the_way",
+      `tree of ${tree.length} blocks (${logs} logs, ${outside} beside the spot): ${left.length} left; hut ${done ? `built in ${ticks} ticks` : "NOT built"}; neighbour tree ${neighbourLeft}/${neighbour.length} logs; placed leaves: ${placedId}; stripped log: ${strippedId}`,
+    );
+    for (const p of [...tree, ...neighbour, placedLeaves, stripped]) if (!test.getBlock(p).isAir) test.setBlockType("minecraft:air", p);
+    cleanUp(test, site);
+    expect(done, `with a tree in the way the hut wasn't built (${ticks} ticks)`);
+    expect(floor === "minecraft:stone_bricks", `the hut's floor should be stone bricks, is ${floor}`);
+    expect(left.length === 0, `${left.length} of the tree's ${tree.length} blocks were left: ${left.slice(0, 6).join("; ")}`);
+    expect(neighbourLeft === neighbour.length, `the tree next door lost ${neighbour.length - neighbourLeft} of its ${neighbour.length} logs`);
+    expect(placedId === "minecraft:oak_leaves", `leaves a player placed near the tree should stay, is ${placedId}`);
+    expect(strippedId === "minecraft:stripped_oak_log", `a stripped log a player placed near the tree should stay, is ${strippedId}`);
+  },
+  { maxTicks: 900, batch: BATCH },
+);
+
+gametest(
+  "cooper-city",
+  "kit_refuses_placed_leaves_and_stripped_logs",
+  async (test) => {
+    const site = siteFor(SELFTEST, "south");
+    const room = cellPos(site, 1, 1, 1);
+    const w = test.worldBlockLocation(site.kit);
+    const cases: { what: string; perm: BlockPermutation }[] = [
+      { what: "leaves a player placed", perm: BlockPermutation.resolve("minecraft:oak_leaves", { persistent_bit: true } as never) },
+      { what: "a stripped log", perm: BlockPermutation.resolve("minecraft:stripped_oak_log") },
+      { what: "oak wood", perm: BlockPermutation.resolve("minecraft:oak_wood") },
+    ];
+    const kept: string[] = [];
+    for (const c of cases) {
+      test.setBlockPermutation(c.perm, room);
+      await test.idle(2);
+      const before = snapshot(test, site);
+      built.delete(keyOf(w));
+      system.sendScriptEvent("furn:build_kit", `selftest ${w.x} ${w.y} ${w.z} south`);
+      await test.idle(40);
+      const same = snapshot(test, site) === before && !built.has(keyOf(w));
+      kept.push(`${c.what}: ${same ? "untouched" : "BUILT"}`);
+      if (!test.getBlock(room).isAir) test.setBlockType("minecraft:air", room);
+      expect(same, `with ${c.what} in the way the hut was built anyway`);
+      await test.idle(40); // in case it was built after all: let it finish before the next try
+    }
+    // Control: the same blocks as a tree grows them (a log, leaves that weren't placed) are cleared and the hut builds.
+    test.setBlockType("minecraft:oak_log", room);
+    test.setBlockType("minecraft:oak_leaves", cellPos(site, 1, 2, 1));
+    await test.idle(2);
+    const { done, ticks } = await buildHut(test, FLOOR_Y + 1);
+    const after = [room, cellPos(site, 1, 2, 1)].map((p) => test.getBlock(p).typeId);
+    note(test, "cooper-city:kit_refuses_placed_leaves_and_stripped_logs", `${kept.join("; ")}; a grown log and leaves: ${done ? `cleared, built in ${ticks} ticks` : "NOT built"}`);
+    cleanUp(test, site);
+    expect(done, "control: a grown log and leaves in the way should be cleared and the hut built");
+    expect(after.every((id) => id === "minecraft:air"), `control: the log and the leaves should be gone, are ${after.join(", ")}`);
+  },
+  { maxTicks: 900, batch: BATCH },
+);
+
+// ===== never wreck a log cabin: wood is only cleared when it surely is a whole tree =====
+/** Asks for the test hut at the site and says whether it was refused with nothing changed (the spot and the `watched` blocks). */
+async function hutRefused(test: Test, site: Site, watched: Vector3[]): Promise<{ refused: boolean; changed: number }> {
+  const look = (): string[] => watched.map((p) => { const b = test.getBlock(p); return b.typeId + JSON.stringify(b.permutation.getAllStates()); });
+  await test.idle(2);
+  const before = look();
+  const spot = snapshot(test, site);
+  const w = test.worldBlockLocation(site.kit);
+  built.delete(keyOf(w));
+  system.sendScriptEvent("furn:build_kit", `selftest ${w.x} ${w.y} ${w.z} south`);
+  await test.idle(60);
+  const after = look();
+  const changed = after.filter((id, i) => id !== before[i]).length;
+  return { refused: !built.has(keyOf(w)) && changed === 0 && snapshot(test, site) === spot, changed };
+}
+function clearBlocks(test: Test, site: Site, placed: Vector3[]): void {
+  for (const p of placed) if (!test.getBlock(p).isAir) test.setBlockType("minecraft:air", p);
+  cleanUp(test, site);
+}
+
+gametest(
+  "cooper-city",
+  "kit_refuses_a_tree_that_touches_a_log_cabin",
+  async (test) => {
+    // A tree in the hut's spot, and right beside the spot a log wall with a window and a plank in it; a branch of the tree touches the wall.
+    const site = siteFor(SELFTEST, "south");
+    const placed: Vector3[] = [];
+    const put = (id: string, c: number, r: number, l: number): void => {
+      const p = cellPos(site, c, r, l);
+      test.setBlockType(id, p);
+      placed.push(p);
+    };
+    for (let l = 1; l <= 4; l++) put("minecraft:oak_log", 1, 1, l);
+    put("minecraft:oak_log", 2, 1, 3);
+    for (let r = 0; r <= 2; r++) for (let l = 1; l <= 3; l++) put(r === 1 && l === 2 ? "minecraft:glass" : r === 0 && l === 1 ? "minecraft:oak_planks" : "minecraft:oak_log", 3, r, l);
+    for (let c = 0; c <= 2; c++) for (let r = 0; r <= 2; r++) if (c !== 1 || r !== 1) put("minecraft:oak_leaves", c, r, 4);
+    put("minecraft:oak_leaves", 1, 1, 5);
+    const { refused, changed } = await hutRefused(test, site, placed);
+    note(test, "cooper-city:kit_refuses_a_tree_that_touches_a_log_cabin", `tree and log wall of ${placed.length} blocks: ${refused ? "refused, every block stayed" : `NOT refused, ${changed} blocks changed`}`);
+    clearBlocks(test, site, placed);
+    expect(refused, `a tree that touches a log wall with a window was cleared or built over (${changed} of ${placed.length} blocks changed)`);
+  },
+  { maxTicks: 600, batch: BATCH },
+);
+
+gametest(
+  "cooper-city",
+  "kit_refuses_logs_without_leaves",
+  async (test) => {
+    const site = siteFor(SELFTEST, "south");
+    const placed: Vector3[] = [];
+    for (let l = 1; l <= 4; l++) {
+      placed.push(cellPos(site, 1, 1, l));
+      test.setBlockType("minecraft:oak_log", cellPos(site, 1, 1, l));
+    }
+    const { refused, changed } = await hutRefused(test, site, placed);
+    // Control: the same pillar with leaves on top is a tree, and is cleared.
+    const top = cellPos(site, 1, 1, 5);
+    test.setBlockType("minecraft:oak_leaves", top);
+    placed.push(top);
+    await test.idle(2);
+    const { done, ticks } = await buildHut(test, FLOOR_Y + 1);
+    const left = placed.filter((p) => !test.getBlock(p).isAir).length;
+    note(test, "cooper-city:kit_refuses_logs_without_leaves", `pillar of 4 logs: ${refused ? "refused, untouched" : `NOT refused, ${changed} changed`}; with leaves on top: ${done ? `cleared (${left} left), built in ${ticks} ticks` : "NOT built"}`);
+    clearBlocks(test, site, placed);
+    expect(refused, "a pillar of logs without leaves was cleared or built over");
+    expect(done && left === 0, `control: the same pillar with leaves on top should be cleared and the hut built (${left} blocks left)`);
+  },
+  { maxTicks: 900, batch: BATCH },
+);
+
+gametest(
+  "cooper-city",
+  "kit_refuses_a_tree_that_is_too_big",
+  async (test) => {
+    // Core clears trees of at most 300 blocks (TREE_BLOCKS). This one has a 6-log trunk in a 9 x 9 x 5 block of leaves, about 400 blocks.
+    const site = siteFor(SELFTEST, "south");
+    const placed: Vector3[] = [];
+    for (let l = 1; l <= 6; l++) {
+      placed.push(cellPos(site, 1, 1, l));
+      test.setBlockType("minecraft:oak_log", cellPos(site, 1, 1, l));
+    }
+    for (let l = 3; l <= 7; l++)
+      for (let c = -3; c <= 5; c++)
+        for (let r = -3; r <= 5; r++) {
+          const p = cellPos(site, c, r, l);
+          if (!test.getBlock(p).isAir) continue;
+          test.setBlockType("minecraft:oak_leaves", p);
+          placed.push(p);
+        }
+    const { refused, changed } = await hutRefused(test, site, placed);
+    note(test, "cooper-city:kit_refuses_a_tree_that_is_too_big", `tree of ${placed.length} blocks: ${refused ? "refused, every block stayed" : `NOT refused, ${changed} blocks changed`}`);
+    clearBlocks(test, site, placed);
+    expect(placed.length > 300, `the test tree should have more than 300 blocks, has ${placed.length}`);
+    expect(refused, `a tree of ${placed.length} blocks was cleared or built over (${changed} blocks changed)`);
+  },
+  { maxTicks: 600, batch: BATCH },
+);

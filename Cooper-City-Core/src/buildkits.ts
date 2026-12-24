@@ -2,7 +2,7 @@
 // already furnished. The buildings are data: ./blueprints/. main.ts only calls registerBuildKits().
 //
 // A build is a "job" that a ticker works on a little every tick, so nothing lags:
-//   clear (natural blocks in the way, top down) -> foundation (fill gaps under the floor) -> build (a layer, a pause, the next).
+//   clear (natural blocks in the way, top down; a tree whose trunk is in the way goes whole) -> foundation (fill gaps under the floor) -> build (a layer, a pause, the next).
 // Jobs are saved in a world dynamic property after every layer, so a build that was cut short (the world closed,
 // the chunk unloaded) carries on when the place is loaded again. Every step can be repeated safely.
 import { system, world, BlockPermutation, Player, type Block, type Dimension, type Vector3 } from "@minecraft/server";
@@ -26,6 +26,11 @@ const MAX_JOBS = 12;
 const FOUNDATION_DEPTH = 4;
 /** How often a build whose place isn't loaded looks again. */
 const RETRY_TICKS = 40;
+/** A tree whose trunk is in the way is cleared whole, also the part that sticks out of the spot: its wood and the
+ *  leaves up to LEAF_REACH blocks from the wood (what is left of them withers by itself). Trees (all in the spot
+ *  together) with more blocks than TREE_BLOCKS are not cleared at all: "Not enough room". */
+const TREE_BLOCKS = 300;
+const LEAF_REACH = 4;
 /** Players this close to the kit are checked for standing in the way. */
 const PLAYER_CHECK_RADIUS = 48;
 /** How many blocks in the way get an angry puff. */
@@ -43,6 +48,7 @@ const MESSAGES = {
   done: (name: string) => `§aThe ${name} is ready!`,
   noRoomBefore: (name: string) => `§cNot enough room for the ${name}: `,
   noRoomAfter: (at: Vector3, more: number) => ` is in the way at ${at.x}, ${at.y}, ${at.z}${more > 0 ? ` (and ${more} more block${more === 1 ? "" : "s"})` : ""}. Clear the spot or put the kit somewhere else.`,
+  treeStays: "§eThe builders only clear whole trees. Logs without leaves, a tree that touches something built or a very big tree stay: cut them down first.",
   playerInWay: (name: string, who: string) => `§eStep back! ${who} standing where the ${name} goes.`,
   notLoaded: (name: string) => `§eThe ${name} doesn't fit here: part of the spot is too far away. Stand closer to the middle and try again.`,
   outOfWorld: (name: string) => `§eThe ${name} doesn't fit here: too close to the top or the bottom of the world.`,
@@ -62,9 +68,25 @@ const SOFT = new Set(
     "water", "flowing_water", "snow_layer", "short_grass", "tall_grass", "fern", "large_fern", "deadbush", "vine", "moss_carpet", "glow_lichen", "hanging_roots",
     "dandelion", "poppy", "blue_orchid", "allium", "azure_bluet", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip", "oxeye_daisy", "cornflower", "lily_of_the_valley",
     "sunflower", "lilac", "rose_bush", "peony", "torchflower", "pink_petals", "wildflowers", "leaf_litter", "bush", "firefly_bush", "short_dry_grass", "tall_dry_grass", "cactus_flower",
-    "sweet_berry_bush", "brown_mushroom", "red_mushroom", "seagrass", "kelp", "waterlily", "reeds", "cactus", "bamboo", "azalea", "flowering_azalea", "azalea_leaves_flowered", "spore_blossom",
+    "sweet_berry_bush", "brown_mushroom", "red_mushroom", "crimson_fungus", "warped_fungus", "seagrass", "kelp", "waterlily", "reeds", "cactus", "bamboo", "azalea", "flowering_azalea", "spore_blossom",
+    "mangrove_propagule", "pale_hanging_moss", "cocoa", "bee_nest",
   ].map((id) => `minecraft:${id}`),
 );
+/**
+ * Trees are cleared too, but only when the whole of it is surely a tree and not a log cabin (see scanTrees): never
+ * wreck what a player built. TRUNKS is a tree's wood: the logs it grows with, never stripped logs, wood or planks.
+ * CAPS is the top of a huge mushroom or a nether tree. Leaves are a tree's as well, but only the ones that grew
+ * (`persistent_bit` false: leaves a player placed have it true and count as built). HANGERS go along with the tree.
+ */
+const TRUNKS = new Set(
+  ["oak_log", "spruce_log", "birch_log", "jungle_log", "acacia_log", "dark_oak_log", "mangrove_log", "cherry_log", "pale_oak_log", "crimson_stem", "warped_stem", "mushroom_stem", "mangrove_roots"].map(
+    (id) => `minecraft:${id}`,
+  ),
+);
+const CAPS = new Set(["brown_mushroom_block", "red_mushroom_block", "nether_wart_block", "warped_wart_block", "shroomlight"].map((id) => `minecraft:${id}`));
+const HANGERS = new Set(["vine", "bee_nest", "mangrove_propagule", "pale_hanging_moss", "cocoa"].map((id) => `minecraft:${id}`));
+const LEAVES = /^minecraft:\w+_leaves(_flowered)?$/;
+const LEAVES_PLACED_STATE = "persistent_bit";
 /** Script events (namespace furn). Build: `/scriptevent furn:build_kit <x> <y> <z>` taps the kit block there;
  *  `/scriptevent furn:build_kit <blueprint> <x> <y> <z> <north|east|south|west>` builds without a kit block.
  *  Built: sent when a building is finished, for other add-ons (Cooper City Life's workers): see BuiltMessage. */
@@ -99,8 +121,17 @@ function safe(label: string, fn: () => void): void {
 }
 
 const CARDINALS: Cardinal[] = ["north", "east", "south", "west"];
-const isNatural = (id: string): boolean => GROUND.has(id) || SOFT.has(id) || id.endsWith("_leaves");
-const isSoft = (id: string): boolean => SOFT.has(id) || id.endsWith("_leaves");
+const isTrunk = (b: Block): boolean => TRUNKS.has(b.typeId);
+/** Leaves that grew on a tree (not placed by a player). */
+const isGrownLeaves = (b: Block): boolean => LEAVES.test(b.typeId) && b.permutation.getState(LEAVES_PLACED_STATE as never) !== true;
+/** What makes wood a tree: leaves that grew on it, or a mushroom's cap. */
+const isCrown = (b: Block): boolean => CAPS.has(b.typeId) || isGrownLeaves(b);
+/** Goes when its tree goes. */
+const isFoliage = (b: Block): boolean => isCrown(b) || HANGERS.has(b.typeId);
+const isSoft = (b: Block): boolean => SOFT.has(b.typeId) || isGrownLeaves(b);
+/** A building may replace this block. Not a tree's wood or a mushroom's cap: those only go as part of a whole tree. */
+const isNatural = (b: Block): boolean => GROUND.has(b.typeId) || isSoft(b);
+const keyOf = (p: Vector3): string => `${p.x},${p.y},${p.z}`;
 
 /** The block there, or undefined while that place isn't loaded. */
 function blockAt(dimension: Dimension, at: Vector3): Block | undefined {
@@ -149,6 +180,9 @@ interface Job {
   /** What to place per palette character (undefined = nothing), worked out on first use. */
   perms: Map<string, BlockPermutation | undefined>;
   errors: number;
+  /** The blocks of the trees in the way (scanTrees), cleared before anything else. Undefined: not looked for yet
+   *  (a build that carries on after the world was closed looks again). */
+  tree?: Vector3[];
 }
 
 const jobs: Job[] = [];
@@ -228,6 +262,21 @@ function work(job: Job, budget: number): number {
   const dimension = world.getDimension(job.dimension);
   let used = 0;
   while (used < budget) {
+    if (!job.tree) {
+      // Carrying on after the world was closed: the trees in the way are looked up again (only whole, sure trees).
+      const found = survey(job.bp, dimension, job.origin, job.facing);
+      if (found.problem === "notLoaded") {
+        job.wait = RETRY_TICKS;
+        job.asleep = true;
+        return used;
+      }
+      job.tree = found.problem === "none" ? found.tree : [];
+    }
+    if (job.tree.length > 0) {
+      // The trees in the way go first, top down.
+      used += clearTree(job, dimension);
+      continue;
+    }
     if (job.index >= cols * rows) {
       // The layer is done.
       job.index = 0;
@@ -274,7 +323,16 @@ function clearCell(job: Job, dimension: Dimension, col: number, row: number): nu
   if (ch === KEEP || (job.layer === 0 && ch !== AIR)) return 0;
   const b = blockAt(dimension, worldPos(job.bp, job.origin, job.facing, [col, row, job.layer]));
   if (!b) return -1;
-  if (b.isAir || !isNatural(b.typeId)) return 1;
+  if (b.isAir || !isNatural(b)) return 1;
+  b.setType("minecraft:air");
+  return SET_COST;
+}
+
+/** Clears the next block of the trees in the way (found by scanTrees before the build started). Returns the work done. */
+function clearTree(job: Job, dimension: Dimension): number {
+  const at = job.tree?.shift();
+  const b = at ? blockAt(dimension, at) : undefined;
+  if (!b || !(isTrunk(b) || isFoliage(b))) return 1;
   b.setType("minecraft:air");
   return SET_COST;
 }
@@ -292,7 +350,7 @@ function foundCell(job: Job, dimension: Dimension, col: number, row: number): nu
     const b = blockAt(dimension, { x: top.x, y: top.y - d, z: top.z });
     if (!b) return -1;
     cost++;
-    if (!b.isAir && !isSoft(b.typeId)) break; // solid ground
+    if (!b.isAir && !isSoft(b)) break; // solid ground
     b.setPermutation(perm);
     cost += SET_COST;
   }
@@ -309,7 +367,7 @@ function buildCell(job: Job, dimension: Dimension, col: number, row: number): nu
   if (!perm) return 0;
   const b = blockAt(dimension, worldPos(job.bp, job.origin, job.facing, [col, row, job.layer]));
   if (!b) return -1;
-  if (b.typeId === perm.type.id || !(b.isAir || isNatural(b.typeId))) return 1;
+  if (b.typeId === perm.type.id || !(b.isAir || isNatural(b))) return 1;
   // Core's custom components run for this like for a player placing the block: multi-block pieces
   // fill their other cells, couches and rugs join their neighbours.
   b.setPermutation(perm);
@@ -357,14 +415,17 @@ function blueprintOf(id: string): Blueprint | undefined {
   return Object.hasOwn(BLUEPRINTS, id) ? BLUEPRINTS[id] : id === SELFTEST.id ? SELFTEST : undefined;
 }
 
-type Survey = { problem: "none" } | { problem: "notLoaded" } | { problem: "outOfWorld" } | { problem: "blocked"; blockers: Block[] };
+type Survey = { problem: "none"; tree: Vector3[] } | { problem: "notLoaded" } | { problem: "outOfWorld" } | { problem: "blocked"; blockers: Block[]; tree?: boolean };
 
-/** Looks at every cell the building touches: only air and natural blocks may be there (and the kit itself). */
+/** Looks at every cell the building touches: only air and natural blocks may be there, the kit itself, and trees that
+ *  scanTrees is sure about (their blocks come back in `tree`). Changes nothing. */
 function survey(bp: Blueprint, dimension: Dimension, origin: Vector3, facing: Cardinal): Survey {
   const [cols, rows, layers] = sizeOf(bp);
   const { min, max } = dimension.heightRange;
   if (origin.y - bp.kit[2] < min || origin.y - bp.kit[2] + layers - 1 > max) return { problem: "outOfWorld" };
   const blockers: Block[] = [];
+  const wood: Block[] = [];
+  const caps: Block[] = [];
   for (let layer = 0; layer < layers; layer++)
     for (let row = 0; row < rows; row++)
       for (let col = 0; col < cols; col++) {
@@ -373,9 +434,83 @@ function survey(bp: Blueprint, dimension: Dimension, origin: Vector3, facing: Ca
         const b = blockAt(dimension, at);
         if (!b) return { problem: "notLoaded" };
         const isKit = at.x === origin.x && at.y === origin.y && at.z === origin.z && b.typeId === KIT_PREFIX + bp.id;
-        if (!b.isAir && !isNatural(b.typeId) && !isKit) blockers.push(b);
+        if (b.isAir || isNatural(b) || isKit) continue;
+        if (isTrunk(b)) wood.push(b);
+        else if (CAPS.has(b.typeId)) caps.push(b);
+        else blockers.push(b);
       }
-  return blockers.length > 0 ? { problem: "blocked", blockers } : { problem: "none" };
+  if (blockers.length > 0) return { problem: "blocked", blockers };
+  if (wood.length === 0 && caps.length === 0) return { problem: "none", tree: [] };
+  const trees = scanTrees(dimension, wood, origin);
+  if (trees === "notLoaded") return { problem: "notLoaded" };
+  if (trees.built) return { problem: "blocked", blockers: trees.built, tree: true };
+  // A mushroom cap in the spot only goes with its mushroom.
+  const loose = caps.filter((b) => !trees.blocks.has(keyOf(b.location)));
+  if (loose.length > 0) return { problem: "blocked", blockers: loose, tree: true };
+  // Top down, so nothing hangs in the air for long.
+  return { problem: "none", tree: [...trees.blocks.values()].sort((a, b) => b.y - a.y) };
+}
+
+/**
+ * Is the wood in the spot a tree, and all of it? Looks at the whole of it before anything is changed: the wood that
+ * touches `wood` (corners count), and its leaves, vines and nests up to LEAF_REACH blocks from the wood (leaves don't
+ * lead on to other wood, so the tree next door isn't part of it). It is only cleared when
+ *   1. leaves that grew (or a mushroom's cap) touch the wood: a bare pillar of logs is something a player put there;
+ *   2. nothing built touches it: every block around the wood (corners count) and against its leaves is air, natural
+ *      ground, a plant or more tree. A log wall with a window in it, a torch on a trunk, a tree against a house: built;
+ *   3. it has at most TREE_BLOCKS blocks: bigger than that and no part of it is cleared.
+ * Otherwise `built` says which blocks are in the way: a refused build beats a wiped log cabin.
+ */
+function scanTrees(dimension: Dimension, wood: Block[], kitAt: Vector3): "notLoaded" | { blocks: Map<string, Vector3>; built?: Block[] } {
+  const blocks = new Map<string, Vector3>();
+  const trunks: Vector3[] = [];
+  const leaves: { at: Vector3; reach: number }[] = [];
+  const built: Block[] = [];
+  let crown = false;
+  let notLoaded = false;
+  /** Looks at the 26 blocks around a block of the tree. Returns false when the tree has grown past TREE_BLOCKS. */
+  const lookAround = (from: Vector3, reach: number): boolean => {
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++)
+        for (let dz = -1; dz <= 1; dz++) {
+          const at = { x: from.x + dx, y: from.y + dy, z: from.z + dz };
+          const key = keyOf(at);
+          if (blocks.has(key)) continue;
+          const b = blockAt(dimension, at);
+          if (!b) {
+            notLoaded = true;
+            continue;
+          }
+          if (b.isAir) continue;
+          if (isTrunk(b)) {
+            if (reach > 0) continue; // leaves don't lead on to wood
+            blocks.set(key, at);
+            trunks.push(at);
+          } else if (isFoliage(b)) {
+            if (reach === 0 && isCrown(b)) crown = true;
+            if (reach >= LEAF_REACH) continue;
+            blocks.set(key, at);
+            leaves.push({ at, reach: reach + 1 });
+          } else {
+            // Wood: any block around it counts. Leaves: only a block right against them.
+            const touches = reach === 0 || Math.abs(dx) + Math.abs(dy) + Math.abs(dz) === 1;
+            const isKit = at.x === kitAt.x && at.y === kitAt.y && at.z === kitAt.z;
+            if (touches && !isNatural(b) && !isKit && !built.includes(b) && built.length < BLOCKER_PUFFS) built.push(b);
+          }
+          if (blocks.size > TREE_BLOCKS) return false;
+        }
+    return true;
+  };
+  for (const b of wood) {
+    blocks.set(keyOf(b.location), b.location);
+    trunks.push(b.location);
+  }
+  // All the wood first, then the leaves around it, nearest first.
+  for (let i = 0; i < trunks.length; i++) if (!lookAround(trunks[i], 0)) return { blocks, built: wood }; // 3. too big
+  if (trunks.length > 0 && !crown) return notLoaded ? "notLoaded" : { blocks, built: wood }; // 1. no leaves: not a tree
+  for (let i = 0; i < leaves.length; i++) if (!lookAround(leaves[i].at, leaves[i].reach)) return { blocks, built: wood }; // 3.
+  if (notLoaded) return "notLoaded";
+  return built.length > 0 ? { blocks, built } : { blocks }; // 2.
 }
 
 /** A player whose body is where a block of the building goes (standing in a room or a doorway is fine). */
@@ -419,6 +554,7 @@ function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3, facing
       dimension.playSound(NO_ROOM_SOUND, origin);
       for (const b of found.blockers.slice(0, BLOCKER_PUFFS)) dimension.spawnParticle(BLOCKER_PARTICLE, { x: b.location.x + 0.5, y: b.location.y + 1.2, z: b.location.z + 0.5 });
     });
+    if (found.tree) tell(MESSAGES.treeStays);
     return false;
   }
   const inWay = playerInTheWay(bp, dimension, origin, facing);
@@ -431,7 +567,7 @@ function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3, facing
   const kit = blockAt(dimension, origin);
   if (kit?.typeId === KIT_PREFIX + bp.id) kit.setType("minecraft:air");
   const queued = jobs.filter((j) => !j.asleep).length >= MAX_ACTIVE;
-  jobs.push({ bp, dimension: dimension.id, origin: { ...origin }, facing, phase: CLEAR, layer: sizeOf(bp)[2] - 1, index: 0, wait: 0, asleep: false, player, perms: new Map(), errors: 0 });
+  jobs.push({ bp, dimension: dimension.id, origin: { ...origin }, facing, phase: CLEAR, layer: sizeOf(bp)[2] - 1, index: 0, wait: 0, asleep: false, player, perms: new Map(), errors: 0, tree: found.tree });
   saveJobs();
   startTicker();
   tell(queued ? MESSAGES.queued(bp.name) : MESSAGES.start(bp.name));
