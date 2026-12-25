@@ -21,15 +21,17 @@ test("every townsperson look has a group, an event, a skin and a place in the re
   const expected = Array.from({ length: n }, (_, i) => i);
   assert.deepEqual(lookGroups.map((g) => entity.component_groups[g]["minecraft:variant"].value), expected, "the look groups set minecraft:variant 0, 1, 2, ...");
   for (const g of lookGroups) assert.ok(entity.events[g], `no event ${g}`);
-  const spawned = entity.events["minecraft:entity_spawned"].randomize.map((r) => r.add.component_groups[0]).sort();
+  const spawned = entity.events["minecraft:entity_spawned"].sequence[0].randomize.map((r) => r.add.component_groups[0]).sort();
   assert.deepEqual(spawned, [...lookGroups].sort(), "a new townsperson can get every look");
 
   const skins = readdirSync(join(life, "RP", "textures", "entity", "townsperson")).filter((f) => f.endsWith(".png")).sort();
-  assert.deepEqual(skins, expected.map((i) => `look_${i}.png`).sort(), "one skin file per look");
+  assert.deepEqual(skins.filter((f) => f.startsWith("look_")), expected.map((i) => `look_${i}.png`).sort(), "one skin file per look");
   const client = readJson(join(life, "RP", "entity", "townsperson.entity.json"))["minecraft:client_entity"].description;
-  assert.deepEqual(Object.keys(client.textures), expected.map((i) => `look_${i}`));
+  assert.deepEqual(Object.keys(client.textures).slice(0, n), expected.map((i) => `look_${i}`));
+  assert.deepEqual(Object.keys(client.textures).map((t) => `${t}.png`).sort(), skins, "every skin file is in the client entity, and nothing else");
+  for (const [name, path] of Object.entries(client.textures)) assert.equal(path, `textures/entity/townsperson/${name}`);
   const controller = readJson(join(life, "RP", "render_controllers", "townsperson.render_controllers.json")).render_controllers["controller.render.furn_townsperson"];
-  assert.deepEqual(controller.arrays.textures["Array.looks"], expected.map((i) => `Texture.look_${i}`));
+  assert.deepEqual(controller.arrays.textures["Array.looks"], Object.keys(client.textures).map((t) => `Texture.${t}`), "the render controller lists the skins in the client entity's order");
 
   const gametest = readFileSync(join(repoRoot, "gametest", "src", "cooper-city-life.ts"), "utf8");
   assert.equal(Number(/const LOOKS = (\d+);/.exec(gametest)?.[1]), n, "LOOKS in gametest/src/cooper-city-life.ts");
@@ -87,5 +89,75 @@ test("an open Cooper City front door has no collision, so townspeople can find a
     assert.ok(open.length >= 1, `${file}: no open permutation sets the collision box`);
     for (const p of open) assert.equal(p.components["minecraft:collision_box"], false, `${file}: ${p.condition}`);
     assert.notEqual(block.components["minecraft:collision_box"], false, `${file}: a closed door stays solid`);
+  }
+});
+
+// ----- kids and jobs -----
+const client = readJson(join(life, "RP", "entity", "townsperson.entity.json"))["minecraft:client_entity"].description;
+const skinNames = Object.keys(client.textures);
+const script = readFileSync(join(repoRoot, "Cooper-City-Core", "src", "townspeople.ts"), "utf8");
+const gametests = readFileSync(join(repoRoot, "gametest", "src", "cooper-city-life.ts"), "utf8");
+const lang = readFileSync(join(life, "RP", "texts", "en_US.lang"), "utf8");
+/** Jobs that have a work outfit: a skin <job>_0. */
+const outfitJobs = entity.description.properties["furn:job"].values.filter((job) => skinNames.includes(`${job}_0`));
+
+test("kids are a small, quick kind of townsperson with their own looks", () => {
+  const kid = entity.component_groups["furn:kid"];
+  assert.ok(kid["minecraft:scale"].value > 0.4 && kid["minecraft:scale"].value < 0.8, "kid size");
+  assert.equal(Number(/const KID_SCALE = ([\d.]+);/.exec(gametests)?.[1]), kid["minecraft:scale"].value, "KID_SCALE in the GameTests");
+  assert.ok(kid["minecraft:movement"].value > entity.components["minecraft:movement"].value, "kids are quicker");
+  assert.deepEqual(entity.description.properties["furn:kid"], { type: "bool", default: false, client_sync: true });
+  assert.ok(new RegExp(`KID_PROPERTY = "furn:kid"`).test(script), "KID_PROPERTY in Core's script");
+
+  // Kid looks follow the grown-up looks in the skin list: minecraft:variant 12, 13, ...
+  const kidSkins = skinNames.filter((t) => /^kid_\d+$/.test(t));
+  assert.ok(kidSkins.length >= 6, `only ${kidSkins.length} kid looks`);
+  assert.equal(Number(/const KID_LOOKS = (\d+);/.exec(gametests)?.[1]), kidSkins.length, "KID_LOOKS in the GameTests");
+  kidSkins.forEach((_, i) => assert.equal(entity.component_groups[`furn:kid_look_${i}`]["minecraft:variant"].value, skinNames.indexOf(`kid_${i}`), `furn:kid_look_${i} shows kid_${i}`));
+  const [become, looks] = entity.events["furn:spawn_kid"].sequence;
+  assert.deepEqual(become.add.component_groups, ["furn:kid"]);
+  assert.deepEqual(become.set_property, { "furn:kid": true });
+  assert.deepEqual(looks.randomize.map((r) => r.add.component_groups[0]), kidSkins.map((_, i) => `furn:kid_look_${i}`), "a new kid can get every kid look and no grown-up look");
+  assert.ok(client.scripts.animate.some((a) => a.kid === "query.property('furn:kid')"), "the kid animation (bigger head, skip) plays for kids");
+  assert.ok(readJson(join(life, "RP", "animations", "townsperson.animation.json")).animations["animation.furn_townsperson.kid"].bones.head.scale > 1);
+});
+
+test("every job with a work outfit: skins, the render controller, lines and a count the GameTests know", () => {
+  assert.deepEqual(outfitJobs, ["mail_carrier", "doctor", "teacher", "police", "firefighter"]);
+  const controller = readJson(join(life, "RP", "render_controllers", "townsperson.render_controllers.json")).render_controllers["controller.render.furn_townsperson"];
+  const pick = controller.textures[0];
+  const outfits = Number(/const OUTFITS = (\d+);/.exec(gametests)?.[1]);
+  for (const job of outfitJobs) {
+    const count = skinNames.filter((t) => new RegExp(`^${job}_\\d+$`).test(t)).length;
+    assert.equal(count, outfits, `${job}: ${count} outfits, the GameTests expect ${outfits}`);
+    // "job is x ? <index of its first skin> + mod(mark_variant, <its outfits>)"
+    assert.ok(pick.includes(`query.property('furn:job') == '${job}' ? ${skinNames.indexOf(`${job}_0`)} + math.mod(query.mark_variant, ${count})`), `the render controller doesn't dress a ${job}: ${pick}`);
+  }
+  assert.ok(pick.endsWith(`query.variant${")".repeat(outfitJobs.length)}]`), "everybody else wears their own look");
+  // Which outfit: minecraft:mark_variant, picked on spawn.
+  const marks = entity.events["minecraft:entity_spawned"].sequence[1].randomize.map((r) => entity.component_groups[r.add.component_groups[0]]["minecraft:mark_variant"].value);
+  assert.deepEqual(marks, Array.from({ length: outfits }, (_, i) => i));
+  // Every job (also the ones without an outfit yet) has its own lines.
+  const jobs = entity.description.properties["furn:job"].values.filter((job) => job !== "none");
+  for (const job of jobs) assert.ok(new RegExp(`^  ${job}: \\[".*\\{name\\}`, "m").test(script), `JOB_LINES has no lines with {name} for ${job}`);
+});
+
+test("one spawn egg for kids and for every job with an outfit", () => {
+  const items = join(life, "BP", "items");
+  const eggs = readdirSync(items).filter((f) => f.endsWith("_spawn_egg.json")).map((f) => f.replace("_spawn_egg.json", "")).sort();
+  assert.deepEqual(eggs, ["kid", ...outfitJobs].sort());
+  const icons = readJson(join(life, "RP", "textures", "item_texture.json")).texture_data;
+  for (const kind of eggs) {
+    const item = readJson(join(items, `${kind}_spawn_egg.json`))["minecraft:item"];
+    const id = `furn:${kind}_spawn_egg`;
+    assert.equal(item.description.identifier, id);
+    assert.equal(item.components["minecraft:entity_placer"].entity, `furn:townsperson<furn:spawn_${kind}>`);
+    const event = entity.events[`furn:spawn_${kind}`];
+    assert.ok(event, `the entity has no event furn:spawn_${kind}`);
+    if (kind !== "kid") assert.deepEqual(event.sequence, [{ trigger: "minecraft:entity_spawned" }, { set_property: { "furn:job": kind } }], `furn:spawn_${kind}: an everyday look, then the job`);
+    assert.equal(icons[item.components["minecraft:icon"].textures.default].textures, `textures/items/${kind}_spawn_egg`);
+    assert.ok(existsSync(join(life, "RP", "textures", "items", `${kind}_spawn_egg.png`)), `${kind}: no icon file`);
+    assert.ok(new RegExp(`^item\\.${id}=.+ Spawn Egg\\r?$`, "m").test(lang), `no name for ${id}`);
+    assert.ok(gametests.includes(`kind: "${kind}"`), `the GameTests don't use ${id}`);
   }
 });

@@ -1,10 +1,10 @@
 # Minecraft-Mods/Cooper-City-Life
 
-**What:** Bedrock add-on with **the people and money of Cooper City** (`furn:`): the townsperson (`furn:townsperson`, a friendly custom human with 12 looks, a first name and a hello when tapped), its spawn egg, the Cooper Coin (`furn:cooper_coin`) and the Wave Goodbye item (`furn:goodbye_wave`) that sends a townsperson away.
+**What:** Bedrock add-on with **the people and money of Cooper City** (`furn:`): the townsperson (`furn:townsperson`, a friendly custom human with 12 everyday looks, a first name and a hello when tapped; also **kids** and people with a **job**: mail carrier, doctor, teacher, police officer, firefighter), its spawn egg, the Cooper Coin (`furn:cooper_coin`) and the Wave Goodbye item (`furn:goodbye_wave`) that sends a townsperson away.
 **Why:** Samuel and the kids want a town that is lived in: townspeople who will work jobs (farmer, barista, grocer) in shops and on farms, paid for with Cooper Coins. This is layer 1 (2026-12-23): the people and the coin. Jobs, shops and earning come in later PRs; build kits (self-building houses and shops) are a separate add-on.
 **Needs Cooper City Core** (`../Cooper-City-Core/`): Core's script names the townspeople, makes them answer a tap, opens front doors for them and sends them away on a wave (`src/townspeople.ts`). The BP manifest depends on Core's BP, so turning this add-on on turns Core on.
 **Changelog:** `CHANGELOG.md`; PRs add a change file in `../changes/` (see "Commits, PR titles and changelogs" in `../AGENTS.md`).
-**Status:** new 2026-12-23; front doors, Wave Goodbye and lines for everyone nearby added 2026-12-24; GameTests pass; not yet seen in game (see "Check in game"). Released after v1.0.0.
+**Status:** new 2026-12-23; kids, five jobs with work outfits and their spawn eggs added 2026-12-24; front doors, Wave Goodbye and lines for everyone nearby added 2026-12-24; GameTests pass; not yet seen in game (see "Check in game"). Released after v1.0.0.
 
 ## Facts
 
@@ -21,7 +21,7 @@ BP `packs/BP/entities/townsperson.json`, written by hand (except that the looks 
 
 | What | How |
 |---|---|
-| Spawns | Spawn egg only (`is_spawnable`; the game makes the item `furn:townsperson_spawn_egg`, found with the other spawn eggs) or `/summon furn:townsperson`. No spawn rules, so never naturally |
+| Spawns | Spawn egg only (`is_spawnable`; the game makes the item `furn:townsperson_spawn_egg`, found with the other spawn eggs) or `/summon furn:townsperson`. No spawn rules, so never naturally Six more eggs are plain items: see "Spawn eggs". |
 | Never despawns | `minecraft:persistent`, no despawn component |
 | Can't be hurt | `minecraft:damage_sensor`: cause `all`, `deals_damage: no`: players, mobs, falls, fire, drowning. Kids hit them by accident. A grown-up removes one with `/kill @e[type=furn:townsperson,r=3]` (GameTested) |
 | Looks | 12, picked at random on spawn: `minecraft:entity_spawned` adds one component group `furn:look_<n>` (`minecraft:variant` n). The events `furn:look_<n>` set a look (`entity.triggerEvent("furn:look_3")`); nothing uses them yet |
@@ -31,14 +31,44 @@ BP `packs/BP/entities/townsperson.json`, written by hand (except that the looks 
 | Water | `behavior.float` |
 | Tap ("Say hello") | `minecraft:interact` runs the entity event `furn:talk` (not with a name tag in the hand, or the tag would not name it: without that filter the hello wins, GameTested). The event adds the group `furn:chatting` (looks at the player for 4 s, then `furn:stop_chatting`). Core's script hears the event and sends a chat line with the name (`LINES`) to **every player within 16 blocks of the townsperson** (`CHAT_RANGE`), turns the townsperson to the tapper, and shows a heart with a pop |
 | Wave goodbye | Tapped with `furn:goodbye_wave` in the hand (button "Wave goodbye"; the first of the two interactions, the hello excludes that item): event `furn:goodbye` sets the property `furn:waving` (bool, `client_sync`; the client entity plays `animation.furn_townsperson.wave` on it) and adds `furn:chatting`. Core's script says a goodbye line with the name (`GOODBYE_LINES`, same 16 blocks), holds the townsperson still facing the player, and 30 ticks later removes it (`entity.remove()`: no death, no drops) with a puff and a pop. The item is not used up |
-| Job | Entity property `furn:job`: enum `none` (default), `farmer`, `barista`, `grocer`, `client_sync` on. **Unused for now**: nothing sets or reads it except `jobOf()` in the script. The later jobs PR sets it (`entity.setProperty("furn:job", "farmer")`) and can switch outfits or behaviour on it (`query.property('furn:job')` in the render controller, filters `enum_property` in the entity) |
+| Job | Entity property `furn:job`: enum `none` (default), `farmer`, `barista`, `grocer`, `mail_carrier`, `doctor`, `teacher`, `police`, `firefighter`, `client_sync` on. See "Jobs" below |
 | Families | `furn_townsperson`, `townsperson`, `mob`: no monster targets them |
 
 RP: `entity/townsperson.entity.json`, `models/entity/townsperson.geo.json` (`geometry.furn_townsperson`: a player-style humanoid, bones `head`, `body`, `left_arm`, `right_arm`, `left_leg`, `right_leg`, each with an overlay bone `<bone>_over` like a player skin's second layer), `render_controllers/` (skin = `Array.looks[query.variant]`), `textures/entity/townsperson/look_<n>.png` (64x64, player skin layout), `animations/townsperson.animation.json` (walk, idle arm sway, wave; the head uses the game's `animation.common.look_at_target`).
 
+### Kids (2026-12-24)
+
+A kid is the same entity with the component group `furn:kid` and the bool property `furn:kid` (`client_sync`), both set by the event `furn:spawn_kid` (the Kid Spawn Egg; `/summon furn:townsperson ~ ~ ~ 0 0 furn:spawn_kid`). One entity for everybody, so names, the hello, the Wave Goodbye item, front doors, name tags and "can't be hurt" are the very same code and JSON (GameTested for kids too).
+
+- Small: `minecraft:scale` 0.6 (model and hitbox: head 0.92 blocks up instead of 1.53, measured). The client animation `animation.furn_townsperson.kid` gives the bigger head (head bone x 1.3) and a little skip while walking.
+- Quick and busy: `minecraft:movement` 0.6 instead of 0.5, strolls at 0.75 instead of 0.5 and sets off every 40 ticks instead of 100, looks at players more often.
+- 6 kid looks (`KID_LOOKS` in the art script: t-shirts, dungarees, a hoodie, a cap, pigtails, backpacks, freckles, bigger eyes): component groups `furn:kid_look_<n>` set `minecraft:variant` 12 + n; `furn:spawn_kid` picks one.
+- Kid lines when tapped (`KID_LINES`: "I'm {name}! Wanna play tag?").
+- Kids have no job: `setJob()` refuses them, `jobOf()` says `none`, and they keep their kid lines even if the property is set. (The render controller would still dress them in the work outfit, kid sized.)
+
+### Jobs (2026-12-24)
+
+For now a job is **an outfit and what they say**; what they do all day (delivering mail, patrolling, selling) comes with the jobs PR. The hook: `setJob(person, job)` and `jobOf(person)` in `../Cooper-City-Core/src/townspeople.ts` (start and stop the job's behaviour in `setJob`).
+
+- **Setting `furn:job` switches the outfit** by itself: the render controller reads the property. `mail_carrier` (blue uniform, cap, mail bag), `doctor` (white coat over scrubs, stethoscope), `teacher` (cardigan and glasses, or shirt and tie), `police` (navy uniform, cap with a gold badge, belt), `firefighter` (tan or red turnout gear with reflective bands, helmet) have work outfits, two people each (`JOB_LOOKS` in the art script). Which of the two: `minecraft:mark_variant` 0 or 1, picked on spawn for everybody (groups `furn:outfit_0` / `furn:outfit_1`). `farmer`, `barista`, `grocer` and `none` wear their own everyday look (`minecraft:variant`), which a townsperson keeps under a job, so taking the job away gives the old look back.
+- The skin is `Array.looks[<index>]`: the art script writes the index as nested Molang, "job is mail_carrier ? 18 + mod(mark_variant, 2) : (job is doctor ? 20 + ... : variant)". Skin order: 12 everyday, 6 kids, then 2 per job.
+- **Lines follow the job** (`JOB_LINES`, every job has its own, also farmer, barista, grocer): "I'm Officer {name}. Keeping Cooper City safe!", "Dr. {name} here. An apple a day!". No job: `LINES`.
+- The script tags a townsperson with `furn_spoke_<kid / none / job>` (whose lines it spoke last) because a script can't read chat; the GameTests read the tag. Nothing else uses it.
+- **A new job with an outfit:** add it to `furn:job` in the entity JSON and to `JOBS` and `JOB_LINES` in the script, add its looks to `JOB_LOOKS` and (for an egg) to `EGGS` in the art script and run it, add the event `furn:spawn_<job>`, the item `packs/BP/items/<job>_spawn_egg.json`, its `item_texture.json` entry and its name in `en_US.lang`, and a row in `KINDS` in the GameTests. `npm test` fails when they disagree.
+
+### Spawn eggs
+
+| Item | Gives |
+|---|---|
+| `furn:townsperson_spawn_egg` (made by the game from the entity) | A random everyday grown-up |
+| `furn:kid_spawn_egg` | A kid |
+| `furn:mail_carrier_spawn_egg`, `furn:doctor_spawn_egg`, `furn:teacher_spawn_egg`, `furn:police_spawn_egg`, `furn:firefighter_spawn_egg` | A grown-up with that job |
+
+The six extra eggs are ordinary items (`packs/BP/items/<kind>_spawn_egg.json`) with `minecraft:entity_placer`: `"entity": "furn:townsperson<furn:spawn_<kind>>"`. **The spawn event in angle brackets works there** (GameTested on 1.26.71), and it runs *instead of* `minecraft:entity_spawned`, so `furn:spawn_<job>` triggers `minecraft:entity_spawned` itself (look and outfit) and then sets the job. They sit with the spawn eggs in the creative inventory (`menu_category` nature, group `minecraft:itemGroup.name.mobEgg`). Icons: the egg person dressed for the job (`EGGS` in the art script). One entity and 8 items in all, far inside the size budget.
+
 ### Looks
 
-`LOOKS` in `../Cooper-City-Core/art/make-people.mjs` is the list (skin tone, hair style and colour, eyes, top, bottom, shoes, extras such as glasses, beard, blush). The script draws the skins and writes the model, the client entity and the render controller. **A new look:** add a row to `LOOKS`, run `node Cooper-City-Core/art/make-people.mjs`, then add the component group and event `furn:look_<n>` and its line in `minecraft:entity_spawned` to the entity JSON, and raise `LOOKS` in `../gametest/src/cooper-city-life.ts`. `npm test` (`tools/test/cooper-city-life.test.mjs`) fails when they disagree.
+`LOOKS` in `../Cooper-City-Core/art/make-people.mjs` is the list (skin tone, hair style and colour, eyes, top, bottom, shoes, extras such as glasses, beard, blush). The script draws the skins and writes the model, the client entity and the render controller. **A new look:** add a row to `LOOKS`, run `node Cooper-City-Core/art/make-people.mjs`, then add the component group and event `furn:look_<n>` and its line in `minecraft:entity_spawned` to the entity JSON, and raise `LOOKS` in `../gametest/src/cooper-city-life.ts`. `npm test` (`tools/test/cooper-city-life.test.mjs`) fails when they disagree. Kid looks (`KID_LOOKS`, groups `furn:kid_look_<n>`, `KID_LOOKS` in the GameTests) and work outfits (`JOB_LOOKS`, always `OUTFITS` = 2 per job) work the same way. Skin files: `look_<n>.png`, `kid_<n>.png`, `<job>_<n>.png`.
 
 ### Front doors (2026-12-24)
 
@@ -60,7 +90,7 @@ A plain item, stacks to 64, in the Items tab. Recipe for now: 1 gold nugget -> 2
 
 ## Tunables
 
-In `../Cooper-City-Core/src/townspeople.ts`: `NAMES`, `LINES` (`{name}` is the name), `NAME_COLOUR`, `TALK_COOLDOWN_TICKS` 20 (one line a second per player), `TALK_REACH` 8 and `TAP_MEMORY_TICKS` 2 (who gets the answer), `TALK_PARTICLE`, `TALK_SOUND`, `CHAT_RANGE` 16 (who reads the lines), `GOODBYE_LINES`, `GOODBYE_WAVE_TICKS` 30, `GOODBYE_PARTICLE`, `GOODBYE_SOUND`, the `DOOR_*` constants (above), `UNIQUE_NAME_RANGE` 48, `JOBS` (must match the entity property; `npm test` checks). Walking speed, home radius, how often it looks at players: the entity JSON.
+In `../Cooper-City-Core/src/townspeople.ts`: `NAMES`, `LINES` (`{name}` is the name), `KID_LINES`, `JOB_LINES`, `NAME_COLOUR`, `TALK_COOLDOWN_TICKS` 20 (one line a second per player), `TALK_REACH` 8 and `TAP_MEMORY_TICKS` 2 (who gets the answer), `TALK_PARTICLE`, `TALK_SOUND`, `CHAT_RANGE` 16 (who reads the lines), `GOODBYE_LINES`, `GOODBYE_WAVE_TICKS` 30, `GOODBYE_PARTICLE`, `GOODBYE_SOUND`, the `DOOR_*` constants (above), `UNIQUE_NAME_RANGE` 48, `JOBS` (must match the entity property; `npm test` checks). Walking speed, home radius, how often it looks at players: the entity JSON.
 
 ## How to use
 
@@ -71,6 +101,8 @@ In `../Cooper-City-Core/src/townspeople.ts`: `NAMES`, `LINES` (`{name}` is the n
 ## Check in game
 
 Not visible to the GameTests: how the 12 skins look on the model (overlay layers: hair volume, glasses, skirts, hood), the walking and idle animation, the name above the head, the "Say hello" button on the iPad, the chat line and the heart, the spawn egg icon and its name in the creative inventory, the coin icon, and that a townsperson opens and walks through a vanilla door. Since 2026-12-24: the Wave Goodbye icon and its "Wave goodbye" button, the raised waving arm, the puff and pop when they go, that a second player nearby also reads the lines (a GameTest can't read chat), and how walking through a front door looks (it is pushed through by the script: do the legs swing, does it look natural) and that an open front door is fine to walk through for players now that its open panel is not solid. Also worth watching: whether they stay within 24 blocks of where they spawned.
+
+Since 2026-12-24 (kids and jobs), also only visible in game: the five work outfits and the kid looks on the model (mail bag, stethoscope, backpack, helmet and pigtails are on the overlay layer), **that the outfit really changes with the job** (the render controller's Molang compares the enum property; the GameTests only see the property and the tools test only the expression), the kid's bigger head and skip (does the head sit right on the small body, does the name float at a sensible height), the six egg icons and names and that they sit with the spawn eggs, and the kid and job lines in chat.
 
 ## Related
 

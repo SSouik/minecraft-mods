@@ -64,6 +64,21 @@
           ]
         }
       }
+    },
+    "animation.furn_townsperson.kid": {
+      "loop": true,
+      "bones": {
+        "head": {
+          "scale": 1.3
+        },
+        "root": {
+          "position": [
+            0.0,
+            "math.abs(math.sin(query.modified_distance_moved * 38.17)) * math.clamp(query.modified_move_speed, 0.0, 1.0) * 2.0",
+            0.0
+          ]
+        }
+      }
     }
   }
 }

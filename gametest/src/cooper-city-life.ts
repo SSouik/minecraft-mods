@@ -2,7 +2,7 @@
 // What a script can't see stays an in-game check: the skins and model, the walking animation, the chat line itself
 // (another pack can't read a player's chat; the tap test sees the townsperson turn to the player instead), the heart,
 // vanilla doors, and whether everybody nearby gets the chat line (16 blocks; the same reason).
-import { Direction, EntityComponentTypes, GameMode, ItemStack, type Entity, type EntityVariantComponent, type Vector3 } from "@minecraft/server";
+import { Direction, EntityComponentTypes, GameMode, ItemStack, type Entity, type EntityMarkVariantComponent, type EntityMovementComponent, type EntityScaleComponent, type EntityVariantComponent, type Vector3 } from "@minecraft/server";
 import { Test } from "@minecraft/server-gametest";
 import { expect, gametest, note, standY } from "./harness.js";
 
@@ -225,7 +225,7 @@ gametest(
     await test.idle(10);
     const job = person.getProperty("furn:job");
     expect(job === "none", `a new townsperson's furn:job is ${JSON.stringify(job)}, not "none"`);
-    for (const next of ["farmer", "barista", "grocer"]) {
+    for (const next of ["farmer", "barista", "grocer", "mail_carrier", "doctor", "teacher", "police", "firefighter"]) {
       person.setProperty("furn:job", next);
       await test.idle(3);
       expect(person.getProperty("furn:job") === next, `furn:job didn't become ${next}`);
@@ -234,7 +234,7 @@ gametest(
     const at = test.worldLocation({ x: 6.5, y, z: 6.5 });
     test.getDimension().runCommand(`kill @e[type=${PERSON},x=${at.x},y=${at.y},z=${at.z},r=3]`);
     await test.idle(40);
-    note(test, `${CLS}:townsperson_job_and_removal`, `furn:job starts as "${String(job)}" and takes farmer, barista, grocer; /kill ${person.isValid ? "did NOT remove" : "removed"} the townsperson`);
+    note(test, `${CLS}:townsperson_job_and_removal`, `furn:job starts as "${String(job)}" and takes every job; /kill ${person.isValid ? "did NOT remove" : "removed"} the townsperson`);
     expect(!person.isValid, "/kill didn't remove the townsperson");
   },
   { maxTicks: 200 },
@@ -302,6 +302,7 @@ gametest(
     let through = -1, far = 0;
     for (let tick = 2; tick <= 200 && through < 0; tick += 2) {
       await test.idle(2);
+      if (tick % 40 === 0) test.walkTo(person, { x: 8, y, z: 9 }, 1); // asked again: once in a while the first walkTo is ignored (seen once in about 10 runs)
       far = Math.max(far, person.location.z - z0);
       if (far > 7.3) through = tick;
     }
@@ -352,3 +353,167 @@ gametest(CLS, "cooper_coin_stacks_to_64", async (test) => {
   await test.idle(5);
   expect(player.giveItem(coins), "a player couldn't be given Cooper Coins");
 });
+
+// ===== Kids and jobs (2026-12-24) =====
+/** The other spawn eggs: the item, and what the townsperson it spawns must be. */
+const KINDS: { kind: string; kid: boolean; job: string }[] = [
+  { kind: "kid", kid: true, job: "none" },
+  { kind: "mail_carrier", kid: false, job: "mail_carrier" },
+  { kind: "doctor", kid: false, job: "doctor" },
+  { kind: "teacher", kid: false, job: "teacher" },
+  { kind: "police", kid: false, job: "police" },
+  { kind: "firefighter", kid: false, job: "firefighter" },
+];
+/** Kid looks: the minecraft:variant values LOOKS .. LOOKS + KID_LOOKS - 1. Work outfits per job: minecraft:mark_variant 0 .. OUTFITS - 1. */
+const KID_LOOKS = 6;
+const OUTFITS = 2;
+const KID_SCALE = 0.6;
+const outfitOf = (e: Entity): number => (e.getComponent(EntityComponentTypes.MarkVariant) as EntityMarkVariantComponent | undefined)?.value ?? -1;
+const scaleOf = (e: Entity): number => (e.getComponent(EntityComponentTypes.Scale) as EntityScaleComponent | undefined)?.value ?? 1;
+const spokeAs = (e: Entity): string => e.getTags().filter((t) => t.startsWith("furn_spoke_")).map((t) => t.slice(11)).join("+") || "nobody";
+/** A townsperson of one kind that stays put: spawned, then turned into the kind by the same event its egg uses. */
+function stillKind(test: Test, kind: string, at: Vector3): Entity {
+  const person = still(test, at);
+  person.triggerEvent(`furn:spawn_${kind}`);
+  return person;
+}
+
+gametest(
+  CLS,
+  "every_spawn_egg_spawns_its_kind",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 6, y, z: 9 }, "eggs", GameMode.Creative);
+    await test.idle(5);
+    const seen: string[] = [];
+    for (const { kind, kid, job } of KINDS) {
+      const id = `furn:${kind}_spawn_egg`;
+      let egg: ItemStack | undefined;
+      try {
+        egg = new ItemStack(id);
+      } catch {
+        /* no such item */
+      }
+      expect(egg !== undefined, `there is no ${id} item`);
+      player.setItem(egg!, 0, true);
+      player.useItemInSlotOnBlock(0, { x: 6, y: y - 1, z: 6 }, Direction.Up);
+      await test.idle(10);
+      const spawned = people(test);
+      expect(spawned.length === 1, `using ${id} on the floor spawned ${spawned.length} townspeople, not 1`);
+      const person = spawned[0]!;
+      const look = lookOf(person), outfit = outfitOf(person);
+      seen.push(`${kind}: "${person.nameTag}" kid ${String(person.getProperty("furn:kid"))}, job ${String(person.getProperty("furn:job"))}, look ${look}, outfit ${outfit}, scale ${scaleOf(person)}`);
+      expect(person.getProperty("furn:kid") === kid, `${id}: furn:kid is ${String(person.getProperty("furn:kid"))}`);
+      expect(person.getProperty("furn:job") === job, `${id}: furn:job is ${String(person.getProperty("furn:job"))}, not ${job}`);
+      expect(kid ? look >= LOOKS && look < LOOKS + KID_LOOKS : look >= 0 && look < LOOKS, `${id}: look ${look} is not ${kid ? "a kid's" : "a grown-up's"}`);
+      expect(outfit >= 0 && outfit < OUTFITS, `${id}: outfit ${outfit} is outside 0..${OUTFITS - 1}`);
+      expect(Math.abs(scaleOf(person) - (kid ? KID_SCALE : 1)) < 0.01, `${id}: scale ${scaleOf(person)}`);
+      expect(person.nameTag.length > 0, `${id}: the townsperson has no name`);
+      person.remove();
+      await test.idle(5);
+    }
+    note(test, `${CLS}:every_spawn_egg_spawns_its_kind`, seen.join("; "));
+  },
+  { maxTicks: 300 },
+);
+
+gametest(
+  CLS,
+  "kids_are_smaller_and_have_kid_looks",
+  async (test) => {
+    const y = standY(test);
+    const adult = still(test, { x: 3, y, z: 3 });
+    const kids: Entity[] = [];
+    for (let i = 0; i < 12; i++) kids.push(stillKind(test, "kid", { x: 2 + (i % 6) * 2, y, z: 6 + Math.floor(i / 6) * 2 }));
+    await test.idle(10);
+    const head = (e: Entity): number => e.getHeadLocation().y - e.location.y;
+    const speed = (e: Entity): number => (e.getComponent(EntityComponentTypes.Movement) as EntityMovementComponent).defaultValue;
+    const looks = kids.map(lookOf);
+    note(test, `${CLS}:kids_are_smaller_and_have_kid_looks`, `kid: scale ${scaleOf(kids[0]!)}, head ${head(kids[0]!).toFixed(2)} blocks up, speed ${speed(kids[0]!).toFixed(2)}; grown-up: scale ${scaleOf(adult)}, head ${head(adult).toFixed(2)} blocks up, speed ${speed(adult).toFixed(2)}; 12 kids have ${new Set(looks).size} of the ${KID_LOOKS} kid looks (${looks.join(" ")}) and outfits ${kids.map(outfitOf).join("")}`);
+    expect(kids.every((k) => k.getProperty("furn:kid") === true), "a kid's furn:kid property is not true");
+    expect(adult.getProperty("furn:kid") === false, "a grown-up's furn:kid property is true");
+    expect(Math.abs(scaleOf(kids[0]!) - KID_SCALE) < 0.01, `a kid's scale is ${scaleOf(kids[0]!)}, not ${KID_SCALE}`);
+    expect(head(kids[0]!) < head(adult) * 0.7, `a kid's head is ${head(kids[0]!).toFixed(2)} blocks up, a grown-up's ${head(adult).toFixed(2)}: not smaller`);
+    expect(speed(kids[0]!) > speed(adult), "kids are not quicker than grown-ups");
+    expect(looks.every((v) => v >= LOOKS && v < LOOKS + KID_LOOKS), `a kid has a look outside ${LOOKS}..${LOOKS + KID_LOOKS - 1}: ${looks.join(" ")}`);
+    expect(new Set(looks).size >= 3, `12 kids have only ${new Set(looks).size} different looks`);
+    // Which of a job's two outfits somebody would wear is picked on spawn too (1 in 2048 that 12 get the same).
+    expect(new Set(kids.map(outfitOf)).size === OUTFITS, `12 townspeople all got outfit ${outfitOf(kids[0]!)}`);
+    expect(new Set(kids.map((k) => k.nameTag)).size === 12 && kids.every((k) => /^[A-Z][a-z]+$/.test(k.nameTag)), `kids' names: ${kids.map((k) => k.nameTag).join(", ")}`);
+  },
+  { maxTicks: 200 },
+);
+
+gametest(
+  CLS,
+  "lines_follow_the_job_and_kids_talk_like_kids",
+  async (test) => {
+    const y = standY(test);
+    const person = still(test, { x: 5, y, z: 6 });
+    const kid = stillKind(test, "kid", { x: 8, y, z: 6 });
+    const player = test.spawnSimulatedPlayer({ x: 6, y, z: 8 }, "chatty", GameMode.Survival);
+    await test.idle(10);
+    const heard: string[] = [];
+    const tap = async (who: Entity): Promise<string> => {
+      player.lookAtEntity(who);
+      player.interactWithEntity(who);
+      await test.idle(25); // one line a second per player
+      return spokeAs(who);
+    };
+    for (const job of ["none", "mail_carrier", "doctor", "teacher", "police", "firefighter", "farmer", "none"]) {
+      person.setProperty("furn:job", job);
+      await test.idle(2);
+      const spoke = await tap(person);
+      heard.push(`${job}: ${spoke}`);
+      expect(spoke === job, `with furn:job ${job} the townsperson spoke the lines of ${spoke}`);
+      expect(outfitOf(person) >= 0 && outfitOf(person) < OUTFITS, `outfit ${outfitOf(person)} is outside 0..${OUTFITS - 1}`);
+    }
+    const kidSpoke = await tap(kid);
+    // A kid has no job: even with the property set it stays a kid.
+    kid.setProperty("furn:job", "police");
+    const kidCop = await tap(kid);
+    note(test, `${CLS}:lines_follow_the_job_and_kids_talk_like_kids`, `whose lines were spoken, by furn:job: ${heard.join(", ")}; a kid: ${kidSpoke}; a kid with furn:job police: ${kidCop}`);
+    expect(kidSpoke === "kid", `a kid spoke the lines of ${kidSpoke}`);
+    expect(kidCop === "kid", `a kid with a job spoke the lines of ${kidCop}`);
+  },
+  { maxTicks: 400 },
+);
+
+gametest(
+  CLS,
+  "kids_and_workers_are_safe_and_wave_goodbye",
+  async (test) => {
+    const y = standY(test);
+    const kid = stillKind(test, "kid", { x: 5, y, z: 6 });
+    const doctor = stillKind(test, "doctor", { x: 8, y, z: 6 });
+    const player = test.spawnSimulatedPlayer({ x: 6, y, z: 8 }, "visitor", GameMode.Survival);
+    player.setItem(new ItemStack("minecraft:iron_sword"), 0, true);
+    await test.idle(10);
+    const names = [kid.nameTag, doctor.nameTag];
+    const before = [healthOf(kid), healthOf(doctor)];
+    for (const who of [kid, doctor]) {
+      player.lookAtEntity(who);
+      expect(player.attackEntity(who), "the attack didn't happen");
+      who.applyDamage(8);
+      await test.idle(15);
+    }
+    const lost = [before[0]! - healthOf(kid), before[1]! - healthOf(doctor)];
+    player.setItem(new ItemStack(WAVE), 0, true);
+    await test.idle(5);
+    for (const who of [kid, doctor]) {
+      player.lookAtEntity(who);
+      player.interactWithEntity(who);
+      await test.idle(5);
+    }
+    const waving = [kid, doctor].map((who) => who.isValid && who.getProperty("furn:waving") === true);
+    await test.idle(50);
+    const drops = test.getDimension().getEntities({ type: "minecraft:item", location: test.worldLocation({ x: 6.5, y, z: 6.5 }), maxDistance: 8 }).length;
+    note(test, `${CLS}:kids_and_workers_are_safe_and_wave_goodbye`, `a kid ("${names[0]}") and a doctor ("${names[1]}"): a sword hit and 8 damage took ${lost[0]} and ${lost[1]} health; waved goodbye: waving ${waving.join(" and ")}, then ${kid.isValid ? "the kid is still there" : "the kid is gone"}, ${doctor.isValid ? "the doctor is still there" : "the doctor is gone"}; ${drops} dropped items`);
+    expect(names.every((n) => /^[A-Z][a-z]+$/.test(n)), `no first name: ${JSON.stringify(names)}`);
+    expect(lost[0] === 0 && lost[1] === 0, `they lost ${lost[0]} and ${lost[1]} health`);
+    expect(waving[0] === true && waving[1] === true, "they didn't wave first");
+    expect(!kid.isValid && !doctor.isValid, "the Wave Goodbye item didn't send both away");
+    expect(drops === 0, `${drops} items were dropped`);
+  },
+  { maxTicks: 300 },
+);

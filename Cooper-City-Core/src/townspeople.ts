@@ -6,11 +6,15 @@ import { system, world, type Block, type Dimension, type Entity, type Player, ty
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 export const TOWNSPERSON = "furn:townsperson";
 /**
- * The job of a townsperson: an entity property (see the entity JSON), "none" for everybody for now.
- * Jobs (shops, farms, Cooper Coins) come later; read it with jobOf(), set it with entity.setProperty(JOB_PROPERTY, job).
+ * The job of a townsperson: an entity property (see the entity JSON). Read it with jobOf(), set it with setJob().
+ * For now a job is an outfit (the render controller reads the property: mail carrier, doctor, teacher, police,
+ * firefighter have one; farmer, barista and grocer not yet) and what they say when tapped (JOB_LINES).
+ * What they do all day (deliver mail, patrol, sell) comes with the jobs PR.
  */
 export const JOB_PROPERTY = "furn:job";
-export const JOBS = ["none", "farmer", "barista", "grocer"] as const;
+export const JOBS = ["none", "farmer", "barista", "grocer", "mail_carrier", "doctor", "teacher", "police", "firefighter"] as const;
+/** Kids are townspeople with this property on (the entity's furn:kid component group makes them small and quick). They have no job. */
+export const KID_PROPERTY = "furn:kid";
 export type Job = (typeof JOBS)[number];
 /** First names for new townspeople (one is picked on spawn; a name tag changes it). Friendly, short, made up for nobody in particular. */
 const NAMES = [
@@ -29,6 +33,26 @@ const LINES = [
   "Good to see you! I'm {name}. Is that a new house over there?",
   "Hi hi! It's me, {name}. I heard there will be shops here soon!",
 ];
+/** What a kid says when tapped. */
+const KID_LINES = [
+  "I'm {name}! Wanna play tag?",
+  "Hi! I'm {name}. Bet you can't catch me!",
+  "{name} found a really cool rock today. Wanna see?",
+  "I'm {name}! Is there a playground here yet?",
+  "Hello! {name} is six and three quarters. How old are you?",
+  "{name} wants ice cream. Do you have ice cream?",
+];
+/** What somebody with a job says when tapped, instead of LINES. */
+const JOB_LINES: Record<Exclude<Job, "none">, readonly string[]> = {
+  farmer: ["Howdy! Farmer {name} here. The carrots are coming up nicely!", "I'm {name}. Up with the chickens every morning!"],
+  barista: ["Hi, I'm {name}! One hot cocoa, coming right up!", "{name} here. Smell that? Fresh from the coffee machine!"],
+  grocer: ["Welcome! I'm {name}. Fresh apples today!", "{name} here. Need anything from the shop?"],
+  mail_carrier: ["Mail's here! I'm {name}. Any letters for Cooper City?", "I'm {name}. Rain or shine, the mail gets through!", "{name} here. I have a parcel for... hmm, is this your house?"],
+  doctor: ["Dr. {name} here. An apple a day!", "I'm Dr. {name}. Say aaah! You look very healthy.", "Dr. {name} says: wash your hands and eat your veggies!"],
+  teacher: ["Good morning, class! I'm {name}.", "I'm {name}, the teacher. What did you learn today?", "{name} here. Reading is my favourite. What's yours?"],
+  police: ["I'm Officer {name}. Keeping Cooper City safe!", "Officer {name} here. Look both ways before you cross!", "All quiet today. Officer {name} says hello!"],
+  firefighter: ["Firefighter {name}, ready to help!", "I'm {name}. Our fire truck is the shiniest in town!", "{name} here. Remember: never play with fire!"],
+};
 /** What a townsperson says when it is waved goodbye (the Wave Goodbye item), before it goes. */
 const GOODBYE_LINES = [
   "Bye bye! {name} is off on a new adventure.",
@@ -36,6 +60,8 @@ const GOODBYE_LINES = [
   "Time to go! {name} had a lovely time here. Bye!",
   "Goodbye, friends! {name} is moving to another town.",
 ];
+/** Tag on a townsperson that has spoken: this plus "kid", "none" or its job (whose lines it used last). */
+const SPOKE_TAG = "furn_spoke_";
 /** A townsperson without a name (a name tag that was wiped) calls itself this. */
 const NO_NAME = "your neighbour";
 /** Colour of the name in the chat line (a Minecraft colour code). */
@@ -101,10 +127,27 @@ function safe(label: string, fn: () => void): void {
 
 const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!;
 
-/** The job of a townsperson ("none" until jobs exist). */
+/** The job of a townsperson ("none": an everyday neighbour, and every kid). */
 export function jobOf(person: Entity): Job {
   const job = person.getProperty(JOB_PROPERTY);
-  return (JOBS as readonly unknown[]).includes(job) ? (job as Job) : "none";
+  return (JOBS as readonly unknown[]).includes(job) && !isKid(person) ? (job as Job) : "none";
+}
+/** A kid? */
+export function isKid(person: Entity): boolean {
+  return person.getProperty(KID_PROPERTY) === true;
+}
+/**
+ * Gives a townsperson a job (or "none" to take it away): its outfit and its lines follow by themselves.
+ * Kids don't take jobs: returns false and changes nothing. The jobs PR starts and stops the job's behaviour here.
+ */
+export function setJob(person: Entity, job: Job): boolean {
+  if (isKid(person)) return false;
+  person.setProperty(JOB_PROPERTY, job);
+  return true;
+}
+/** Whose lines a townsperson speaks: "kid", its job, or "none" (LINES). */
+function voiceOf(person: Entity): Job | "kid" {
+  return isKid(person) ? "kid" : jobOf(person);
 }
 
 /** A first name, different from the townspeople nearby when there are names left. */
@@ -124,12 +167,17 @@ function nameNewcomer(person: Entity): void {
 const lastTalk = new Map<string, { tick: number; line: number }>();
 
 /** What the townsperson says to this player. */
-function nextLine(player: Player, name: string): string {
+function nextLine(player: Player, person: Entity): string {
+  const voice = voiceOf(person);
+  const lines = voice === "kid" ? KID_LINES : voice === "none" ? LINES : JOB_LINES[voice];
   const last = lastTalk.get(player.id)?.line ?? -1;
-  let line = Math.floor(Math.random() * LINES.length);
-  if (line === last) line = (line + 1) % LINES.length;
+  let line = Math.floor(Math.random() * lines.length);
+  if (line === last) line = (line + 1) % lines.length;
   lastTalk.set(player.id, { tick: system.currentTick, line });
-  return LINES[line]!.replaceAll("{name}", `${NAME_COLOUR}${name}§r`);
+  // Chat can't be read by a script, so the townsperson also carries a tag saying whose lines it last spoke (for the GameTests).
+  for (const tag of person.getTags()) if (tag.startsWith(SPOKE_TAG)) person.removeTag(tag);
+  person.addTag(SPOKE_TAG + voice);
+  return lines[line]!.replaceAll("{name}", `${NAME_COLOUR}${person.nameTag || NO_NAME}§r`);
 }
 
 /** Everybody near the townsperson reads the line. */
@@ -141,7 +189,7 @@ function say(person: Entity, line: string): void {
 function talk(person: Entity, player: Player): void {
   const last = lastTalk.get(player.id);
   if (last && system.currentTick - last.tick < TALK_COOLDOWN_TICKS) return;
-  say(person, nextLine(player, person.nameTag || NO_NAME));
+  say(person, nextLine(player, person));
   person.teleport(person.location, { facingLocation: player.getHeadLocation() });
   const { x, y, z } = person.getHeadLocation();
   safe("hello effects", () => {

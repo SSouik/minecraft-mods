@@ -18,7 +18,23 @@
         "look_8": "textures/entity/townsperson/look_8",
         "look_9": "textures/entity/townsperson/look_9",
         "look_10": "textures/entity/townsperson/look_10",
-        "look_11": "textures/entity/townsperson/look_11"
+        "look_11": "textures/entity/townsperson/look_11",
+        "kid_0": "textures/entity/townsperson/kid_0",
+        "kid_1": "textures/entity/townsperson/kid_1",
+        "kid_2": "textures/entity/townsperson/kid_2",
+        "kid_3": "textures/entity/townsperson/kid_3",
+        "kid_4": "textures/entity/townsperson/kid_4",
+        "kid_5": "textures/entity/townsperson/kid_5",
+        "mail_carrier_0": "textures/entity/townsperson/mail_carrier_0",
+        "mail_carrier_1": "textures/entity/townsperson/mail_carrier_1",
+        "doctor_0": "textures/entity/townsperson/doctor_0",
+        "doctor_1": "textures/entity/townsperson/doctor_1",
+        "teacher_0": "textures/entity/townsperson/teacher_0",
+        "teacher_1": "textures/entity/townsperson/teacher_1",
+        "police_0": "textures/entity/townsperson/police_0",
+        "police_1": "textures/entity/townsperson/police_1",
+        "firefighter_0": "textures/entity/townsperson/firefighter_0",
+        "firefighter_1": "textures/entity/townsperson/firefighter_1"
       },
       "geometry": {
         "default": "geometry.furn_townsperson"
@@ -27,6 +43,7 @@
         "walk": "animation.furn_townsperson.walk",
         "idle": "animation.furn_townsperson.idle",
         "wave": "animation.furn_townsperson.wave",
+        "kid": "animation.furn_townsperson.kid",
         "look_at_target": "animation.common.look_at_target"
       },
       "scripts": {
@@ -35,6 +52,9 @@
           "idle",
           {
             "wave": "query.property('furn:waving')"
+          },
+          {
+            "kid": "query.property('furn:kid')"
           },
           "look_at_target"
         ]

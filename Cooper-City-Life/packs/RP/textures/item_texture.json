@@ -5,8 +5,26 @@
     "furn_cooper_coin": {
       "textures": "textures/items/cooper_coin"
     },
+    "furn_doctor_spawn_egg": {
+      "textures": "textures/items/doctor_spawn_egg"
+    },
+    "furn_firefighter_spawn_egg": {
+      "textures": "textures/items/firefighter_spawn_egg"
+    },
     "furn_goodbye_wave": {
       "textures": "textures/items/goodbye_wave"
+    },
+    "furn_kid_spawn_egg": {
+      "textures": "textures/items/kid_spawn_egg"
+    },
+    "furn_mail_carrier_spawn_egg": {
+      "textures": "textures/items/mail_carrier_spawn_egg"
+    },
+    "furn_police_spawn_egg": {
+      "textures": "textures/items/police_spawn_egg"
+    },
+    "furn_teacher_spawn_egg": {
+      "textures": "textures/items/teacher_spawn_egg"
     },
     "furn_townsperson_spawn_egg": {
       "textures": "textures/items/townsperson_spawn_egg"

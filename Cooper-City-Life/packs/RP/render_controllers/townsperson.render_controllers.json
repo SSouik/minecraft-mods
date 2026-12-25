@@ -16,7 +16,23 @@
             "Texture.look_8",
             "Texture.look_9",
             "Texture.look_10",
-            "Texture.look_11"
+            "Texture.look_11",
+            "Texture.kid_0",
+            "Texture.kid_1",
+            "Texture.kid_2",
+            "Texture.kid_3",
+            "Texture.kid_4",
+            "Texture.kid_5",
+            "Texture.mail_carrier_0",
+            "Texture.mail_carrier_1",
+            "Texture.doctor_0",
+            "Texture.doctor_1",
+            "Texture.teacher_0",
+            "Texture.teacher_1",
+            "Texture.police_0",
+            "Texture.police_1",
+            "Texture.firefighter_0",
+            "Texture.firefighter_1"
           ]
         }
       },
@@ -27,7 +43,7 @@
         }
       ],
       "textures": [
-        "Array.looks[query.variant]"
+        "Array.looks[query.property('furn:job') == 'mail_carrier' ? 18 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'doctor' ? 20 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'teacher' ? 22 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'police' ? 24 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'firefighter' ? 26 + math.mod(query.mark_variant, 2) : (query.variant)))))]"
       ]
     }
   }

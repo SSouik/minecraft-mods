@@ -13,12 +13,22 @@
             "none",
             "farmer",
             "barista",
-            "grocer"
+            "grocer",
+            "mail_carrier",
+            "doctor",
+            "teacher",
+            "police",
+            "firefighter"
           ],
           "default": "none",
           "client_sync": true
         },
         "furn:waving": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "furn:kid": {
           "type": "bool",
           "default": false,
           "client_sync": true
@@ -105,6 +115,70 @@
           "time_down_event": {
             "event": "furn:stop_chatting",
             "target": "self"
+          }
+        }
+      },
+      "furn:kid_look_0": {
+        "minecraft:variant": {
+          "value": 12
+        }
+      },
+      "furn:kid_look_1": {
+        "minecraft:variant": {
+          "value": 13
+        }
+      },
+      "furn:kid_look_2": {
+        "minecraft:variant": {
+          "value": 14
+        }
+      },
+      "furn:kid_look_3": {
+        "minecraft:variant": {
+          "value": 15
+        }
+      },
+      "furn:kid_look_4": {
+        "minecraft:variant": {
+          "value": 16
+        }
+      },
+      "furn:kid_look_5": {
+        "minecraft:variant": {
+          "value": 17
+        }
+      },
+      "furn:outfit_0": {
+        "minecraft:mark_variant": {
+          "value": 0
+        }
+      },
+      "furn:outfit_1": {
+        "minecraft:mark_variant": {
+          "value": 1
+        }
+      },
+      "furn:kid": {
+        "minecraft:scale": {
+          "value": 0.6
+        },
+        "minecraft:movement": {
+          "value": 0.6
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 6,
+          "speed_multiplier": 0.75,
+          "xz_dist": 10,
+          "y_dist": 4,
+          "interval": 40
+        },
+        "minecraft:behavior.look_at_player": {
+          "priority": 7,
+          "look_distance": 8,
+          "probability": 0.15,
+          "look_time": {
+            "min": 2,
+            "max": 4
           }
         }
       }
@@ -254,106 +328,133 @@
       },
       "minecraft:behavior.random_look_around": {
         "priority": 8
+      },
+      "minecraft:mark_variant": {
+        "value": 0
       }
     },
     "events": {
       "minecraft:entity_spawned": {
-        "randomize": [
+        "sequence": [
           {
-            "weight": 1,
-            "add": {
-              "component_groups": [
-                "furn:look_0"
-              ]
-            }
+            "randomize": [
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:look_0"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:look_1"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:look_2"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:look_3"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:look_4"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:look_5"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:look_6"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:look_7"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:look_8"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:look_9"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:look_10"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:look_11"
+                  ]
+                }
+              }
+            ]
           },
           {
-            "weight": 1,
-            "add": {
-              "component_groups": [
-                "furn:look_1"
-              ]
-            }
-          },
-          {
-            "weight": 1,
-            "add": {
-              "component_groups": [
-                "furn:look_2"
-              ]
-            }
-          },
-          {
-            "weight": 1,
-            "add": {
-              "component_groups": [
-                "furn:look_3"
-              ]
-            }
-          },
-          {
-            "weight": 1,
-            "add": {
-              "component_groups": [
-                "furn:look_4"
-              ]
-            }
-          },
-          {
-            "weight": 1,
-            "add": {
-              "component_groups": [
-                "furn:look_5"
-              ]
-            }
-          },
-          {
-            "weight": 1,
-            "add": {
-              "component_groups": [
-                "furn:look_6"
-              ]
-            }
-          },
-          {
-            "weight": 1,
-            "add": {
-              "component_groups": [
-                "furn:look_7"
-              ]
-            }
-          },
-          {
-            "weight": 1,
-            "add": {
-              "component_groups": [
-                "furn:look_8"
-              ]
-            }
-          },
-          {
-            "weight": 1,
-            "add": {
-              "component_groups": [
-                "furn:look_9"
-              ]
-            }
-          },
-          {
-            "weight": 1,
-            "add": {
-              "component_groups": [
-                "furn:look_10"
-              ]
-            }
-          },
-          {
-            "weight": 1,
-            "add": {
-              "component_groups": [
-                "furn:look_11"
-              ]
-            }
+            "randomize": [
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:outfit_0"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:outfit_1"
+                  ]
+                }
+              }
+            ]
           }
         ]
       },
@@ -716,6 +817,152 @@
         "set_property": {
           "furn:waving": true
         }
+      },
+      "furn:spawn_kid": {
+        "sequence": [
+          {
+            "add": {
+              "component_groups": [
+                "furn:kid"
+              ]
+            },
+            "set_property": {
+              "furn:kid": true
+            }
+          },
+          {
+            "randomize": [
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:kid_look_0"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:kid_look_1"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:kid_look_2"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:kid_look_3"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:kid_look_4"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:kid_look_5"
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "randomize": [
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:outfit_0"
+                  ]
+                }
+              },
+              {
+                "weight": 1,
+                "add": {
+                  "component_groups": [
+                    "furn:outfit_1"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "furn:spawn_mail_carrier": {
+        "sequence": [
+          {
+            "trigger": "minecraft:entity_spawned"
+          },
+          {
+            "set_property": {
+              "furn:job": "mail_carrier"
+            }
+          }
+        ]
+      },
+      "furn:spawn_doctor": {
+        "sequence": [
+          {
+            "trigger": "minecraft:entity_spawned"
+          },
+          {
+            "set_property": {
+              "furn:job": "doctor"
+            }
+          }
+        ]
+      },
+      "furn:spawn_teacher": {
+        "sequence": [
+          {
+            "trigger": "minecraft:entity_spawned"
+          },
+          {
+            "set_property": {
+              "furn:job": "teacher"
+            }
+          }
+        ]
+      },
+      "furn:spawn_police": {
+        "sequence": [
+          {
+            "trigger": "minecraft:entity_spawned"
+          },
+          {
+            "set_property": {
+              "furn:job": "police"
+            }
+          }
+        ]
+      },
+      "furn:spawn_firefighter": {
+        "sequence": [
+          {
+            "trigger": "minecraft:entity_spawned"
+          },
+          {
+            "set_property": {
+              "furn:job": "firefighter"
+            }
+          }
+        ]
       }
     }
   }

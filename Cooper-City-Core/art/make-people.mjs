@@ -3,11 +3,12 @@
 //
 // Writes into Cooper-City-Life/packs/RP:
 //   textures/entity/townsperson/look_<n>.png   64x64 skins (player layout: base layer + overlay layer), one per LOOKS entry
+//   textures/entity/townsperson/kid_<n>.png    the kids (KID_LOOKS), <job>_<n>.png the work outfits (JOB_LOOKS)
 //   models/entity/townsperson.geo.json         geometry.furn_townsperson (a player-style humanoid, 4 px arms)
 //   entity/townsperson.entity.json             the client entity (lists every skin)
-//   render_controllers/townsperson.render_controllers.json   picks the skin from query.variant
-//   textures/items/cooper_coin.png, townsperson_spawn_egg.png, goodbye_wave.png   16x16 icons
-// --preview <folder>: also writes enlarged pictures there (front views of every look, the raw skins, the icons).
+//   render_controllers/townsperson.render_controllers.json   picks the skin: the work outfit of furn:job, else query.variant
+//   textures/items/cooper_coin.png, townsperson_spawn_egg.png, <kind>_spawn_egg.png, goodbye_wave.png   16x16 icons
+// --preview <folder>: also writes enlarged pictures there (front views of every look, the kids, the jobs, the raw skins, the icons).
 //
 // A new look: add a row to LOOKS, run this, then add the matching component group and event
 // (furn:look_<n>) to Cooper-City-Life/packs/BP/entities/townsperson.json and to its entity_spawned
@@ -45,6 +46,56 @@ export const LOOKS = [
   { skin: SKIN.deep, hair: ["long", HAIR.dark], eyes: "#3a2616", top: ["dress", "#d43d4f", WHITE, "short"], bottom: ["skirt", "#d43d4f"], shoes: WHITE, extras: ["blush"] },
   { skin: SKIN.light, hair: ["sides", HAIR.grey], eyes: "#3d6fb3", top: ["cardigan", "#4f7f4a", "#e9d9a8", "long"], bottom: ["pants", "#6a6f78"], shoes: "#5a4630", extras: ["beard", "glasses"] },
   { skin: SKIN.brown, hair: ["beanie", HAIR.purple, "#2d2f33"], eyes: "#4a2f1a", top: ["star", "#2d2f33", "#f0c93a", "short"], bottom: ["pants", "#6f8fc0"], shoes: "#8a4fc8" },
+];
+
+/**
+ * The kids (the furn:kid component group: 0.6 size, a bigger head). minecraft:variant LOOKS.length, LOOKS.length + 1, ...
+ * Extra hair style: pigtails. Extras: freckles, backpack (colour in pack). kid: bigger eyes.
+ */
+export const KID_LOOKS = [
+  { skin: SKIN.light, hair: ["pigtails", HAIR.brown], eyes: "#3d6fb3", top: ["heart", "#ec6fa4", WHITE, "short"], bottom: ["skirt", "#7a4fb5"], shoes: WHITE, extras: ["blush"] },
+  { skin: SKIN.deep, hair: ["short", HAIR.black], eyes: "#3a2616", top: ["star", "#f0c93a", "#d9462f", "short"], bottom: ["shorts", "#3b5c94"], shoes: "#d94a3d", extras: ["backpack"], pack: "#d9462f" },
+  { skin: SKIN.tan, hair: ["cap", HAIR.black, "#d9462f"], eyes: "#4a2f1a", top: ["stripes", WHITE, "#2e9b6a", "short"], bottom: ["shorts", "#2b3350"], shoes: WHITE },
+  { skin: SKIN.pale, hair: ["short", HAIR.ginger], eyes: "#3f8f4f", top: ["overalls", "#3f8f4f", "#f0c93a", "short"], bottom: ["pants", "#3f8f4f"], shoes: "#8a5a34", extras: ["freckles"] },
+  { skin: SKIN.brown, hair: ["curly", HAIR.dark], eyes: "#3a2616", top: ["hoodie", "#1f9c94", "#17766f", "long"], bottom: ["pants", "#6a6f78"], shoes: "#f0c93a", extras: ["blush"] },
+  { skin: SKIN.olive, hair: ["ponytail", HAIR.black], eyes: "#4a2f1a", top: ["tee", "#ef8a2e", WHITE, "short"], bottom: ["shorts", "#4a78b8"], shoes: "#8a4fc8", extras: ["backpack", "freckles"], pack: "#2f66c4" },
+].map((look) => ({ ...look, kid: true }));
+
+/**
+ * The work outfits, a couple of people per job so they aren't clones. The key is the furn:job value; which of a
+ * job's looks a townsperson wears is its minecraft:mark_variant.
+ * Extra top kinds: uniform, coat, tie, turnout. Extra hair style: helmet. Cap: [style, hair, cap, badge].
+ * Extras: mailbag, stethoscope, badge, belt. bottom[2]: a reflective stripe.
+ */
+const POST = "#2f66c4", NAVY = "#1f2a44", GOLD = "#f2c14e", HIVIS = "#e8e03a";
+export const JOB_LOOKS = {
+  mail_carrier: [
+    { skin: SKIN.light, hair: ["cap", HAIR.ginger, POST, WHITE], eyes: "#3f8f4f", top: ["uniform", "#5b8fd9", POST, "short"], bottom: ["shorts", "#2b3350"], shoes: "#2d2f33", extras: ["mailbag"] },
+    { skin: SKIN.brown, hair: ["cap", HAIR.black, POST, WHITE], eyes: "#3a2616", top: ["uniform", "#5b8fd9", POST, "long"], bottom: ["pants", "#2b3350"], shoes: "#2d2f33", extras: ["mailbag"] },
+  ],
+  doctor: [
+    { skin: SKIN.tan, hair: ["bob", HAIR.black], eyes: "#4a2f1a", top: ["coat", WHITE, "#3fa7a0", "long"], bottom: ["pants", "#3fa7a0"], shoes: WHITE, extras: ["stethoscope"] },
+    { skin: SKIN.deep, hair: ["short", HAIR.black], eyes: "#3a2616", top: ["coat", WHITE, "#5b8fd9", "long"], bottom: ["pants", "#4a5568"], shoes: "#2d2f33", extras: ["stethoscope", "glasses"] },
+  ],
+  teacher: [
+    { skin: SKIN.pale, hair: ["bob", HAIR.brown], eyes: "#3d6fb3", top: ["cardigan", "#b5524a", "#f1ead8", "long"], bottom: ["skirt", "#4a5568"], shoes: "#5a4630", extras: ["glasses"] },
+    { skin: SKIN.olive, hair: ["short", HAIR.dark], eyes: "#4a2f1a", top: ["tie", "#dfe9f5", "#b23a48", "long"], bottom: ["pants", "#6b5a45"], shoes: "#5a4630", extras: ["beard"] },
+  ],
+  police: [
+    { skin: SKIN.brown, hair: ["cap", HAIR.black, NAVY, GOLD], eyes: "#3a2616", top: ["uniform", "#2b3a5e", NAVY, "short"], bottom: ["pants", NAVY], shoes: "#17181b", extras: ["badge", "belt"] },
+    { skin: SKIN.light, hair: ["cap", HAIR.blonde, NAVY, GOLD], eyes: "#3d6fb3", top: ["uniform", "#2b3a5e", NAVY, "long"], bottom: ["pants", NAVY], shoes: "#17181b", extras: ["badge", "belt"] },
+  ],
+  firefighter: [
+    { skin: SKIN.olive, hair: ["helmet", HAIR.dark, "#d9382c", GOLD], eyes: "#4a2f1a", top: ["turnout", "#c9a46a", HIVIS, "long"], bottom: ["pants", "#c9a46a", HIVIS], shoes: "#17181b" },
+    { skin: SKIN.deep, hair: ["helmet", HAIR.black, "#f0c93a", "#d9382c"], eyes: "#3a2616", top: ["turnout", "#b0392f", HIVIS, "long"], bottom: ["pants", "#b0392f", HIVIS], shoes: "#17181b" },
+  ],
+};
+export const JOB_KEYS = Object.keys(JOB_LOOKS);
+/** Every skin in render-controller order: everyday adults, kids, then each job's looks. */
+const SKINS = [
+  ...LOOKS.map((look, i) => ({ name: `look_${i}`, look })),
+  ...KID_LOOKS.map((look, i) => ({ name: `kid_${i}`, look })),
+  ...JOB_KEYS.flatMap((job) => JOB_LOOKS[job].map((look, i) => ({ name: `${job}_${i}`, look }))),
 ];
 
 // ---------- tiny canvas ----------
@@ -98,11 +149,25 @@ function sides(skin, part, fromFront, cols, y, h, c, layer = 0) {
 const ARMS = ["rightArm", "leftArm"], LEGS = ["rightLeg", "leftLeg"];
 
 // ---------- painting one townsperson ----------
-function drawHair(s, [style, col, hatCol]) {
+function drawHair(s, [style, col, hatCol, badgeCol = WHITE]) {
   const dark = shade(col, -0.18);
   const fringe = () => { paint(s, "head", "front", 0, 0, 8, 2, col); paint(s, "head", "front", 0, 2, 1, 1, col); paint(s, "head", "front", 7, 2, 1, 1, col); };
   const cropped = () => { paint(s, "head", "top", 0, 0, 8, 8, col); paint(s, "head", "back", 0, 0, 8, 6, col); sides(s, "head", 0, 8, 0, 3, col); sides(s, "head", 2, 6, 3, 2, col); fringe(); };
-  if (style === "short" || style === "cap" || style === "beanie" || style === "ponytail") cropped();
+  if (["short", "cap", "beanie", "ponytail", "pigtails", "helmet"].includes(style)) cropped();
+  if (style === "pigtails") {
+    // a bunch on each side of the head, on the hat layer, each with a hair tie
+    sides(s, "head", 3, 3, 2, 6, col, 1); sides(s, "head", 3, 3, 7, 1, dark, 1); sides(s, "head", 3, 3, 2, 1, "#e24a5a", 1);
+    paint(s, "head", "front", 0, 3, 1, 5, col, 1); paint(s, "head", "front", 7, 3, 1, 5, col, 1);
+    paint(s, "head", "front", 0, 3, 1, 1, "#e24a5a", 1); paint(s, "head", "front", 7, 3, 1, 1, "#e24a5a", 1); paint(s, "head", "front", 0, 7, 1, 1, dark, 1); paint(s, "head", "front", 7, 7, 1, 1, dark, 1);
+    paint(s, "head", "back", 0, 3, 1, 4, col, 1); paint(s, "head", "back", 7, 3, 1, 4, col, 1);
+  }
+  if (style === "helmet") {
+    // a firefighter's helmet: the dome, a brim all round (longer at the back), a shield on the front
+    const brim = shade(hatCol, -0.28);
+    paint(s, "head", "top", 0, 0, 8, 8, hatCol, 1); paint(s, "head", "top", 3, 0, 2, 8, shade(hatCol, 0.22), 1);
+    ring(s, "head", 0, 2, hatCol, 1); ring(s, "head", 2, 1, brim, 1); paint(s, "head", "back", 0, 3, 8, 2, brim, 1); sides(s, "head", 6, 2, 3, 1, brim, 1);
+    paint(s, "head", "front", 3, 0, 2, 2, badgeCol, 1); paint(s, "head", "front", 3, 1, 2, 1, shade(badgeCol, -0.2), 1);
+  }
   if (style === "ponytail") {
     paint(s, "head", "back", 0, 6, 8, 1, col);
     paint(s, "head", "back", 3, 1, 2, 7, dark, 1); paint(s, "head", "back", 3, 2, 2, 1, "#e24a5a", 1); // the tail and its hair tie, on the hat layer
@@ -126,7 +191,7 @@ function drawHair(s, [style, col, hatCol]) {
   if (style === "sides") { paint(s, "head", "back", 0, 2, 8, 4, col); sides(s, "head", 2, 6, 2, 3, col); paint(s, "head", "top", 0, 6, 8, 2, col); }
   if (style === "cap") {
     paint(s, "head", "top", 0, 0, 8, 8, hatCol, 1); ring(s, "head", 0, 2, hatCol, 1); paint(s, "head", "top", 3, 3, 2, 2, shade(hatCol, 0.25), 1);
-    paint(s, "head", "front", 0, 2, 8, 1, shade(hatCol, -0.3), 1); paint(s, "head", "front", 3, 0, 2, 2, WHITE, 1); // the peak and a plain badge
+    paint(s, "head", "front", 0, 2, 8, 1, shade(hatCol, -0.3), 1); paint(s, "head", "front", 3, 0, 2, 2, badgeCol, 1); // the peak and a plain badge
   }
   if (style === "beanie") {
     paint(s, "head", "top", 0, 0, 8, 8, hatCol, 1); ring(s, "head", 0, 3, hatCol, 1); ring(s, "head", 2, 1, shade(hatCol, 0.3), 1); paint(s, "head", "top", 3, 3, 2, 2, shade(hatCol, 0.3), 1);
@@ -138,7 +203,11 @@ function drawFace(s, look) {
   const { skin, eyes } = look, ex = look.extras ?? [];
   paint(s, "head", "front", 1, 4, 1, 1, "#ffffff"); paint(s, "head", "front", 2, 4, 1, 1, eyes);
   paint(s, "head", "front", 5, 4, 1, 1, eyes); paint(s, "head", "front", 6, 4, 1, 1, "#ffffff");
-  paint(s, "head", "front", 3, 5, 2, 1, shade(skin, -0.1)); // nose
+  if (look.kid) { // bigger eyes, no nose
+    paint(s, "head", "front", 1, 3, 1, 2, "#ffffff"); paint(s, "head", "front", 2, 3, 1, 2, eyes); paint(s, "head", "front", 5, 3, 1, 2, eyes); paint(s, "head", "front", 6, 3, 1, 2, "#ffffff");
+    paint(s, "head", "front", 2, 3, 1, 1, shade(eyes, -0.35)); paint(s, "head", "front", 5, 3, 1, 1, shade(eyes, -0.35));
+  } else paint(s, "head", "front", 3, 5, 2, 1, shade(skin, -0.1)); // nose
+  if (ex.includes("freckles")) for (const x of [1, 2, 5, 6]) paint(s, "head", "front", x, 5, 1, 1, shade(skin, x % 2 ? -0.22 : -0.14));
   paint(s, "head", "front", 3, 6, 2, 1, shade("#b5524a", skin === SKIN.deep || skin === SKIN.brown ? -0.35 : 0)); // smile
   paint(s, "head", "front", 2, 6, 1, 1, shade(skin, -0.12)); paint(s, "head", "front", 5, 6, 1, 1, shade(skin, -0.12));
   if (ex.includes("blush")) { paint(s, "head", "front", 1, 5, 1, 1, shade("#f08a8a", skin === SKIN.deep ? -0.35 : 0)); paint(s, "head", "front", 6, 5, 1, 1, shade("#f08a8a", skin === SKIN.deep ? -0.35 : 0)); }
@@ -185,6 +254,31 @@ function drawTop(s, look) {
     paint(s, "body", "back", 1, 0, 1, 6, bib); paint(s, "body", "back", 6, 0, 1, 6, bib); paint(s, "body", "bottom", 0, 0, 8, 4, bib);
     paint(s, "body", "front", 1, 3, 1, 1, "#f0c93a"); paint(s, "body", "front", 6, 3, 1, 1, "#f0c93a"); paint(s, "body", "front", 3, 5, 2, 2, shade(bib, -0.15)); // buttons and a pocket
   }
+  if (kind === "uniform") { // a work shirt: collar, button line, chest pocket, shoulder bars in the second colour
+    paint(s, "body", "front", 3, 0, 2, 1, look.skin); paint(s, "body", "front", 2, 0, 1, 2, col2); paint(s, "body", "front", 5, 0, 1, 2, col2); paint(s, "body", "back", 2, 0, 4, 1, col2);
+    paint(s, "body", "front", 4, 1, 1, 10, dark); for (const y of [3, 6, 9]) paint(s, "body", "front", 4, y, 1, 1, light);
+    paint(s, "body", "front", 1, 3, 2, 2, dark); paint(s, "body", "front", 1, 3, 2, 1, col2);
+    for (const a of ARMS) { paint(s, a, "top", 0, 0, 4, 4, col2); ring(s, a, sleeveRows - 1, 1, col2); }
+  }
+  if (kind === "coat") { // a white coat, open over scrubs in the second colour
+    paint(s, "body", "front", 3, 0, 2, 12, col2); paint(s, "body", "front", 3, 0, 2, 1, look.skin); paint(s, "body", "front", 3, 1, 2, 1, shade(col2, -0.2));
+    paint(s, "body", "front", 2, 0, 1, 5, shade(col, -0.14)); paint(s, "body", "front", 5, 0, 1, 5, shade(col, -0.14));
+    paint(s, "body", "front", 2, 5, 1, 7, shade(col, -0.06)); paint(s, "body", "front", 5, 5, 1, 7, shade(col, -0.06));
+    paint(s, "body", "front", 0, 8, 2, 1, shade(col, -0.16)); paint(s, "body", "front", 6, 8, 2, 1, shade(col, -0.16)); paint(s, "body", "front", 6, 3, 1, 2, "#3f6fb0"); // pockets and a pen
+    ring(s, "body", 11, 1, shade(col, -0.12));
+  }
+  if (kind === "tie") { // a shirt with a collar and a tie
+    paint(s, "body", "front", 3, 0, 2, 1, look.skin); paint(s, "body", "front", 2, 0, 1, 2, light); paint(s, "body", "front", 5, 0, 1, 2, light); paint(s, "body", "back", 2, 0, 4, 1, dark);
+    paint(s, "body", "front", 3, 1, 2, 1, shade(col2, -0.2)); paint(s, "body", "front", 3, 2, 2, 5, col2); paint(s, "body", "front", 4, 7, 1, 1, col2); paint(s, "body", "front", 3, 4, 1, 1, shade(col2, 0.25));
+    for (const y of [8, 10]) paint(s, "body", "front", 4, y, 1, 1, dark);
+  }
+  if (kind === "turnout") { // a firefighter's coat: dark collar and closure, reflective bands round the chest, hem and sleeves
+    const silver = "#d8dde2", trim = shade(col, -0.45);
+    ring(s, "body", 0, 1, trim); paint(s, "body", "front", 3, 0, 2, 1, look.skin); paint(s, "body", "front", 4, 1, 1, 11, trim);
+    for (const y of [4, 9]) { ring(s, "body", y, 1, col2); ring(s, "body", y + 1, 1, silver); }
+    for (const y of [3, 7, 11]) paint(s, "body", "front", 3, y, 1, 1, GOLD); // clasps
+    for (const a of ARMS) { ring(s, a, 6, 1, col2); ring(s, a, 7, 1, silver); ring(s, a, 9, 1, trim); ring(s, a, 10, 2, "#2d2f33"); } // gloves
+  }
   if (kind === "dress") { neck(); for (const [x, y] of [[1, 2], [5, 3], [2, 6], [6, 8], [3, 10], [0, 9]]) { paint(s, "body", "front", x, y, 1, 1, col2); paint(s, "body", "back", 7 - x, y, 1, 1, col2); } ring(s, "body", 7, 1, dark); }
 }
 
@@ -192,7 +286,7 @@ function drawBottom(s, look) {
   const [kind, col] = look.bottom, shoe = look.shoes;
   for (const leg of LEGS) {
     paint(s, leg, "top", 0, 0, 4, 4, col);
-    if (kind === "pants") { ring(s, leg, 0, 10, col); ring(s, leg, 9, 1, shade(col, -0.15)); }
+    if (kind === "pants") { ring(s, leg, 0, 10, col); ring(s, leg, 9, 1, shade(col, -0.15)); if (look.bottom[2]) { ring(s, leg, 6, 1, look.bottom[2]); ring(s, leg, 7, 1, "#d8dde2"); } }
     if (kind === "shorts") { ring(s, leg, 0, 5, col); ring(s, leg, 4, 1, shade(col, -0.15)); ring(s, leg, 8, 2, WHITE); } // socks
     if (kind === "skirt") {
       ring(s, leg, 0, 5, col); ring(s, leg, 0, 6, col, 1); ring(s, leg, 5, 1, shade(col, -0.18), 1); // the skirt flares out on the pants layer
@@ -201,6 +295,30 @@ function drawBottom(s, look) {
     ring(s, leg, 10, 2, shoe); paint(s, leg, "bottom", 0, 0, 4, 4, shade(shoe, -0.3)); ring(s, leg, 11, 1, shade(shoe, -0.25));
   }
   if (kind !== "skirt" || look.top[0] !== "dress") { ring(s, "body", 11, 1, shade(col, -0.1)); paint(s, "body", "bottom", 0, 0, 8, 4, col); }
+}
+
+/** What people carry and wear over their clothes. */
+function drawExtras(s, look) {
+  const ex = look.extras ?? [];
+  if (ex.includes("belt")) { ring(s, "body", 10, 1, "#17181b"); paint(s, "body", "front", 3, 10, 2, 1, GOLD); paint(s, "body", "front", 6, 10, 1, 2, "#17181b"); }
+  if (ex.includes("badge")) { paint(s, "body", "front", 5, 2, 2, 2, GOLD); paint(s, "body", "front", 5, 3, 1, 1, shade(GOLD, -0.25)); paint(s, "body", "front", 6, 2, 1, 1, "#fff3c2"); }
+  if (ex.includes("stethoscope")) {
+    const tube = "#3a3f47", metal = "#c9ced6";
+    for (const [x, y] of [[2, 0], [2, 1], [2, 2], [3, 3], [5, 0], [5, 1], [5, 2], [4, 3], [4, 4]]) paint(s, "body", "front", x, y, 1, 1, tube, 1);
+    paint(s, "body", "front", 3, 5, 2, 2, metal, 1); paint(s, "body", "front", 3, 5, 1, 1, "#eef1f5", 1); paint(s, "body", "back", 2, 0, 4, 1, tube, 1);
+  }
+  if (ex.includes("mailbag")) {
+    const bag = "#8a5a34", strap = "#5a3a20";
+    for (let i = 0; i < 8; i++) { paint(s, "body", "front", Math.min(7, 1 + Math.round(i * 0.8)), i, 1, 1, strap, 1); paint(s, "body", "back", Math.max(0, 6 - Math.round(i * 0.8)), i, 1, 1, strap, 1); }
+    paint(s, "body", "left", 0, 6, 4, 5, bag, 1); paint(s, "body", "front", 5, 7, 3, 4, bag, 1); paint(s, "body", "back", 0, 7, 2, 4, bag, 1);
+    paint(s, "body", "front", 5, 7, 3, 1, shade(bag, 0.2), 1); paint(s, "body", "left", 0, 6, 4, 1, shade(bag, 0.2), 1);
+    paint(s, "body", "front", 6, 6, 2, 1, WHITE, 1); paint(s, "body", "left", 1, 5, 2, 1, WHITE, 1); // letters sticking out
+  }
+  if (ex.includes("backpack")) {
+    const col = look.pack ?? "#d9462f";
+    paint(s, "body", "back", 1, 1, 6, 8, col, 1); paint(s, "body", "back", 2, 5, 4, 3, shade(col, -0.2), 1); paint(s, "body", "back", 2, 1, 4, 1, shade(col, 0.25), 1);
+    paint(s, "body", "front", 1, 0, 1, 6, shade(col, -0.1), 1); paint(s, "body", "front", 6, 0, 1, 6, shade(col, -0.1), 1);
+  }
 }
 
 /** Fabric and skin get a little grain, like every Minecraft texture. */
@@ -219,6 +337,7 @@ export function drawSkin(look) {
   drawFace(s, { ...look, extras: (look.extras ?? []).filter((e) => e !== "glasses") });
   drawTop(s, look);
   drawBottom(s, look);
+  drawExtras(s, look);
   drawHair(s, look.hair);
   grain(s);
   drawFace(s, look); // eyes, smile and glasses stay crisp
@@ -266,18 +385,23 @@ export function coinIcon() {
   return g;
 }
 /** The spawn egg: an egg painted like a little person (hair, face, red shirt). */
-export function eggIcon() {
+export function eggIcon({ hair = HAIR.brown, skin = SKIN.light, shirt = "#c8382f", eyes = "#3d6fb3", hat, band, mark } = {}) {
   const g = image(16, 16), rows = [[6, 4], [5, 6], [4, 8], [3, 10], [3, 10], [2, 12], [2, 12], [2, 12], [2, 12], [2, 12], [3, 10], [3, 10], [4, 8], [6, 4]];
   rows.forEach(([x, w], i) => {
-    const y = i + 1, c = y <= 4 ? HAIR.brown : y <= 9 ? SKIN.light : "#c8382f";
+    const y = i + 1, c = y <= 4 ? hair : y <= 9 ? skin : shirt;
     rect(g, x, y, w, 1, c); px(g, x, y, shade(c, -0.25)); px(g, x + w - 1, y, shade(c, -0.25));
   });
-  rect(g, 6, 1, 4, 1, shade(HAIR.brown, -0.25)); rect(g, 6, 14, 4, 1, shade("#c8382f", -0.3));
-  rect(g, 3, 5, 2, 1, HAIR.brown); rect(g, 11, 5, 2, 1, HAIR.brown);
-  px(g, 5, 7, "#ffffff"); px(g, 6, 7, "#3d6fb3"); px(g, 9, 7, "#3d6fb3"); px(g, 10, 7, "#ffffff");
-  rect(g, 7, 9, 2, 1, "#b5524a"); px(g, 6, 8, shade(SKIN.light, -0.12)); px(g, 9, 8, shade(SKIN.light, -0.12));
-  rect(g, 7, 10, 2, 1, SKIN.light); px(g, 6, 10, WHITE); px(g, 9, 10, WHITE);
-  px(g, 5, 2, shade(HAIR.brown, 0.3)); px(g, 4, 3, shade(HAIR.brown, 0.3));
+  rect(g, 6, 1, 4, 1, shade(hair, -0.25)); rect(g, 6, 14, 4, 1, shade(shirt, -0.3));
+  rect(g, 3, 5, 2, 1, hair); rect(g, 11, 5, 2, 1, hair);
+  px(g, 5, 7, "#ffffff"); px(g, 6, 7, eyes); px(g, 9, 7, eyes); px(g, 10, 7, "#ffffff");
+  rect(g, 7, 9, 2, 1, "#b5524a"); px(g, 6, 8, shade(skin, -0.12)); px(g, 9, 8, shade(skin, -0.12));
+  rect(g, 7, 10, 2, 1, skin); px(g, 6, 10, WHITE); px(g, 9, 10, WHITE);
+  px(g, 5, 2, shade(hair, 0.3)); px(g, 4, 3, shade(hair, 0.3));
+  if (hat) { // a cap or helmet over the hair, with a band or badge
+    rows.slice(0, 3).forEach(([x, w], k) => { rect(g, x, k + 1, w, 1, hat); px(g, x, k + 1, shade(hat, -0.25)); px(g, x + w - 1, k + 1, shade(hat, -0.25)); });
+    rect(g, 3, 4, 10, 1, shade(hat, -0.3)); rect(g, 7, 2, 2, 2, band ?? WHITE);
+  }
+  for (const [x, y, c] of mark ?? []) px(g, x, y, c);
   return g;
 }
 
@@ -295,6 +419,21 @@ export function waveIcon() {
   for (const [x, y] of [[0, 5], [0, 4], [1, 3], [2, 2], [0, 2], [1, 1], [2, 0]]) px(g, x, y, swish);
   return g;
 }
+
+/** The eggs of the other kinds of townspeople (items furn:<kind>_spawn_egg): the same egg person, dressed for the job. */
+export const EGGS = {
+  // No cap: pigtails with pink ties sticking out of a teal egg, freckles and a white star, far from any job's colours.
+  kid: { hair: HAIR.brown, shirt: "#1f9c94", eyes: "#3f8f4f", mark: [
+    ...[[1, 5], [0, 6], [1, 6], [0, 7], [1, 7], [1, 8], [14, 5], [14, 6], [15, 6], [14, 7], [15, 7], [14, 8]].map(([x, y]) => [x, y, HAIR.brown]),
+    [2, 5, "#ec6fa4"], [13, 5, "#ec6fa4"], [4, 8, "#f08a8a"], [11, 8, "#f08a8a"],
+    [7, 11, WHITE], [8, 11, WHITE], [6, 12, WHITE], [7, 12, WHITE], [8, 12, WHITE], [9, 12, WHITE], [6, 13, WHITE], [9, 13, WHITE],
+  ] },
+  mail_carrier: { hair: HAIR.ginger, shirt: "#5b8fd9", eyes: "#3f8f4f", hat: POST, mark: [[6, 12, WHITE], [7, 12, WHITE], [8, 12, WHITE], [9, 12, WHITE], [6, 13, WHITE], [7, 13, "#c8382f"], [8, 13, WHITE], [9, 13, WHITE]] },
+  doctor: { hair: HAIR.black, skin: SKIN.tan, shirt: WHITE, eyes: "#4a2f1a", mark: [[7, 11, "#d9382c"], [8, 11, "#d9382c"], [6, 12, "#d9382c"], [7, 12, "#d9382c"], [8, 12, "#d9382c"], [9, 12, "#d9382c"], [7, 13, "#d9382c"], [8, 13, "#d9382c"]] },
+  teacher: { hair: HAIR.brown, skin: SKIN.pale, shirt: "#3f8f4f", mark: [[4, 7, "#5a4630"], [7, 7, "#5a4630"], [8, 7, "#5a4630"], [11, 7, "#5a4630"], [5, 6, "#5a4630"], [6, 6, "#5a4630"], [9, 6, "#5a4630"], [10, 6, "#5a4630"], [6, 12, WHITE], [7, 12, WHITE], [8, 12, WHITE], [9, 12, WHITE], [6, 13, WHITE], [9, 13, WHITE], [7, 13, "#22201f"], [8, 13, "#22201f"]] },
+  police: { hair: HAIR.black, skin: SKIN.brown, shirt: "#2b3a5e", eyes: "#3a2616", hat: NAVY, band: GOLD, mark: [[9, 12, GOLD], [10, 12, GOLD], [9, 13, GOLD]] },
+  firefighter: { hair: HAIR.dark, skin: SKIN.olive, shirt: "#c9a46a", eyes: "#4a2f1a", hat: "#d9382c", band: GOLD, mark: [[3, 12, HIVIS], [4, 12, HIVIS], [5, 12, HIVIS], [6, 12, HIVIS], [7, 12, HIVIS], [8, 12, HIVIS], [9, 12, HIVIS], [10, 12, HIVIS], [11, 12, HIVIS], [12, 12, HIVIS]] },
+};
 
 // ---------- model, client entity, render controller ----------
 function geometry() {
@@ -328,26 +467,36 @@ function clientEntity() {
       description: {
         identifier: "furn:townsperson",
         materials: { default: "entity_alphatest" },
-        textures: Object.fromEntries(LOOKS.map((_, i) => [`look_${i}`, `textures/entity/townsperson/look_${i}`])),
+        textures: Object.fromEntries(SKINS.map(({ name }) => [name, `textures/entity/townsperson/${name}`])),
         geometry: { default: "geometry.furn_townsperson" },
-        animations: { walk: "animation.furn_townsperson.walk", idle: "animation.furn_townsperson.idle", wave: "animation.furn_townsperson.wave", look_at_target: "animation.common.look_at_target" },
-        // wave: while the furn:waving property is on (the Wave Goodbye item)
-        scripts: { animate: ["walk", "idle", { wave: "query.property('furn:waving')" }, "look_at_target"] },
+        animations: { walk: "animation.furn_townsperson.walk", idle: "animation.furn_townsperson.idle", wave: "animation.furn_townsperson.wave", kid: "animation.furn_townsperson.kid", look_at_target: "animation.common.look_at_target" },
+        // wave: while the furn:waving property is on (the Wave Goodbye item). kid: the bigger head and the skip of a kid.
+        scripts: { animate: ["walk", "idle", { wave: "query.property('furn:waving')" }, { kid: "query.property('furn:kid')" }, "look_at_target"] },
         render_controllers: ["controller.render.furn_townsperson"],
         spawn_egg: { texture: "furn_townsperson_spawn_egg" },
       },
     },
   };
 }
+/** The Molang that picks the skin: nested "job is x ? its first skin + mark_variant : ...", ending in query.variant. */
+function skinIndex() {
+  let first = LOOKS.length + KID_LOOKS.length, open = 0, out = "";
+  for (const job of JOB_KEYS) {
+    out += `query.property('furn:job') == '${job}' ? ${first} + math.mod(query.mark_variant, ${JOB_LOOKS[job].length}) : (`;
+    first += JOB_LOOKS[job].length; open++;
+  }
+  return out + "query.variant" + ")".repeat(open);
+}
 function renderController() {
   return {
     format_version: "1.8.0",
     render_controllers: {
       "controller.render.furn_townsperson": {
-        arrays: { textures: { "Array.looks": LOOKS.map((_, i) => `Texture.look_${i}`) } },
+        arrays: { textures: { "Array.looks": SKINS.map(({ name }) => `Texture.${name}`) } },
         geometry: "Geometry.default",
         materials: [{ "*": "Material.default" }],
-        textures: ["Array.looks[query.variant]"],
+        // A job with a work outfit wears it (which of the job's looks: mark_variant); everybody else their own look (variant).
+        textures: [`Array.looks[${skinIndex()}]`],
       },
     },
   };
@@ -357,15 +506,18 @@ function renderController() {
 function writePng(path, img) { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, encodePng(img)); }
 function writeJson(path, json) { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify(json, null, 2) + "\n"); }
 
-const skins = LOOKS.map(drawSkin);
-skins.forEach((s, i) => writePng(join(LIFE_RP, "textures", "entity", "townsperson", `look_${i}.png`), s));
+const drawn = SKINS.map(({ name, look }) => ({ name, look, skin: drawSkin(look) }));
+for (const { name, skin } of drawn) writePng(join(LIFE_RP, "textures", "entity", "townsperson", `${name}.png`), skin);
+const skins = drawn.slice(0, LOOKS.length).map((d) => d.skin);
+const eggs = Object.entries(EGGS).map(([kind, egg]) => [`${kind}_spawn_egg`, eggIcon(egg)]);
+for (const [name, icon] of eggs) writePng(join(LIFE_RP, "textures", "items", `${name}.png`), icon);
 writePng(join(LIFE_RP, "textures", "items", "cooper_coin.png"), coinIcon());
 writePng(join(LIFE_RP, "textures", "items", "townsperson_spawn_egg.png"), eggIcon());
 writePng(join(LIFE_RP, "textures", "items", "goodbye_wave.png"), waveIcon());
 writeJson(join(LIFE_RP, "models", "entity", "townsperson.geo.json"), geometry());
 writeJson(join(LIFE_RP, "entity", "townsperson.entity.json"), clientEntity());
 writeJson(join(LIFE_RP, "render_controllers", "townsperson.render_controllers.json"), renderController());
-console.log(`Wrote ${skins.length} townsperson skins, the model, client entity, render controller and 3 icons`);
+console.log(`Wrote ${drawn.length} townsperson skins (${LOOKS.length} everyday, ${KID_LOOKS.length} kids, ${drawn.length - LOOKS.length - KID_LOOKS.length} work outfits), the model, client entity, render controller and ${3 + eggs.length} icons`);
 
 const previewAt = process.argv.indexOf("--preview");
 if (previewAt > 0 && process.argv[previewAt + 1]) {
@@ -377,10 +529,18 @@ if (previewAt > 0 && process.argv[previewAt + 1]) {
   };
   writePng(join(out, "townspeople_front.png"), sheet(skins.map(frontView), 8));
   writePng(join(out, "townspeople_back.png"), sheet(skins.map(backView), 8));
+  const others = drawn.slice(LOOKS.length), kids = others.filter((d) => d.look.kid).map((d) => d.skin), jobs = others.filter((d) => !d.look.kid).map((d) => d.skin);
+  writePng(join(out, "kids_front.png"), sheet(kids.map(frontView), 8));
+  writePng(join(out, "kids_back.png"), sheet(kids.map(backView), 8));
+  writePng(join(out, "jobs_front.png"), sheet(jobs.map(frontView), 8));
+  writePng(join(out, "jobs_back.png"), sheet(jobs.map(backView), 8));
+  const eggSheet = image(eggs.length * 144 + 16, 160, "#2b2d33");
+  eggs.forEach(([, icon], i) => { rect(eggSheet, 12 + i * 144, 12, 136, 136, bg); blit(eggSheet, icon, 16 + i * 144, 16, 8); });
+  writePng(join(out, "spawn_eggs.png"), eggSheet);
   const raw = image(6 * (64 * 4 + 16) + 16, Math.ceil(skins.length / 6) * (64 * 4 + 16) + 16, "#2b2d33");
   skins.forEach((s, i) => { const x = 16 + (i % 6) * 272, y = 16 + Math.floor(i / 6) * 272; rect(raw, x, y, 256, 256, bg); blit(raw, s, x, y, 4); });
   writePng(join(out, "townspeople_skins_raw.png"), raw);
-  for (const [name, icon] of [["cooper_coin", coinIcon()], ["townsperson_spawn_egg", eggIcon()], ["goodbye_wave", waveIcon()]]) { const big = image(16 * 16 + 32, 16 * 16 + 32, bg); blit(big, icon, 16, 16, 16); writePng(join(out, `${name}.png`), big); }
+  for (const [name, icon] of [["cooper_coin", coinIcon()], ["townsperson_spawn_egg", eggIcon()], ["goodbye_wave", waveIcon()], ...eggs]) { const big = image(16 * 16 + 32, 16 * 16 + 32, bg); blit(big, icon, 16, 16, 16); writePng(join(out, `${name}.png`), big); }
   console.log(`Previews in ${out}`);
 }
 
