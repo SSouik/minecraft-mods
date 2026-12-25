@@ -5,9 +5,9 @@
     "description": "Bathroom: toilets, sinks, showers, bathtubs, bathroom, wall and mirror cabinets, towels, accessories and spa. Needs Cooper City Core.",
     "uuid": "38ff3a85-5e1e-4864-b647-fba624a261ca",
     "version": [
+      1,
       0,
-      0,
-      1
+      0
     ],
     "min_engine_version": [
       1,
@@ -20,9 +20,9 @@
       "type": "data",
       "uuid": "f4ea640a-1638-4f1f-b64c-bfc3ada208a1",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     }
   ],
@@ -30,17 +30,17 @@
     {
       "uuid": "e57d86b0-c728-4309-974e-79caab639f42",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     },
     {
       "uuid": "424bfe93-bc2d-42f2-9266-5eb86adfde1e",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     }
   ]
