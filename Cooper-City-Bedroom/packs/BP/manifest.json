@@ -5,9 +5,9 @@
     "description": "Bedroom: single, double and bunk beds you can sleep in, nightstands, dressers, wardrobes and clothes racks. Needs Cooper City Core.",
     "uuid": "4ae2d13d-4db6-4395-93e7-d56436dd2323",
     "version": [
+      1,
       0,
-      0,
-      1
+      0
     ],
     "min_engine_version": [
       1,
@@ -20,9 +20,9 @@
       "type": "data",
       "uuid": "2e52d9f3-3a46-4910-91c7-3a1bf3b1040b",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     }
   ],
@@ -30,17 +30,17 @@
     {
       "uuid": "967a4c79-6c73-4fb8-aded-394321ae3d40",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     },
     {
       "uuid": "424bfe93-bc2d-42f2-9266-5eb86adfde1e",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     }
   ]

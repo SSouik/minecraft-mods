@@ -5,9 +5,9 @@
     "description": "Models, icons and names for the Cooper City Christmas add-on.",
     "uuid": "b66f377a-89da-4f9c-bb96-e6aeb7263533",
     "version": [
+      1,
       0,
-      0,
-      1
+      0
     ],
     "min_engine_version": [
       1,
@@ -20,9 +20,9 @@
       "type": "resources",
       "uuid": "1f0cdc95-8b57-48fe-8b12-0cf5981718ac",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     }
   ]

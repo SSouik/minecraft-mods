@@ -4,24 +4,24 @@
     "name": "Cooper City Kitchen (Behavior)",
     "description": "Kitchen and dining room: fridges, stoves, dishwashers, microwaves, small appliances, cabinets with countertops, tables and chairs, bar stools. Needs Cooper City Core.",
     "uuid": "7a8b7e35-dc8a-452b-a878-beb3ff5613ec",
-    "version": [0, 0, 1],
+    "version": [1, 0, 0],
     "min_engine_version": [1, 26, 70]
   },
   "modules": [
     {
       "type": "data",
       "uuid": "9fc3cee2-b6db-447e-9578-cf92c0385135",
-      "version": [0, 0, 1]
+      "version": [1, 0, 0]
     }
   ],
   "dependencies": [
     {
       "uuid": "f035c436-18f8-45ff-8755-2219df4c1795",
-      "version": [0, 0, 1]
+      "version": [1, 0, 0]
     },
     {
       "uuid": "424bfe93-bc2d-42f2-9266-5eb86adfde1e",
-      "version": [0, 0, 1]
+      "version": [1, 0, 0]
     }
   ]
 }
