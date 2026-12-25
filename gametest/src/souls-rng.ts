@@ -1525,11 +1525,15 @@ gametest(
     await test.idle(5);
     const bodies = bodiesNear(test, "elem:spirit_wolf");
     let huskHits = 0;
+    let playerDamage = 0;
     const ids = new Set(bodies.map((b) => b.id));
-    const sub = world.afterEvents.entityHurt.subscribe(({ damageSource, hurtEntity }) => {
-      if (ids.has(hurtEntity.id) && damageSource.damagingEntity?.id === husk.id) huskHits++;
+    const sub = world.afterEvents.entityHurt.subscribe(({ damage, damageSource, hurtEntity }) => {
+      if (!ids.has(hurtEntity.id)) return;
+      if (damageSource.damagingEntity?.id === husk.id) huskHits++;
+      if (damageSource.damagingEntity?.id === player.id) playerDamage += damage;
     });
-    // A player's hit never hurts a wolf.
+    // A player's hit never hurts a wolf. Counted from the player's own hurt events, not the wolf's health: the husk
+    // may bite the same wolf in those 2 ticks ("a player's hit hurt a wolf (16 -> 13)" was a husk bite, 2026-12-25).
     const first = bodies[0]!;
     const before = healthOf(first);
     first.applyDamage(5, { cause: EntityDamageCause.entityAttack, damagingEntity: player });
@@ -1546,9 +1550,9 @@ gametest(
     living[0]?.applyDamage(100, { cause: EntityDamageCause.entityAttack, damagingEntity: husk });
     await test.idle(5);
     const left = bodiesNear(test, "elem:spirit_wolf").length;
-    note(test, "souls-rng:soul_wolves_can_be_attacked", `${bodies.length} wolf bodies; a player's hit: ${before} -> ${afterPlayer}; the husk hit a wolf ${huskHits > 0 ? `after ${firstHit} ticks` : "never"}; after one body was killed ${left} left (of ${living.length})`);
+    note(test, "souls-rng:soul_wolves_can_be_attacked", `${bodies.length} wolf bodies; a player's hit did ${playerDamage} (wolf health ${before} -> ${afterPlayer}); the husk hit a wolf ${huskHits > 0 ? `after ${firstHit} ticks` : "never"}; after one body was killed ${left} left (of ${living.length})`);
     expect(bodies.length === 3, `found ${bodies.length} wolf bodies, expected 3`);
-    expect(afterPlayer === before, `a player's hit hurt a wolf (${before} -> ${afterPlayer})`);
+    expect(playerDamage === 0, `a player's hit hurt a wolf by ${playerDamage} (${before} -> ${afterPlayer})`);
     expect(huskHits > 0, "the husk never attacked a wolf in 8 s");
     expect(left === living.length - 1, `after killing one wolf body ${left} are left, expected ${living.length - 1}`);
   },
