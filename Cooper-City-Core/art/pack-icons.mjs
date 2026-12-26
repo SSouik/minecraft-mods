@@ -4,6 +4,7 @@
 // Core (2026-12-22, picked by the kids): a dollhouse, front open, one room per add-on
 // (kitchen, bathroom, living room, bedroom, game room in the attic, brick chimney for Building).
 // Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night. Bathroom: bubble bath. Bedroom: bunk beds. Game Room: arcade corner. Building: a house being built. Town: a little street.
+// Life (2026-12-23): townspeople in front of a shop, a Cooper Coin in the sky.
 // Christmas: Christmas Eve by the fireplace. Food (2026-12-26): the coffee shop counter with a grocery bag.
 
 const hex = (c) => { if (Array.isArray(c)) return c; const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255]; };
@@ -304,6 +305,40 @@ export function christmasPackIcon() {
   xmasPresent(g, 33, 50, 9, 7, "#d6312b"); xmasPresent(g, 43, 52, 7, 6, "#3f6fb0", "#ffffff"); xmasPresent(g, 51, 49, 9, 8, "#f4d03f", "#d6312b");
   // warm glow from the fire on the floor
   for (let y = 50; y < 54; y++) rect(g, 6 - (y - 50), y, 24 + (y - 50) * 2, 1, mix("#d89a52", "#9c7446", (y - 50) / 4));
+  frame(g); return toImage(g);
+}
+
+// ---------- Cooper City Life: townspeople in front of a shop, a Cooper Coin in the sky ----------
+// a little person, feet on row `feet`: head 6 x 6, body 6 x 8 with arms, legs 6
+function townsperson(g, x, feet, { skin, hair, top, bottom, shoes = "#2d2f33", long = false, wave = false }) {
+  const y = feet - 20;
+  rect(g, x, y, 6, 6, skin); rect(g, x, y, 6, 2, hair); px(g, x, y + 2, hair); px(g, x + 5, y + 2, hair);
+  if (long) { rect(g, x - 1, y + 1, 1, 7, hair); rect(g, x + 6, y + 1, 1, 7, hair); }
+  px(g, x + 1, y + 3, "#2b2b31"); px(g, x + 4, y + 3, "#2b2b31"); rect(g, x + 2, y + 5, 2, 1, "#b5524a");
+  rect(g, x, y + 6, 6, 8, top); rect(g, x, y + 13, 6, 1, shade(top, -0.2));
+  rect(g, x - 2, y + 6, 2, 3, top); rect(g, x - 2, y + 9, 2, 4, skin);
+  if (wave) { rect(g, x + 6, y + 6, 2, 2, top); rect(g, x + 7, y + 2, 2, 4, top); rect(g, x + 7, y, 2, 2, skin); }
+  else { rect(g, x + 6, y + 6, 2, 3, top); rect(g, x + 6, y + 9, 2, 4, skin); }
+  rect(g, x, y + 14, 3, 5, bottom); rect(g, x + 3, y + 14, 3, 5, shade(bottom, -0.12)); rect(g, x, y + 19, 6, 1, shoes);
+}
+export function lifePackIcon() {
+  const g = img();
+  for (let y = 0; y < 44; y++) rect(g, 0, y, 64, 1, mix("#7fc8ff", "#cdeeff", y / 44));
+  disc(g, 14, 20, 4, "#ffffff"); disc(g, 19, 21, 3, "#ffffff"); disc(g, 10, 22, 2, "#ffffff");
+  // the shop: cream wall, striped awning, a big window and a door
+  rect(g, 22, 14, 38, 34, "#f2e6c8"); rect(g, 22, 14, 38, 2, "#b58a57"); rect(g, 22, 11, 38, 3, "#9a3d2e"); rect(g, 22, 11, 38, 1, "#b5332e");
+  for (let x = 20; x < 62; x += 4) { rect(g, x, 20, 4, 6, (x >> 2) % 2 ? "#d6312b" : "#ffffff"); rect(g, x, 26, 4, 1, (x >> 2) % 2 ? "#a3282c" : "#dfe6ee"); px(g, x, 27, (x >> 2) % 2 ? "#d6312b" : "#ffffff"); px(g, x + 3, 27, (x >> 2) % 2 ? "#d6312b" : "#ffffff"); }
+  rect(g, 25, 30, 18, 12, "#7a4f2c"); rect(g, 26, 31, 16, 10, "#8fd0ff"); rect(g, 27, 32, 3, 1, "#ffffff"); rect(g, 27, 33, 1, 2, "#ffffff");
+  rect(g, 28, 37, 4, 4, "#d97a4f"); rect(g, 33, 36, 3, 5, "#5fb24e"); rect(g, 37, 38, 4, 3, "#f4d03f"); // things in the window
+  rect(g, 47, 30, 10, 18, "#2e7d6b"); rect(g, 48, 31, 8, 7, "#8fd0ff"); px(g, 55, 41, GOLD); rect(g, 46, 29, 12, 1, "#7a4f2c");
+  // pavement and road
+  rect(g, 0, 48, 64, 9, "#c9ccd2"); rect(g, 0, 48, 64, 1, "#e6e8ec"); for (let x = 7; x < 64; x += 12) rect(g, x, 49, 1, 8, "#aeb2b9");
+  rect(g, 0, 57, 64, 4, "#5a5f66"); for (let x = 4; x < 64; x += 10) rect(g, x, 59, 5, 1, "#f4d03f");
+  // a Cooper Coin for the sun
+  disc(g, 50, 9, 5, "#a8741a"); disc(g, 50, 9, 4, GOLD); rect(g, 49, 7, 3, 1, "#8a5a10"); rect(g, 48, 8, 1, 3, "#8a5a10"); rect(g, 49, 11, 3, 1, "#8a5a10"); px(g, 47, 6, "#ffffff");
+  townsperson(g, 8, 56, { skin: "#eec39a", hair: "#6a4423", top: "#c8382f", bottom: "#3b5c94", shoes: "#f4f4f0", wave: true });
+  townsperson(g, 22, 57, { skin: "#6b4226", hair: "#22201f", top: "#f0b429", bottom: "#5b6068" });
+  townsperson(g, 36, 56, { skin: "#d9a877", hair: "#22201f", top: "#1f9c94", bottom: "#7a4fb5", long: true });
   frame(g); return toImage(g);
 }
 

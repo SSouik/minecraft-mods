@@ -210,20 +210,7 @@
       {
         "condition": "query.block_state('furn:open') == 1",
         "components": {
-          "minecraft:collision_box": [
-            {
-              "origin": [
-                -8,
-                0,
-                -1.5
-              ],
-              "size": [
-                5.5,
-                16,
-                9.5
-              ]
-            }
-          ],
+          "minecraft:collision_box": false,
           "minecraft:selection_box": {
             "origin": [
               -8,
