@@ -15,6 +15,8 @@ export interface Blueprint {
   kit: [number, number, number];
   foundation: Spec;
   worker: { job: string; spot: [number, number, number] };
+  /** The delivery crate of a shop: the container, and where the one delivering stands. */
+  crate?: { at: [number, number, number]; from: [number, number, number] };
   palette: Record<string, Entry>;
   layers: string[][];
 }

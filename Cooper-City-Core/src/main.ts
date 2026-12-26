@@ -4,6 +4,7 @@ import { registerCars } from "./cars.js";
 import { registerBuildKits } from "./buildkits.js";
 import { registerKitPlacer } from "./kitplacer.js";
 import { registerWrecker } from "./wrecker.js";
+import { registerFarmers } from "./farmer.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 const SEAT_ENTITY = "furn:seat";
@@ -1018,3 +1019,5 @@ registerBuildKits();
 registerKitPlacer();
 // The Wrecking Ball takes a kit's building down again: wrecker.ts (the red map and the two taps); buildkits.ts does the work.
 registerWrecker();
+// Cooper City Life: the farmers tend their farm and bring the crops to the grocery store. All of it is in farmer.ts.
+registerFarmers();

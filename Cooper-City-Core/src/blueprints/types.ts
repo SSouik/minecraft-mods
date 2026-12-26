@@ -40,6 +40,11 @@ export interface Blueprint {
   foundation: Spec;
   /** The hook for Cooper City Life: the job of the townsperson who will work here, and where they stand. */
   worker: { job: WorkerJob; spot: Cell };
+  /**
+   * The delivery crate of a shop (Cooper City Life's farmers bring their crops to the grocery store's, ../farmer.ts):
+   * `at` is a container block of the building (a barrel), `from` the free cell next to it where the one delivering stands.
+   */
+  crate?: { at: Cell; from: Cell };
   /** One character = one block. "." (air: the cell is cleared) and " " (left alone) are built in. */
   palette: Record<string, Entry>;
   /**
@@ -127,6 +132,12 @@ export function cellOffset(bp: Blueprint, cell: Cell, to: Cardinal): { x: number
   const dc = cell[0] - bp.kit[0];
   const dr = cell[1] - bp.kit[1]; // positive = towards the front
   return { x: right.x * dc + f.x * dr + 0, y: cell[2] - bp.kit[2], z: right.z * dc + f.z * dr + 0 }; // + 0: never -0
+}
+
+/** Where a cell is in the world for a building whose kit stood at `kit` and whose front faces `to`: the builder's own transform. */
+export function placeOf(bp: Blueprint, kit: { x: number; y: number; z: number }, to: Cardinal, cell: Cell): { x: number; y: number; z: number } {
+  const o = cellOffset(bp, cell, to);
+  return { x: kit.x + o.x, y: kit.y + o.y, z: kit.z + o.z };
 }
 
 /** The cell at an offset (in blocks, whole numbers) from the kit: the reverse of cellOffset(). */

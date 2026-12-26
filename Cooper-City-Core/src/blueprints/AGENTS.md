@@ -7,9 +7,10 @@
 
 | File | What |
 |---|---|
-| `types.ts` | The format (`Blueprint`, `Entry`), the palette helpers (`block`, `facing`, `or`, `part`, `stairs`) and the turning maths (`rotateStates`, `cellOffset`, `offsetCell`). Imports nothing from the game, so Node can load the compiled file (`npm test`, the preview, the GameTests) |
+| `types.ts` | The format (`Blueprint`, `Entry`), the palette helpers (`block`, `facing`, `or`, `part`, `stairs`) and the turning maths (`rotateStates`, `cellOffset`, `offsetCell`, and `placeOf(bp, kit, facing, cell)`: where a cell is in the world, the builder's own transform). Imports nothing from the game, so Node can load the compiled file (`npm test`, the preview, the GameTests) |
 | `layout.ts` | The 2D layout for the placement map (`../kitplacer.ts`): `kindOf()` says what a column is (door, window, wall, floor, path, field, water, yard) from the block ids of its ground layer and the layers above (patterns at the top), `layoutOf(bp, facing)` places every column with the builder's own `cellOffset()` and marks the outline, `layoutMap()` prints it as text, `facingFor(yaw, turns)` is the front-faces-the-player rule. No game imports |
 | `records.ts` | The record of finished buildings (2026-12-25, for the Wrecking Ball; `../buildkits.ts` keeps it in the world dynamic property `furn:built_buildings`): `BuildingRecord` `{b, d, x, y, z, f}`, `parseRecords()` (garbage and unknown blueprints are left out), `serializeRecords()`, `addRecord()` (one per place, at most `MAX_RECORDS` 300 and `MAX_RECORD_CHARS` 30000, the oldest dropped: a dynamic property holds 32767 characters), `removeRecord()`, `findRecord()`; and where a building's blocks are: `footprintCells(bp, origin, facing)` (every cell that isn't " ", by `cellOffset()`), `inFootprint()`, `recordAt()` / `recordsAt()` (the building a block belongs to, the newest first). No game imports; `tools/test/cooper-city-records.test.mjs` |
+| `fields.ts` | The fields of a blueprint, for Cooper City Life's farmers (`../farmer.ts`): `fieldsOf(bp)` is every cell with a block on farmland (the crop cell and the crop's id; the Farm has 60), `fieldPlacesOf(bp, kit, facing)` the same placed in the world with `placeOf()`. No game imports (`tools/test/cooper-city-farmer.test.mjs`) |
 | `house.ts`, `coffee-shop.ts`, `grocery-store.ts`, `farm.ts` | One building each: palette and layers |
 | `index.ts` | `BLUEPRINTS` (id -> building) and `SELFTEST`, a tiny hut with blocks that don't exist, for the GameTests; re-exports `types.ts`, `layout.ts` and `records.ts` |
 
@@ -19,7 +20,9 @@
 - `.` = air (cleared), space = left alone, anything else is a palette entry.
 - Palette entries are written for a building that **faces south** (towards the bottom of the map); the builder turns `minecraft:cardinal_direction`, `weirdo_direction` (stairs), `facing_direction` and `pillar_axis`. Other pointing states (`UNSUPPORTED_STATES`) must not be used.
 - `or(entry, vanilla)`: the stand-in when the block's add-on is off. `part(id)`: a cell that a multi-block piece's anchor fills (the builder leaves it alone).
-- `kit`: where the kit stands (front row, layer 1; put the door or gate there). `worker`: the job and spot of the townsperson who will work there (Cooper City Life; not used yet).
+- `kit`: where the kit stands (front row, layer 1; put the door or gate there). `worker`: the job and spot of the townsperson who will work there (Cooper City Life).
+- `crate` (optional): a shop's delivery crate, `{ at, from }`: `at` is a container cell of the building (a `minecraft:barrel`, nothing on top), `from` the free cell next to it where the one delivering stands. The Grocery Store has one, in the front corner behind the checkout: the farmers bring their crops there (`../farmer.ts`). `npm test` checks it.
+- Crops on farmland are a farm's fields (`fields.ts`): a farmer picks and replants exactly those cells, so a new crop needs an entry in `CROPS` in `../farmer.ts` (`npm test` fails otherwise).
 
 ## How agents help
 
