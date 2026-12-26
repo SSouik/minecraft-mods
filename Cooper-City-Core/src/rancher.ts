@@ -92,10 +92,16 @@ export function produceName(item: string): string | undefined {
 /** When (system tick) a cow was last milked and a baby was last born in a pen. In memory: after the world is opened again everybody may once more. */
 const milkedAt = new Map<string, number>();
 const bredAt = new Map<string, number>();
+/**
+ * Pens the rancher has seen. A pen seen for the first time starts its BREED_COOLDOWN_TICKS wait then, so a farm
+ * that was just built (or a world just opened) gets its first baby only after that wait, not on the farmer's first turn.
+ */
+const seenPens = new Set<string>();
 /** For the GameTests (furn:farmer_reset): the cows in these pens can be milked and the pens can have a baby again. */
 export function resetRanchCooldowns(dimension: Dimension, pens: Pen[]): void {
   for (const pen of pens) {
     bredAt.delete(penKey(dimension, pen));
+    seenPens.add(penKey(dimension, pen));
     if (isLoaded(dimension, pen)) for (const cow of inside(dimension, pen, "minecraft:cow")) milkedAt.delete(cow.id);
   }
 }
@@ -195,7 +201,12 @@ export async function ranch(farmer: Entity, pens: Pen[], basket: Basket, full: b
     }
   }
   for (const herd of herds) {
-    if (todo || !roomForBaby(herd.adults.length, herd.babies.length, MAX_PER_KIND[herd.kind]) || !passed(bredAt.get(penKey(dimension, herd.pen)), BREED_COOLDOWN_TICKS)) continue;
+    const key = penKey(dimension, herd.pen);
+    if (!seenPens.has(key)) {
+      seenPens.add(key);
+      remember(bredAt, key, BREED_COOLDOWN_TICKS);
+    }
+    if (todo || !roomForBaby(herd.adults.length, herd.babies.length, MAX_PER_KIND[herd.kind]) || !passed(bredAt.get(key), BREED_COOLDOWN_TICKS)) continue;
     const animal = nearest(herd.adults)!;
     const mate = herd.adults.filter((a) => a !== animal).reduce((best, a) => (flat(a.location, animal.location) < flat(best.location, animal.location) ? a : best));
     todo = { did: "breed", herd, animal, mate };

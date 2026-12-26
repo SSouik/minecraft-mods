@@ -248,6 +248,10 @@ gametest(
       const alone = await step(test, farmer);
       animal(test, PIG, 6, 6);
       await test.idle(5);
+      // A pen the farmer has just seen (a farm just built) waits BREED_COOLDOWN_TICKS for its first baby.
+      const fresh = await step(test, farmer);
+      const unbred = herd(test, PIG);
+      await reset(test, farmer);
       const before = herd(test, PIG);
       const first = await step(test, farmer);
       const after = herd(test, PIG);
@@ -256,8 +260,9 @@ gametest(
       await reset(test, farmer);
       const third = await step(test, farmer);
       const end = herd(test, PIG);
-      note(test, `${CLS}:rancher_lets_a_baby_be_born_below_the_limit`, `1 pig: "${alone.did}"; ${before.text}: the farmer did "${first.did}" -> ${after.text} (reported ${first.adults} + ${first.babies}); right after it "${second.did}" -> ${waited.text}; with the wait over "${third.did}" -> ${end.text}; basket: ${show(third.basket)}`);
+      note(test, `${CLS}:rancher_lets_a_baby_be_born_below_the_limit`, `1 pig: "${alone.did}"; a new pen with 2: "${fresh.did}" -> ${unbred.text}; after the wait ${before.text}: the farmer did "${first.did}" -> ${after.text} (reported ${first.adults} + ${first.babies}); right after it "${second.did}" -> ${waited.text}; with the wait over "${third.did}" -> ${end.text}; basket: ${show(third.basket)}`);
       expect(alone.did === "idle", `with one pig the farmer did "${alone.did}"`);
+      expect(fresh.did === "idle" && unbred.adults + unbred.babies === 2, `a pen just seen bred straight away: the farmer did "${fresh.did}" and the pen has ${unbred.text}`);
       expect(first.did === "breed" && first.animal === PIG, `with 2 grown pigs the farmer did "${first.did}"`);
       expect(after.adults === 2 && after.babies === 1, `2 grown pigs became ${after.text}, not 2 grown + 1 baby`);
       expect(second.did === "idle" && waited.adults + waited.babies === 3, `right after a baby the farmer did "${second.did}" and the pen has ${waited.text}`);
