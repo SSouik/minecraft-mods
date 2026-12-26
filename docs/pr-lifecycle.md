@@ -14,6 +14,21 @@ worktree + branch -> build + GameTest -> push, DRAFT PR (beta + GameTests commen
   -> Samuel presses "Start a release" when he wants a release (see releases.md)
 ```
 
+## 0. Who does what: leads and workers (since 2026-12-25)
+
+Agent work runs in T3 Code threads at three levels:
+
+| Level | Thread | Does |
+|---|---|---|
+| CEO | The Workspace assistant | Knows all work in progress, gives Samuel status, passes his messages to the right lead |
+| Lead | One per pack type (`souls-rng`, `cooper-city`, `emberwood`, ...) | Architect and project manager: design, planning, refactoring, consistency across its add-ons. Splits the work, hands each piece to a worker, follows it to merge. **Doesn't build** |
+| Worker | One per body of work, started by its lead | The engineer: owns one PR through this whole lifecycle (sections 1 to 7) and reports back to its lead |
+
+- A lead starts each worker as its own T3 thread (`delegate_task` or `t3_thread_launch`), named `<Lead>: <work>`, so the PR has a thread that owns it. Native helper subagents inside the lead's thread don't count, because they can't own a PR.
+- **Samuel talks to the CEO and the leads, never to workers.** Where this doc says "tell Samuel" or "ask Samuel", a worker tells its lead, and the lead passes it on: playtest requests, beta links, questions.
+- `playtest-ok` still needs Samuel's own in-chat approval of that PR (section 5). A lead may add it for a worker's PR when Samuel approves in the lead's thread.
+- A new pack type gets a new lead. Ask Samuel first.
+
 ## 1. Branch and worktree
 
 - **Branch names:** `<addon>/<change>` in lowercase with dashes (`cooper-city-kitchen/kitchen-islands`, `souls-rng/ice-spear-fix`); tooling and docs: `tools/<change>`, `docs/<change>`, `ci/<change>`; releases: `release/vX.Y.Z` (made by the Release button).
