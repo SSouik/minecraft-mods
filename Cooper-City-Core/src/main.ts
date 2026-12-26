@@ -1,6 +1,7 @@
 import { system, world, Direction, ItemStack, Player, type Block, type BlockPermutation, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
 import { registerBuildKits } from "./buildkits.js";
 import { registerKitPlacer } from "./kitplacer.js";
+import { registerWrecker } from "./wrecker.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 const SEAT_ENTITY = "furn:seat";
@@ -1008,3 +1009,5 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation })
 // in kitplacer.ts (the map and the tap), buildkits.ts (the builder) and blueprints/ (the buildings).
 registerBuildKits();
 registerKitPlacer();
+// The Wrecking Ball takes a kit's building down again: wrecker.ts (the red map and the two taps); buildkits.ts does the work.
+registerWrecker();

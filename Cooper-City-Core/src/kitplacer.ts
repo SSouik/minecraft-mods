@@ -14,7 +14,7 @@ import { BLUEPRINTS, facingFor, layoutOf, offsetCell, sizeOf, type Blueprint, ty
 /** How far away the looked-at block may be. A whole number: the game only finds a block when the whole-number part
  *  of the distance reaches past it. (A tap needs a block within the game's own reach; the building then goes where
  *  the map is.) */
-const PREVIEW_REACH = 24;
+export const PREVIEW_REACH = 24;
 /** How often a kit holder's aim is looked at (20 ticks = 1 second). */
 const LOOK_TICKS = 2;
 /** While the aim moves, only the outline is drawn, this often. */
@@ -237,8 +237,13 @@ function molangFor(colour: keyof typeof COLOURS, halfX: number, halfZ: number, l
   return m;
 }
 
+/** What draw() needs of a map. `barHeights` (the Wrecking Ball's map of a building that stands, see drawStandingMap):
+ *  per cell and edge, the y of the ground just outside the footprint; the outline is then drawn there, around the
+ *  building, instead of on the edge tiles (which lie on top of its walls). */
+type Drawing = Pick<Preview, "origin" | "dimension" | "problem" | "heights" | "cells" | "red"> & { barHeights?: (number | undefined)[][] };
+
 /** Draws the outline (and, when `whole`, every tile) for one player. Returns the number of particles. */
-function draw(player: Player, p: Preview, whole: boolean): number {
+function draw(player: Player, p: Drawing, whole: boolean): number {
   const { origin, dimension } = p;
   if (!origin || !dimension) return 0;
   const life = whole ? MAP_LIFE : OUTLINE_LIFE;
@@ -257,10 +262,11 @@ function draw(player: Player, p: Preview, whole: boolean): number {
   // 1. The outline: a bar on every outer side of the cells on the edge.
   p.cells.forEach((c, i) => {
     if (c.edges.length === 0) return;
-    const y = heightOf(i);
-    if (y === undefined) return;
-    for (const e of c.edges) {
-      const along = 0.5 - BAR_WIDTH;
+    const own = p.barHeights ? undefined : heightOf(i);
+    for (const [j, e] of c.edges.entries()) {
+      const y = p.barHeights ? p.barHeights[i]?.[j] : own;
+      if (y === undefined) continue;
+      const along = p.barHeights ? 0.5 + BAR_WIDTH : 0.5 - BAR_WIDTH;
       put(origin.x + c.x + 0.5 + e.x * along, y + LIFT * 2, origin.z + c.z + 0.5 + e.z * along, molangFor(bad ? "outlineBad" : "outlineOk", e.x !== 0 ? BAR_WIDTH : 0.5, e.x !== 0 ? 0.5 : BAR_WIDTH, life, false));
     }
   });
@@ -275,6 +281,30 @@ function draw(player: Player, p: Preview, whole: boolean): number {
       put(origin.x + c.x + 0.5, y + LIFT, origin.z + c.z + 0.5, molangFor(p.red[i] ? "blocked" : c.kind, size, size, life, !isYard));
     });
   return count;
+}
+
+// ===== the map of a building that stands (the Wrecking Ball, ./wrecker.ts) =====
+/** Where the map of a standing building is drawn: per tile its y (on the floor of a room, on top of a wall or the
+ *  roof), and per edge of the footprint the y of the ground just outside. */
+export interface StandingMap {
+  heights: (number | undefined)[];
+  barHeights: (number | undefined)[][];
+}
+
+/** Measures the map of the building whose kit stood at `origin` (`cells` = layoutOf(its blueprint, its facing)). */
+export function measureStandingMap(dimension: Dimension, origin: Vector3, cells: LayoutCell[]): StandingMap {
+  return {
+    heights: cells.map((c) => surfaceY(dimension, origin.x + c.x, origin.z + c.z, origin.y)),
+    barHeights: cells.map((c) => c.edges.map((e) => surfaceY(dimension, origin.x + c.x + e.x, origin.z + c.z + e.z, origin.y))),
+  };
+}
+
+/**
+ * Draws a standing building's footprint for one player, everything red: every tile, and the outline on the ground
+ * around the building. The same particle and tiles as the kit's map. Returns the number of particles.
+ */
+export function drawStandingMap(player: Player, dimension: Dimension, origin: Vector3, cells: LayoutCell[], map: StandingMap): number {
+  return draw(player, { origin, dimension, cells, heights: map.heights, barHeights: map.barHeights, red: cells.map(() => true), problem: "blocked" }, true);
 }
 
 // ===== every few ticks, for every player holding a kit =====

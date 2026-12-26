@@ -856,3 +856,431 @@ gametest(
   },
   { maxTicks: 600, batch: BATCH },
 );
+
+// ===== the Wrecking Ball: a building a kit built comes down again, and nothing else does =====
+/** Run apart from the other kit tests: Core remembers 12 jobs at once, and each of these is a build and then a take-down. */
+const WRECK_BATCH = "cooper-city-wrecker";
+const BALL = "furn:wrecking_ball";
+/** Core's CONFIRM_TICKS: the second tap must come within this long. */
+const CONFIRM_TICKS = 100;
+
+/** Core's "building taken down" script event, per kit position: the last message and how often it came. */
+interface Removed {
+  blueprint: string;
+  dimension: string;
+  kit: Vector3;
+  facing: string;
+}
+const removed = new Map<string, { message: Removed; count: number }>();
+/** What a player's Wrecking Ball shows (Core's furn:wrecker_state event). */
+interface WreckerState {
+  player: string;
+  sees: string;
+  blueprint?: string;
+  kit?: Vector3;
+  facing?: string;
+  asked: boolean;
+  particles: number;
+  buildings: number;
+}
+const wreckers = new Map<string, WreckerState>();
+system.afterEvents.scriptEventReceive.subscribe(
+  (e) => {
+    if (e.id === "furn:kit_removed") {
+      const m = JSON.parse(e.message) as Removed;
+      removed.set(keyOf(m.kit), { message: m, count: (removed.get(keyOf(m.kit))?.count ?? 0) + 1 });
+    } else if (e.id === "furn:wrecker_state") {
+      const m = JSON.parse(e.message) as WreckerState;
+      wreckers.set(m.player, m);
+    }
+  },
+  { namespaces: ["furn"] },
+);
+
+/** Asks Core what the player's Wrecking Ball shows right now. */
+async function wreckerOf(test: Test, name: string): Promise<WreckerState> {
+  wreckers.delete(name);
+  system.sendScriptEvent("furn:wrecker", name);
+  await test.idle(2);
+  return wreckers.get(name) ?? { player: name, sees: "no answer", asked: false, particles: 0, buildings: -1 };
+}
+
+/** Builds a blueprint at its site without a kit block (`/scriptevent furn:build_kit <blueprint> ...`) and waits for it. */
+async function buildAt(test: Test, bp: Blueprint, facing: Cardinal): Promise<{ site: Site; ticks: number }> {
+  const site = siteFor(bp, facing);
+  const w = test.worldBlockLocation(site.kit);
+  built.delete(keyOf(w));
+  removed.delete(keyOf(w));
+  system.sendScriptEvent("furn:build_kit", `${bp.id} ${w.x} ${w.y} ${w.z} ${facing}`);
+  const { event, ticks } = await waitBuilt(test, site, 1500);
+  expect(event !== undefined, `the ${bp.name} wasn't built after ${ticks} ticks`);
+  await test.idle(5);
+  return { site, ticks };
+}
+
+/** One Wrecking Ball tap on a block, without a player (`/scriptevent furn:demolish <x> <y> <z>`). */
+function tapBall(test: Test, at: Vector3): void {
+  const w = test.worldBlockLocation(at);
+  system.sendScriptEvent("furn:demolish", `${w.x} ${w.y} ${w.z}`);
+}
+
+/** Waits for Core's "taken down" event for the building whose kit stood at the site. */
+async function waitRemoved(test: Test, site: Site, maxTicks: number): Promise<{ event: Removed | undefined; count: number; ticks: number }> {
+  const key = keyOf(test.worldBlockLocation(site.kit));
+  let ticks = 0;
+  while (!removed.has(key) && ticks < maxTicks) {
+    await test.idle(5);
+    ticks += 5;
+  }
+  return { event: removed.get(key)?.message, count: removed.get(key)?.count ?? 0, ticks };
+}
+
+/** The building's own blocks: every cell of the blueprint that isn't " " (the tests' own turning table). */
+function ownCells(site: Site): Set<string> {
+  const own = new Set<string>();
+  eachCell(site, (ch, at) => {
+    if (ch !== " ") own.add(keyOf(at));
+  });
+  return own;
+}
+
+/** What is left of a building that was taken down: the ground layer must be grass, every other cell of it air. */
+function leftOf(test: Test, site: Site): { wrong: string[]; cells: number } {
+  const wrong: string[] = [];
+  let cells = 0;
+  eachCell(site, (ch, at, cell) => {
+    if (ch === " ") return;
+    cells++;
+    const id = test.getBlock(at).typeId;
+    const want = cell[2] === 0 ? "minecraft:grass_block" : "minecraft:air";
+    if (id !== want) wrong.push(`[${cell.join(",")}] '${ch}' is ${id}, should be ${want}`);
+  });
+  return { wrong, cells };
+}
+
+/** Everything around the building that isn't the building: a box 1 block wider on every side, 2 higher, 5 under the
+ *  floor (the foundation), without the building's own cells. For "nothing else was touched". */
+function around(test: Test, site: Site): string[] {
+  const own = ownCells(site);
+  const corners = [cellPos(site, 0, 0, 0), cellPos(site, site.cols - 1, site.rows - 1, 0)];
+  const [x0, x1] = [Math.min(corners[0].x, corners[1].x) - 1, Math.max(corners[0].x, corners[1].x) + 1];
+  const [z0, z1] = [Math.min(corners[0].z, corners[1].z) - 1, Math.max(corners[0].z, corners[1].z) + 1];
+  const out: string[] = [];
+  for (let x = x0; x <= x1; x++)
+    for (let z = z0; z <= z1; z++)
+      for (let y = FLOOR_Y - 5; y <= FLOOR_Y + site.layers + 1; y++) {
+        if (own.has(keyOf({ x, y, z }))) continue;
+        const b = test.getBlock({ x, y, z });
+        out.push(`${x},${y},${z} ${b.typeId}${JSON.stringify(b.permutation.getAllStates())}`);
+      }
+  return out;
+}
+const changedAround = (before: string[], after: string[]): string[] => after.filter((line, i) => line !== before[i]).map((line, i) => `${line} (was ${before[after.indexOf(line)] ?? i})`);
+
+/**
+ * Gold blocks right against the building that aren't part of it: outside the middle of each side, above its top,
+ * and on a cell the blueprint leaves alone (" ") if it has one above the ground. Returns where they are.
+ */
+function placeMarkers(test: Test, site: Site): Vector3[] {
+  const midC = Math.floor(site.cols / 2);
+  const midR = Math.floor(site.rows / 2);
+  const spots = [cellPos(site, -1, midR, 1), cellPos(site, site.cols, midR, 1), cellPos(site, midC, -1, 1), cellPos(site, midC - 2, site.rows, 1), cellPos(site, midC, midR, site.layers)];
+  let keep: Vector3 | undefined;
+  eachCell(site, (ch, at, cell) => {
+    if (!keep && ch === " " && cell[2] > 0 && test.getBlock(at).isAir) keep = at;
+  });
+  if (keep) spots.push(keep);
+  for (const p of spots) test.setBlockType("minecraft:gold_block", p);
+  return spots;
+}
+
+/** The items lying in and around the site (2 blocks around it), counted per item id. `remove` takes them away. */
+function itemsAt(test: Test, site: Site, remove = false): Record<string, number> {
+  const corners = [cellPos(site, 0, 0, 0), cellPos(site, site.cols - 1, site.rows - 1, 0)].map((p) => test.worldBlockLocation(p));
+  const [x0, x1] = [Math.min(corners[0].x, corners[1].x) - 2, Math.max(corners[0].x, corners[1].x) + 3];
+  const [z0, z1] = [Math.min(corners[0].z, corners[1].z) - 2, Math.max(corners[0].z, corners[1].z) + 3];
+  const counts: Record<string, number> = {};
+  for (const e of test.getDimension().getEntities({ type: "minecraft:item" })) {
+    const { x, z } = e.location;
+    if (x < x0 || x > x1 || z < z0 || z > z1) continue;
+    const stack = e.getComponent("minecraft:item")?.itemStack;
+    if (stack) counts[stack.typeId] = (counts[stack.typeId] ?? 0) + stack.amount;
+    if (remove) e.remove();
+  }
+  return counts;
+}
+const listOf = (counts: Record<string, number>): string => Object.entries(counts).map(([id, n]) => `${n} ${id.replace("minecraft:", "")}`).sort().join(", ") || "none";
+
+/** Puts the area back after a Wrecking Ball test: the markers, the items, the site. */
+function cleanUpWreck(test: Test, site: Site, markers: Vector3[]): void {
+  for (const p of markers) if (!test.getBlock(p).isAir) test.setBlockType("minecraft:air", p);
+  itemsAt(test, site, true);
+  cleanUp(test, site);
+}
+
+gametest(
+  "cooper-city",
+  "wrecking_ball_two_taps_take_a_house_down",
+  async (test) => {
+    const bp = BLUEPRINTS.house;
+    const { site } = await buildAt(test, bp, "south");
+    const kitAt = test.worldBlockLocation(site.kit);
+    const markers = placeMarkers(test, site);
+    // A survival player in front of the house, the Wrecking Ball in the hand, looking at the wall beside the door.
+    const player = test.spawnSimulatedPlayer({ x: site.kit.x, y: site.kit.y, z: site.kit.z + 2 }, "wrecker", GameMode.Survival);
+    await test.idle(10);
+    player.setItem(new ItemStack(BALL, 1), 0, true);
+    const wall = cellPos(site, 4, 7, 1);
+    player.lookAtLocation({ x: wall.x + 0.5, y: wall.y + 0.5, z: wall.z + 0.5 }, LookDuration.Continuous);
+    await test.idle(MAP_TICKS);
+    const before = around(test, site);
+    const sees = await wreckerOf(test, player.name);
+    // The red map: one tile per column and a bar per outer side, 11 x 8 + 2 x (11 + 8), like the kit's map.
+    const tiles = site.cols * site.rows;
+    expect(sees.sees === "building" && sees.blueprint === "house" && keyOf(sees.kit!) === keyOf(kitAt) && sees.facing === "south", `looking at the house with the Wrecking Ball should show it, shows ${JSON.stringify(sees)}`);
+    expect(sees.particles === tiles + 2 * (site.cols + site.rows), `the red map should be ${tiles + 2 * (site.cols + site.rows)} particles, is ${sees.particles}`);
+    expect(!sees.asked, "no tap yet, but the Wrecking Ball already waits for the second one");
+
+    // The first tap only asks.
+    player.useItemInSlotOnBlock(0, wall, Direction.South);
+    await test.idle(BETWEEN_TAPS);
+    const asked = await wreckerOf(test, player.name);
+    const standing = compare(test, site);
+    expect(asked.asked, `after one tap the Wrecking Ball should wait for the second, shows ${JSON.stringify(asked)}`);
+    expect(standing.wrong.length === 0 && !removed.has(keyOf(kitAt)), `one tap changed the house: ${standing.wrong.slice(0, 4).join("; ")}`);
+
+    // The second tap takes it down.
+    player.useItemInSlotOnBlock(0, wall, Direction.South);
+    const { event, count, ticks } = await waitRemoved(test, site, 600);
+    expect(event !== undefined, `the house wasn't down ${ticks} ticks after the second tap`);
+    await test.idle(20); // a second event would have come by now
+    const again = removed.get(keyOf(kitAt))?.count ?? count;
+    const { wrong, cells } = leftOf(test, site);
+    const changed = changedAround(before, around(test, site));
+    const lostMarkers = markers.filter((p) => test.getBlock(p).typeId !== "minecraft:gold_block").length;
+    const inventory = player.getComponent("minecraft:inventory")!.container;
+    let kits = 0;
+    for (let slot = 0; slot < inventory.size; slot++) if (inventory.getItem(slot)?.typeId === "furn:kit_house") kits += inventory.getItem(slot)!.amount;
+    const litter = itemsAt(test, site);
+    const after = await wreckerOf(test, player.name);
+    note(
+      test,
+      "cooper-city:wrecking_ball_two_taps_take_a_house_down",
+      `red map of ${sees.particles} particles; first tap: asked, house whole (${standing.blocks} blocks); second tap: down in ${ticks} ticks, ${cells} cells clean (${wrong.length} wrong); ${markers.length} markers around it: ${lostMarkers} lost, ${changed.length} blocks around it changed; kit_removed sent ${again}x; the player has ${kits} House Kit; items left lying: ${listOf(litter)}; looking at the same spot afterwards the Wrecking Ball sees "${after.sees}"`,
+    );
+    cleanUpWreck(test, site, markers);
+    expect(wrong.length === 0, `${wrong.length} of the house's ${cells} cells weren't cleared: ${wrong.slice(0, 6).join("; ")}`);
+    expect(lostMarkers === 0 && changed.length === 0, `${changed.length} blocks around the house changed (${lostMarkers} markers lost): ${changed.slice(0, 4).join("; ")}`);
+    expect(again === 1, `furn:kit_removed should be sent once, came ${again} times`);
+    expect(event!.blueprint === "house" && event!.facing === "south" && keyOf(event!.kit) === keyOf(kitAt) && event!.dimension === test.getDimension().id, `furn:kit_removed says ${JSON.stringify(event)}`);
+    expect(kits === 1, `the player should have the House Kit back, has ${kits}`);
+    expect(Object.keys(litter).length === 0, `the house left items lying around: ${listOf(litter)}`);
+    expect(after.sees !== "building" && after.particles === 0, `the house should be off the record, but the Wrecking Ball still shows ${JSON.stringify(after)}`);
+  },
+  { maxTicks: 2600, batch: WRECK_BATCH },
+);
+
+gametest(
+  "cooper-city",
+  "wrecking_ball_pops_what_a_player_added",
+  async (test) => {
+    // A grocery store, and what a player did to it: a chest with diamonds, a gold block and a fridge (2 blocks high)
+    // in the room, a floor block swapped for a diamond block, and emeralds in one of the store's own barrels.
+    const bp = BLUEPRINTS.grocery_store;
+    const { site } = await buildAt(test, bp, "west");
+    const kitAt = test.worldBlockLocation(site.kit);
+    const chest = cellPos(site, 2, 2, 1);
+    const gold = cellPos(site, 4, 4, 1);
+    const fridge = cellPos(site, 5, 5, 1);
+    const floor = cellPos(site, 3, 2, 0);
+    const barrel = cellPos(site, 1, 1, 1);
+    for (const p of [chest, gold, fridge, cellPos(site, 5, 5, 2)]) expect(test.getBlock(p).isAir, `the test wants an empty cell in the store at ${keyOf(p)}, found ${test.getBlock(p).typeId}`);
+    test.setBlockType("minecraft:chest", chest);
+    test.setBlockType("minecraft:gold_block", gold);
+    test.setBlockPermutation(BlockPermutation.resolve("furn:fridge_steel"), fridge);
+    test.setBlockType("minecraft:diamond_block", floor);
+    await test.idle(2);
+    test.getBlock(chest).getComponent("minecraft:inventory")!.container!.setItem(0, new ItemStack("minecraft:diamond", 3));
+    expect(test.getBlock(barrel).typeId === "minecraft:barrel", `the store's barrel isn't at ${keyOf(barrel)}`);
+    test.getBlock(barrel).getComponent("minecraft:inventory")!.container!.setItem(4, new ItemStack("minecraft:emerald", 2));
+    expect(test.getBlock(cellPos(site, 5, 5, 2)).typeId === "furn:fridge_steel", "the player's fridge didn't get its top cell");
+    const before = itemsAt(test, site);
+
+    // Two taps (no player: the kit comes back as an item where it stood).
+    tapBall(test, chest);
+    await test.idle(10);
+    tapBall(test, chest);
+    const { event, ticks } = await waitRemoved(test, site, 900);
+    expect(event !== undefined, `the store wasn't down after ${ticks} ticks`);
+    await test.idle(10);
+    const { wrong, cells } = leftOf(test, site);
+    const items = itemsAt(test, site);
+    note(test, "cooper-city:wrecking_ball_pops_what_a_player_added", `store down in ${ticks} ticks, ${cells} cells clean (${wrong.length} wrong); items lying there before: ${listOf(before)}; after: ${listOf(items)}`);
+    cleanUpWreck(test, site, []);
+    expect(wrong.length === 0, `${wrong.length} cells weren't cleared: ${wrong.slice(0, 6).join("; ")}`);
+    expect(keyOf(event!.kit) === keyOf(kitAt) && event!.facing === "west", `furn:kit_removed says ${JSON.stringify(event)}`);
+    const want: Record<string, number> = {
+      "minecraft:chest": 1, // the player's chest
+      "minecraft:diamond": 3, // and what was in it
+      "minecraft:gold_block": 1,
+      "furn:fridge_steel": 1, // one fridge, not one per cell
+      "minecraft:diamond_block": 1, // the floor block the player put in
+      "minecraft:emerald": 2, // what the player kept in the store's barrel
+      "furn:kit_grocery_store": 1, // the kit, on the ground
+    };
+    for (const [id, n] of Object.entries(want)) expect(items[id] === n, `${n} ${id} should be lying there, found ${items[id] ?? 0} (all: ${listOf(items)})`);
+    const extra = Object.keys(items).filter((id) => !(id in want));
+    expect(extra.length === 0, `the store's own blocks should leave nothing behind, found ${listOf(Object.fromEntries(extra.map((id) => [id, items[id]])))}`);
+  },
+  { maxTicks: 2600, batch: WRECK_BATCH },
+);
+
+gametest(
+  "cooper-city",
+  "wrecking_ball_one_tap_does_nothing",
+  async (test) => {
+    const { site } = await buildAt(test, SELFTEST, "south");
+    const key = keyOf(test.worldBlockLocation(site.kit));
+    const block = cellPos(site, 0, 0, 1); // the hut's gold block
+    const whole = snapshot(test, site);
+    // One tap, then longer than the second tap may take: nothing.
+    tapBall(test, block);
+    await test.idle(CONFIRM_TICKS + 20);
+    const afterOne = snapshot(test, site) === whole && !removed.has(key);
+    // A tap now is a first tap again: still nothing.
+    tapBall(test, block);
+    await test.idle(40);
+    const afterLate = snapshot(test, site) === whole && !removed.has(key);
+    // A tap on the ground beside the hut in between doesn't count as the second tap either.
+    tapBall(test, cellPos(site, -1, 1, 0));
+    await test.idle(10);
+    const afterBeside = snapshot(test, site) === whole && !removed.has(key);
+    // Control: the hut is still on the record, and two taps in time take it down.
+    tapBall(test, block);
+    await test.idle(10);
+    tapBall(test, block);
+    const { event, ticks } = await waitRemoved(test, site, 300);
+    const { wrong, cells } = leftOf(test, site);
+    note(
+      test,
+      "cooper-city:wrecking_ball_one_tap_does_nothing",
+      `one tap, ${CONFIRM_TICKS + 20} ticks: ${afterOne ? "untouched" : "CHANGED"}; a late second tap: ${afterLate ? "untouched" : "CHANGED"}; a tap beside it: ${afterBeside ? "untouched" : "CHANGED"}; two taps 10 ticks apart: ${event ? `down in ${ticks} ticks, ${cells} cells clean (${wrong.length} wrong)` : "NOT down"}`,
+    );
+    cleanUpWreck(test, site, []);
+    expect(afterOne, "a single tap changed the hut or took it down");
+    expect(afterLate, `a second tap more than ${CONFIRM_TICKS} ticks after the first took the hut down`);
+    expect(afterBeside, "a tap beside the hut changed it");
+    expect(event !== undefined && wrong.length === 0, `control: two taps in time should take the hut down (${wrong.slice(0, 4).join("; ")})`);
+  },
+  { maxTicks: 1200, batch: WRECK_BATCH },
+);
+
+gametest(
+  "cooper-city",
+  "wrecking_ball_leaves_what_no_kit_built",
+  async (test) => {
+    // The hut's blocks put there by hand, exactly as a kit builds them: it isn't on the record. (Three blocks up, where
+    // no other test builds a hut: the test world remembers the huts of earlier tests.)
+    const site = siteFor(SELFTEST, "south", FLOOR_Y + 4);
+    const key = keyOf(test.worldBlockLocation(site.kit));
+    removed.delete(key);
+    for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) test.setBlockType("minecraft:stone_bricks", cellPos(site, c, r, 0));
+    const gold = cellPos(site, 0, 0, 1);
+    test.setBlockType("minecraft:gold_block", gold);
+    test.setBlockType("minecraft:glass", cellPos(site, 2, 0, 1));
+    const player = test.spawnSimulatedPlayer({ x: gold.x, y: FLOOR_Y + 1, z: site.kit.z + 2 }, "wrecker_no_kit", GameMode.Survival);
+    await test.idle(10);
+    player.setItem(new ItemStack(BALL, 1), 0, true);
+    player.lookAtLocation({ x: gold.x + 0.5, y: gold.y + 0.5, z: gold.z + 0.5 }, LookDuration.Continuous);
+    await test.idle(MAP_TICKS);
+    const sees = await wreckerOf(test, player.name);
+    const whole = snapshot(test, site);
+    // Two real taps and two taps by script event.
+    player.useItemInSlotOnBlock(0, gold, Direction.South);
+    await test.idle(BETWEEN_TAPS);
+    player.useItemInSlotOnBlock(0, gold, Direction.South);
+    await test.idle(BETWEEN_TAPS);
+    tapBall(test, gold);
+    await test.idle(10);
+    tapBall(test, gold);
+    await test.idle(80);
+    const same = snapshot(test, site) === whole && !removed.has(key);
+    const held = heldId(player);
+    note(test, "cooper-city:wrecking_ball_leaves_what_no_kit_built", `a hut built by hand: the Wrecking Ball sees "${sees.sees}", ${sees.particles} particles; four taps: ${same ? "untouched" : "CHANGED"}; the player holds ${held}`);
+    cleanUpWreck(test, site, []);
+    expect(sees.sees === "notKit" && sees.particles === 0, `a building no kit built should show as not a kit's, shows ${JSON.stringify(sees)}`);
+    expect(same, "the Wrecking Ball took down (or changed) a building that no kit built");
+    expect(held === BALL, `the Wrecking Ball isn't used up, the player holds ${held}`);
+  },
+  { maxTicks: 600, batch: WRECK_BATCH },
+);
+
+gametest(
+  "cooper-city",
+  "wrecking_ball_leaves_what_replaced_a_broken_building",
+  async (test) => {
+    // A hut a kit built, then broken down by hand and something else built in its place: it is still on the record,
+    // but it no longer stands, so the Wrecking Ball must leave the new blocks alone.
+    const { site } = await buildAt(test, SELFTEST, "south");
+    const key = keyOf(test.worldBlockLocation(site.kit));
+    for (let c = 0; c < 3; c++) if (!test.getBlock(cellPos(site, c, 0, 1)).isAir) test.setBlockType("minecraft:air", cellPos(site, c, 0, 1));
+    const mine = [cellPos(site, 0, 0, 1), cellPos(site, 1, 1, 1), cellPos(site, 2, 2, 1), cellPos(site, 1, 1, 0)];
+    for (const p of mine) test.setBlockType("minecraft:diamond_block", p);
+    await test.idle(2);
+    const whole = snapshot(test, site);
+    tapBall(test, mine[0]);
+    await test.idle(10);
+    tapBall(test, mine[0]);
+    await test.idle(80);
+    const same = snapshot(test, site) === whole;
+    const items = itemsAt(test, site);
+    const events = removed.get(key)?.count ?? 0;
+    // And again: it is off the record now, nothing more happens.
+    tapBall(test, mine[1]);
+    await test.idle(10);
+    tapBall(test, mine[1]);
+    await test.idle(40);
+    const still = snapshot(test, site) === whole;
+    const eventsAfter = removed.get(key)?.count ?? 0;
+    note(test, "cooper-city:wrecking_ball_leaves_what_replaced_a_broken_building", `hut broken by hand, 4 diamond blocks in its place: two taps: ${same ? "untouched" : "CHANGED"}, items lying there: ${listOf(items)}; furn:kit_removed sent ${events}x (it is off the record); two more taps: ${still ? "untouched" : "CHANGED"}, ${eventsAfter}x`);
+    cleanUpWreck(test, site, []);
+    expect(same && still, "the Wrecking Ball changed what a player built where a kit's building used to stand");
+    expect(Object.keys(items).length === 0, `nothing should have been popped, found ${listOf(items)}`);
+    expect(events === 1 && eventsAfter === 1, `a building that is gone goes off the record once (furn:kit_removed came ${events}, then ${eventsAfter} times)`);
+  },
+  { maxTicks: 900, batch: WRECK_BATCH },
+);
+
+// Every kit's building comes down clean: nothing of it left, nothing dropped, nothing around it touched.
+for (const [i, bp] of Object.values(BLUEPRINTS).entries()) {
+  const facing = FACINGS[(i + 1) % FACINGS.length];
+  const name = `wrecking_ball_takes_the_${bp.id}_down_clean`;
+  gametest(
+    "cooper-city",
+    name,
+    async (test) => {
+      const { site, ticks: up } = await buildAt(test, bp, facing);
+      const markers = placeMarkers(test, site);
+      await test.idle(2);
+      const before = around(test, site);
+      const tapAt = site.kit; // the front door or gate
+      tapBall(test, tapAt);
+      await test.idle(10);
+      tapBall(test, tapAt);
+      const { event, count, ticks } = await waitRemoved(test, site, 1500);
+      expect(event !== undefined, `the ${bp.name} wasn't down after ${ticks} ticks`);
+      await test.idle(10);
+      const { wrong, cells } = leftOf(test, site);
+      const changed = changedAround(before, around(test, site));
+      const items = itemsAt(test, site);
+      note(test, `cooper-city:${name}`, `facing ${facing}: up in ${up} ticks, down in ${ticks} ticks (waiting its turn included); ${cells} cells clean (${wrong.length} wrong); ${changed.length} blocks around it changed; items lying there: ${listOf(items)}`);
+      cleanUpWreck(test, site, markers);
+      expect(wrong.length === 0, `${wrong.length} of ${cells} cells weren't cleared: ${wrong.slice(0, 6).join("; ")}`);
+      expect(changed.length === 0, `${changed.length} blocks around the ${bp.name} changed: ${changed.slice(0, 4).join("; ")}`);
+      expect(count === 1 && event!.blueprint === bp.id && event!.facing === facing, `furn:kit_removed came ${count} times and says ${JSON.stringify(event)}`);
+      // No player took it down: the kit lies where it stood, and nothing else does.
+      expect(items[`furn:kit_${bp.id}`] === 1 && Object.keys(items).length === 1, `only the kit should be lying there, found ${listOf(items)}`);
+    },
+    { maxTicks: 4000, batch: WRECK_BATCH, structure: isBig(bp) ? BIG_FLOOR : undefined },
+  );
+}

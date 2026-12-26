@@ -1,0 +1,133 @@
+// The record of the buildings the build kits have finished (Cooper City Town), and where each one's blocks are.
+// The Wrecking Ball (../wrecker.ts) only takes down a building that is in this record, and only its own cells.
+// Pure maths and text, no game imports: Node tests it (tools/test/cooper-city-records.test.mjs). ../buildkits.ts
+// keeps the list in the world dynamic property furn:built_buildings.
+import { CLOCKWISE, KEEP, cellOffset, charAt, offsetCell, sizeOf, type Blueprint, type Cardinal, type Cell } from "./types.js";
+
+/** One finished building, kept short (it is saved as text): b = blueprint id, d = dimension id, x y z = where the kit
+ *  stood (the `kit` of the furn:kit_built event), f = the way its front faces. */
+export interface BuildingRecord {
+  b: string;
+  d: string;
+  x: number;
+  y: number;
+  z: number;
+  f: Cardinal;
+}
+
+/**
+ * Buildings remembered at most; the oldest are forgotten first (they stay standing, the Wrecking Ball just no longer
+ * knows them). A world dynamic property holds a string of at most 32767 characters and a record is about 90
+ * ("grocery_store" in the overworld, far from the middle of the world), so 300 of them are about 27000. MAX_RECORD_CHARS
+ * is checked too, whatever the ids and positions are.
+ */
+export const MAX_RECORDS = 300;
+export const MAX_RECORD_CHARS = 30000;
+
+type Position = { x: number; y: number; z: number };
+/** The blueprint of an id, undefined for one that doesn't exist (any more). */
+type Lookup = (id: string) => Blueprint | undefined;
+
+const sameSpot = (r: BuildingRecord, dimension: string, at: Position): boolean => r.d === dimension && r.x === at.x && r.y === at.y && r.z === at.z;
+
+/** The list as the text that is saved. */
+export function serializeRecords(records: BuildingRecord[]): string {
+  return JSON.stringify(records.map(({ b, d, x, y, z, f }) => ({ b, d, x, y, z, f })));
+}
+
+/** The oldest records dropped until the list is within MAX_RECORDS and its text within MAX_RECORD_CHARS. */
+function capped(records: BuildingRecord[]): BuildingRecord[] {
+  let out = records.length > MAX_RECORDS ? records.slice(records.length - MAX_RECORDS) : records;
+  while (out.length > 0 && serializeRecords(out).length > MAX_RECORD_CHARS) out = out.slice(Math.max(1, Math.ceil(out.length / 20)));
+  return out;
+}
+
+/**
+ * The saved text back as a list. Anything that isn't a sound record is left out: text that isn't JSON, entries with
+ * a part missing or of the wrong kind, blueprints `blueprintOf` doesn't know. Two records for one place: the later one counts.
+ */
+export function parseRecords(raw: unknown, blueprintOf: Lookup): BuildingRecord[] {
+  let data: unknown;
+  try {
+    data = typeof raw === "string" ? JSON.parse(raw) : undefined;
+  } catch {
+    data = undefined;
+  }
+  let out: BuildingRecord[] = [];
+  for (const e of Array.isArray(data) ? (data as unknown[]) : []) {
+    if (typeof e !== "object" || e === null) continue;
+    const { b, d, x, y, z, f } = e as Record<string, unknown>;
+    if (typeof b !== "string" || typeof d !== "string" || d.length === 0 || !blueprintOf(b)) continue;
+    if (![x, y, z].every((n) => typeof n === "number" && Number.isInteger(n))) continue;
+    if (!CLOCKWISE.includes(f as Cardinal)) continue;
+    out = addRecord(out, { b, d, x: x as number, y: y as number, z: z as number, f: f as Cardinal });
+  }
+  return out;
+}
+
+/** The list with `record` at its end (the newest); a record for the same place is replaced. The oldest go when it is full. */
+export function addRecord(records: BuildingRecord[], record: BuildingRecord): BuildingRecord[] {
+  return capped([...records.filter((r) => !sameSpot(r, record.d, record)), { b: record.b, d: record.d, x: record.x, y: record.y, z: record.z, f: record.f }]);
+}
+
+/** The list without the building whose kit stood at `kit`. */
+export function removeRecord(records: BuildingRecord[], dimension: string, kit: Position): BuildingRecord[] {
+  return records.filter((r) => !sameSpot(r, dimension, kit));
+}
+
+/** The building whose kit stood exactly at `kit`. */
+export function findRecord(records: BuildingRecord[], dimension: string, kit: Position): BuildingRecord | undefined {
+  return records.find((r) => sameSpot(r, dimension, kit));
+}
+
+/** A block of a building: where it is in the world and which cell of the blueprint it is. */
+export interface FootprintCell extends Position {
+  cell: Cell;
+  /** The blueprint's character there: a palette entry or "." (air). Never " ". */
+  ch: string;
+}
+
+/**
+ * Every block that belongs to a building whose kit stood at `origin`: each cell of the blueprint that isn't " "
+ * (left alone), in every layer, where the builder put it (the same maths: cellOffset). Rooms and yards ("." cells)
+ * belong to the building; what the blueprint leaves alone doesn't.
+ */
+export function footprintCells(bp: Blueprint, origin: Position, facing: Cardinal): FootprintCell[] {
+  const [cols, rows, layers] = sizeOf(bp);
+  const cells: FootprintCell[] = [];
+  for (let layer = 0; layer < layers; layer++)
+    for (let row = 0; row < rows; row++)
+      for (let col = 0; col < cols; col++) {
+        const ch = charAt(bp, col, row, layer);
+        if (ch === KEEP) continue;
+        const o = cellOffset(bp, [col, row, layer], facing);
+        cells.push({ x: origin.x + o.x, y: origin.y + o.y, z: origin.z + o.z, cell: [col, row, layer], ch });
+      }
+  return cells;
+}
+
+/** Is the block at `at` one of footprintCells(bp, origin, facing)? Worked out backwards (offsetCell), without the list. */
+export function inFootprint(bp: Blueprint, origin: Position, facing: Cardinal, at: Position): boolean {
+  const [col, row, layer] = offsetCell(bp, { x: at.x - origin.x, y: at.y - origin.y, z: at.z - origin.z }, facing);
+  return charAt(bp, col, row, layer) !== KEEP;
+}
+
+/** Every recorded building that the block at `at` belongs to, the newest first. */
+export function recordsAt(records: BuildingRecord[], dimension: string, at: Position, blueprintOf: Lookup): BuildingRecord[] {
+  const found: BuildingRecord[] = [];
+  for (let i = records.length - 1; i >= 0; i--) {
+    const r = records[i];
+    if (r.d !== dimension) continue;
+    const bp = blueprintOf(r.b);
+    if (bp && inFootprint(bp, r, r.f, at)) found.push(r);
+  }
+  return found;
+}
+
+/**
+ * The recorded building that the block at `at` belongs to. When two buildings share a block (a house built in the
+ * yard of a farm), the newer one has it.
+ */
+export function recordAt(records: BuildingRecord[], dimension: string, at: Position, blueprintOf: Lookup): BuildingRecord | undefined {
+  return recordsAt(records, dimension, at, blueprintOf)[0];
+}

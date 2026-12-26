@@ -1,17 +1,17 @@
 # Minecraft-Mods/Cooper-City-Town
 
-**What:** Bedrock add-on with **the town of Cooper City** (`furn:` blocks). First layer (2026-12-23): **build kits**. Hold a kit and its layout is drawn on the ground where you look (a 2D map with a grid); tap, and a furnished building rises there by itself, layer by layer: House, Coffee Shop, Grocery Store, Farm. 4 blocks. Roads, signs, traffic lights and shop pieces are still planned ("Cooper City bundle" in `../AGENTS.md`).
+**What:** Bedrock add-on with **the town of Cooper City** (`furn:` blocks). First layer (2026-12-23): **build kits**. Hold a kit and its layout is drawn on the ground where you look (a 2D map with a grid); tap, and a furnished building rises there by itself, layer by layer: House, Coffee Shop, Grocery Store, Farm. 4 blocks. Since 2026-12-25 also the **Wrecking Ball** (an item): it takes a building a kit built down again and gives the kit back. Roads, signs, traffic lights and shop pieces are still planned ("Cooper City bundle" in `../AGENTS.md`).
 **Why:** The kids want a town to play in without building every house by hand. Its own add-on like every Cooper City room, so no pack grows too big for the iPad.
 **Needs Cooper City Core** (`../Cooper-City-Core/`): Core's script draws the placement map (`src/kitplacer.ts`, particle `furn:kit_grid`) and builds the buildings (`src/buildkits.ts`, blueprints in `src/blueprints/`), and Core has the kit block textures (`kit_*`). The BP manifest depends on Core's BP, so turning this add-on on turns Core on. The buildings are made of blocks from the room add-ons (Building, Kitchen, Living Room, Bedroom, Game Room); a room that is off gets vanilla stand-ins (bricks, glass panes) or is left out.
 **Changelog:** `CHANGELOG.md`; PRs add a change file in `../changes/` (see "Commits, PR titles and changelogs" in `../AGENTS.md`).
-**Status:** new 2026-12-23; GameTests pass (every kit, facing all four ways); not yet seen in game. Placement by looking with the map on the ground since 2026-12-25 (before: put the kit block down, tap it); GameTests pass, the map itself not yet seen in game.
+**Status:** new 2026-12-23; GameTests pass (every kit, facing all four ways); not yet seen in game. Placement by looking with the map on the ground since 2026-12-25 (before: put the kit block down, tap it); GameTests pass, the map itself not yet seen in game. Wrecking Ball new 2026-12-25: GameTests pass, not yet seen in game.
 
 ## Facts
 
 - No script of its own (no `src/`, no `tsconfig.json`). Everything a kit does is in Core: `src/kitplacer.ts` for the kit in the hand, custom component `furn:build_kit` for kit blocks already standing in a world.
 - Deploys as `Cooper-City-Town-BP` / `Cooper-City-Town-RP`.
 - BP header `cff5315d-24e2-4c8b-afcc-c5650a30369c`; RP header `863fad73-5877-47dc-89f1-d64c77ba74ef`. BP dependencies: this RP and Core's BP `424bfe93-bc2d-42f2-9266-5eb86adfde1e`.
-- Formats as in Core: blocks 1.26.60, items 1.26.70, recipes 1.20.10. Creative group `furn:build_kits`.
+- Formats as in Core: blocks 1.26.60, items 1.26.70, recipes 1.20.10. Creative group `furn:build_kits` (the four kits and the Wrecking Ball).
 - Pack icon: a little street (house, coffee shop, grocery store); `townPackIcon()` in `../Cooper-City-Core/art/pack-icons.mjs`. Not yet picked by the kids.
 
 ## Blocks
@@ -60,6 +60,36 @@ For the tests: `/scriptevent furn:kit_preview <player name>` is answered with `f
 
 Operators can also build with `/scriptevent furn:build_kit <x> <y> <z>` (taps the kit block there) or `/scriptevent furn:build_kit <blueprint> <x> <y> <z> <north|east|south|west>` (no kit block needed).
 
+## The Wrecking Ball (2026-12-25; Core's `src/wrecker.ts`, the work in `src/buildkits.ts`)
+
+`furn:wrecking_ball` ("Wrecking Ball"): an item, not a block; stack of 1, held like a tool, in the Build Kits group. Icon: a little yellow crane with a dark iron ball on a chain (`WRECKER` in `../Cooper-City-Core/art/make-textures.mjs`). Recipe (crafting table, always unlocked): rows `"  C"`, `" SC"`, `"S B"` = two sticks as the slanted boom, two **iron chains** (`minecraft:iron_chain`) hanging from its tip, an **iron block** as the ball. It is never used up.
+
+1. **Hold it and look at a building a kit built.** Its whole footprint is drawn in **red** (the kit's map, every tile red: on the floors, on top of the walls and the roof), with a red outline on the ground around the building. Only the holder sees it. Action bar: "Tap to take down the House."
+2. **Tap** (a block, or the air where the game sends a use): nothing changes, it asks: "Tap again to take down the House." (action bar and chat, a click).
+3. **Tap again** on the same building within `CONFIRM_TICKS` (100 = 5 seconds): the building comes down, top layer first, a layer every `LAYER_TICKS` with a soft thud and a puff of smoke (about 4 to 6 seconds). A tap on another building asks again, for that one. The tap is for the building shown in red (the one looked at); looking at none, for the building the tapped block belongs to.
+4. **Done:** the ground is grass again, chat says "The House is down. Here is your kit back.", and the kit `furn:kit_<id>` is in the player's inventory (survival and creative). No room in the inventory, the player gone, or the world reloaded meanwhile: the kit lies on the ground where the door was.
+
+**Which buildings count.** Only buildings in the **record**: the world dynamic property `furn:built_buildings`, a JSON list of `{b: blueprint, d: dimension, x, y, z: where the kit stood, f: facing}`, written when a build finishes and taken off when it is down (at most `MAX_RECORDS` 300, the oldest forgotten first, to stay under the 32767 characters of a dynamic property; `../Cooper-City-Core/src/blueprints/records.ts`). **Buildings finished before 2026-12-25 are not in it** and can't be taken down; neither can anything built by hand: "This one wasn't built by a kit, so the Wrecking Ball can't take it down." A recorded building must also **still stand**: at least `STANDING_SHARE` (a quarter) of its own blocks above the ground must be where the kit put them. One that was broken down by hand, with maybe something else built in its place, is left alone and goes off the record at the next tap there.
+
+**What comes down.** Only the building's own cells: every cell of its blueprint that isn't " " (left alone), where the builder put it (`footprintCells()`); rooms and yards belong to it. Nothing outside is ever changed. Per cell:
+
+| There is | It becomes |
+|---|---|
+| The blueprint's block (or its vanilla stand-in; only the type is compared, couches that joined and lights that are on still count) | Air, no drop. What a player kept in the building's chests, barrels and furnaces comes out as items |
+| Air | Stays |
+| Plants, snow, water that got in | Air |
+| Anything else (furniture, blocks, chests a player added) | **Popped as items**, like breaking it (`setblock ... air destroy`): the block's own drops and what is in a chest, so nothing is lost. Glass and the like drop nothing, as when broken by hand. A multi-block piece (a fridge, a bed) drops one item: Core's `onBreak` removes its other cells. With block drops switched off in the world (`doTileDrops`), the script hands the block and its contents over as items itself |
+| The ground layer | The same, then **grass**. The foundation under it stays |
+| A block that also belongs to another recorded building that stands (a house built in the yard of a farm) | Stays: it is theirs. Looking at a shared block shows the newer building |
+
+A lantern of the building hanging under a block goes just before that block, so it doesn't fall off as an item. A piece a player put half in and half out of the building goes whole (Core's furniture breaks as one piece).
+
+**Refused, nothing changes:** part of the building isn't loaded ("Walk closer"), it is still being built ("The builders are still building the House."), it is already coming down, too little of it is left. A take-down is a job like a build (same queue, `MAX_ACTIVE`, saved in `furn:build_jobs`): it carries on after the world was closed, and waits while its place isn't loaded. While a building comes down no kit can be placed on its spot.
+
+**For other add-ons:** when a building is down (or went off the record because it no longer stands), the script event `furn:kit_removed` is sent once: JSON `{ blueprint, dimension, kit, facing }`, `kit` being the same position as in that building's `furn:kit_built`. Cooper City Life's worker leaves on it (nothing listens yet).
+
+**For the tests and operators:** `/scriptevent furn:demolish <x> <y> <z>` is one Wrecking Ball tap on the block there, by the player who ran it if any (two, more than 6 ticks and at most 5 seconds apart, take the building down; without a player the kit is dropped where it stood). `/scriptevent furn:wrecker <player name>` is answered with `furn:wrecker_state` (JSON: what the player's Wrecking Ball sees, the building, whether it waits for the second tap, the particle count).
+
 ## New build kit
 
 1. **Blueprint:** add `../Cooper-City-Core/src/blueprints/<name>.ts` (copy `house.ts`) and list it in `index.ts` under its id. Layers are lists of strings, one character per block, drawn like a map with the player standing below it: first row = the back, last row = the front, first layer = the ground the kit stands on (it replaces the grass). `.` = air (cleared), space = left alone. The palette maps characters to blocks, written for a building that **faces south** (`facing(id, "south")` = it looks at the player); the builder turns everything. `or(block, vanillaBlock)` gives a stand-in for when a room add-on is off. The other cells of a multi-block piece (the top of a fridge, the head of a bed) are `part(id)`. At most 17 x 17 x 10 (wider than 13: the GameTests give it the big floor by themselves).
@@ -73,9 +103,9 @@ Operators can also build with `/scriptevent furn:build_kit <x> <y> <z>` (taps th
 
 | Here (Town) | In Core |
 |---|---|
-| `packs/BP/blocks`, `items`, `recipes`, `item_catalog` (the kits) | `src/kitplacer.ts` (the map on the ground and the tap, tunables and colours at the top), `src/buildkits.ts` (the builder, tunables at the top), `src/blueprints/` (the buildings; `layout.ts` = what the map shows) |
+| `packs/BP/blocks`, `items`, `recipes`, `item_catalog` (the kits; the Wrecking Ball is an item and a recipe) | `src/kitplacer.ts` (the map on the ground and the tap, tunables and colours at the top), `src/buildkits.ts` (the builder and the take-down, tunables at the top), `src/wrecker.ts` (the Wrecking Ball: the red map and the two taps), `src/blueprints/` (the buildings; `layout.ts` = what the map shows, `records.ts` = the record of finished buildings) |
 | | `packs/RP/particles/kit_grid.json`, `packs/RP/textures/particle/kit_grid.png` (the map's tile and bar) |
-| `packs/RP/textures/items` + `item_texture.json` (icons), `blocks.json` (sounds), `texts/en_US.lang` | Kit block textures (`kit_*` in `terrain_texture.json`), `art/make-textures.mjs` (`KIT`, `KIT_PICTURES`), `art/pack-icons.mjs`, `art/blueprint-preview.mjs` |
+| `packs/RP/textures/items` + `item_texture.json` (icons), `blocks.json` (sounds), `texts/en_US.lang` | Kit block textures (`kit_*` in `terrain_texture.json`), `art/make-textures.mjs` (`KIT`, `KIT_PICTURES`, `WRECKER`), `art/pack-icons.mjs`, `art/blueprint-preview.mjs` |
 
 ## How to use
 
@@ -85,6 +115,8 @@ Operators can also build with `/scriptevent furn:build_kit <x> <y> <z>` (taps th
 ## Check in game
 
 Not visible to the GameTests: **the placement map** (does it show at all and lie flat on the ground, do the outline bars run along the edge and not across it, is it bright enough in daylight and not too much at night, does it keep up while looking around, the colours, the action bar texts), a tap on the iPad (tap on the ground near you, with and without the crosshair setting; sneak and tap), that no ghost crate flashes up when tapping; how the buildings look (do the roofs, windows and awnings line up, is anything floating or facing the wrong way to the eye), the kit block's textures and icon, the sounds and sparkles while it rises, the chat messages, the crops staying watered, and a build that is interrupted by leaving the world and coming back.
+
+**The Wrecking Ball** (GameTests can't see): the icon and how it is held; the recipe in the crafting table; the red map on a standing building (do the tiles show on the floors and the roof, is the red outline on the ground around the walls and easy to see, does it look right on the Farm); the action bar texts; the two taps on the iPad (tap on the building, and at the air); that one tap never opens the door or chest that was tapped; how the take-down looks and sounds (calm enough?), the grass afterwards, the kit coming back; popped furniture and chest contents lying where they were; a building from before this update saying it wasn't built by a kit.
 
 ## Related
 

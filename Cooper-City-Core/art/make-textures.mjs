@@ -1770,6 +1770,26 @@ for (const n of Object.keys(KIT_PICTURES)) vi(`kit_${n}`, icon((g) => {
   for (let y = 3; y < 16; y++) for (let x = 0; x < 16; x++) px(g, x, y, get(side, x, y === 15 ? 15 : y - 2));
 }));
 
+// The Wrecking Ball (Cooper City Town, 2026-12-25; src/wrecker.ts): a little yellow crane (cab on tracks, slanted
+// boom), a chain and a dark iron ball. No rand() here.
+export const WRECKER = { arm: "#f2b233", armDark: "#b87a14", armLight: "#ffd76a", glass: "#8fd0ff", track: "#33373d", chain: "#b4bac2", chainDark: "#646b74", ball: "#474d57", ballDark: "#2a2e35", ballLight: "#737b87", shine: "#c4ccd6" };
+vi("wrecking_ball", icon((g) => {
+  const W = WRECKER;
+  // the boom, from the cab up to its tip at the top right
+  for (let i = 0; i <= 8; i++) { px(g, 3 + i, 9 - i, W.arm); px(g, 4 + i, 9 - i, W.armDark); px(g, 2 + i, 9 - i, W.armLight); }
+  rect(g, 11, 1, 3, 1, W.arm); px(g, 13, 1, W.armDark);
+  // the cab on its tracks
+  rect(g, 0, 10, 6, 4, W.arm); rect(g, 0, 10, 6, 1, W.armLight); rect(g, 0, 13, 6, 1, W.armDark); rect(g, 1, 11, 2, 2, W.glass);
+  rect(g, 0, 14, 7, 2, W.track); for (const x of [1, 3, 5]) px(g, x, 15, W.chainDark);
+  // the chain, link by link
+  for (let y = 2; y <= 7; y++) { px(g, 11, y, y % 2 ? W.chainDark : W.chain); px(g, 12, y, y % 2 ? W.chain : W.chainDark); }
+  // the ball: 8 px across, light from the top left, a dark crescent at the bottom right
+  const spans = [[10, 4], [9, 6], [8, 8], [8, 8], [8, 8], [8, 8], [9, 6], [10, 4]];
+  spans.forEach(([x, w], i) => rect(g, x, 8 + i, w, 1, W.ball));
+  spans.forEach(([x, w], i) => { const dark = [1, 1, 1, 1, 2, 3, 4, 4][i]; rect(g, x + w - dark, 8 + i, dark, 1, W.ballDark); });
+  rect(g, 10, 9, 2, 1, W.ballLight); rect(g, 9, 10, 1, 2, W.ballLight); px(g, 10, 10, W.shine);
+}));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));
