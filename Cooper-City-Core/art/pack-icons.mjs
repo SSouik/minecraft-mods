@@ -4,6 +4,7 @@
 // Core (2026-12-22, picked by the kids): a dollhouse, front open, one room per add-on
 // (kitchen, bathroom, living room, bedroom, game room in the attic, brick chimney for Building).
 // Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night. Bathroom: bubble bath. Bedroom: bunk beds. Game Room: arcade corner. Building: a house being built. Town: a little street.
+// Christmas: Christmas Eve by the fireplace. Food (2026-12-26): the coffee shop counter with a grocery bag.
 
 const hex = (c) => { if (Array.isArray(c)) return c; const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255]; };
 const shade = (c, f) => { const [r, g, b] = hex(c); const k = (v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f)))); return [k(r), k(g), k(b), 255]; };
@@ -367,5 +368,66 @@ export function townPackIcon() {
   awning(g, 43, 33, 19, "#2f9e44");
   rect(g, 46, 39, 6, 6, "#8fd0ff"); px(g, 47, 40, "#ffffff"); rect(g, 54, 39, 5, 11, "#9cae8a"); px(g, 57, 45, GOLD);
   rect(g, 45, 46, 7, 4, "#8f6a3c"); rect(g, 45, 46, 7, 1, "#b8935a"); for (const [x, c] of [[46, "#d6312b"], [48, "#5c9e2e"], [50, "#f08a24"]]) rect(g, x, 45, 2, 1, c);
+  frame(g); return toImage(g);
+}
+
+// Food (2026-12-26): the coffee shop counter under a striped awning: two takeaway coffees, croissants on a plate,
+// the menu board, and a grocery bag with a baguette, a milk carton, a banana and apples.
+function foodCup(g, x, y) { // 10 wide, 16 tall
+  rect(g, x + 1, y, 8, 1, "#8a5f3a"); rect(g, x, y + 1, 10, 2, "#6e472a"); rect(g, x, y + 1, 10, 1, "#8a5f3a"); rect(g, x, y + 3, 10, 1, "#4a2e19");
+  for (let i = 4; i < 16; i++) { const inset = i < 9 ? 0 : i < 14 ? 1 : 2, kraft = i >= 6 && i < 12;
+    rect(g, x + inset, y + i, 10 - inset * 2, 1, kraft ? "#cf9a5e" : "#f7f4ee");
+    px(g, x + inset, y + i, kraft ? "#e3b782" : "#ffffff"); px(g, x + 9 - inset, y + i, kraft ? "#a67440" : "#d3ccbe"); }
+  rect(g, x + 2, y + 15, 6, 1, "#d3ccbe");
+  // a little heart on the sleeve
+  rect(g, x + 3, y + 7, 2, 1, "#c8302c"); rect(g, x + 6, y + 7, 2, 1, "#c8302c"); rect(g, x + 3, y + 8, 5, 1, "#c8302c"); rect(g, x + 4, y + 9, 3, 1, "#c8302c"); px(g, x + 5, y + 10, "#c8302c");
+}
+function foodSteam(g, x, y) { for (const [dx, dy] of [[0, 0], [1, -1], [1, -2], [0, -3], [-1, -4], [-1, -5], [0, -6]]) { px(g, x + dx, y + dy, "#ffffff"); px(g, x + dx + 1, y + dy, "#fffaf0"); } }
+function foodCroissant(g, cx, cy) { // about 15 wide, 7 tall, horns down
+  const inE = (x, y, ex, ey, rx, ry) => ((x - ex) / rx) ** 2 + ((y - ey) / ry) ** 2 <= 1;
+  const body = (x, y) => inE(x, y, cx, cy, 7.4, 3.9) && !inE(x, y, cx, cy + 4.2, 4.2, 3.4);
+  for (let y = cy - 5; y <= cy + 5; y++) for (let x = cx - 8; x <= cx + 8; x++) {
+    if (!body(x, y)) continue;
+    const band = (Math.atan2(cy + 5 - y, x - cx) / Math.PI) * 5.2 + 0.4, f = band - Math.floor(band);
+    let c = f < 0.22 ? "#a8672a" : f > 0.6 ? "#f0c078" : "#e0a04a";
+    if (!body(x, y + 1)) c = "#8a5220";
+    px(g, x, y, c);
+  }
+}
+export function foodPackIcon() {
+  const g = img();
+  // wall: warm cream with a soft check
+  for (let y = 0; y < 44; y++) for (let x = 0; x < 64; x++) px(g, x, y, ((x >> 3) + (y >> 3)) % 2 ? "#f1dcb2" : "#ebd2a2");
+  // striped awning with a scalloped edge
+  for (let x = 0; x < 64; x++) { const red = (x >> 3) % 2 === 0, c = red ? "#d6312b" : "#fff8f0";
+    rect(g, x, 3, 1, 8, c); rect(g, x, 9, 1, 2, shade(c, -0.12));
+    const sx = x % 8, drop = sx === 0 || sx === 7 ? 1 : sx === 1 || sx === 6 ? 2 : 3;
+    rect(g, x, 11, 1, drop, c); px(g, x, 11 + drop, shade("#ebd2a2", -0.15)); }
+  // menu board
+  rect(g, 24, 15, 16, 14, "#6e472a"); rect(g, 24, 15, 16, 1, "#8a5f3a"); rect(g, 25, 16, 14, 12, "#2c3a34");
+  rect(g, 27, 18, 4, 1, "#fff8f0"); rect(g, 33, 18, 4, 1, "#ffd86a"); rect(g, 27, 21, 6, 1, "#fff8f0"); rect(g, 35, 21, 2, 1, "#ffd86a"); rect(g, 27, 24, 3, 1, "#fff8f0"); rect(g, 33, 24, 4, 1, "#ffd86a");
+  // counter: wooden top, teal front with panels
+  rect(g, 0, 44, 64, 3, "#c99f6c"); rect(g, 0, 44, 64, 1, "#e0b985"); rect(g, 0, 47, 64, 1, "#7d5a35");
+  rect(g, 0, 48, 64, 13, "#2f8f8a");
+  for (let x = 5; x < 60; x += 14) { rect(g, x, 50, 12, 9, "#3fa8a2"); rect(g, x, 50, 12, 1, "#63c4be"); rect(g, x, 58, 12, 1, "#237570"); rect(g, x + 11, 50, 1, 9, "#237570"); }
+  // two takeaway coffees
+  foodSteam(g, 10, 25); foodSteam(g, 20, 23);
+  foodCup(g, 6, 28); foodCup(g, 16, 28);
+  // croissants on a plate
+  ell(g, 34, 43, 10, 1, "#ffffff"); rect(g, 27, 44, 15, 1, "#d9d4c8");
+  foodCroissant(g, 31, 39); foodCroissant(g, 38, 40);
+  // the groceries (baguette, banana, apple, milk carton), then the paper bag in front of them
+  for (let i = 0; i < 18; i++) { const x = 42 + Math.round(i * 0.15), y = 13 + i; rect(g, x, y, 5, 1, i % 5 === 2 ? "#f6e2ae" : "#d9993f"); px(g, x, y, "#eab660"); px(g, x + 4, y, "#a8672a"); }
+  rect(g, 43, 12, 3, 1, "#eab660");
+  for (let y = 18; y < 31; y++) { const x = y < 21 ? 49 : y < 25 ? 48 : 47, w = y < 20 ? 2 : 3; rect(g, x, y, w, 1, "#f8d030"); px(g, x, y, "#fff0a0"); px(g, x + w - 1, y, "#d9a514"); }
+  rect(g, 50, 16, 1, 2, "#6e472a");
+  rect(g, 54, 17, 6, 14, "#ffffff"); rect(g, 59, 17, 1, 14, "#b9c6d6"); rect(g, 54, 20, 6, 4, "#3f7fd0"); rect(g, 59, 20, 1, 4, "#2b5fa8"); px(g, 56, 21, "#ffffff"); rect(g, 56, 22, 2, 1, "#ffffff");
+  rect(g, 55, 15, 4, 2, "#e3e9f0"); rect(g, 56, 13, 2, 2, "#ffffff"); rect(g, 55, 12, 4, 1, "#93a3b8");
+  disc(g, 52, 27, 3, "#d6272b"); px(g, 50, 25, "#ffffff"); px(g, 51, 25, "#f2767a"); rect(g, 54, 26, 1, 4, "#a31a22"); px(g, 52, 23, "#6e472a"); px(g, 53, 22, "#4caf3c"); px(g, 54, 22, "#4caf3c");
+  rect(g, 41, 30, 19, 14, "#c8935a"); rect(g, 56, 30, 4, 14, "#a67440"); rect(g, 41, 30, 1, 14, "#dcae78");
+  for (let x = 41; x < 60; x += 2) px(g, x, 29, x >= 56 ? "#a67440" : "#c8935a");
+  rect(g, 41, 31, 15, 1, "#b58048");
+  // a green leaf heart on the bag
+  rect(g, 45, 35, 3, 1, "#3f8f3a"); rect(g, 49, 35, 3, 1, "#3f8f3a"); rect(g, 44, 36, 9, 2, "#3f8f3a"); rect(g, 45, 38, 7, 1, "#3f8f3a"); rect(g, 46, 39, 5, 1, "#3f8f3a"); rect(g, 47, 40, 3, 1, "#3f8f3a"); px(g, 48, 41, "#3f8f3a"); px(g, 45, 36, "#5fb24e"); px(g, 46, 36, "#5fb24e");
   frame(g); return toImage(g);
 }

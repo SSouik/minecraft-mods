@@ -5,13 +5,15 @@
 // Writes:
 //   packs/RP/textures/blocks/*.png   16x16 materials and screens (terrain atlas)
 //   packs/RP/textures/items/*.png    16x16 inventory icons
+//   ../Cooper-City-Food/packs/RP/textures/items/*.png   the food icons (art/food-icons.mjs)
 //   packs/RP/textures/entity/seat.png  fully transparent (the seat is invisible)
 //   packs/RP/textures/particle/kit_grid.png  32x16, the build kit placement map's tile and bar
 //   packs/BP/pack_icon.png, packs/RP/pack_icon.png   128x128
 //   furniture_preview.png            everything side by side, scaled up
 import { mkdirSync, writeFileSync } from "node:fs";
 import { rpPath } from "./route.mjs";
-import { corePackIcon, kitchenPackIcon, livingRoomPackIcon, bathroomPackIcon, bedroomPackIcon, gameRoomPackIcon, buildingPackIcon, christmasPackIcon, carsPackIcon, townPackIcon } from "./pack-icons.mjs";
+import { corePackIcon, kitchenPackIcon, livingRoomPackIcon, bathroomPackIcon, bedroomPackIcon, gameRoomPackIcon, buildingPackIcon, christmasPackIcon, carsPackIcon, townPackIcon, foodPackIcon } from "./pack-icons.mjs";
+import { foodIcons } from "./food-icons.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
@@ -1784,13 +1786,16 @@ const KIT_GRID_FILL = 150; // how solid a tile is inside its frame, 0 to 255
 const kitGrid = image(32, 16, [255, 255, 255, 255]);
 rect(kitGrid, 1, 1, 14, 14, [255, 255, 255, KIT_GRID_FILL]);
 writePng(join(RP, "textures", "particle", "kit_grid.png"), kitGrid);
+// Cooper City Food has items only (no blocks to move), so its icons (art/food-icons.mjs) go straight to its pack.
+const food = foodIcons({ image, px, shade });
+for (const [n, img] of Object.entries(food)) writePng(join(ROOT, "..", "Cooper-City-Food", "packs", "RP", "textures", "items", `${n}.png`), img);
 
 // Pack icon: the dollhouse with every room (art/pack-icons.mjs).
 const pi = corePackIcon();
 writePng(join(BP, "pack_icon.png"), pi);
 writePng(join(RP, "pack_icon.png"), pi);
 // Room add-ons get their own picture in the same frame.
-const ROOM_ICONS = { "Cooper-City-Kitchen": kitchenPackIcon, "Cooper-City-Living-Room": livingRoomPackIcon, "Cooper-City-Bathroom": bathroomPackIcon, "Cooper-City-Bedroom": bedroomPackIcon, "Cooper-City-Game-Room": gameRoomPackIcon, "Cooper-City-Building": buildingPackIcon, "Cooper-City-Christmas": christmasPackIcon, "Cooper-City-Cars": carsPackIcon, "Cooper-City-Town": townPackIcon };
+const ROOM_ICONS = { "Cooper-City-Kitchen": kitchenPackIcon, "Cooper-City-Living-Room": livingRoomPackIcon, "Cooper-City-Bathroom": bathroomPackIcon, "Cooper-City-Bedroom": bedroomPackIcon, "Cooper-City-Game-Room": gameRoomPackIcon, "Cooper-City-Building": buildingPackIcon, "Cooper-City-Christmas": christmasPackIcon, "Cooper-City-Cars": carsPackIcon, "Cooper-City-Town": townPackIcon, "Cooper-City-Food": foodPackIcon };
 for (const [room, draw] of Object.entries(ROOM_ICONS)) {
   const icon = draw();
   for (const pack of ["BP", "RP"]) writePng(join(ROOT, "..", room, "packs", pack, "pack_icon.png"), icon);
@@ -1799,7 +1804,7 @@ for (const [room, draw] of Object.entries(ROOM_ICONS)) {
 // Preview: icons on top, then materials and screens.
 function preview() {
   const scale = 4, cell = 16 * scale + 8;
-  const iconList = Object.values(icons);
+  const iconList = [...Object.values(icons), ...Object.values(food)];
   const blockList = Object.values(blocks);
   const perRow = 10;
   const rows = 1 + Math.ceil(iconList.length / perRow) + Math.ceil(blockList.length / perRow);
@@ -1823,7 +1828,7 @@ function preview() {
   return img;
 }
 writePng(join(ROOT, "furniture_preview.png"), preview());
-console.log(`Wrote ${Object.keys(blocks).length} block textures, ${Object.keys(icons).length} icons, pack icons, preview`);
+console.log(`Wrote ${Object.keys(blocks).length} block textures, ${Object.keys(icons).length + Object.keys(food).length} icons, pack icons, preview`);
 
 // ---------- PNG encoder ----------
 function encodePng({ w, h, data }) {

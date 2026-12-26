@@ -1,0 +1,12 @@
+item.furn:takeaway_coffee.name=Coffee
+item.furn:hot_cocoa.name=Hot Cocoa
+item.furn:latte.name=Latte
+item.furn:blueberry_muffin.name=Blueberry Muffin
+item.furn:chocolate_chip_cookie.name=Chocolate Chip Cookie
+item.furn:croissant.name=Croissant
+item.furn:bread_loaf.name=Bread Loaf
+item.furn:red_apple.name=Red Apple
+item.furn:banana.name=Banana
+item.furn:cheese_wedge.name=Cheese Wedge
+item.furn:milk_carton.name=Milk Carton
+furn:food=Food
