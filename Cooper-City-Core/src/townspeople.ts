@@ -118,13 +118,39 @@ const UNIQUE_NAME_RANGE = 48;
  * once per building: buildings that got theirs are remembered in a world dynamic property (dimension + kit place),
  * the newest MAX_STAFFED_BUILDINGS of them, so building on the same spot again, or waving the worker goodbye,
  * never brings a second one.
+ *
+ * When a kit building comes down (Town's Wrecking Ball) Town sends KIT_REMOVED_EVENT, JSON:
+ * { blueprint, dimension, kit: {x,y,z}, facing }, the same dimension and kit place, so the same building key.
+ * The building is forgotten (building there again brings a new worker) and its worker moves out: it says
+ * MOVING_OUT_LINE, waves and is gone in a puff, like after the Wave Goodbye item.
+ * A worker in a chunk that isn't loaded can't be found then. So every worker carries its building's key and its
+ * number (WORKER_NUMBER_PROPERTY: workers are numbered 1, 2, 3, ... as they move in), and a building whose worker
+ * wasn't found is put on a "moved out" list (MOVED_OUT_PROPERTY) as [key, the newest worker number of that moment].
+ * The check that keeps workers at work sees every loaded townsperson every WORK_CHECK_TICKS: a worker of a
+ * building on that list with a number up to the listed one moves out then. A worker who moved into a building
+ * built there again has a higher number and stays. One entry per building, the newest MAX_MOVED_OUT of them.
+ * Entries are not dropped when a worker goes (the worker may have been waved goodbye long before, and a spot
+ * built and knocked down twice can have two workers waiting): they fall off the end of the list.
+ * Workers that moved in before this was added carry no key: they stay when their building comes down.
  */
 const KIT_BUILT_EVENT = "furn:kit_built";
+const KIT_REMOVED_EVENT = "furn:kit_removed";
 const STAFFED_PROPERTY = "furn:staffed_buildings";
 const MAX_STAFFED_BUILDINGS = 500;
+/** World dynamic properties: the number of the newest worker, and the buildings that came down while their worker wasn't loaded. */
+const WORKER_COUNT_PROPERTY = "furn:worker_count";
+const MOVED_OUT_PROPERTY = "furn:moved_out_buildings";
+const MAX_MOVED_OUT = 200;
+/** What a worker says when its building comes down, before it goes; {name} is its name. */
+const MOVING_OUT_LINE = "{name} is moving out. Bye!";
+/** The entity property that makes a townsperson wave (the Wave Goodbye item's event sets it too). */
+const WAVING_PROPERTY = "furn:waving";
 /** On a worker (entity dynamic properties): the place it works (or lives) and the dimension of it. */
 const WORK_SPOT_PROPERTY = "furn:work_spot";
 const WORK_DIMENSION_PROPERTY = "furn:work_dimension";
+/** On a worker (entity dynamic properties): its building's key (dimension and kit place) and its number. */
+const BUILDING_PROPERTY = "furn:building";
+const WORKER_NUMBER_PROPERTY = "furn:worker_number";
 /**
  * Workers stay at their job. Every WORK_CHECK_TICKS each one's distance from its work spot is looked at:
  * further than WORK_RANGE blocks and no player within WORK_SEEN_RANGE blocks of it or of its work spot: it is put
@@ -226,12 +252,15 @@ function talk(person: Entity, player: Player): void {
 /** Townspeople that are waving goodbye, so a second wave doesn't start again. */
 const leaving = new Set<string>();
 
-/** The Wave Goodbye item: the townsperson says goodbye, waves for a moment (the entity's furn:waving property), then is gone in a puff. No drops. */
-function goodbye(person: Entity, player: Player | undefined): void {
+/**
+ * The Wave Goodbye item: the townsperson says goodbye, waves for a moment (the entity's furn:waving property), then is gone in a puff. No drops.
+ * A worker whose building came down goes the same way, with its own line and nobody to turn to.
+ */
+function goodbye(person: Entity, player: Player | undefined, line: string = pick(GOODBYE_LINES)): void {
   if (leaving.has(person.id)) return;
   leaving.add(person.id);
   const id = person.id;
-  say(person, pick(GOODBYE_LINES).replaceAll("{name}", `${NAME_COLOUR}${person.nameTag || NO_NAME}§r`));
+  say(person, line.replaceAll("{name}", `${NAME_COLOUR}${person.nameTag || NO_NAME}§r`));
   person.addEffect("slowness", GOODBYE_WAVE_TICKS + 20, { amplifier: 255, showParticles: false });
   if (player) person.teleport(person.location, { facingLocation: player.getHeadLocation() });
   system.runTimeout(() => {
@@ -373,6 +402,8 @@ function kitBuilt(message: string): void {
   const key = `${built.dimension} ${Math.floor(built.kit.x)} ${Math.floor(built.kit.y)} ${Math.floor(built.kit.z)}`;
   const staffed = staffedBuildings();
   if (staffed.includes(key)) return;
+  const count = world.getDynamicProperty(WORKER_COUNT_PROPERTY);
+  const number = (typeof count === "number" ? count : 0) + 1;
   const job: Job = (JOBS as readonly unknown[]).includes(built.job) ? (built.job as Job) : "none";
   const dimension = world.getDimension(built.dimension);
   // The worker's block: they stand in the middle of it.
@@ -380,18 +411,83 @@ function kitBuilt(message: string): void {
   const person = dimension.spawnEntity(TOWNSPERSON, spot);
   // Remembered as soon as somebody is there, so nothing below can make a second one.
   world.setDynamicProperty(STAFFED_PROPERTY, JSON.stringify([...staffed, key].slice(-MAX_STAFFED_BUILDINGS)));
+  world.setDynamicProperty(WORKER_COUNT_PROPERTY, number);
+  person.setDynamicProperty(BUILDING_PROPERTY, key);
+  person.setDynamicProperty(WORKER_NUMBER_PROPERTY, number);
   nameNewcomer(person);
   setJob(person, job);
   person.setDynamicProperty(WORK_SPOT_PROPERTY, spot);
   person.setDynamicProperty(WORK_DIMENSION_PROPERTY, dimension.id);
 }
 
-/** Every WORK_CHECK_TICKS: workers that strayed too far from their work spot are put back (see WORK_RANGE). */
+/** Buildings that came down while their worker wasn't loaded: [key, the newest worker number then], oldest first. */
+function movedOutBuildings(): [string, number][] {
+  try {
+    const list: unknown = JSON.parse(String(world.getDynamicProperty(MOVED_OUT_PROPERTY) ?? "[]"));
+    return Array.isArray(list) ? list.filter((e): e is [string, number] => Array.isArray(e) && typeof e[0] === "string" && typeof e[1] === "number") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** A worker whose building came down says so, waves and goes. */
+function moveOut(person: Entity): void {
+  // The wave is only for show: the townsperson goes either way.
+  safe("moving out wave", () => person.setProperty(WAVING_PROPERTY, true));
+  goodbye(person, undefined, MOVING_OUT_LINE);
+}
+
+/** A kit building came down: it is forgotten (building there again brings a new worker) and its worker moves out. */
+function kitRemoved(message: string): void {
+  let removed: { dimension?: unknown; kit?: unknown };
+  try {
+    removed = JSON.parse(message) as typeof removed;
+  } catch {
+    return;
+  }
+  if (typeof removed !== "object" || removed === null || typeof removed.dimension !== "string" || !isVector(removed.kit)) return;
+  const key = `${removed.dimension} ${Math.floor(removed.kit.x)} ${Math.floor(removed.kit.y)} ${Math.floor(removed.kit.z)}`;
+  const staffed = staffedBuildings();
+  const known = staffed.includes(key);
+  if (known) world.setDynamicProperty(STAFFED_PROPERTY, JSON.stringify(staffed.filter((k) => k !== key)));
+  // Its worker, when it is loaded (wherever in that dimension it walked to).
+  let workers: Entity[] = [];
+  try {
+    workers = world.getDimension(removed.dimension).getEntities({ type: TOWNSPERSON }).filter((p) => p.getDynamicProperty(BUILDING_PROPERTY) === key);
+  } catch {
+    // Not a dimension, or no townspeople (Cooper City Life is off): nobody to send off.
+  }
+  for (const worker of workers) moveOut(worker);
+  // Not found (not loaded, or gone already): remembered, so the worker check sends it off when it is seen again.
+  if (!known || workers.length > 0) return;
+  const count = world.getDynamicProperty(WORKER_COUNT_PROPERTY);
+  const entry: [string, number] = [key, typeof count === "number" ? count : 0];
+  world.setDynamicProperty(MOVED_OUT_PROPERTY, JSON.stringify([...movedOutBuildings().filter(([k]) => k !== key), entry].slice(-MAX_MOVED_OUT)));
+}
+
+/** A worker seen again after its building came down while it wasn't loaded: it moves out now. True when it did. */
+function movesOutLate(person: Entity, movedOut: readonly [string, number][]): boolean {
+  if (movedOut.length === 0) return false;
+  const key = person.getDynamicProperty(BUILDING_PROPERTY);
+  const number = person.getDynamicProperty(WORKER_NUMBER_PROPERTY);
+  if (typeof key !== "string" || typeof number !== "number") return false;
+  // A worker with a higher number moved in after the building was built again: it stays.
+  if (!movedOut.some(([k, upTo]) => k === key && number <= upTo)) return false;
+  moveOut(person);
+  return true;
+}
+
+/**
+ * Every WORK_CHECK_TICKS: workers that strayed too far from their work spot are put back (see WORK_RANGE), and
+ * workers whose building came down while they weren't loaded move out (see KIT_REMOVED_EVENT).
+ */
 function keepWorkersAtWork(): void {
+  const movedOut = movedOutBuildings();
   for (const id of ["overworld", "nether", "the_end"]) {
     safe("workers", () => {
       for (const person of world.getDimension(id).getEntities({ type: TOWNSPERSON })) {
         safe("worker", () => {
+          if (!leaving.has(person.id) && movesOutLate(person, movedOut)) return;
           const spot = person.getDynamicProperty(WORK_SPOT_PROPERTY);
           if (!isVector(spot) || leaving.has(person.id) || walkingThrough.has(person.id)) return;
           const home = String(person.getDynamicProperty(WORK_DIMENSION_PROPERTY) ?? person.dimension.id);
@@ -439,6 +535,8 @@ export function registerTownspeople(hooks: TownspeopleHooks): void {
   system.runInterval(walkThroughDoors, 1);
   // Build kits (Cooper City Town) say when a building is finished: its worker moves in and stays near it.
   system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => void (id === KIT_BUILT_EVENT && safe("kit built", () => kitBuilt(message))), { namespaces: ["furn"] });
+  // ... and when one comes down (the Wrecking Ball): its worker moves out.
+  system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => void (id === KIT_REMOVED_EVENT && safe("kit removed", () => kitRemoved(message))), { namespaces: ["furn"] });
   system.runInterval(keepWorkersAtWork, WORK_CHECK_TICKS);
   world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => void walkingThrough.delete(removedEntityId));
   world.afterEvents.playerLeave.subscribe(({ playerId }) => void lastTalk.delete(playerId));

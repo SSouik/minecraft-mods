@@ -617,3 +617,84 @@ gametest(
   },
   { maxTicks: 200 },
 );
+
+// Town's Wrecking Ball sends furn:kit_removed when a kit building comes down (the same dimension and kit place).
+// Not tested: a worker in a chunk that isn't loaded when its building comes down (it moves out when it is seen
+// again). Tried 2026-12-26: a worker teleported 4096 blocks away does unload, but nothing here loads that chunk
+// again (/tickingarea add fails while the tests run, a simulated player sent there loads nothing), and another
+// pack can't read or write Core's dynamic properties to fake it.
+const KIT_REMOVED = "furn:kit_removed";
+/** The message a building that came down sends. */
+function removedMessage(test: Test, blueprint: string, kit: Vector3): string {
+  return JSON.stringify({ blueprint, dimension: test.getDimension().id, kit: test.worldLocation(kit), facing: "north" });
+}
+
+gametest(
+  CLS,
+  "kit_removed_moves_the_worker_out",
+  async (test) => {
+    const y = standY(test);
+    const kit = { x: 3, y, z: 2 }, spot = { x: 3, y, z: 5 };
+    const farm = builtMessage(test, "farm", "farmer", kit, spot);
+    expect(people(test).length === 0, "there is already a townsperson here");
+    system.sendScriptEvent(KIT_BUILT, farm);
+    await test.idle(5);
+    const first = people(test);
+    expect(first.length === 1, `a finished farm brought ${first.length} townspeople, not 1`);
+    const farmer = first[0]!;
+    const firstId = farmer.id, firstName = farmer.nameTag;
+    farmer.addEffect("slowness", 20000, { amplifier: 255, showParticles: false });
+    // Messages that are about no building here: not JSON, no kit place, a kit place that isn't one, no dimension,
+    // a dimension that doesn't exist, and a building nobody built. Nothing may happen (the runner fails on a script error).
+    const dimension = test.getDimension();
+    dimension.runCommand(`scriptevent ${KIT_REMOVED} this is {not json`);
+    system.sendScriptEvent(KIT_REMOVED, "");
+    system.sendScriptEvent(KIT_REMOVED, "null");
+    system.sendScriptEvent(KIT_REMOVED, JSON.stringify({ blueprint: "farm", dimension: dimension.id, facing: "north" }));
+    system.sendScriptEvent(KIT_REMOVED, JSON.stringify({ blueprint: "farm", dimension: dimension.id, kit: "here", facing: "north" }));
+    system.sendScriptEvent(KIT_REMOVED, JSON.stringify({ blueprint: "farm", kit: test.worldLocation(kit), facing: "north" }));
+    system.sendScriptEvent(KIT_REMOVED, JSON.stringify({ blueprint: "farm", dimension: "furn:nowhere", kit: test.worldLocation(kit), facing: "north" }));
+    dimension.runCommand(`scriptevent ${KIT_REMOVED} ${removedMessage(test, "farm", { x: 9, y, z: 9 })}`);
+    // Longer than the wave and one check of the workers.
+    await test.idle(WORK_CHECK_TICKS + 40);
+    const afterJunk = people(test).length;
+    expect(farmer.isValid && afterJunk === 1, `after kit_removed messages about no building here the farmer is ${farmer.isValid ? "there" : "gone"} and there are ${afterJunk} townspeople`);
+    expect(farmer.getProperty("furn:waving") !== true, "the farmer waves after messages about no building here");
+    // ... and the farm is still remembered: reported again, nobody new.
+    system.sendScriptEvent(KIT_BUILT, farm);
+    await test.idle(5);
+    expect(people(test).length === 1, `the farm reported again and now there are ${people(test).length} townspeople`);
+    // The farm comes down (sent as the /scriptevent command): the farmer waves and is gone.
+    dimension.runCommand(`scriptevent ${KIT_REMOVED} ${removedMessage(test, "farm", kit)}`);
+    await test.idle(5);
+    const waved = farmer.isValid && farmer.getProperty("furn:waving") === true;
+    let gone = -1;
+    for (let tick = 5; tick <= 100 && gone < 0; tick += 5) {
+      if (!farmer.isValid) gone = tick;
+      else await test.idle(5);
+    }
+    const left = people(test).length;
+    const drops = dimension.getEntities({ type: "minecraft:item", location: test.worldLocation({ x: 6.5, y, z: 6.5 }), maxDistance: 8 }).length;
+    expect(gone >= 0 && left === 0, `the farm came down and after 5 s its farmer is ${farmer.isValid ? "still there" : "gone"} (${left} townspeople here)`);
+    expect(drops === 0, `${drops} items were dropped`);
+    // Built again on the same spot: a new farmer, who stays (also after the next checks of the workers).
+    system.sendScriptEvent(KIT_BUILT, farm);
+    await test.idle(5);
+    const second = people(test);
+    expect(second.length === 1, `the farm built again brought ${second.length} townspeople, not 1`);
+    const newcomer = second[0]!;
+    newcomer.addEffect("slowness", 20000, { amplifier: 255, showParticles: false });
+    const secondName = newcomer.nameTag, off = offSpot(test, newcomer, spot);
+    await test.idle(WORK_CHECK_TICKS * 2 + 40);
+    note(
+      test,
+      `${CLS}:kit_removed_moves_the_worker_out`,
+      `a farm's farmer ("${firstName}") after 8 kit_removed messages about no building here: ${afterJunk} townsperson; the farm came down: ${waved ? "waving" : "not waving"} after 0.25 s, gone after ${(gone / 20).toFixed(2)} s, ${drops} dropped items; built again: ${second.length} new farmer ("${secondName}", ${newcomer.id === firstId ? "the same entity" : "another entity"}, ${off.toFixed(2)} blocks from the worker's block), ${newcomer.isValid ? "still there" : "gone"} ${((WORK_CHECK_TICKS * 2 + 40) / 20).toFixed(0)} s later`,
+    );
+    expect(waved, "the farmer didn't wave before going");
+    expect(newcomer.id !== firstId, "the farmer of the farm built again is the old farmer");
+    expect(newcomer.getProperty("furn:job") === "farmer", `the new worker has the job ${String(newcomer.getProperty("furn:job"))}`);
+    expect(newcomer.isValid && newcomer.getProperty("furn:waving") !== true, "the new farmer moved out too");
+  },
+  { maxTicks: 500 },
+);
