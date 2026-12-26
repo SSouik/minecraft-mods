@@ -1,5 +1,6 @@
 // Draws a picture of every build kit blueprint (Cooper City Town), so a building can be looked at
-// without opening the game: the outside, a cutaway of the rooms, and every layer from above.
+// without opening the game: the outside, a cutaway of the rooms, every layer from above, and last the placement
+// map a player sees on the ground while holding the kit (src/blueprints/layout.ts, colours as in src/kitplacer.ts).
 // Run `npm run build` first (it reads the compiled blueprints), then:
 //   node Cooper-City-Core/art/blueprint-preview.mjs <folder>      writes <folder>/blueprint_<id>.png
 // The colours are rough guesses from the block ids; the game is the real check.
@@ -10,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { deflateSync } from "node:zlib";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { BLUEPRINTS, sizeOf, charAt } = await import(pathToFileURL(join(here, "..", "build", "blueprints", "index.js")).href);
+const { BLUEPRINTS, sizeOf, charAt, kindOf } = await import(pathToFileURL(join(here, "..", "build", "blueprints", "index.js")).href);
 const out = process.argv[2] ?? join(tmpdir(), "cooper-city-blueprints");
 
 // ---------- how a block looks: [colour, kind] ----------
@@ -31,6 +32,12 @@ const LOOKS = [
   [/rug_floor_red|red_wool/, "#b8383a", "full"],
   [/rug_floor_green|green_wool/, "#4f8a3c", "full"],
   [/lime_concrete/, "#5faa1f", "full"],
+  [/mangrove_planks/, "#8f3b32", "full"],
+  [/white_concrete/, "#f0f0ee", "full"],
+  [/coarse_dirt/, "#77553b", "full"],
+  [/^sand$/, "#e3d6a3", "full"],
+  [/waterlily/, "#2f8f3a", "pad"],
+  [/cauldron/, "#4a4d52", "small"],
   [/dark_oak_planks/, "#4a3220", "full"],
   [/spruce_planks/, "#7a5a34", "full"],
   [/birch_planks/, "#d7c58c", "full"],
@@ -122,6 +129,7 @@ const KINDS = {
   post: { inset: 0.32, hi: 0.95 },
   tiny: { inset: 0.28, hi: 0.4 },
   hang: { inset: 0.3, lo: 0.45, hi: 1 },
+  pad: { inset: 0.15, hi: 0.08 },
 };
 
 /** The building seen from the front right, layers 0..top; `open` leaves out the front wall row and what hides the rooms. */
@@ -150,7 +158,7 @@ function plan(img, bp, x0, y0, layer, cell) {
       rect(img, x0 + c * cell, y0 + r * cell, cell, cell, hex(ch === " " ? "#2b2d33" : "#3b3e46"));
       if (!entry) continue;
       const { colour, kind } = look(entry);
-      const k = { full: 0, roof: 0, door: 1, glass: 1, low: 1, small: 2, post: 4, tiny: 4, hang: 4 }[kind];
+      const k = { full: 0, roof: 0, door: 1, glass: 1, low: 1, small: 2, post: 4, tiny: 4, hang: 4, pad: 3 }[kind];
       rect(img, x0 + c * cell + k, y0 + r * cell + k, cell - 2 * k, cell - 2 * k, hex(colour), entry.part ? 0.6 : 1);
       // which way it faces: a dark bar on its front edge
       const dir = entry.states?.["minecraft:cardinal_direction"];
@@ -164,18 +172,34 @@ function plan(img, bp, x0, y0, layer, cell) {
   if (layer === bp.worker.spot[2] && bp.worker.job !== "none") rect(img, x0 + bp.worker.spot[0] * cell + cell / 2 - 2, y0 + bp.worker.spot[1] * cell + cell / 2 - 2, 4, 4, hex("#ff4fd8"));
 }
 
+/** The placement map: what kitplacer.ts draws on the ground (a tile per column, yard as a small dot). */
+const MAP_COLOURS = { wall: "#ffffff", door: "#ffd11a", window: "#4de6ff", floor: "#cc8038", path: "#f2e099", field: "#4dcc33", water: "#2666ff", pen: "#ff8cbf", yard: "#d9d9d9" };
+function map(img, bp, x0, y0, cell) {
+  const [cols, rows] = sizeOf(bp);
+  rect(img, x0 - 2, y0 - 2, cols * cell + 4, rows * cell + 4, hex("#33ff4d")); // the outline
+  rect(img, x0, y0, cols * cell, rows * cell, hex("#4a7a3a")); // grass under the map
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) {
+      const kind = kindOf(bp, c, r);
+      const k = kind === "yard" ? Math.round(cell * 0.37) : 2;
+      rect(img, x0 + c * cell + k, y0 + r * cell + k, cell - 2 * k, cell - 2 * k, hex(MAP_COLOURS[kind]));
+    }
+}
+
 function picture(bp) {
   const [cols, rows, layers] = sizeOf(bp);
   const isoW = (cols + rows) * (TW / 2) + 24, isoH = Math.ceil((cols + rows) * (TH / 2)) + layers * BH + 24;
   const cell = 22, planW = cols * cell + 12, planH = rows * cell + 12;
-  const perRow = Math.max(1, Math.min(layers, Math.floor((2 * isoW) / planW)));
-  const img = image(Math.max(2 * isoW, perRow * planW) + 12, isoH + Math.ceil(layers / perRow) * planH + 12, "#2b2d33");
+  const plans = layers + 1; // every layer, then the placement map
+  const perRow = Math.max(1, Math.min(plans, Math.floor((2 * isoW) / planW)));
+  const img = image(Math.max(2 * isoW, perRow * planW) + 12, isoH + Math.ceil(plans / perRow) * planH + 12, "#2b2d33");
   const oy = layers * BH + 12;
   iso(img, bp, rows * (TW / 2) + 12, oy, layers - 1);
   // the rooms: up to the top of the walls' second layer, without the front wall
   const lastRow = bp.layers[1].findLastIndex((row) => /[^ .]/.test(row));
   iso(img, bp, isoW + rows * (TW / 2) + 12, oy, Math.min(2, layers - 1), bp.kit[1] === lastRow ? lastRow : bp.kit[1]);
   for (let l = 0; l < layers; l++) plan(img, bp, 12 + (l % perRow) * planW, isoH + 6 + Math.floor(l / perRow) * planH, l, cell);
+  map(img, bp, 12 + (layers % perRow) * planW, isoH + 6 + Math.floor(layers / perRow) * planH, cell);
   return img;
 }
 

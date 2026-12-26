@@ -29,6 +29,15 @@ export type WorkerJob = "none" | "farmer" | "barista" | "grocer";
 /** [column, row, layer] in the layer maps: column 0 = the left as you look at the front, row 0 = the back, layer 0 = the ground. */
 export type Cell = [col: number, row: number, layer: number];
 
+/** A pen of a farm and the animals that live in it (see Blueprint.animals). `pen` is its name: "pigs", "cows", ... */
+export interface Pen {
+  pen: string;
+  type: string;
+  count: number;
+  from: Cell;
+  to: Cell;
+}
+
 export interface Blueprint {
   /** The kit block is furn:kit_<id>. */
   id: string;
@@ -40,6 +49,12 @@ export interface Blueprint {
   foundation: Spec;
   /** The hook for Cooper City Life: the job of the townsperson who will work here, and where they stand. */
   worker: { job: WorkerJob; spot: Cell };
+  /**
+   * Animals that move in when the building is finished: `count` of `type` inside the pen, a box of cells from
+   * `from` to `to` (inclusive; the layer the animals stand in, usually layer 1). The box is the pen's open floor,
+   * fenced all around; the builder only tops a pen up to `count`, so the animals are never doubled.
+   */
+  animals?: Pen[];
   /** One character = one block. "." (air: the cell is cleared) and " " (left alone) are built in. */
   palette: Record<string, Entry>;
   /**

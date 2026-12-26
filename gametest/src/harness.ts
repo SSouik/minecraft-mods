@@ -12,7 +12,7 @@ declare const console: { warn(message: string): void };
 
 /** Every test uses this structure: a stone floor, 13 x 13, with room above. tools/gametest.mjs writes it. */
 export const FLOOR = "mcmods:floor";
-/** The same with a 17 x 17 floor, for tests that need more ground (the Farm build kit): `structure: BIG_FLOOR`. */
+/** The same with a 17 x 17 floor, for tests that need more ground (the Crop Farm and Animal Farm build kits): `structure: BIG_FLOOR`. */
 export const BIG_FLOOR = "mcmods:floor_big";
 export const BIG_FLOOR_SIDE = 17;
 /** Tag of every test: tools/gametest.mjs runs `/gametest runset mcmods`. */

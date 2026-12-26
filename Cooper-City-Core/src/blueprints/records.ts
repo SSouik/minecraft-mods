@@ -1,6 +1,6 @@
 // The record of the buildings the build kits have finished (Cooper City Town), and where each one's blocks are.
 // The Wrecking Ball (../wrecker.ts) only takes down a building that is in this record, and only its own cells.
-// Pure maths and text, no game imports: Node tests it (tools/test/cooper-city-records.test.mjs). ../buildkits.ts
+// Also here: where a recorded building's animal pens are (pensOf). Pure maths and text, no game imports: Node tests it (tools/test/cooper-city-records.test.mjs). ../buildkits.ts
 // keeps the list in the world dynamic property furn:built_buildings.
 import { CLOCKWISE, KEEP, cellOffset, charAt, offsetCell, sizeOf, type Blueprint, type Cardinal, type Cell } from "./types.js";
 
@@ -78,6 +78,44 @@ export function removeRecord(records: BuildingRecord[], dimension: string, kit: 
 /** The building whose kit stood exactly at `kit`. */
 export function findRecord(records: BuildingRecord[], dimension: string, kit: Position): BuildingRecord | undefined {
   return records.find((r) => sameSpot(r, dimension, kit));
+}
+
+/** A pen is its floor and this many blocks up: the room the animals are in. */
+export const PEN_HEIGHT = 2;
+
+/**
+ * An animal pen of a building, in the world. `id` is the pen's name ("cows", "sheep", "pigs", "chickens"), `type` the
+ * animal that lives there and `count` how many the kit brought. `min` and `max` are whole block coordinates, both
+ * inclusive: the box is the pen's open floor (fences and gates are just outside it, the chickens' coop is inside)
+ * from the block the animals stand in (`min.y`, the kit's own level) to the block above it (`max.y` = `min.y` + 1).
+ * An animal whose feet are in a block of that box is in the pen.
+ */
+export interface PenBox {
+  id: string;
+  type: string;
+  count: number;
+  min: Position;
+  max: Position;
+}
+
+/**
+ * The pens (Blueprint.animals) of a building whose kit stood at `origin` and whose front faces `facing`: each pen's
+ * floor box turned with the building, PEN_HEIGHT blocks high. Empty for a building without animals. The same boxes
+ * are in the furn:kit_built event (`pens`); for a building of the record:
+ * pensOf(blueprint of record.b, { x: record.x, y: record.y, z: record.z }, record.f).
+ */
+export function pensOf(bp: Blueprint, origin: Position, facing: Cardinal): PenBox[] {
+  return (bp.animals ?? []).map((pen) => {
+    const a = cellOffset(bp, pen.from, facing);
+    const b = cellOffset(bp, pen.to, facing);
+    return {
+      id: pen.pen,
+      type: pen.type,
+      count: pen.count,
+      min: { x: origin.x + Math.min(a.x, b.x), y: origin.y + Math.min(a.y, b.y), z: origin.z + Math.min(a.z, b.z) },
+      max: { x: origin.x + Math.max(a.x, b.x), y: origin.y + Math.max(a.y, b.y) + PEN_HEIGHT - 1, z: origin.z + Math.max(a.z, b.z) },
+    };
+  });
 }
 
 /** A block of a building: where it is in the world and which cell of the blueprint it is. */

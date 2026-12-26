@@ -1,0 +1,46 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:kit_animal_farm"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "FGF",
+      "WHE",
+      "PCP"
+    ],
+    "key": {
+      "F": {
+        "item": "minecraft:oak_fence"
+      },
+      "G": {
+        "item": "minecraft:fence_gate"
+      },
+      "W": {
+        "item": "minecraft:wheat"
+      },
+      "H": {
+        "item": "minecraft:hay_block"
+      },
+      "E": {
+        "item": "minecraft:egg"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:kit_animal_farm",
+      "count": 1
+    }
+  }
+}

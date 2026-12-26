@@ -14,6 +14,9 @@
     "furn_kit_farm": {
       "textures": "textures/items/kit_farm"
     },
+    "furn_kit_animal_farm": {
+      "textures": "textures/items/kit_animal_farm"
+    },
     "furn_wrecking_ball": {
       "textures": "textures/items/wrecking_ball"
     }
