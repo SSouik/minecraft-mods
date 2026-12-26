@@ -2,7 +2,7 @@
 // pens picks up eggs, shears sheep, milks cows, lets babies be born under the limit and takes one grown animal to the
 // butcher when a pen is too full.
 // The Animal Farm kit doesn't exist yet: each test fences one pen on the big floor and reports a farm the way the kit
-// will (furn:kit_built with `pens`: boxes in world coordinates, the provisional shape of Core's pens.ts). Like the
+// will (furn:kit_built with `pens`: boxes in world coordinates, the Animal Farm Kit's PenBox shape, read by Core's pens.ts). Like the
 // farmer tests: `/scriptevent furn:farmer_work <id>` makes the farmer take its turn and Core answers with
 // furn:farmer_report; furn:farmer_reset ends the waits (milking again, the next baby). No players in these tests.
 import { BlockPermutation, ItemStack, system, type Container, type Entity, type Vector3 } from "@minecraft/server";

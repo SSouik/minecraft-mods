@@ -1,6 +1,6 @@
 // Cooper City Life's animal farms (Cooper-City-Core/src/pens.ts and rancher.ts), without the game. Needs
 // `npm run build` first (it loads the compiled pens.js, which imports nothing from the game).
-//   - parsePens reads the provisional `pens` of a furn:kit_built message and drops what isn't a pen
+//   - parsePens reads the `pens` (the Animal Farm kit's PenBox list) of a furn:kit_built message and drops what isn't a pen
 //   - inPen: only the pen's own blocks
 //   - tooMany / roomForBaby: the limit rules (one goes at limit + 1, never below the parents; a baby only under the limit)
 //   - rancher.ts has a limit, meat and a line for every kind
@@ -16,6 +16,17 @@ const compiled = join(repoRoot, "Cooper-City-Core", "build", "pens.js");
 assert.ok(existsSync(compiled), "Cooper-City-Core/build/pens.js is missing: run npm run build first");
 const { KINDS, parsePens, kindOf, inPen, tooMany, roomForBaby } = await import(pathToFileURL(compiled).href);
 const script = readFileSync(join(repoRoot, "Cooper-City-Core", "src", "rancher.ts"), "utf8");
+
+test("parsePens reads the Animal Farm kit's PenBox shape (type, count)", () => {
+  const pens = parsePens([
+    { id: "cows", type: "minecraft:cow", count: 2, min: { x: 10, y: 64, z: 5 }, max: { x: 14, y: 65, z: 8 } },
+    { id: "pen2", type: "minecraft:sheep", count: 2, min: { x: 3, y: 64, z: 3 }, max: { x: 1, y: 65, z: 1 } },
+  ]);
+  assert.deepEqual(pens, [
+    { id: "cows", animal: "minecraft:cow", min: { x: 10, y: 64, z: 5 }, max: { x: 14, y: 65, z: 8 } },
+    { id: "pen2", animal: "minecraft:sheep", min: { x: 1, y: 64, z: 1 }, max: { x: 3, y: 65, z: 3 } },
+  ]);
+});
 
 test("parsePens reads the pens of a kit_built message", () => {
   const pens = parsePens([
