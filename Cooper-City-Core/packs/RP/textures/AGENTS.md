@@ -9,3 +9,4 @@
 | `blocks/` | 16x16 materials and screens |
 | `items/` | 16x16 icons, transparent background |
 | `entity/` | `seat.png`, fully transparent |
+| `particle/` | `kit_grid.png`, the build kit placement map's tile and bar (see its AGENTS.md) |

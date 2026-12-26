@@ -20,3 +20,13 @@ export interface Blueprint {
 }
 export declare const BLUEPRINTS: Record<string, Blueprint>;
 export declare const SELFTEST: Blueprint;
+/** The placement map (Core's src/blueprints/layout.ts): one cell per column of the footprint, x / z in blocks from the kit. */
+export interface LayoutCell {
+  col: number;
+  row: number;
+  kind: "door" | "window" | "wall" | "floor" | "path" | "field" | "water" | "yard";
+  x: number;
+  z: number;
+  edges: { x: number; z: number }[];
+}
+export declare function layoutOf(bp: Blueprint, to: Cardinal): LayoutCell[];

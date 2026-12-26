@@ -8,6 +8,7 @@
 | File | What |
 |---|---|
 | `types.ts` | The format (`Blueprint`, `Entry`), the palette helpers (`block`, `facing`, `or`, `part`, `stairs`) and the turning maths (`rotateStates`, `cellOffset`, `offsetCell`). Imports nothing from the game, so Node can load the compiled file (`npm test`, the preview, the GameTests) |
+| `layout.ts` | The 2D layout for the placement map (`../kitplacer.ts`): `kindOf()` says what a column is (door, window, wall, floor, path, field, water, yard) from the block ids of its ground layer and the layers above (patterns at the top), `layoutOf(bp, facing)` places every column with the builder's own `cellOffset()` and marks the outline, `layoutMap()` prints it as text, `facingFor(yaw, turns)` is the front-faces-the-player rule. No game imports |
 | `house.ts`, `coffee-shop.ts`, `grocery-store.ts`, `farm.ts` | One building each: palette and layers |
 | `index.ts` | `BLUEPRINTS` (id -> building) and `SELFTEST`, a tiny hut with blocks that don't exist, for the GameTests; re-exports `types.ts` |
 

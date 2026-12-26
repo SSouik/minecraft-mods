@@ -6,6 +6,7 @@
 //   packs/RP/textures/blocks/*.png   16x16 materials and screens (terrain atlas)
 //   packs/RP/textures/items/*.png    16x16 inventory icons
 //   packs/RP/textures/entity/seat.png  fully transparent (the seat is invisible)
+//   packs/RP/textures/particle/kit_grid.png  32x16, the build kit placement map's tile and bar
 //   packs/BP/pack_icon.png, packs/RP/pack_icon.png   128x128
 //   furniture_preview.png            everything side by side, scaled up
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -1777,6 +1778,12 @@ for (const [n, img] of Object.entries(blocks)) writePng(join(RP, "textures", "bl
 // Icons go to the Cooper City add-on that owns them (art/route.mjs): Core, or a room after the split.
 for (const [n, img] of Object.entries(icons)) writePng(rpPath(`textures/items/${n}.png`), img);
 writePng(join(RP, "textures", "entity", "seat.png"), image(16, 16));
+// The build kit placement map (src/kitplacer.ts, particles/kit_grid.json): white, tinted by the script. Left half: a
+// tile, see-through with a solid frame; right half: plain (outline bars, yard dots).
+const KIT_GRID_FILL = 150; // how solid a tile is inside its frame, 0 to 255
+const kitGrid = image(32, 16, [255, 255, 255, 255]);
+rect(kitGrid, 1, 1, 14, 14, [255, 255, 255, KIT_GRID_FILL]);
+writePng(join(RP, "textures", "particle", "kit_grid.png"), kitGrid);
 
 // Pack icon: the dollhouse with every room (art/pack-icons.mjs).
 const pi = corePackIcon();

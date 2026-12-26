@@ -7,6 +7,7 @@ import { HOUSE } from "./house.js";
 import { block, or, part, type Blueprint } from "./types.js";
 
 export * from "./types.js";
+export * from "./layout.js";
 
 export const BLUEPRINTS: Record<string, Blueprint> = {
   house: HOUSE,

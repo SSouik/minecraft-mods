@@ -1,5 +1,6 @@
-// Build kits (Cooper City Town): tap a kit block (furn:kit_house, ...) and its building rises layer by layer,
-// already furnished. The buildings are data: ./blueprints/. main.ts only calls registerBuildKits().
+// Build kits (Cooper City Town): a kit (furn:kit_house, ...) is put where the player looks (./kitplacer.ts shows the
+// layout on the ground first) and its building rises layer by layer, already furnished. This file is the builder; the
+// buildings are data: ./blueprints/. main.ts calls registerBuildKits() and registerKitPlacer().
 //
 // A build is a "job" that a ticker works on a little every tick, so nothing lags:
 //   clear (natural blocks in the way, top down; a tree whose trunk is in the way goes whole) -> foundation (fill gaps under the floor) -> build (a layer, a pause, the next).
@@ -9,8 +10,9 @@ import { system, world, BlockPermutation, Player, type Block, type Dimension, ty
 import { AIR, BLUEPRINTS, KEEP, SELFTEST, cellOffset, charAt, offsetCell, rotateStates, sizeOf, type Blueprint, type Cardinal, type Cell, type Spec } from "./blueprints/index.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
-/** Kit blocks are furn:kit_<blueprint id>; they carry this custom component. */
-const KIT_PREFIX = "furn:kit_";
+/** Kits are furn:kit_<blueprint id>: the item a player holds, and the kit block of worlds from before kits were
+ *  placed by looking (it still builds when tapped); the block carries this custom component. */
+export const KIT_PREFIX = "furn:kit_";
 const KIT_COMPONENT = "furn:build_kit";
 /** Pause between two layers (20 ticks = 1 second). A house has 8 layers: about 3 seconds plus the work. */
 const LAYER_TICKS = 8;
@@ -49,6 +51,7 @@ const MESSAGES = {
   noRoomBefore: (name: string) => `§cNot enough room for the ${name}: `,
   noRoomAfter: (at: Vector3, more: number) => ` is in the way at ${at.x}, ${at.y}, ${at.z}${more > 0 ? ` (and ${more} more block${more === 1 ? "" : "s"})` : ""}. Clear the spot or put the kit somewhere else.`,
   treeStays: "§eThe builders only clear whole trees. Logs without leaves, a tree that touches something built or a very big tree stay: cut them down first.",
+  underway: (name: string) => `§eThe builders are already building the ${name} here.`,
   playerInWay: (name: string, who: string) => `§eStep back! ${who} standing where the ${name} goes.`,
   notLoaded: (name: string) => `§eThe ${name} doesn't fit here: part of the spot is too far away. Stand closer to the middle and try again.`,
   outOfWorld: (name: string) => `§eThe ${name} doesn't fit here: too close to the top or the bottom of the world.`,
@@ -110,7 +113,7 @@ export interface BuiltMessage {
 // ===== helpers =====
 declare const console: { warn(message: string): void };
 const warned = new Set<string>();
-function safe(label: string, fn: () => void): void {
+export function safe(label: string, fn: () => void): void {
   try {
     fn();
   } catch (err) {
@@ -120,8 +123,10 @@ function safe(label: string, fn: () => void): void {
   }
 }
 
-const CARDINALS: Cardinal[] = ["north", "east", "south", "west"];
+export const CARDINALS: Cardinal[] = ["north", "east", "south", "west"];
 const isTrunk = (b: Block): boolean => TRUNKS.has(b.typeId);
+/** Plants, snow and water: what grows or lies on the ground. */
+export const isSoftBlock = (b: Block): boolean => isSoft(b);
 /** Leaves that grew on a tree (not placed by a player). */
 const isGrownLeaves = (b: Block): boolean => LEAVES.test(b.typeId) && b.permutation.getState(LEAVES_PLACED_STATE as never) !== true;
 /** What makes wood a tree: leaves that grew on it, or a mushroom's cap. */
@@ -134,7 +139,7 @@ const isNatural = (b: Block): boolean => GROUND.has(b.typeId) || isSoft(b);
 const keyOf = (p: Vector3): string => `${p.x},${p.y},${p.z}`;
 
 /** The block there, or undefined while that place isn't loaded. */
-function blockAt(dimension: Dimension, at: Vector3): Block | undefined {
+export function blockAt(dimension: Dimension, at: Vector3): Block | undefined {
   try {
     return dimension.getBlock(at);
   } catch {
@@ -411,11 +416,13 @@ function finish(job: Job, dimension: Dimension): void {
 }
 
 // ===== starting a build =====
-function blueprintOf(id: string): Blueprint | undefined {
+export function blueprintOf(id: string): Blueprint | undefined {
   return Object.hasOwn(BLUEPRINTS, id) ? BLUEPRINTS[id] : id === SELFTEST.id ? SELFTEST : undefined;
 }
 
 type Survey = { problem: "none"; tree: Vector3[] } | { problem: "notLoaded" } | { problem: "outOfWorld" } | { problem: "blocked"; blockers: Block[]; tree?: boolean };
+/** What checkSpot() found: a Survey, or a build that is already rising there, or a player standing where a wall goes. */
+export type Spot = Survey | { problem: "underway" } | { problem: "player"; who: Player };
 
 /** Looks at every cell the building touches: only air and natural blocks may be there, the kit itself, and trees that
  *  scanTrees is sure about (their blocks come back in `tree`). Changes nothing. */
@@ -529,10 +536,22 @@ function playerInTheWay(bp: Blueprint, dimension: Dimension, origin: Vector3, fa
 }
 
 /**
+ * Every check a build must pass, changing nothing: the same answer for the preview (kitplacer.ts) and for the build
+ * itself, so a player sees why a spot is refused before trying. `origin` is where the kit stands or would stand.
+ */
+export function checkSpot(bp: Blueprint, dimension: Dimension, origin: Vector3, facing: Cardinal): Spot {
+  if (jobs.some((j) => j.dimension === dimension.id && j.origin.x === origin.x && j.origin.y === origin.y && j.origin.z === origin.z)) return { problem: "underway" };
+  const found = survey(bp, dimension, origin, facing);
+  if (found.problem !== "none") return found;
+  const who = playerInTheWay(bp, dimension, origin, facing);
+  return who ? { problem: "player", who } : found;
+}
+
+/**
  * Starts a build if the spot is free. `origin` is where the kit stands (or would stand); the front of the building
  * faces `facing`. Tells `player` what happens. Returns whether the build started.
  */
-function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3, facing: Cardinal, player?: Player): boolean {
+export function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3, facing: Cardinal, player?: Player): boolean {
   const tell = (message: Parameters<Player["sendMessage"]>[0]): void => {
     if (player?.isValid) player.sendMessage(message);
   };
@@ -542,8 +561,8 @@ function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3, facing
     tell(MESSAGES.busy);
     return false;
   }
-  const found = survey(bp, dimension, origin, facing);
-  if (found.problem === "notLoaded" || found.problem === "outOfWorld") {
+  const found = checkSpot(bp, dimension, origin, facing);
+  if (found.problem === "notLoaded" || found.problem === "outOfWorld" || found.problem === "underway") {
     tell(MESSAGES[found.problem](bp.name));
     return false;
   }
@@ -557,9 +576,8 @@ function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3, facing
     if (found.tree) tell(MESSAGES.treeStays);
     return false;
   }
-  const inWay = playerInTheWay(bp, dimension, origin, facing);
-  if (inWay) {
-    tell(MESSAGES.playerInWay(bp.name, inWay === player ? "You're" : `${inWay.name} is`));
+  if (found.problem === "player") {
+    tell(MESSAGES.playerInWay(bp.name, found.who === player ? "You're" : `${found.who.name} is`));
     return false;
   }
   if (stale) drop(stale);
@@ -575,7 +593,7 @@ function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3, facing
   return true;
 }
 
-/** A kit block was tapped: its building faces the way the kit faces (towards whoever placed it). */
+/** A kit block was tapped (a kit placed as a block, before kits were placed by looking): its building faces the way the kit faces (towards whoever placed it). */
 function useKit(block: Block, player?: Player): void {
   const bp = block.typeId.startsWith(KIT_PREFIX) ? blueprintOf(block.typeId.slice(KIT_PREFIX.length)) : undefined;
   if (!bp) return;

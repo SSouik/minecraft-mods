@@ -1,9 +1,10 @@
-// Cooper City Town: build kits. A kit block (furn:kit_<building>) is tapped and Core's script (src/buildkits.ts)
-// raises the building from its blueprint (Core's src/blueprints/, which the runner copies in as blueprints.js).
+// Cooper City Town: build kits. A player holding a kit (furn:kit_<building>) sees its layout on the ground and taps
+// to build there (Core's src/kitplacer.ts); a kit block of the old kind is tapped. Either way Core's script
+// (src/buildkits.ts) raises the building from its blueprint (Core's src/blueprints/, which the runner copies in as blueprints.js).
 // The tests work out where every block should be with their own turning tables (TURN, DIR_AFTER), not Core's maths.
 import { BlockPermutation, Direction, GameMode, ItemStack, system, Vector3 } from "@minecraft/server";
-import { Test } from "@minecraft/server-gametest";
-import { BLUEPRINTS, SELFTEST, type Blueprint, type Cardinal, type Entry } from "./blueprints.js";
+import { LookDuration, type SimulatedPlayer, type Test } from "@minecraft/server-gametest";
+import { BLUEPRINTS, SELFTEST, layoutOf, type Blueprint, type Cardinal, type Entry } from "./blueprints.js";
 import { BIG_FLOOR, BIG_FLOOR_SIDE, expect, gametest, note } from "./harness.js";
 
 /** Kit builds run apart from the other tests (they place hundreds of blocks), and at most 8 buildings at a time: Core
@@ -131,6 +132,36 @@ function cleanUp(test: Test, site: Site): void {
         if (y < FLOOR_Y && test.getBlock({ x, y, z }).typeId !== "minecraft:cobblestone") continue; // under the floor: only the foundation
         if (test.getBlock({ x, y, z }).typeId !== want) test.setBlockType(want, { x, y, z });
       }
+}
+
+/**
+ * The map the placement preview draws (Core's layoutOf) against the building that stands there: every tile is on
+ * its column (worked out with the tests' own TURN table), and what it says is there, is there.
+ */
+function compareLayout(test: Test, site: Site): string[] {
+  const wrong: string[] = [];
+  const cells = layoutOf(site.bp, site.facing);
+  if (cells.length !== site.cols * site.rows) wrong.push(`the map has ${cells.length} tiles for ${site.cols} x ${site.rows} columns`);
+  for (const c of cells) {
+    const at = cellPos(site, c.col, c.row, 0);
+    const where = `map tile [${c.col},${c.row}] (${c.kind})`;
+    if (at.x !== site.kit.x + c.x || at.z !== site.kit.z + c.z) {
+      wrong.push(`${where} is drawn ${c.x},${c.z} from the kit, its column is ${at.x - site.kit.x},${at.z - site.kit.z} from it`);
+      continue;
+    }
+    const ids = [0, 1, 2, 3].map((layer) => test.getBlock({ x: at.x, y: at.y + layer, z: at.z }).typeId);
+    const ok =
+      c.kind === "door" ? /door|fence_gate/.test(ids[1])
+      : c.kind === "window" ? ids.slice(1).some((id) => /window|glass/.test(id))
+      : c.kind === "wall" ? ids[1] !== "minecraft:air"
+      : c.kind === "water" ? ids[0] === "minecraft:water"
+      : c.kind === "field" ? ids[0] === "minecraft:farmland"
+      : c.kind === "path" ? ids[0] === "minecraft:grass_path"
+      : c.kind === "floor" ? !["minecraft:air", "minecraft:grass_block", "minecraft:dirt"].includes(ids[0])
+      : true;
+    if (!ok) wrong.push(`${where}: the building has ${ids.join(" / ")} there (ground first)`);
+  }
+  return wrong;
 }
 
 const stateOf = (test: Test, at: Vector3, name: string): unknown => test.getBlock(at).permutation.getState(name as never);
@@ -266,6 +297,8 @@ for (const bp of Object.values(BLUEPRINTS))
 
         // every block of the blueprint
         const { wrong, blocks } = compare(test, site);
+        // the map the placement preview draws, against the same blocks
+        wrong.push(...compareLayout(test, site));
         // the hand-written key blocks
         for (const k of KEY_BLOCKS[bp.id] ?? []) {
           const at = cellPos(site, ...k.at);
@@ -298,41 +331,205 @@ for (const bp of Object.values(BLUEPRINTS))
     );
   }
 
-// ===== a player places the kit and taps it: the building faces the player =====
+// ===== placing a kit: the map on the ground, a tap builds there =====
+/** What a player's placement map shows (Core's furn:kit_preview_state event). */
+interface PreviewState {
+  player: string;
+  blueprint: string | null;
+  origin?: Vector3;
+  facing?: string;
+  turns?: number;
+  problem?: string;
+  cells?: number;
+  red?: number;
+  redAt?: [number, number][];
+  particles?: number;
+}
+const previews = new Map<string, PreviewState>();
+system.afterEvents.scriptEventReceive.subscribe(
+  (e) => {
+    if (e.id !== "furn:kit_preview_state") return;
+    const m = JSON.parse(e.message) as PreviewState;
+    previews.set(m.player, m);
+  },
+  { namespaces: ["furn"] },
+);
+
+/** Asks Core what the player's map shows right now. */
+async function previewOf(test: Test, player: SimulatedPlayer): Promise<PreviewState> {
+  previews.delete(player.name);
+  system.sendScriptEvent("furn:kit_preview", player.name);
+  await test.idle(2);
+  return previews.get(player.name) ?? { player: player.name, blueprint: null };
+}
+
+/** How long Core takes to notice a new aim, check the spot and draw the map (its STEADY_TICKS + SURVEY_TICKS, with room). */
+const MAP_TICKS = 30;
+/** A simulated player's second use straight after the first is ignored. */
+const BETWEEN_TAPS = 25;
+
+/** A player holding a House Kit in slot 0, standing `from` the kit's place and looking at the floor block under it. */
+async function kitHolder(test: Test, site: Site, from: { x: number; z: number }, name: string, mode: GameMode): Promise<{ player: SimulatedPlayer; floor: Vector3 }> {
+  const player = test.spawnSimulatedPlayer({ x: site.kit.x + from.x, y: site.kit.y, z: site.kit.z + from.z }, name, mode);
+  await test.idle(10);
+  player.setItem(new ItemStack(`furn:kit_${site.bp.id}`, 1), 0, true);
+  const floor = { x: site.kit.x, y: FLOOR_Y, z: site.kit.z };
+  lookAtTop(player, floor);
+  await test.idle(MAP_TICKS);
+  return { player, floor };
+}
+/** Looks at the middle of a block's top (lookAtBlock aims at its corner: from the side that is the block in front of it). */
+const lookAtTop = (player: SimulatedPlayer, block: Vector3): void => player.lookAtLocation({ x: block.x + 0.5, y: block.y + 1, z: block.z + 0.5 }, LookDuration.Continuous);
+const heldId = (player: SimulatedPlayer): string => player.getComponent("minecraft:inventory")?.container.getItem(0)?.typeId ?? "nothing";
+
 gametest(
   "cooper-city",
-  "kit_placed_and_tapped_by_a_player",
+  "kit_map_shows_the_spot_and_a_tap_builds_there",
   async (test) => {
     const bp = BLUEPRINTS.house;
     const site = siteFor(bp, "south");
-    // The player stands south of the spot (in front), places the kit on the floor and taps it.
-    const player = test.spawnSimulatedPlayer({ x: site.kit.x, y: site.kit.y, z: site.kit.z + 2 }, "kit_builder", GameMode.Creative);
-    await test.idle(10);
-    player.setItem(new ItemStack("furn:kit_house", 1), 0, true);
-    const floor = { x: site.kit.x, y: FLOOR_Y, z: site.kit.z };
-    player.lookAtBlock(floor);
+    // The player stands south of the spot (in front) and looks at the ground: the map is drawn there, front towards them.
+    const { player, floor } = await kitHolder(test, site, { x: 0, z: 2 }, "kit_placer", GameMode.Survival);
+    const map = await previewOf(test, player);
+    const want = test.worldBlockLocation(site.kit);
+    expect(map.blueprint === "house", `no map for a player holding a House Kit (${JSON.stringify(map)})`);
+    expect(keyOf(map.origin!) === keyOf(want), `the map is at ${keyOf(map.origin!)}, should be on the block the player looks at: ${keyOf(want)}`);
+    expect(map.facing === "south", `the map's front should face the player (south), faces ${String(map.facing)}`);
+    expect(map.problem === "none" && map.red === 0, `a free spot should show no problem, shows ${String(map.problem)} with ${String(map.red)} red tiles`);
+    // One tile per column of the footprint and an outline bar per outer side: 11 x 8 + 2 x (11 + 8).
+    const tiles = site.cols * site.rows;
+    expect(map.cells === tiles && map.particles === tiles + 2 * (site.cols + site.rows), `the map should be ${tiles} tiles and ${tiles + 2 * (site.cols + site.rows)} particles, is ${String(map.cells)} and ${String(map.particles)}`);
+    // The map follows the eyes: two blocks to the right, the map is there.
+    lookAtTop(player, { x: floor.x + 1, y: floor.y, z: floor.z });
+    await test.idle(MAP_TICKS);
+    const moved = await previewOf(test, player);
+    expect(moved.origin?.x === want.x + 1 && moved.origin?.z === want.z, `looking one block to the east should move the map one block east, it is at ${keyOf(moved.origin!)}`);
+    lookAtTop(player, floor);
+    await test.idle(MAP_TICKS);
+
+    // A tap on the ground: no kit block, the house rises where the map was, and the kit is used up (survival).
+    built.delete(keyOf(want));
+    player.useItemInSlotOnBlock(0, floor, Direction.Up);
+    await test.idle(3);
+    const placed = test.getBlock(site.kit).typeId;
+    expect(placed !== "furn:kit_house", "the tap put a kit block down: kits are placed by looking now");
+    const { event, ticks } = await waitBuilt(test, site, 400);
+    expect(event !== undefined, `the house wasn't finished ${ticks} ticks after the tap`);
+    const { wrong, blocks } = compare(test, site);
+    wrong.push(...compareLayout(test, site));
+    const door = stateOf(test, site.kit, "minecraft:cardinal_direction");
+    const left = heldId(player);
+    note(test, "cooper-city:kit_map_shows_the_spot_and_a_tap_builds_there", `map of ${String(map.cells)} tiles, ${String(map.particles)} particles; house of ${blocks} blocks up ${ticks} ticks after the tap, front door faces ${String(door)}; survival player then holds ${left}`);
+    cleanUp(test, site);
+    expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
+    expect(door === "south" && event?.facing === "south", `the front door should face the player (south), faces ${String(door)}`);
+    expect(left === "nothing", `the kit should be used up in survival, the player still holds ${left}`);
+  },
+  { maxTicks: 900, batch: BATCH },
+);
+
+gametest(
+  "cooper-city",
+  "kit_map_is_red_where_something_is_in_the_way",
+  async (test) => {
+    const bp = BLUEPRINTS.house;
+    const site = siteFor(bp, "south");
+    const cases: { what: string; at: Vector3; block: string; restore: string }[] = [
+      { what: "planks in a room", at: cellPos(site, 5, 4, 1), block: "minecraft:oak_planks", restore: "minecraft:air" },
+      { what: "a cobblestone floor block", at: cellPos(site, 2, 2, 0), block: "minecraft:cobblestone", restore: "minecraft:stone" },
+      { what: "glass where the roof goes", at: cellPos(site, 0, 3, 7), block: "minecraft:glass", restore: "minecraft:air" },
+    ];
+    for (const c of cases) test.setBlockType(c.block, c.at);
+    const { player, floor } = await kitHolder(test, site, { x: 0, z: 2 }, "kit_blocked", GameMode.Survival);
+    const map = await previewOf(test, player);
+    const wantRed = cases.map((c) => test.worldBlockLocation(c.at)).map((w) => `${w.x},${w.z}`).sort();
+    const red = (map.redAt ?? []).map(([x, z]) => `${x},${z}`).sort();
+    expect(map.problem === "blocked", `with three blocks in the way the map should say blocked, says ${String(map.problem)}`);
+    expect(red.join(" ") === wantRed.join(" "), `the red tiles should be the three columns with something in the way (${wantRed.join(" ")}), are ${red.join(" ")}`);
+    // A tap changes nothing and keeps the kit.
+    const before = snapshot(test, site);
+    player.useItemInSlotOnBlock(0, floor, Direction.Up);
+    await test.idle(60);
+    const same = snapshot(test, site) === before;
+    const kept = heldId(player);
+    // Cleared: the red goes by itself.
+    for (const c of cases) test.setBlockType(c.restore, c.at);
+    await test.idle(MAP_TICKS);
+    const clear = await previewOf(test, player);
+    note(test, "cooper-city:kit_map_is_red_where_something_is_in_the_way", `${String(map.red)} red tiles at ${red.join(" ")} (${String(map.problem)}); tap: spot ${same ? "untouched" : "CHANGED"}, still holding ${kept}; spot cleared: ${String(clear.red)} red (${String(clear.problem)})`);
+    expect(same, "a tap on a blocked spot changed the spot");
+    expect(kept === "furn:kit_house", `a refused tap used the kit up (holding ${kept})`);
+    expect(clear.problem === "none" && clear.red === 0, `with the spot cleared the map should be free again, says ${String(clear.problem)} with ${String(clear.red)} red tiles`);
+  },
+  { maxTicks: 600, batch: BATCH },
+);
+
+gametest(
+  "cooper-city",
+  "kit_sneak_tap_turns_the_building",
+  async (test) => {
+    const bp = BLUEPRINTS.house;
+    // The house will face north; the player stands north-west of its door, looking mostly east: the front faces them (west).
+    const site = siteFor(bp, "north");
+    const { player, floor } = await kitHolder(test, site, { x: -3, z: -2 }, "kit_turner", GameMode.Creative);
+    const before = await previewOf(test, player);
+    const want = test.worldBlockLocation(site.kit);
+    built.delete(keyOf(want));
+    // Sneak + tap: a quarter turn clockwise (west -> north), nothing is built.
+    player.isSneaking = true;
     await test.idle(2);
     player.useItemInSlotOnBlock(0, floor, Direction.Up);
-    await test.idle(20);
+    await test.idle(MAP_TICKS);
+    const turned = await previewOf(test, player);
+    const nothing = test.getBlock(floor).typeId === "minecraft:stone" && !built.has(keyOf(want));
+    expect(before.facing === "west" && before.turns === 0, `before the turn the map should face the player (west), faces ${String(before.facing)}`);
+    expect(turned.facing === "north" && turned.turns === 1, `after a sneak tap the map should face north (1 turn), faces ${String(turned.facing)} (${String(turned.turns)} turns)`);
+    expect(nothing, "a sneak tap started a build");
+    expect(turned.problem === "none", `the turned map should be free, says ${String(turned.problem)}`);
+    // Standing up, a tap builds it the way the map shows.
+    player.isSneaking = false;
+    await test.idle(BETWEEN_TAPS);
+    player.useItemInSlotOnBlock(0, floor, Direction.Up);
+    const { event, ticks } = await waitBuilt(test, site, 400);
+    expect(event !== undefined, `the house wasn't finished ${ticks} ticks after the tap`);
+    const { wrong, blocks } = compare(test, site);
+    const held = heldId(player);
+    note(test, "cooper-city:kit_sneak_tap_turns_the_building", `map faced ${String(before.facing)}, after a sneak tap ${String(turned.facing)}; house of ${blocks} blocks built facing ${String(event?.facing)}; creative player still holds ${held}`);
+    cleanUp(test, site);
+    expect(event?.facing === "north" && wrong.length === 0, `built facing ${String(event?.facing)}, ${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
+    expect(held === "furn:kit_house", `a creative player keeps the kit, holds ${held}`);
+  },
+  { maxTicks: 900, batch: BATCH },
+);
+
+// ===== kit blocks from before kits were placed by looking: a tap still builds them =====
+gametest(
+  "cooper-city",
+  "old_kit_block_still_builds_when_tapped",
+  async (test) => {
+    const bp = BLUEPRINTS.house;
+    const site = siteFor(bp, "south");
+    placeKit(test, site);
+    // The player holds a kit as well: the tap is for the kit block, not a new building.
+    const player = test.spawnSimulatedPlayer({ x: site.kit.x, y: site.kit.y, z: site.kit.z + 2 }, "kit_tapper", GameMode.Survival);
+    await test.idle(10);
+    player.setItem(new ItemStack("furn:kit_house", 1), 0, true);
     const kit = test.getBlock(site.kit);
-    expect(kit.typeId === "furn:kit_house", `the kit wasn't placed (${kit.typeId})`);
-    expect(kit.getComponent("furn:build_kit") !== undefined, "the kit block has no furn:build_kit component: a tap does nothing");
-    const dir = stateOf(test, site.kit, "minecraft:cardinal_direction");
-    expect(dir === "south", `the kit should face the player who placed it (south), faces ${String(dir)}`);
+    expect(kit.typeId === "furn:kit_house" && kit.getComponent("furn:build_kit") !== undefined, "the kit block has no furn:build_kit component: a tap does nothing");
     built.delete(keyOf(test.worldBlockLocation(site.kit)));
-    player.lookAtBlock(site.kit);
-    await test.idle(2);
+    player.lookAtBlock(site.kit, LookDuration.Continuous);
+    await test.idle(5);
     player.interactWithBlock(site.kit);
     await test.idle(3);
-    expect(test.getBlock(site.kit).typeId !== "furn:kit_house", "tapping the kit didn't start the build (the kit is still there)");
+    expect(test.getBlock(site.kit).typeId !== "furn:kit_house", "tapping the kit block didn't start the build (the kit is still there)");
     const { event, ticks } = await waitBuilt(test, site, 1200);
     expect(event !== undefined, `the house wasn't finished after ${ticks} ticks`);
     const { wrong, blocks } = compare(test, site);
-    const door = stateOf(test, site.kit, "minecraft:cardinal_direction");
-    note(test, "cooper-city:kit_placed_and_tapped_by_a_player", `kit faced ${String(dir)}, house of ${blocks} blocks up ${ticks} ticks after the tap, front door faces ${String(door)}`);
+    const held = heldId(player);
+    note(test, "cooper-city:old_kit_block_still_builds_when_tapped", `house of ${blocks} blocks up ${ticks} ticks after the tap; the player still holds ${held}`);
     cleanUp(test, site);
-    expect(test.getBlock(site.kit).isAir && wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
-    expect(door === "south", `the front door should face the player (south), faces ${String(door)}`);
+    expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
+    expect(held === "furn:kit_house", `tapping a kit block shouldn't use up the kit in the hand (holding ${held})`);
   },
   { maxTicks: 1500, batch: BATCH },
 );

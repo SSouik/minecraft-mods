@@ -19,7 +19,10 @@
       },
       "minecraft:block_placer": {
         "block": "furn:kit_grocery_store",
-        "replace_block_item": true
+        "replace_block_item": true,
+        "use_on": [
+          "minecraft:structure_void"
+        ]
       }
     }
   }
