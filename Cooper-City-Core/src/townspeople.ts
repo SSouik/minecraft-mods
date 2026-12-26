@@ -1,7 +1,7 @@
 // The townspeople of Cooper City Life (the furn:townsperson entity lives in ../../Cooper-City-Life/packs).
 // Core runs this, like every other furn: behaviour, so Cooper City Life needs no script of its own.
 // With Cooper City Life turned off there are no townspeople and nothing here ever runs.
-import { system, world, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
+import { EntityTypes, system, world, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 export const TOWNSPERSON = "furn:townsperson";
@@ -111,6 +111,31 @@ const TALK_PARTICLE = "minecraft:heart_particle";
 const TALK_SOUND = "random.pop";
 /** A new townsperson avoids the names of the others within this many blocks, when it can. */
 const UNIQUE_NAME_RANGE = 48;
+/**
+ * Workers for the build kits (Cooper City Town; buildkits.ts sends this script event when a building is finished).
+ * The message is JSON: { blueprint, dimension, kit: {x,y,z}, facing, job, worker: {x,y,z} }: job is one of JOBS
+ * ("none" for a house: somebody moves in) and worker the block they stand in. One townsperson is spawned there,
+ * once per building: buildings that got theirs are remembered in a world dynamic property (dimension + kit place),
+ * the newest MAX_STAFFED_BUILDINGS of them, so building on the same spot again, or waving the worker goodbye,
+ * never brings a second one.
+ */
+const KIT_BUILT_EVENT = "furn:kit_built";
+const STAFFED_PROPERTY = "furn:staffed_buildings";
+const MAX_STAFFED_BUILDINGS = 500;
+/** On a worker (entity dynamic properties): the place it works (or lives) and the dimension of it. */
+const WORK_SPOT_PROPERTY = "furn:work_spot";
+const WORK_DIMENSION_PROPERTY = "furn:work_dimension";
+/**
+ * Workers stay at their job. Every WORK_CHECK_TICKS each one's distance from its work spot is looked at:
+ * further than WORK_RANGE blocks and no player within WORK_SEEN_RANGE blocks of it or of its work spot: it is put
+ * back (nobody sees the jump); further than WORK_FAR_RANGE (or in another dimension): put back whoever is looking.
+ * In between it is left alone, and the entity's own home (where it spawned, 24 blocks) walks it back.
+ * Stable scripts can't tell a mob where to walk, so putting back is a teleport.
+ */
+const WORK_CHECK_TICKS = 40;
+const WORK_RANGE = 10;
+const WORK_SEEN_RANGE = 24;
+const WORK_FAR_RANGE = 24;
 
 // The game provides console (it writes to the content log); tsconfig has no DOM types.
 declare const console: { warn(message: string): void };
@@ -321,6 +346,70 @@ function tapperOf(person: Entity): Player | undefined {
   return person.dimension.getPlayers({ location: person.location, maxDistance: TALK_REACH, closest: 1 })[0];
 }
 
+// ===== Workers of the build kits =====
+const isVector = (v: unknown): v is Vector3 => typeof v === "object" && v !== null && (["x", "y", "z"] as const).every((k) => Number.isFinite((v as Record<string, unknown>)[k]));
+
+/** The buildings that already got their worker (keys: dimension and kit place), oldest first. */
+function staffedBuildings(): string[] {
+  try {
+    const list: unknown = JSON.parse(String(world.getDynamicProperty(STAFFED_PROPERTY) ?? "[]"));
+    return Array.isArray(list) ? list.filter((k): k is string => typeof k === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** A build kit finished a building: its worker (or, for a house, somebody who lives there) moves in, once. */
+function kitBuilt(message: string): void {
+  // Without Cooper City Life there are no townspeople: nothing happens, and nothing is remembered.
+  if (!EntityTypes.get(TOWNSPERSON)) return;
+  let built: { dimension?: unknown; kit?: unknown; job?: unknown; worker?: unknown };
+  try {
+    built = JSON.parse(message) as typeof built;
+  } catch {
+    return;
+  }
+  if (typeof built !== "object" || built === null || typeof built.dimension !== "string" || !isVector(built.kit) || !isVector(built.worker)) return;
+  const key = `${built.dimension} ${Math.floor(built.kit.x)} ${Math.floor(built.kit.y)} ${Math.floor(built.kit.z)}`;
+  const staffed = staffedBuildings();
+  if (staffed.includes(key)) return;
+  const job: Job = (JOBS as readonly unknown[]).includes(built.job) ? (built.job as Job) : "none";
+  const dimension = world.getDimension(built.dimension);
+  // The worker's block: they stand in the middle of it.
+  const spot = { x: Math.floor(built.worker.x) + 0.5, y: Math.floor(built.worker.y), z: Math.floor(built.worker.z) + 0.5 };
+  const person = dimension.spawnEntity(TOWNSPERSON, spot);
+  // Remembered as soon as somebody is there, so nothing below can make a second one.
+  world.setDynamicProperty(STAFFED_PROPERTY, JSON.stringify([...staffed, key].slice(-MAX_STAFFED_BUILDINGS)));
+  nameNewcomer(person);
+  setJob(person, job);
+  person.setDynamicProperty(WORK_SPOT_PROPERTY, spot);
+  person.setDynamicProperty(WORK_DIMENSION_PROPERTY, dimension.id);
+}
+
+/** Every WORK_CHECK_TICKS: workers that strayed too far from their work spot are put back (see WORK_RANGE). */
+function keepWorkersAtWork(): void {
+  for (const id of ["overworld", "nether", "the_end"]) {
+    safe("workers", () => {
+      for (const person of world.getDimension(id).getEntities({ type: TOWNSPERSON })) {
+        safe("worker", () => {
+          const spot = person.getDynamicProperty(WORK_SPOT_PROPERTY);
+          if (!isVector(spot) || leaving.has(person.id) || walkingThrough.has(person.id)) return;
+          const home = String(person.getDynamicProperty(WORK_DIMENSION_PROPERTY) ?? person.dimension.id);
+          const at = person.location;
+          const away = home === person.dimension.id ? Math.hypot(at.x - spot.x, at.y - spot.y, at.z - spot.z) : Infinity;
+          if (away <= WORK_RANGE) return;
+          if (away <= WORK_FAR_RANGE) {
+            const watched = (where: Vector3): boolean => person.dimension.getPlayers({ location: where, maxDistance: WORK_SEEN_RANGE }).length > 0;
+            if (watched(at) || watched(spot)) return;
+          }
+          // Not loaded right now: tryTeleport says no, and the next check tries again.
+          person.tryTeleport(spot, { dimension: world.getDimension(home) });
+        });
+      }
+    });
+  }
+}
+
 /** What townspeople need from the rest of Core's script. */
 export interface TownspeopleHooks {
   /** Opens or closes a Cooper City front door, both halves, with its sound: the same as a player's tap. */
@@ -348,6 +437,9 @@ export function registerTownspeople(hooks: TownspeopleHooks): void {
   );
   system.runInterval(() => doorTick(hooks.toggleDoor), DOOR_CHECK_TICKS);
   system.runInterval(walkThroughDoors, 1);
+  // Build kits (Cooper City Town) say when a building is finished: its worker moves in and stays near it.
+  system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => void (id === KIT_BUILT_EVENT && safe("kit built", () => kitBuilt(message))), { namespaces: ["furn"] });
+  system.runInterval(keepWorkersAtWork, WORK_CHECK_TICKS);
   world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => void walkingThrough.delete(removedEntityId));
   world.afterEvents.playerLeave.subscribe(({ playerId }) => void lastTalk.delete(playerId));
 }

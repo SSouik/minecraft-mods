@@ -4,7 +4,7 @@
 **Why:** Samuel and the kids want a town that is lived in: townspeople who will work jobs (farmer, barista, grocer) in shops and on farms, paid for with Cooper Coins. This is layer 1 (2026-12-23): the people and the coin. Jobs, shops and earning come in later PRs; build kits (self-building houses and shops) are a separate add-on.
 **Needs Cooper City Core** (`../Cooper-City-Core/`): Core's script names the townspeople, makes them answer a tap, opens front doors for them and sends them away on a wave (`src/townspeople.ts`). The BP manifest depends on Core's BP, so turning this add-on on turns Core on.
 **Changelog:** `CHANGELOG.md`; PRs add a change file in `../changes/` (see "Commits, PR titles and changelogs" in `../AGENTS.md`).
-**Status:** new 2026-12-23; kids, five jobs with work outfits and their spawn eggs added 2026-12-24; front doors, Wave Goodbye and lines for everyone nearby added 2026-12-24; GameTests pass; not yet seen in game (see "Check in game"). Released after v1.0.0.
+**Status:** new 2026-12-23; kids, five jobs with work outfits and their spawn eggs added 2026-12-24; front doors, Wave Goodbye and lines for everyone nearby added 2026-12-24; workers for the build kits added 2026-12-25; GameTests pass; not yet seen in game (see "Check in game"). Released after v1.0.0.
 
 ## Facts
 
@@ -80,6 +80,16 @@ A townsperson that walks at a closed Cooper City Building front door (`furn:fron
 - Walking through: stable scripts can't give a mob a place to walk to, and `minecraft:behavior.move_to_block` started late or not at all in tests (0 to 5 s, often never). So for the 2 blocks of the doorway the script pushes the townsperson forward each tick at walking speed (`applyImpulse` of what its speed lacks, `DOOR_WALK_SPEED` 0.1) and turns it forward, until it is `DOOR_WALK_PAST` 1.4 blocks past the middle of the door or `DOOR_WALK_TICKS` 60 are over. Never a teleport. That loop does nothing while nobody is in a doorway.
 - Closing: only doors a townsperson opened, `DOOR_CLOSE_AFTER_TICKS` 20 after the opener is through and no townsperson is within `DOOR_NEAR` 0.9 of the door's middle. A door a player closed or broke in the meantime is forgotten; a door a player opened is never closed by them.
 
+### Workers of the build kits (2026-12-25)
+
+Cooper City Town's build kits (Core's `buildkits.ts`) send the script event `furn:kit_built` when a building is finished (`system.sendScriptEvent`; `/scriptevent furn:kit_built <json>` does the same). Message, JSON: `{ blueprint, dimension, kit: {x,y,z}, facing, job, worker: {x,y,z} }`; `job` is `farmer` (farm), `barista` (coffee shop), `grocer` (grocery store) or `none` (house), `worker` the block they stand in. Core's `townspeople.ts` listens:
+
+- **One townsperson moves in**, in the middle of the worker's block: a random look and first name like everybody, and the job (`setJob`; an unknown job counts as `none`). A house gets a neighbour without a job, who lives there.
+- **Once per building.** The key is dimension + kit place; the keys of buildings that got their worker are kept in the world dynamic property `furn:staffed_buildings` (a JSON list, the newest `MAX_STAFFED_BUILDINGS` 500). So building again on the same spot brings nobody new, and **a worker who was waved goodbye (or `/kill`ed) does not come back**; a new one comes from a spawn egg. A building is only remembered once its worker stands there.
+- **They stay at their job.** The worker carries its work spot (entity dynamic properties `furn:work_spot`, `furn:work_dimension`). Every `WORK_CHECK_TICKS` 40 (2 s): more than `WORK_RANGE` 10 blocks from it and no player within `WORK_SEEN_RANGE` 24 blocks of the worker or of the spot: put back (nobody sees the jump). More than `WORK_FAR_RANGE` 24 blocks away, or in another dimension: put back whoever is looking. In between they are left alone; the entity's own `minecraft:home` (where it spawned, i.e. the work spot, 24 blocks) walks them back. Putting back is `tryTeleport`: stable scripts can't tell a mob where to walk (see "Front doors"), and it does nothing when the spot is blocked or not loaded; the next check tries again. Not while waving goodbye or walking through a door.
+- Without Cooper City Life (no `furn:townsperson` type: `EntityTypes.get`) the event does nothing and nothing is remembered, so turning Life on later and building again still brings a worker.
+- Townspeople from spawn eggs have no work spot and are never moved.
+
 ## The Wave Goodbye item (`furn:goodbye_wave`)
 
 A waving white glove, stack of 1, Items tab. Recipe: paper + feather (shapeless, always unlocked). Use it on a townsperson (see "Wave goodbye" above). For kids to tidy up a town without commands; grown-ups still have `/kill`.
@@ -90,7 +100,7 @@ A plain item, stacks to 64, in the Items tab. Recipe for now: 1 gold nugget -> 2
 
 ## Tunables
 
-In `../Cooper-City-Core/src/townspeople.ts`: `NAMES`, `LINES` (`{name}` is the name), `KID_LINES`, `JOB_LINES`, `NAME_COLOUR`, `TALK_COOLDOWN_TICKS` 20 (one line a second per player), `TALK_REACH` 8 and `TAP_MEMORY_TICKS` 2 (who gets the answer), `TALK_PARTICLE`, `TALK_SOUND`, `CHAT_RANGE` 16 (who reads the lines), `GOODBYE_LINES`, `GOODBYE_WAVE_TICKS` 30, `GOODBYE_PARTICLE`, `GOODBYE_SOUND`, the `DOOR_*` constants (above), `UNIQUE_NAME_RANGE` 48, `JOBS` (must match the entity property; `npm test` checks). Walking speed, home radius, how often it looks at players: the entity JSON.
+In `../Cooper-City-Core/src/townspeople.ts`: `NAMES`, `LINES` (`{name}` is the name), `KID_LINES`, `JOB_LINES`, `NAME_COLOUR`, `TALK_COOLDOWN_TICKS` 20 (one line a second per player), `TALK_REACH` 8 and `TAP_MEMORY_TICKS` 2 (who gets the answer), `TALK_PARTICLE`, `TALK_SOUND`, `CHAT_RANGE` 16 (who reads the lines), `GOODBYE_LINES`, `GOODBYE_WAVE_TICKS` 30, `GOODBYE_PARTICLE`, `GOODBYE_SOUND`, the `DOOR_*` constants (above), `UNIQUE_NAME_RANGE` 48, `WORK_CHECK_TICKS` 40, `WORK_RANGE` 10, `WORK_SEEN_RANGE` 24, `WORK_FAR_RANGE` 24 and `MAX_STAFFED_BUILDINGS` 500 (workers of the build kits), `JOBS` (must match the entity property; `npm test` checks). Walking speed, home radius, how often it looks at players: the entity JSON.
 
 ## How to use
 
@@ -103,6 +113,8 @@ In `../Cooper-City-Core/src/townspeople.ts`: `NAMES`, `LINES` (`{name}` is the n
 Not visible to the GameTests: how the 12 skins look on the model (overlay layers: hair volume, glasses, skirts, hood), the walking and idle animation, the name above the head, the "Say hello" button on the iPad, the chat line and the heart, the spawn egg icon and its name in the creative inventory, the coin icon, and that a townsperson opens and walks through a vanilla door. Since 2026-12-24: the Wave Goodbye icon and its "Wave goodbye" button, the raised waving arm, the puff and pop when they go, that a second player nearby also reads the lines (a GameTest can't read chat), and how walking through a front door looks (it is pushed through by the script: do the legs swing, does it look natural) and that an open front door is fine to walk through for players now that its open panel is not solid. Also worth watching: whether they stay within 24 blocks of where they spawned.
 
 Since 2026-12-24 (kids and jobs), also only visible in game: the five work outfits and the kid looks on the model (mail bag, stethoscope, backpack, helmet and pigtails are on the overlay layer), **that the outfit really changes with the job** (the render controller's Molang compares the enum property; the GameTests only see the property and the tools test only the expression), the kid's bigger head and skip (does the head sit right on the small body, does the name float at a sensible height), the six egg icons and names and that they sit with the spawn eggs, and the kid and job lines in chat.
+
+Since 2026-12-25 (workers of the build kits; needs the build kits of Cooper City Town): that a real kit's farmer, barista, grocer and house neighbour appear inside the finished building on a sensible block (the GameTests send the event themselves, without a building), that they mostly stay in and around it, and how being put back looks when it happens in view (only beyond 24 blocks).
 
 ## Related
 

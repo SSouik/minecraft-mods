@@ -2,7 +2,7 @@
 // What a script can't see stays an in-game check: the skins and model, the walking animation, the chat line itself
 // (another pack can't read a player's chat; the tap test sees the townsperson turn to the player instead), the heart,
 // vanilla doors, and whether everybody nearby gets the chat line (16 blocks; the same reason).
-import { Direction, EntityComponentTypes, GameMode, ItemStack, type Entity, type EntityMarkVariantComponent, type EntityMovementComponent, type EntityScaleComponent, type EntityVariantComponent, type Vector3 } from "@minecraft/server";
+import { Direction, EntityComponentTypes, GameMode, ItemStack, system, type Entity, type EntityMarkVariantComponent, type EntityMovementComponent, type EntityScaleComponent, type EntityVariantComponent, type Vector3 } from "@minecraft/server";
 import { Test } from "@minecraft/server-gametest";
 import { expect, gametest, note, standY } from "./harness.js";
 
@@ -516,4 +516,104 @@ gametest(
     expect(drops === 0, `${drops} items were dropped`);
   },
   { maxTicks: 300 },
+);
+
+// ===== Workers of the build kits (2026-12-25) =====
+// Cooper City Town's build kits send the script event furn:kit_built when a building is finished; Core's
+// townspeople.ts spawns its worker. The tests send the same event, so they need no kit and no building.
+const KIT_BUILT = "furn:kit_built";
+/** Core's tunables (townspeople.ts): how often workers are checked (ticks), and how far from work is always too far (blocks). */
+const WORK_CHECK_TICKS = 40;
+const WORK_FAR_RANGE = 24;
+/** The message a finished building sends: kit and worker are places in this test's structure. */
+function builtMessage(test: Test, blueprint: string, job: string, kit: Vector3, worker: Vector3): string {
+  return JSON.stringify({ blueprint, dimension: test.getDimension().id, kit: test.worldLocation(kit), facing: "north", job, worker: test.worldLocation(worker) });
+}
+/** How far (blocks, on the floor) somebody is from the middle of a block of this test's structure. */
+function offSpot(test: Test, person: Entity, block: Vector3): number {
+  const spot = test.worldLocation(block);
+  return Math.hypot(person.location.x - (spot.x + 0.5), person.location.z - (spot.z + 0.5));
+}
+
+gametest(
+  CLS,
+  "kit_built_brings_one_worker",
+  async (test) => {
+    const y = standY(test);
+    const jobsOf = (): string => people(test).map((p) => String(p.getProperty("furn:job"))).sort().join(" ") || "nobody";
+    expect(people(test).length === 0, "there is already a townsperson here");
+    // A farm is finished: its farmer stands on the worker's block.
+    const farm = builtMessage(test, "farm", "farmer", { x: 3, y, z: 2 }, { x: 3, y, z: 5 });
+    system.sendScriptEvent(KIT_BUILT, farm);
+    await test.idle(5);
+    const first = people(test);
+    expect(first.length === 1, `a finished farm brought ${first.length} townspeople, not 1`);
+    const farmer = first[0]!;
+    farmer.addEffect("slowness", 20000, { amplifier: 255, showParticles: false });
+    const name = farmer.nameTag, off = offSpot(test, farmer, { x: 3, y, z: 5 });
+    expect(farmer.getProperty("furn:job") === "farmer", `the farm's worker has the job ${String(farmer.getProperty("furn:job"))}`);
+    expect(/^[A-Z][a-z]+$/.test(name), `the farmer has no first name: "${name}"`);
+    expect(off < 0.6, `the farmer is ${off.toFixed(2)} blocks from the worker's block`);
+    // The same building again (built again on the same spot), the way a command sends it: nobody new.
+    system.sendScriptEvent(KIT_BUILT, farm);
+    test.getDimension().runCommand(`scriptevent ${KIT_BUILT} ${farm}`);
+    await test.idle(5);
+    const again = people(test).length;
+    expect(again === 1, `the same farm finished again and now there are ${again} townspeople`);
+    // Other buildings: a coffee shop (sent as the /scriptevent command), a grocery store, and a house, where a neighbour without a job moves in.
+    test.getDimension().runCommand(`scriptevent ${KIT_BUILT} ${builtMessage(test, "coffee_shop", "barista", { x: 6, y, z: 2 }, { x: 6, y, z: 5 })}`);
+    system.sendScriptEvent(KIT_BUILT, builtMessage(test, "grocery_store", "grocer", { x: 9, y, z: 2 }, { x: 9, y, z: 5 }));
+    system.sendScriptEvent(KIT_BUILT, builtMessage(test, "house", "none", { x: 6, y, z: 8 }, { x: 6, y, z: 10 }));
+    await test.idle(5);
+    for (const p of people(test)) p.addEffect("slowness", 20000, { amplifier: 255, showParticles: false });
+    const all = jobsOf();
+    const names = people(test).map((p) => p.nameTag);
+    expect(all === "barista farmer grocer none", `after a farm, a coffee shop, a grocery store and a house the townspeople's jobs are: ${all}`);
+    expect(new Set(names).size === 4 && names.every((n) => /^[A-Z][a-z]+$/.test(n)), `the workers' names: ${names.join(", ")}`);
+    // Sent away (the Wave Goodbye item removes them the same way): the farm stays without a farmer, also when it reports again.
+    farmer.remove();
+    await test.idle(2);
+    system.sendScriptEvent(KIT_BUILT, farm);
+    await test.idle(5);
+    const after = jobsOf();
+    note(test, `${CLS}:kit_built_brings_one_worker`, `a finished farm brought 1 farmer ("${name}", ${off.toFixed(2)} blocks from the worker's block); the same farm twice more: ${again} townsperson; with a coffee shop, a grocery store and a house: ${all} (${names.join(", ")}); the farmer sent away and the farm reported again: ${after}`);
+    expect(after === "barista grocer none", `a farmer that was sent away came back when its farm reported again: ${after}`);
+  },
+  { maxTicks: 200 },
+);
+
+gametest(
+  CLS,
+  "worker_far_from_work_is_brought_back",
+  async (test) => {
+    const y = standY(test);
+    system.sendScriptEvent(KIT_BUILT, builtMessage(test, "grocery_store", "grocer", { x: 4, y, z: 2 }, { x: 4, y, z: 6 }));
+    await test.idle(5);
+    const grocer = people(test)[0];
+    expect(grocer !== undefined && people(test).length === 1, `a finished grocery store brought ${people(test).length} townspeople, not 1`);
+    // A townsperson without a workplace, for comparison.
+    const neighbour = still(test, { x: 8, y, z: 6 });
+    const floor = grocer!.location.y;
+    // Both lifted further from the floor than WORK_FAR_RANGE; slow falling keeps them up there for the test.
+    const lift = WORK_FAR_RANGE + 8;
+    for (const who of [grocer!, neighbour]) {
+      who.addEffect("slowness", 20000, { amplifier: 255, showParticles: false });
+      who.addEffect("slow_falling", 20000, { showParticles: false });
+      who.teleport({ x: who.location.x, y: floor + lift, z: who.location.z });
+    }
+    await test.idle(2);
+    const lifted = grocer!.location.y - floor;
+    let back = -1;
+    for (let tick = 2; tick <= WORK_CHECK_TICKS * 2 && back < 0; tick += 2) {
+      await test.idle(2);
+      if (grocer!.isValid && grocer!.location.y - floor < 1 && offSpot(test, grocer!, { x: 4, y, z: 6 }) < 0.6) back = tick;
+    }
+    const neighbourUp = neighbour.isValid ? neighbour.location.y - floor : NaN;
+    note(test, `${CLS}:worker_far_from_work_is_brought_back`, `a grocer lifted ${lifted.toFixed(1)} blocks from work (more than ${WORK_FAR_RANGE}) was ${back < 0 ? "never back" : `back on the worker's block after ${(back / 20).toFixed(1)} s`}; a townsperson without a workplace lifted the same way was still ${neighbourUp.toFixed(1)} blocks up`);
+    if (neighbour.isValid) neighbour.remove();
+    expect(lifted > WORK_FAR_RANGE, `the grocer was only lifted ${lifted.toFixed(1)} blocks`);
+    expect(back >= 0, `a worker ${lift} blocks from work wasn't brought back within ${(WORK_CHECK_TICKS * 2) / 20} s`);
+    expect(neighbourUp > WORK_FAR_RANGE / 2, `the townsperson without a workplace is only ${neighbourUp.toFixed(1)} blocks up: it came down by itself, so the test proves nothing`);
+  },
+  { maxTicks: 200 },
 );
