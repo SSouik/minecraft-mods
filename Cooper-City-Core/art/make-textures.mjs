@@ -11,7 +11,7 @@
 //   furniture_preview.png            everything side by side, scaled up
 import { mkdirSync, writeFileSync } from "node:fs";
 import { rpPath } from "./route.mjs";
-import { corePackIcon, kitchenPackIcon, livingRoomPackIcon, bathroomPackIcon, bedroomPackIcon, gameRoomPackIcon, buildingPackIcon, christmasPackIcon, carsPackIcon, townPackIcon } from "./pack-icons.mjs";
+import { corePackIcon, kitchenPackIcon, livingRoomPackIcon, bathroomPackIcon, bedroomPackIcon, gameRoomPackIcon, buildingPackIcon, christmasPackIcon, lifePackIcon, carsPackIcon, townPackIcon } from "./pack-icons.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
@@ -1790,7 +1790,7 @@ const pi = corePackIcon();
 writePng(join(BP, "pack_icon.png"), pi);
 writePng(join(RP, "pack_icon.png"), pi);
 // Room add-ons get their own picture in the same frame.
-const ROOM_ICONS = { "Cooper-City-Kitchen": kitchenPackIcon, "Cooper-City-Living-Room": livingRoomPackIcon, "Cooper-City-Bathroom": bathroomPackIcon, "Cooper-City-Bedroom": bedroomPackIcon, "Cooper-City-Game-Room": gameRoomPackIcon, "Cooper-City-Building": buildingPackIcon, "Cooper-City-Christmas": christmasPackIcon, "Cooper-City-Cars": carsPackIcon, "Cooper-City-Town": townPackIcon };
+const ROOM_ICONS = { "Cooper-City-Kitchen": kitchenPackIcon, "Cooper-City-Living-Room": livingRoomPackIcon, "Cooper-City-Bathroom": bathroomPackIcon, "Cooper-City-Bedroom": bedroomPackIcon, "Cooper-City-Game-Room": gameRoomPackIcon, "Cooper-City-Building": buildingPackIcon, "Cooper-City-Christmas": christmasPackIcon, "Cooper-City-Life": lifePackIcon, "Cooper-City-Cars": carsPackIcon, "Cooper-City-Town": townPackIcon };
 for (const [room, draw] of Object.entries(ROOM_ICONS)) {
   const icon = draw();
   for (const pack of ["BP", "RP"]) writePng(join(ROOT, "..", room, "packs", pack, "pack_icon.png"), icon);
