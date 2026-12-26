@@ -104,6 +104,32 @@ test("a gap one block high is a wall, a room two blocks high is fine", { skip },
   assert.equal(show(findPathNow(cell(0, 1, 0), cell(4, 1, 0), land(["CCCCC"]))), "0,1,0 4,1,0");
 });
 
+test("water and fences are in the way but no floor (PathOptions.floor)", { skip }, () => {
+  // A channel of water across the middle column, level with the floor, with one bridge at z = 2.
+  const ground = land([".....", ".....", "....."]);
+  const water = (x, y, z) => x === 2 && y === 0 && z < 2;
+  const floor = (x, y, z) => !ground(x, y, z) && !water(x, y, z);
+  // Without `floor` everything that isn't free is a floor: straight over the water.
+  assert.equal(show(findPathNow(cell(0, 1, 0), cell(4, 1, 0), ground)), "0,1,0 4,1,0");
+  const round = findPathNow(cell(0, 1, 0), cell(4, 1, 0), ground, { floor, simplify: false });
+  assert.ok(round, "no way round the water");
+  assert.ok(round.every((p) => !water(p.x, p.y - 1, p.z)), `the way goes over the water: ${show(round)}`);
+  assert.ok(round.some((p) => p.x === 2 && p.z === 2), `the way doesn't use the bridge: ${show(round)}`);
+  // Simplified: still by the bridge (a straight run is only left out when all of it has a floor).
+  const short = findPathNow(cell(0, 1, 0), cell(4, 1, 0), ground, { floor });
+  assert.ok(short.length >= 3 && short.some((p) => p.z === 2), `simplified to ${show(short)}`);
+  assert.ok(!clearLine(cell(0, 1, 0), cell(4, 1, 0), ground, floor), "a straight line over the water counts as clear");
+  assert.equal(findPathNow(cell(0, 1, 0), cell(4, 1, 0), land(["....."]), { floor: (x, y, z) => y === 0 && x !== 2 }), undefined, "no bridge: no way");
+  // A fence: a block in the way at feet height that nobody can stand on. Without `floor` the way hops over it.
+  const fence = (x, y, z) => x === 2 && y === 1;
+  const yard = (x, y, z) => land(["....."])(x, y, z) && !fence(x, y, z);
+  assert.equal(show(findPathNow(cell(0, 1, 0), cell(4, 1, 0), yard, every)), "0,1,0 1,1,0 2,2,0 3,1,0 4,1,0");
+  assert.equal(findPathNow(cell(0, 1, 0), cell(4, 1, 0), yard, { floor: (x, y, z) => !yard(x, y, z) && !fence(x, y, z) }), undefined, "over the fence");
+  // A drop never ends on something that is no floor.
+  const ledge = land(["22.."]);
+  assert.equal(findPathNow(cell(0, 3, 0), cell(3, 1, 0), ledge, { floor: (x, y, z) => !ledge(x, y, z) && !(x === 2 && y === 0) }), undefined, "dropped onto water");
+});
+
 test("no way: undefined, also when the search runs out of cells", { skip }, () => {
   const sealed = land([
     ".....",
@@ -223,6 +249,21 @@ test("the townsperson has the walking group and the events walking.ts triggers",
   const kidBehaviours = Object.fromEntries(Object.entries(entity.component_groups["furn:kid"]).filter(([k]) => k.startsWith("minecraft:behavior.")));
   assert.deepEqual(entity.component_groups[wander[1]], kidBehaviours, "furn:kid_wandering differs from furn:kid's behaviours");
   assert.ok(walking.includes(`"${entity.description.identifier}"`), "walking.ts doesn't know the townsperson has the group");
+});
+
+test("walkers go through fence gates and crops, and never stand on a fence, a wall or a gate", () => {
+  const regex = (name) => {
+    const source = new RegExp(`const ${name} = /(.+)/;`).exec(walking)?.[1];
+    assert.ok(source, `walking.ts has no ${name}`);
+    return new RegExp(source);
+  };
+  const through = regex("WALK_THROUGH"), noFooting = regex("NO_FOOTING"), gate = regex("GATE");
+  for (const id of ["minecraft:fence_gate", "minecraft:spruce_fence_gate", "minecraft:wheat", "minecraft:carrots", "minecraft:potatoes", "minecraft:beetroot", "minecraft:air"]) assert.ok(through.test(id), `${id} is a wall for walkers`);
+  for (const id of ["minecraft:oak_fence", "minecraft:nether_brick_fence", "minecraft:cobblestone_wall", "minecraft:farmland", "minecraft:water", "minecraft:hay_block"]) assert.ok(!through.test(id), `walkers go through ${id}`);
+  for (const id of ["minecraft:oak_fence", "minecraft:nether_brick_fence", "minecraft:cobblestone_wall"]) assert.ok(noFooting.test(id), `walkers step onto ${id}`);
+  for (const id of ["minecraft:fence_gate", "minecraft:farmland", "minecraft:stone", "furn:wall_cabinet_oak"]) assert.ok(!noFooting.test(id), `${id} is no floor for walkers`);
+  for (const id of ["minecraft:fence_gate", "minecraft:spruce_fence_gate"]) assert.ok(gate.test(id) && through.test(id), `${id} isn't opened`);
+  assert.ok(!gate.test("minecraft:oak_fence") && !gate.test("furn:front_door_red"));
 });
 
 test("the way-finding never touches the game", () => {
