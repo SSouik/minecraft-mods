@@ -1,0 +1,44 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:hot_cocoa"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "CM",
+      "SP"
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:cocoa_beans"
+      },
+      "M": {
+        "item": "minecraft:bucket",
+        "data": 1
+      },
+      "S": {
+        "item": "minecraft:sugar"
+      },
+      "P": {
+        "item": "minecraft:paper"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": [
+      {
+        "item": "furn:hot_cocoa",
+        "count": 4
+      },
+      {
+        "item": "minecraft:bucket",
+        "count": 1,
+        "data": 0
+      }
+    ]
+  }
+}
