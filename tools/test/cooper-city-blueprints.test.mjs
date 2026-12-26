@@ -18,7 +18,7 @@ assert.ok(existsSync(compiled), "Cooper-City-Core/build/blueprints/index.js is m
 const { BLUEPRINTS, SELFTEST, UNSUPPORTED_STATES, FRONT, sizeOf, charAt, cellOffset, offsetCell, rotateStates, rotateCardinal } = await import(pathToFileURL(compiled).href);
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
-const MAX = { cols: 13, rows: 13, layers: 10 };
+const MAX = { cols: 17, rows: 17, layers: 10 };
 
 /** furn: blocks of every Cooper City pack: id -> { states: { name: [min, max] | "cardinal" }, components } */
 function packBlocks() {

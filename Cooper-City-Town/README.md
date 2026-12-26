@@ -19,7 +19,7 @@ A kit never breaks what you built. If something is in the way it says **"Not eno
 | **House Kit** | A cosy brick house with a bed, a fireplace, a kitchen, a dining table, couches and a TV. |
 | **Coffee Shop Kit** | A shop with big windows and an awning, a counter, a coffee machine that works, tables and chairs. |
 | **Grocery Store Kit** | A shop full of food: barrels, melons, pumpkins, fridges, and a checkout by the door. |
-| **Farm Kit** | A fenced farm with wheat, carrots, potatoes and beetroot ready to pick, water for the fields, and a little barn. |
+| **Farm Kit** | A fenced farm with wheat, carrots, potatoes and beetroot ready to pick, water for the fields, a farmhouse for the farmer (bed, wood stove, table and chair, a chest) and a little barn. |
 
 In the creative inventory they're in the group **Build Kits**.
 

@@ -4,15 +4,18 @@
 import { BlockPermutation, Direction, GameMode, ItemStack, system, Vector3 } from "@minecraft/server";
 import { Test } from "@minecraft/server-gametest";
 import { BLUEPRINTS, SELFTEST, type Blueprint, type Cardinal, type Entry } from "./blueprints.js";
-import { expect, gametest, note } from "./harness.js";
+import { BIG_FLOOR, BIG_FLOOR_SIDE, expect, gametest, note } from "./harness.js";
 
 /** Kit builds run apart from the other tests (they place hundreds of blocks), and at most 8 buildings at a time: Core
  *  remembers 12 builds at once and tells the next player the builders are busy. */
 const BATCH = "cooper-city-kits";
 const batchOf = (bp: Blueprint): string => `${BATCH}-${Object.keys(BLUEPRINTS).indexOf(bp.id) < 2 ? "a" : "b"}`;
 const FACINGS: Cardinal[] = ["south", "west", "north", "east"];
-/** The test area: 13 x 13, its stone floor at relative y = 1. A kit stands on it (y = 2); the ground layer replaces the floor. */
+/** The test area: 13 x 13, its stone floor at relative y = 1. A kit stands on it (y = 2); the ground layer replaces the floor.
+ *  A building wider or deeper than that (the Farm) gets the big floor, 17 x 17. */
 const AREA = 13;
+const isBig = (bp: Blueprint): boolean => Math.max(bp.layers[0][0].length, bp.layers[0].length) > AREA;
+const areaOf = (bp: Blueprint): number => (isBig(bp) ? BIG_FLOOR_SIDE : AREA);
 const FLOOR_Y = 1;
 
 /** Where a cell [columns right of the kit, rows in front of the kit] ends up for a building that faces each way: [x, z]. */
@@ -69,7 +72,7 @@ function siteFor(bp: Blueprint, facing: Cardinal, kitY = FLOOR_Y + 1): Site {
       xs.push(p.x);
       zs.push(p.z);
     }
-  const fit = (v: number[]): number => -Math.min(...v) + Math.floor((AREA - (Math.max(...v) - Math.min(...v) + 1)) / 2);
+  const fit = (v: number[]): number => -Math.min(...v) + Math.floor((areaOf(bp) - (Math.max(...v) - Math.min(...v) + 1)) / 2);
   site.kit = { x: fit(xs), y: kitY, z: fit(zs) };
   return site;
 }
@@ -211,17 +214,36 @@ const KEY_BLOCKS: Record<string, { at: [number, number, number]; id: string; dir
     { at: [5, 8, 3], id: "furn:white_roof", dir: "south" },
   ],
   farm: [
-    { at: [6, 12, 1], id: "minecraft:fence_gate", dir: "south" },
+    { at: [8, 14, 1], id: "minecraft:fence_gate", dir: "south" },
     { at: [0, 0, 1], id: "minecraft:oak_fence" },
-    { at: [3, 8, 0], id: "minecraft:water" },
-    { at: [1, 5, 0], id: "minecraft:farmland" },
-    { at: [1, 5, 1], id: "minecraft:wheat" },
-    { at: [11, 11, 1], id: "minecraft:beetroot" },
-    { at: [6, 8, 0], id: "minecraft:grass_path" },
-    { at: [4, 2, 2], id: "furn:window_wood", dir: "west" },
-    { at: [4, 2, 4], id: "furn:stone_roof", dir: "west" },
-    { at: [8, 3, 4], id: "furn:stone_roof", dir: "east" },
-    { at: [6, 2, 5], id: "furn:stone_roof_block" },
+    { at: [4, 11, 0], id: "minecraft:water" },
+    { at: [1, 9, 0], id: "minecraft:farmland" },
+    { at: [1, 9, 1], id: "minecraft:wheat" },
+    { at: [15, 13, 1], id: "minecraft:beetroot" },
+    { at: [8, 11, 0], id: "minecraft:grass_path" },
+    // the barn
+    { at: [10, 2, 2], id: "furn:window_wood", dir: "west" },
+    { at: [10, 2, 4], id: "furn:stone_roof", dir: "west" },
+    { at: [14, 3, 4], id: "furn:stone_roof", dir: "east" },
+    { at: [12, 2, 5], id: "furn:stone_roof_block" },
+    // the farmhouse
+    { at: [4, 7, 1], id: "furn:front_door_red", dir: "south" },
+    { at: [4, 7, 2], id: "furn:front_door_red", cell: true },
+    { at: [1, 2, 1], id: "furn:white_masonry" },
+    { at: [3, 7, 2], id: "furn:wide_window_wood", cell: true },
+    { at: [6, 7, 2], id: "furn:wide_window_wood", cell: true },
+    { at: [4, 1, 2], id: "furn:window_wood", dir: "north" },
+    { at: [2, 3, 1], id: "furn:single_bed_red", dir: "south" },
+    { at: [2, 2, 1], id: "furn:single_bed_red", cell: true },
+    { at: [6, 2, 2], id: "furn:wood_stove", cell: true },
+    { at: [6, 2, 6], id: "furn:chimney_pipe", dir: "south" },
+    { at: [5, 2, 1], id: "minecraft:chest", dir: "south" },
+    { at: [6, 4, 1], id: "furn:dining_table_oak" },
+    { at: [5, 4, 1], id: "furn:dining_chair_oak", dir: "east" },
+    { at: [3, 4, 0], id: "furn:rug_floor_green" },
+    { at: [1, 3, 4], id: "furn:stone_roof", dir: "west" },
+    { at: [4, 4, 6], id: "furn:stone_roof_block" },
+    { at: [4, 4, 5], id: "minecraft:lantern" },
   ],
 };
 
@@ -272,7 +294,7 @@ for (const bp of Object.values(BLUEPRINTS))
         cleanUp(test, site);
         expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
       },
-      { maxTicks: 3000, batch: batchOf(bp) },
+      { maxTicks: 3000, batch: batchOf(bp), structure: isBig(bp) ? BIG_FLOOR : undefined },
     );
   }
 

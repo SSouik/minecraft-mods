@@ -98,9 +98,9 @@ function contentOf(addon) {
   return { items: ids("items", "minecraft:item"), blocks: ids("blocks", "minecraft:block"), entities: ids("entities", "minecraft:entity") };
 }
 
-/** A 13 x 8 x 13 structure: stone floor in its bottom layer, air above (in test coordinates the floor is y = 1). */
-function floorStructure() {
-  const [sx, sy, sz] = [13, 8, 13];
+/** A `side` x 8 x `side` structure: stone floor in its bottom layer, air above (in test coordinates the floor is y = 1). */
+function floorStructure(side = 13) {
+  const [sx, sy, sz] = [side, 8, side];
   const indices = [];
   for (let x = 0; x < sx; x++) for (let y = 0; y < sy; y++) for (let z = 0; z < sz; z++) indices.push(y === 0 ? 0 : 1);
   const block = (name) => tag.compound({ name: tag.string(name), states: tag.compound(), version: tag.int(18168865) }).value;
@@ -271,6 +271,8 @@ async function main() {
   writeFileSync(join(testTo, "scripts", "blueprints.js"), `export * from "./blueprints/index.js";\n`);
   mkdirSync(join(testTo, "structures", "mcmods"), { recursive: true });
   writeFileSync(join(testTo, "structures", "mcmods", "floor.mcstructure"), floorStructure());
+  // For the build kits that are wider than 13 (the Farm): harness.ts BIG_FLOOR.
+  writeFileSync(join(testTo, "structures", "mcmods", "floor_big.mcstructure"), floorStructure(17));
   const tm = readJson(join(repoRoot, "gametest", "pack", "manifest.json"));
   worldBp.push({ pack_id: tm.header.uuid, version: tm.header.version });
 
