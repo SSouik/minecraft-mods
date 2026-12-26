@@ -2,6 +2,7 @@
 // Core runs this, like every other furn: behaviour, so Cooper City Life needs no script of its own.
 // With Cooper City Life turned off there are no townspeople and nothing here ever runs.
 import { EntityTypes, system, world, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
+import { parsePens } from "./pens.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 export const TOWNSPERSON = "furn:townsperson";
@@ -405,7 +406,7 @@ function staffedBuildings(): string[] {
 function kitBuilt(message: string): void {
   // Without Cooper City Life there are no townspeople: nothing happens, and nothing is remembered.
   if (!EntityTypes.get(TOWNSPERSON)) return;
-  let built: { blueprint?: unknown; dimension?: unknown; kit?: unknown; facing?: unknown; job?: unknown; worker?: unknown };
+  let built: { blueprint?: unknown; dimension?: unknown; kit?: unknown; facing?: unknown; job?: unknown; worker?: unknown; pens?: unknown };
   try {
     built = JSON.parse(message) as typeof built;
   } catch {
@@ -431,8 +432,11 @@ function kitBuilt(message: string): void {
   setJob(person, job);
   person.setDynamicProperty(WORK_SPOT_PROPERTY, spot);
   person.setDynamicProperty(WORK_DIMENSION_PROPERTY, dimension.id);
-  if (typeof built.blueprint === "string" && typeof built.facing === "string")
-    person.setDynamicProperty(WORKPLACE_PROPERTY, JSON.stringify({ blueprint: built.blueprint, dimension: dimension.id, kit: built.kit, facing: built.facing }));
+  if (typeof built.blueprint === "string" && typeof built.facing === "string") {
+    // An animal farm also says where its pens are (pens.ts): its farmer looks after the animals in them (rancher.ts).
+    const pens = parsePens(built.pens);
+    person.setDynamicProperty(WORKPLACE_PROPERTY, JSON.stringify({ blueprint: built.blueprint, dimension: dimension.id, kit: built.kit, facing: built.facing, ...(pens.length > 0 ? { pens } : {}) }));
+  }
 }
 
 /** Buildings that came down while their worker wasn't loaded: [key, the newest worker number then], oldest first. */
