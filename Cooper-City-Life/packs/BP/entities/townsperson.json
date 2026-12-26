@@ -181,6 +181,72 @@
             "max": 4
           }
         }
+      },
+      "furn:walking": {
+        "minecraft:home": {
+          "restriction_radius": 1000,
+          "restriction_type": "random_movement"
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 6,
+          "speed_multiplier": 0.5,
+          "xz_dist": 10,
+          "y_dist": 4,
+          "interval": 1000000
+        },
+        "minecraft:follow_range": {
+          "value": 64,
+          "max": 64
+        },
+        "minecraft:behavior.look_at_player": {
+          "priority": 7,
+          "look_distance": 6,
+          "probability": 0,
+          "look_time": {
+            "min": 1,
+            "max": 1
+          }
+        }
+      },
+      "furn:wandering": {
+        "minecraft:home": {
+          "restriction_radius": 24,
+          "restriction_type": "random_movement"
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 6,
+          "speed_multiplier": 0.5,
+          "xz_dist": 10,
+          "y_dist": 4,
+          "interval": 100
+        },
+        "minecraft:behavior.look_at_player": {
+          "priority": 7,
+          "look_distance": 6,
+          "probability": 0.08,
+          "look_time": {
+            "min": 2,
+            "max": 5
+          }
+        }
+      },
+      "furn:kid_wandering": {
+        "minecraft:behavior.random_stroll": {
+          "priority": 6,
+          "speed_multiplier": 0.75,
+          "xz_dist": 10,
+          "y_dist": 4,
+          "interval": 40
+        },
+        "minecraft:behavior.look_at_player": {
+          "priority": 7,
+          "look_distance": 8,
+          "probability": 0.15,
+          "look_time": {
+            "min": 2,
+            "max": 4
+          }
+        }
       }
     },
     "components": {
@@ -817,6 +883,55 @@
         "set_property": {
           "furn:waving": true
         }
+      },
+      "furn:start_walking": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:wandering",
+                "furn:kid_wandering"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:walking"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:stop_walking": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:walking"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:wandering"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "bool_property",
+              "domain": "furn:kid",
+              "value": true
+            },
+            "add": {
+              "component_groups": [
+                "furn:kid_wandering"
+              ]
+            }
+          }
+        ]
       },
       "furn:spawn_kid": {
         "sequence": [

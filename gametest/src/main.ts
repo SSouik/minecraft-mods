@@ -3,6 +3,7 @@ import "./content.js";
 import "./souls-rng.js";
 import "./cooper-city.js";
 import "./cooper-city-life.js";
+import "./cooper-city-walking.js";
 import "./cooper-city-cars.js";
 import "./cooper-city-town.js";
 import "./cooper-city-food.js";
