@@ -1,0 +1,41 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:takeaway_coffee"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "CW",
+      "PP"
+    ],
+    "key": {
+      "C": {
+        "item": "minecraft:cocoa_beans"
+      },
+      "W": {
+        "item": "minecraft:bucket",
+        "data": 8
+      },
+      "P": {
+        "item": "minecraft:paper"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": [
+      {
+        "item": "furn:takeaway_coffee",
+        "count": 4
+      },
+      {
+        "item": "minecraft:bucket",
+        "count": 1,
+        "data": 0
+      }
+    ]
+  }
+}

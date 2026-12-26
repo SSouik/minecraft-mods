@@ -5,6 +5,7 @@ import "./cooper-city.js";
 import "./cooper-city-life.js";
 import "./cooper-city-cars.js";
 import "./cooper-city-town.js";
+import "./cooper-city-food.js";
 import "./souls-rng-weapons.js";
 import "./emberwood.js";
 
