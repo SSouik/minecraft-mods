@@ -4,11 +4,11 @@
 **Why:** Samuel and the kids want a town that is lived in: townspeople who will work jobs (farmer, barista, grocer) in shops and on farms, paid for with Cooper Coins. This is layer 1 (2026-12-23): the people and the coin. Jobs, shops and earning come in later PRs; build kits (self-building houses and shops) are a separate add-on.
 **Needs Cooper City Core** (`../Cooper-City-Core/`): Core's script names the townspeople, makes them answer a tap, opens front doors for them and sends them away on a wave (`src/townspeople.ts`). The BP manifest depends on Core's BP, so turning this add-on on turns Core on.
 **Changelog:** `CHANGELOG.md`; PRs add a change file in `../changes/` (see "Commits, PR titles and changelogs" in `../AGENTS.md`).
-**Status:** new 2026-12-23; kids, five jobs with work outfits and their spawn eggs added 2026-12-24; front doors, Wave Goodbye and lines for everyone nearby added 2026-12-24; workers for the build kits and work outfits for the farmer, barista and grocer added 2026-12-25; GameTests pass; not yet seen in game (see "Check in game"). Released after v1.0.0.
+**Status:** new 2026-12-23; kids, five jobs with work outfits and their spawn eggs added 2026-12-24; front doors, Wave Goodbye and lines for everyone nearby added 2026-12-24; workers for the build kits and work outfits for the farmer, barista and grocer added 2026-12-25; the mayor (taxes every morning, the Mayor's Report) added 2026-12-26; GameTests pass; not yet seen in game (see "Check in game"). Released after v1.0.0.
 
 ## Facts
 
-- No script of its own (no `src/`, no `tsconfig.json`): `../Cooper-City-Core/src/townspeople.ts`, called once from Core's `main.ts`.
+- No script of its own (no `src/`, no `tsconfig.json`): `../Cooper-City-Core/src/townspeople.ts` and `../Cooper-City-Core/src/mayor.ts`, each called once from Core's `main.ts`.
 - Deploys as `Cooper-City-Life-BP` / `Cooper-City-Life-RP`.
 - BP header `3cc70692-0b8e-4702-9e31-2d2797fd3ac3`; RP header `0dced4aa-6ba8-45aa-9d14-df76e238ba61`. BP dependencies: this RP and Core's BP `424bfe93-bc2d-42f2-9266-5eb86adfde1e`.
 - Formats: entity 1.26.70, item 1.26.70, recipe 1.20.10, client entity 1.10.0, geometry 1.12.0, render controller and animations 1.8.0.
@@ -98,11 +98,23 @@ A waving white glove, stack of 1, Items tab. Recipe: paper + feather (shapeless,
 
 ## The Cooper Coin (`furn:cooper_coin`)
 
-A plain item, stacks to 64, in the Items tab. Recipe for now: 1 gold nugget -> 2 coins (shapeless, always unlocked), so it can be tested; earning and paying come with the jobs and shops. Icon drawn by `make-people.mjs`.
+A plain item, stacks to 64, in the Items tab. Recipe: 1 gold nugget -> 2 coins (shapeless, always unlocked). Since 2026-12-26 the town pays them out as taxes and **using one opens the Mayor's Report** (below); paying in shops comes next. Icon drawn by `make-people.mjs`. The item JSON has no use component: the script hears `itemUse` and a tap on a block, and the coin is never used up.
+
+## The mayor: taxes and the report (2026-12-26)
+
+Every player is a mayor of Cooper City. All of it is `../Cooper-City-Core/src/mayor.ts` (`registerMayor()`, called once from Core's `main.ts`); its header comment is the full design.
+
+- **Taxes at dawn.** Every Minecraft morning each townsperson with a job pays `TAX_PER_WORKER` 3 and everybody else (no job, kids; a kid never has a job) `TAX_PER_RESIDENT` 1. **Every player gets the whole total** as Cooper Coins (`give`, like the Car Key: an item added by script can stay invisible) and the chat line "Mayor <name>, taxes are in! The town paid you <n> Cooper Coins." A town that pays nothing says nothing (the report says "Nobody lives in Cooper City yet. Bring some townspeople!").
+- **Dawn** is the day number going up (`world.getDay()`, looked at every `DAWN_CHECK_TICKS` 20 and compared with the world dynamic property `furn:tax_day`): one collection per day number, so sleeping or a `/time` jump over several days is one collection and jumping around inside a day is none. The first time ever nothing is collected: taxes start the next morning.
+- **Who was away gets it on joining, once.** A collection is a round (world dynamic properties `furn:tax_round`, `furn:tax_total`); each player carries the round they were last paid for (`furn:mayor_round`) and all the coins paid so far (`furn:mayor_coins`). The same 1 s check pays every online player whose round is behind: the newest round's total, never a backlog, never twice.
+- **The census** (who lives here; unloaded townspeople can't be counted by a script): world dynamic property `furn:census`, JSON `[[entity id, job number, round last seen], ...]`. Townspeople are added and refreshed when they spawn or load (`entitySpawn`), get a job (`setJob`), and every `CENSUS_TICKS` 40 while loaded; `townspeople.ts` tells through `watchTownspeople({ seen, gone })`. They are dropped **only when known to be gone**: `entityDie` (`/kill`), the Wave Goodbye item, moving out of a building that came down. **Not on `entityRemove`**: that also fires when a chunk unloads (GameTested: a doctor sent 4096 blocks away is unloaded and still pays). A townsperson removed some other way would stay for ever, so one nobody has seen for `CENSUS_FORGET_ROUNDS` 60 collections is dropped until it is seen again; at most `MAX_CENSUS` 1000. **Old worlds:** townspeople from before this are counted from the first time they are loaded, so far-away ones pay once somebody has been there.
+- **The Mayor's Report:** use a Cooper Coin (at the air, or tap the ground with it: not on `furn:` furniture or a chest, where the tap does its own work). A `@minecraft/server-ui` `ActionFormData`: townspeople, workers, tomorrow's taxes, coins paid to this mayor so far. The text is `reportText()` (no game calls).
+- **Shops come next.** A shop menu is a form like the report, hung on a tap on the barista or grocer: the `furn:talk` path in `townspeople.ts` (`talk()` has the player and the job).
+- **Script events:** `/scriptevent furn:mayor_recount` forgets the census and counts the loaded townspeople again (a repair, e.g. after removing townspeople with a command the script can't see; far-away ones come back when visited). For the GameTests: `furn:mayor_dawn <day>` (the town believes it is that day; `off` ends it) and `furn:mayor_report <player>` -> `furn:mayor_report_state`. Test servers: while the scoreboard objective `furn_no_taxes` exists, only players tagged `furn_mayor` are paid.
 
 ## Tunables
 
-In `../Cooper-City-Core/src/townspeople.ts`: `NAMES`, `LINES` (`{name}` is the name), `KID_LINES`, `JOB_LINES`, `NAME_COLOUR`, `TALK_COOLDOWN_TICKS` 20 (one line a second per player), `TALK_REACH` 8 and `TAP_MEMORY_TICKS` 2 (who gets the answer), `TALK_PARTICLE`, `TALK_SOUND`, `CHAT_RANGE` 16 (who reads the lines), `GOODBYE_LINES`, `GOODBYE_WAVE_TICKS` 30, `GOODBYE_PARTICLE`, `GOODBYE_SOUND`, the `DOOR_*` constants (above), `UNIQUE_NAME_RANGE` 48, `WORK_CHECK_TICKS` 40, `WORK_RANGE` 10, `WORK_SEEN_RANGE` 24, `WORK_FAR_RANGE` 24, `MAX_STAFFED_BUILDINGS` 500, `MOVING_OUT_LINE` and `MAX_MOVED_OUT` 200 (workers of the build kits), `JOBS` (must match the entity property; `npm test` checks). Walking speed, home radius, how often it looks at players: the entity JSON.
+In `../Cooper-City-Core/src/townspeople.ts`: `NAMES`, `LINES` (`{name}` is the name), `KID_LINES`, `JOB_LINES`, `NAME_COLOUR`, `TALK_COOLDOWN_TICKS` 20 (one line a second per player), `TALK_REACH` 8 and `TAP_MEMORY_TICKS` 2 (who gets the answer), `TALK_PARTICLE`, `TALK_SOUND`, `CHAT_RANGE` 16 (who reads the lines), `GOODBYE_LINES`, `GOODBYE_WAVE_TICKS` 30, `GOODBYE_PARTICLE`, `GOODBYE_SOUND`, the `DOOR_*` constants (above), `UNIQUE_NAME_RANGE` 48, `WORK_CHECK_TICKS` 40, `WORK_RANGE` 10, `WORK_SEEN_RANGE` 24, `WORK_FAR_RANGE` 24, `MAX_STAFFED_BUILDINGS` 500, `MOVING_OUT_LINE` and `MAX_MOVED_OUT` 200 (workers of the build kits), `JOBS` (must match the entity property; `npm test` checks). In `../Cooper-City-Core/src/mayor.ts`: `TAX_PER_WORKER` 3, `TAX_PER_RESIDENT` 1, `DAWN_CHECK_TICKS` 20, `CENSUS_TICKS` 40, `MAX_CENSUS` 1000, `CENSUS_FORGET_ROUNDS` 60, `TAXES_IN_LINE`, `REPORT_TITLE`, `REPORT_BUTTON`, `REPORT_NOBODY`, `REPORT_COOLDOWN_TICKS` 10. Walking speed, home radius, how often it looks at players: the entity JSON.
 
 ## How to use
 
@@ -120,8 +132,10 @@ Since 2026-12-25 (farmer, barista and grocer outfits): the six new skins on the 
 
 Since 2026-12-25 (workers of the build kits; needs the build kits of Cooper City Town): that a real kit's farmer, barista, grocer and house neighbour appear inside the finished building on a sensible block (the GameTests send the event themselves, without a building), that they mostly stay in and around it, and how being put back looks when it happens in view (only beyond 24 blocks). Since 2026-12-26 (needs Town's Wrecking Ball): that a knocked-down building's worker says "<Name> is moving out. Bye!", waves and goes, and **that a worker who was far away (chunk not loaded) when its building came down moves out when you walk back there**; the GameTests can't unload and reload a chunk, so that path is only checked by hand (see `../gametest/AGENTS.md`).
 
+Since 2026-12-26 (the mayor): **that a real sunrise pays** (the GameTests name the day; sleep through a night, or `/time add 24000`), the chat line, that the coins show in the inventory at once, **that the Mayor's Report opens on the iPad** (tap the ground while holding a Cooper Coin; also try tap and hold at the sky) and reads well, that tapping a chair or a chest with a coin in the hand doesn't open it, and that leaving and coming back after a morning pays once.
+
 ## Related
 
 - `../Cooper-City-Core/AGENTS.md` — the script and the art generators; "Rooms" for how Cooper City add-ons are built
 - `../AGENTS.md` — "Cooper City bundle" plan (Food, Cars, Town come later), build and PR routine
-- `../gametest/AGENTS.md` — the `cooper-city-life:*` tests and what they measure
+- `../gametest/AGENTS.md` — the `cooper-city-life:*` and `cooper-city-mayor:*` tests and what they measure
