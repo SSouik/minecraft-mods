@@ -1,0 +1,18 @@
+{
+  "resource_pack_name": "furniture",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "furn_kit_house": {
+      "textures": "textures/items/kit_house"
+    },
+    "furn_kit_coffee_shop": {
+      "textures": "textures/items/kit_coffee_shop"
+    },
+    "furn_kit_grocery_store": {
+      "textures": "textures/items/kit_grocery_store"
+    },
+    "furn_kit_farm": {
+      "textures": "textures/items/kit_farm"
+    }
+  }
+}

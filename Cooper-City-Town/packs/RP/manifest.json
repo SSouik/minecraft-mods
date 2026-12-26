@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Town (Resources)",
+    "description": "Icons and names for the Cooper City Town add-on.",
+    "uuid": "863fad73-5877-47dc-89f1-d64c77ba74ef",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "b20a7597-db3b-4f5a-8eab-fb8ec5bad184",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
