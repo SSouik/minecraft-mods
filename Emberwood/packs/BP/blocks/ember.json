@@ -1,0 +1,92 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "ember:ember",
+      "menu_category": {
+        "category": "items"
+      },
+      "states": {
+        "ember:level": {
+          "values": {
+            "min": 1,
+            "max": 5
+          }
+        },
+        "ember:lit": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.ember:ember.name",
+      "minecraft:geometry": {
+        "identifier": "geometry.ember_fire",
+        "bone_visibility": {
+          "ring": true,
+          "logs": true,
+          "coals": "!q.block_state('ember:lit')",
+          "flame_1": "q.block_state('ember:lit') && q.block_state('ember:level') == 1",
+          "flame_2": "q.block_state('ember:lit') && q.block_state('ember:level') == 2",
+          "flame_3": "q.block_state('ember:lit') && q.block_state('ember:level') == 3",
+          "flame_4": "q.block_state('ember:lit') && q.block_state('ember:level') == 4",
+          "flame_5": "q.block_state('ember:lit') && q.block_state('ember:level') == 5"
+        }
+      },
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "ember_fire",
+          "render_method": "blend"
+        },
+        "flames": {
+          "texture": "ember_flames",
+          "render_method": "blend",
+          "face_dimming": false,
+          "ambient_occlusion": 0
+        }
+      },
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -8,
+            0,
+            -8
+          ],
+          "size": [
+            16,
+            4,
+            16
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -7,
+          0,
+          -7
+        ],
+        "size": [
+          14,
+          10,
+          14
+        ]
+      },
+      "minecraft:destructible_by_mining": false,
+      "minecraft:destructible_by_explosion": false,
+      "minecraft:loot": "loot_tables/blocks/ember.json",
+      "minecraft:light_dampening": 0,
+      "minecraft:light_emission": 3,
+      "minecraft:map_color": "#ff7a1a",
+      "ember:fire": {}
+    },
+    "permutations": [
+      {
+        "condition": "q.block_state('ember:lit')",
+        "components": {
+          "minecraft:light_emission": 15
+        }
+      }
+    ]
+  }
+}
