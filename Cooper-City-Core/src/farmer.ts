@@ -5,9 +5,14 @@
 // A farmer is the worker a Farm build kit brought (furn:kit_built, see townspeople.ts): it carries its building
 // (WORKPLACE_PROPERTY), and its fields are worked out from the farm's blueprint (blueprints/fields.ts). It only ever
 // looks at and changes the crop blocks of those cells: never the farmland, never anything outside the farm.
+//
+// A farm with pens (an animal farm: the kit's message has `pens`, see pens.ts) makes its farmer look after the
+// animals too: rancher.ts, called from work() here, on the same turns, with the same basket and deliveries.
 import { BlockPermutation, ItemStack, system, world, type Block, type Container, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
 import { BLUEPRINTS, FARMLAND, fieldPlacesOf, placeOf, type Blueprint, type Cardinal, type FieldPlace } from "./blueprints/index.js";
 import { CARDINALS, blockAt, safe } from "./buildkits.js";
+import { parsePens, type Pen } from "./pens.js";
+import { produceName, ranch, resetRanchCooldowns } from "./rancher.js";
 import { TOWNSPERSON, WORKPLACE_PROPERTY, WORK_SPOT_PROPERTY, isLeaving, jobOf, nameOf, say, workersOnErrand } from "./townspeople.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
@@ -71,37 +76,52 @@ const HOME_REACH = 2;
  * message: it is forgotten, and so is a farm by its farmer (nothing sends it yet).
  * For the GameTests, which can't read another pack's dynamic properties or wait a minute:
  * `/scriptevent furn:farmer_work <entity id>` makes that farmer do its next thing now (also at night),
- * `/scriptevent furn:farmer_basket <entity id> <json>` fills its basket, and every such request is answered with
- * `furn:farmer_report`, JSON: see Report.
+ * `/scriptevent furn:farmer_basket <entity id> <json>` fills its basket,
+ * `/scriptevent furn:farmer_reset <entity id>` ends the waits on that farmer's animal farm (its cows can be milked
+ * again, the next baby may be born: rancher.ts), and every such request is answered with `furn:farmer_report`,
+ * JSON: see Report.
  */
 const KIT_BUILT_EVENT = "furn:kit_built";
 const KIT_REMOVED_EVENT = "furn:kit_removed";
 const WORK_EVENT = "furn:farmer_work";
 const BASKET_EVENT = "furn:farmer_basket";
+const RESET_EVENT = "furn:farmer_reset";
 const REPORT_EVENT = "furn:farmer_report";
+/** A farmer with this tag takes no turns by itself (only furn:farmer_work ones): the GameTests decide when it works. Also a way to give a farmer a day off: /tag. */
+const PAUSED_TAG = "furn_farmer_paused";
 
 // ===== helpers =====
-type Basket = Record<string, number>;
+export type Basket = Record<string, number>;
 /** What a farmer just did, for the GameTests (REPORT_EVENT). */
-interface Report {
+export interface Report {
   id: string;
   /**
    * harvest / plant (a crop, `at`), deliver (`delivered`: what went into the crate, `thanked`: the grocer's name),
    * crate_full, no_store, stuck (didn't get there: somebody in the way, not loaded), idle (nothing to do),
    * unloaded (the farm isn't all loaded), forgot (no farmland left: the farm is gone), basket (BASKET_EVENT),
    * not_a_farmer, gone.
+   * On an animal farm (rancher.ts) also: butcher / shear / milk / breed (`pen`, `animal`: the kind, `adults` and
+   * `babies`: how many of it the pen has afterwards, `got`: what went into the basket, `at`), collect (`pen`,
+   * `got`, `at`), and reset (RESET_EVENT).
    */
   did: string;
   basket: Basket;
   at?: Vector3;
   delivered?: Basket;
   thanked?: string;
+  pen?: string;
+  animal?: string;
+  adults?: number;
+  babies?: number;
+  got?: Basket;
 }
 interface Workplace {
   blueprint: string;
   dimension: string;
   kit: Vector3;
   facing: Cardinal;
+  /** The pens of an animal farm (none: a crop farm, a store). */
+  pens: Pen[];
 }
 interface Store extends Workplace {
   bp: Blueprint;
@@ -119,7 +139,7 @@ function parseWorkplace(raw: unknown): Workplace | undefined {
   try {
     const w = JSON.parse(raw) as Partial<Workplace> | null;
     if (typeof w !== "object" || w === null || typeof w.blueprint !== "string" || typeof w.dimension !== "string" || !isVector(w.kit) || !CARDINALS.includes(w.facing as Cardinal)) return undefined;
-    return { blueprint: w.blueprint, dimension: w.dimension, kit: { x: Math.floor(w.kit.x), y: Math.floor(w.kit.y), z: Math.floor(w.kit.z) }, facing: w.facing as Cardinal };
+    return { blueprint: w.blueprint, dimension: w.dimension, kit: { x: Math.floor(w.kit.x), y: Math.floor(w.kit.y), z: Math.floor(w.kit.z) }, facing: w.facing as Cardinal, pens: parsePens((w as { pens?: unknown }).pens) };
   } catch {
     return undefined;
   }
@@ -142,6 +162,8 @@ function setBasket(farmer: Entity, basket: Basket): void {
 // ===== moving =====
 /** Can somebody stand in this block (feet or head)? Air, and crops (walking through them tramples nothing). */
 const isOpen = (b: Block): boolean => b.isAir || Object.hasOwn(CROPS, b.typeId);
+/** Nobody stands on these: they are taller than they look, and a farmer put on a pen's fence stays stuck in it. They are hopped over. */
+const TOO_TALL = /fence|wall/;
 /**
  * The height to stand at in a column, near `guess`: on something, feet and head free. Undefined: nowhere to stand
  * there (a wall, water); "unloaded": that place isn't loaded.
@@ -152,7 +174,7 @@ function standingHeight(dimension: Dimension, x: number, z: number, guess: numbe
     if (!feet) return "unloaded";
     const below = feet.below();
     const head = feet.above();
-    if (below && head && isOpen(feet) && isOpen(head) && !isOpen(below) && !below.isLiquid) return guess + dy;
+    if (below && head && isOpen(feet) && isOpen(head) && !isOpen(below) && !below.isLiquid && !TOO_TALL.test(below.typeId)) return guess + dy;
   }
   return undefined;
 }
@@ -173,6 +195,7 @@ function hop(person: Entity, target: Vector3, reach: number): boolean | undefine
     if (far >= left) break; // the last hop goes to the place itself
     const x = Math.floor(at.x + ((target.x - at.x) * far) / left) + 0.5;
     const z = Math.floor(at.z + ((target.z - at.z) * far) / left) + 0.5;
+    if (Math.floor(x) === Math.floor(at.x) && Math.floor(z) === Math.floor(at.z)) continue; // the block it is in already: no step at all
     const y = standingHeight(dimension, x, z, Math.round(at.y + ((target.y - at.y) * far) / left));
     if (y === "unloaded") return false;
     // Never a jump or a fall: it is put on the ground there (also on farmland: nothing is trampled). Not into a fence or a wall.
@@ -229,10 +252,10 @@ function fieldsOfFarm(farm: Workplace): FieldPlace[] {
 const growthOf = (crop: Block): number => Number(crop.permutation.getState(GROWTH_STATE as never) ?? -1);
 const isRipe = (crop: Block): boolean => Object.hasOwn(CROPS, crop.typeId) && growthOf(crop) >= RIPE_GROWTH;
 
-function swing(farmer: Entity, at: Vector3): void {
+function swing(farmer: Entity, at: Vector3, sound = HARVEST_SOUND): void {
   safe("farmer swing", () => {
     farmer.playAnimation(SWING_ANIMATION);
-    farmer.dimension.playSound(HARVEST_SOUND, at);
+    farmer.dimension.playSound(sound, at);
   });
 }
 
@@ -310,8 +333,10 @@ function fillCrate(crate: Container, basket: Basket): Basket {
   const delivered: Basket = {};
   for (const [item, count] of Object.entries(basket)) {
     let left = count;
+    // As many as stack: a milk bucket is a stack of its own, eggs stack to 16.
+    const most = new ItemStack(item).maxAmount;
     while (left > 0) {
-      const stack = new ItemStack(item, Math.min(left, 64));
+      const stack = new ItemStack(item, Math.min(left, most));
       const back = crate.addItem(stack)?.amount ?? 0;
       left -= stack.amount - back;
       if (back > 0) break; // full
@@ -347,7 +372,7 @@ async function deliver(farmer: Entity, farm: Workplace, basket: Basket): Promise
       return { id, did: "crate_full", basket };
     }
     const most = Object.entries(delivered).sort((a, b) => b[1] - a[1])[0][0];
-    const crop = Object.values(CROPS).find((c) => c.item === most)?.name ?? "crops";
+    const crop = Object.values(CROPS).find((c) => c.item === most)?.name ?? produceName(most) ?? "crops";
     say(farmer, DELIVERY_LINE.replaceAll("{name}", nameOf(farmer)).replaceAll("{crop}", crop));
     swing(farmer, middle(crateAt));
     // The grocer of the store, if they are in, says thank you.
@@ -366,14 +391,22 @@ async function deliver(farmer: Entity, farm: Workplace, basket: Basket): Promise
 }
 
 // ===== one thing at a time =====
-/** The next thing a farmer does: deliver a full basket, else pick the nearest ripe crop, else plant the nearest bare field cell. */
+/**
+ * The next thing a farmer does: deliver a full basket, else look after the animals (a farm with pens: rancher.ts),
+ * else pick the nearest ripe crop, else plant the nearest bare field cell.
+ */
 async function work(farmer: Entity): Promise<Report> {
   const id = farmer.id;
   const basket = basketOf(farmer);
   const farm = jobOf(farmer) === "farmer" ? parseWorkplace(farmer.getDynamicProperty(WORKPLACE_PROPERTY)) : undefined;
   const fields = farm ? fieldsOfFarm(farm) : [];
-  if (!farm || fields.length === 0) return { id, did: "not_a_farmer", basket };
+  if (!farm || (fields.length === 0 && farm.pens.length === 0)) return { id, did: "not_a_farmer", basket };
   if (isLeaving(farmer) || farmer.dimension.id !== farm.dimension) return { id, did: "stuck", basket };
+  if (farm.pens.length > 0) {
+    // An animal farm. Only when the animals need nothing, and the farm has fields too, the crops get their turn.
+    const turn = await tendAnimals(farmer, farm, basket);
+    if (turn.did !== "idle" || fields.length === 0 || !farmer.isValid) return turn;
+  }
   // The fields as they are now. Only these blocks are ever looked at.
   const dimension = farmer.dimension;
   const ripe: Vector3[] = [];
@@ -421,6 +454,21 @@ async function work(farmer: Entity): Promise<Report> {
     return { id, did: full ? "no_store" : "plant", basket, at };
   }
   return { id, did: "idle", basket };
+}
+
+/** A turn on an animal farm: a full basket goes to the store, else the next thing the animals need (rancher.ts). */
+async function tendAnimals(farmer: Entity, farm: Workplace, basket: Basket): Promise<Report> {
+  const full = total(basket) >= BASKET_FULL;
+  if (full) {
+    const trip = await deliver(farmer, farm, basket);
+    // Nowhere to put it: nothing more goes in the basket, but babies are still born.
+    if ((trip.did !== "no_store" && trip.did !== "crate_full") || !farmer.isValid) return trip;
+    const turn = await ranch(farmer, farm.pens, basket, true, { goTo, swing });
+    return turn.did === "idle" ? trip : turn;
+  }
+  const turn = await ranch(farmer, farm.pens, basket, false, { goTo, swing });
+  if (farmer.isValid) setBasket(farmer, basket);
+  return turn;
 }
 
 /** The farm is gone: the farmer forgets it (and keeps what is in the basket). */
@@ -477,7 +525,7 @@ function schedule(): void {
       roster.delete(id);
       continue;
     }
-    if (entry.due > now || working.has(id)) continue;
+    if (entry.due > now || working.has(id) || entry.farmer.hasTag(PAUSED_TAG)) continue;
     entry.due = now + FARM_CHECK_TICKS;
     start(entry.farmer);
     if (++started >= MAX_STEPS_PER_RUN) break;
@@ -490,14 +538,14 @@ function kitRemoved(message: string): void {
   if (!place) return;
   const known = stores();
   if (known.some((s) => sameSpot(s, place))) saveStores(known.filter((s) => !sameSpot(s, place)));
-  for (const { farmer } of [...roster.values()]) {
-    if (!farmer.isValid) continue;
-    const farm = parseWorkplace(farmer.getDynamicProperty(WORKPLACE_PROPERTY));
-    if (farm && sameSpot(farm, place)) forget(farmer);
+  // Every townsperson that is loaded there, not only the roster: a farmer that just moved in isn't on it yet.
+  for (const person of world.getDimension(place.dimension).getEntities({ type: TOWNSPERSON })) {
+    const farm = parseWorkplace(person.getDynamicProperty(WORKPLACE_PROPERTY));
+    if (farm && sameSpot(farm, place) && jobOf(person) === "farmer") forget(person);
   }
 }
 
-/** WORK_EVENT / BASKET_EVENT: `<entity id> [json]`. */
+/** WORK_EVENT / BASKET_EVENT / RESET_EVENT: `<entity id> [json]`. */
 function onRequest(event: string, message: string): void {
   const [id, ...rest] = message.trim().split(/\s+/);
   const farmer = id ? world.getEntity(id) : undefined;
@@ -506,6 +554,11 @@ function onRequest(event: string, message: string): void {
     farmer.setDynamicProperty(BASKET_PROPERTY, rest.join(" ") || undefined);
     setBasket(farmer, basketOf(farmer)); // only what a basket can hold is kept
     return report({ id, did: "basket", basket: basketOf(farmer) });
+  }
+  if (event === RESET_EVENT) {
+    const farm = parseWorkplace(farmer.getDynamicProperty(WORKPLACE_PROPERTY));
+    if (farm) resetRanchCooldowns(farmer.dimension, farm.pens);
+    return report({ id, did: "reset", basket: basketOf(farmer) });
   }
   reportWanted.add(id);
   start(farmer);
@@ -517,7 +570,7 @@ export function registerFarmers(): void {
     ({ id, message }) => {
       if (id === KIT_BUILT_EVENT) safe("farmer store", () => rememberStore(message));
       else if (id === KIT_REMOVED_EVENT) safe("farmer kit removed", () => kitRemoved(message));
-      else if (id === WORK_EVENT || id === BASKET_EVENT) safe("farmer request", () => onRequest(id, message));
+      else if (id === WORK_EVENT || id === BASKET_EVENT || id === RESET_EVENT) safe("farmer request", () => onRequest(id, message));
     },
     { namespaces: ["furn"] },
   );
