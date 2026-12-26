@@ -30,9 +30,9 @@ function park(test: Test, id: string, x = 6.5, z = 1.5, spawnEvent?: string, up 
 }
 const ridersOf = (car: Entity): Entity[] => car.getComponent(EntityComponentTypes.Rideable)?.getRiders() ?? [];
 /** A player who taps the car and so gets in (the first one in drives). */
-async function getIn(test: Test, car: Entity, name: string, mode = GameMode.Survival): Promise<SimulatedPlayer> {
+async function getIn(test: Test, car: Entity, name: string, mode = GameMode.Survival, up = 0): Promise<SimulatedPlayer> {
   const at = test.relativeLocation(car.location);
-  const player = test.spawnSimulatedPlayer({ x: Math.floor(at.x) - 2, y: standY(test), z: Math.floor(at.z) }, name, mode);
+  const player = test.spawnSimulatedPlayer({ x: Math.floor(at.x) - 2, y: standY(test) + up, z: Math.floor(at.z) }, name, mode);
   await test.idle(5);
   player.interactWithEntity(car);
   await test.idle(5);
@@ -347,6 +347,65 @@ gametest(CLS, "floats_and_paddles_in_water", async (test) => {
   expect(top > 0.5 && top < 4, `in water it does ${f2(top)} blocks/s (expected a slow paddle)`);
   expect(ridersOf(car).length === 1, "the driver fell out in the water");
 }, { maxTicks: 400 });
+
+// Driving off an edge: the car must drop like anything else (gravity is the game's own), not float on at the
+// height of the edge or rise. A platform `drop` blocks high from z = 0 to 5, its edge at z = 6; the floor below.
+// "letGo": the driver lets go of the stick the moment the car leaves the edge.
+const OFF_EDGE_MAX_AIR_TICKS = 30; // 1.5 s; a free fall of 3 blocks takes about 10 ticks
+const OFF_EDGE_MAX_RISE = 0.1;
+for (const [vehicle, drop, release] of [
+  ["family_car", 2, false],
+  ["family_car", 3, false],
+  ["family_car", 3, true],
+  ["school_bus", 2, false],
+  ["school_bus", 3, false],
+] as const) {
+  const name = `drops_off_a_${drop}_block_edge_${vehicle}${release ? "_stick_let_go" : ""}`;
+  gametest(CLS, name, async (test) => {
+    const y = standY(test);
+    const top = y + drop;
+    fill(test, "minecraft:stone", { x: 2, y, z: 0 }, { x: 10, y: top - 1, z: 5 });
+    const car = park(test, `furn:${vehicle}`, 6.5, 1.5, undefined, drop);
+    await test.idle(5);
+    const driver = await getIn(test, car, "driver", GameMode.Survival, drop);
+    const startY = test.relativeLocation(car.location).y;
+    expect(Math.abs(startY - top) < 0.01, `the car starts at y = ${f2(startY)}, not on the platform (${top})`);
+    hold(driver, 0, 1);
+    // Every tick: where it is and whether it stands on something.
+    const path: { at: Vector3; ground: boolean }[] = [];
+    let left = -1;
+    let landed = -1;
+    for (let i = 0; i < 120; i++) {
+      await test.idle(1);
+      const at = test.relativeLocation(car.location);
+      path.push({ at, ground: car.isOnGround });
+      if (left < 0 && at.z > 5 && (!car.isOnGround || at.y < top - 0.01)) {
+        left = i;
+        if (release) letGo(driver);
+      } else if (left >= 0 && landed < 0 && car.isOnGround && at.y < y + 0.05) landed = i;
+      if (landed >= 0 && i >= landed + 5) break;
+      if (at.z > 11.8) break;
+    }
+    letGo(driver);
+    const ys = path.map((p) => p.at.y);
+    const highest = Math.max(...ys);
+    const end = path[path.length - 1].at;
+    const edge = path[Math.max(left, 0)].at;
+    const touch = path[Math.max(landed, 0)].at;
+    const speedAtEdge = left > 0 ? Math.hypot(edge.x - path[left - 1].at.x, edge.z - path[left - 1].at.z) * 20 : 0;
+    const fall = left >= 0 ? path.slice(left, (landed < 0 ? path.length : landed) + 1).map((p) => f2(p.at.y - y)).join(" ") : "";
+    note(test, `${CLS}:${name}`, `left the ${drop}-block edge at z = ${f2(edge.z)} doing ${f2(speedAtEdge)} blocks/s (tick ${left}); ${landed < 0 ? "never landed" : `landed ${landed - left} ticks later at z = ${f2(touch.z)}, ${f2(touch.z - edge.z)} blocks on`}; highest ${f2(highest - top)} above the platform, lowest ${f2(Math.min(...ys) - y)} above the floor; 5 ticks after landing at z = ${f2(end.z)}; heights while falling: ${fall}`);
+    expect(left >= 0, `it never left the platform (ended at z = ${f2(end.z)}, y = ${f2(end.y)})`);
+    expect(highest <= top + OFF_EDGE_MAX_RISE, `it rose ${f2(highest - top)} blocks above the platform`);
+    expect(landed >= 0, `it never landed: ${path.length - 1 - left} ticks after the edge it is ${f2(end.y - y)} blocks above the floor at z = ${f2(end.z)}`);
+    expect(landed - left <= OFF_EDGE_MAX_AIR_TICKS, `it took ${landed - left} ticks to come down ${drop} blocks (at most ${OFF_EDGE_MAX_AIR_TICKS})`);
+    expect(ys.slice(left).every((v, i, all) => i === 0 || v <= all[i - 1] + 0.001), `it went up again on the way down: ${fall}`);
+    expect(touch.z > edge.z + 0.5, `it only moved ${f2(touch.z - edge.z)} blocks forward while falling`);
+    if (!release) expect(end.z > touch.z + 1, `after landing it drove ${f2(end.z - touch.z)} blocks in ${path.length - 1 - landed} ticks`);
+    expect(Math.abs(end.x - 6.5) < 0.05, `it drifted ${f2(end.x - 6.5)} blocks sideways`);
+    expect(ridersOf(car)[0]?.id === driver.id, "the driver fell out");
+  }, { maxTicks: 300 });
+}
 
 // ===== looking after the car =====
 gametest(CLS, "nothing_hurts_a_car", async (test) => {
