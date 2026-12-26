@@ -1,0 +1,31 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "items",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "furn:takeaway_coffee",
+              "name": "furn:food"
+            },
+            "items": [
+              "furn:takeaway_coffee",
+              "furn:hot_cocoa",
+              "furn:latte",
+              "furn:blueberry_muffin",
+              "furn:chocolate_chip_cookie",
+              "furn:croissant",
+              "furn:bread_loaf",
+              "furn:red_apple",
+              "furn:banana",
+              "furn:cheese_wedge",
+              "furn:milk_carton"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

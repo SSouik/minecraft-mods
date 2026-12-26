@@ -1,0 +1,33 @@
+{
+  "format_version": "1.26.50",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "items",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "furn:family_car_red",
+              "name": "furn:cars"
+            },
+            "items": [
+              "furn:family_car_red",
+              "furn:family_car_blue",
+              "furn:family_car_green",
+              "furn:family_car_yellow",
+              "furn:family_car_white",
+              "furn:family_car_black",
+              "furn:family_car_pink",
+              "furn:family_car_purple",
+              "furn:police_car",
+              "furn:fire_truck",
+              "furn:ice_cream_truck",
+              "furn:school_bus",
+              "furn:car_key"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

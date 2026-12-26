@@ -1,0 +1,56 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.furn_townsperson": {
+      "arrays": {
+        "textures": {
+          "Array.looks": [
+            "Texture.look_0",
+            "Texture.look_1",
+            "Texture.look_2",
+            "Texture.look_3",
+            "Texture.look_4",
+            "Texture.look_5",
+            "Texture.look_6",
+            "Texture.look_7",
+            "Texture.look_8",
+            "Texture.look_9",
+            "Texture.look_10",
+            "Texture.look_11",
+            "Texture.kid_0",
+            "Texture.kid_1",
+            "Texture.kid_2",
+            "Texture.kid_3",
+            "Texture.kid_4",
+            "Texture.kid_5",
+            "Texture.mail_carrier_0",
+            "Texture.mail_carrier_1",
+            "Texture.doctor_0",
+            "Texture.doctor_1",
+            "Texture.teacher_0",
+            "Texture.teacher_1",
+            "Texture.police_0",
+            "Texture.police_1",
+            "Texture.firefighter_0",
+            "Texture.firefighter_1",
+            "Texture.farmer_0",
+            "Texture.farmer_1",
+            "Texture.barista_0",
+            "Texture.barista_1",
+            "Texture.grocer_0",
+            "Texture.grocer_1"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.looks[query.property('furn:job') == 'mail_carrier' ? 18 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'doctor' ? 20 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'teacher' ? 22 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'police' ? 24 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'firefighter' ? 26 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'farmer' ? 28 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'barista' ? 30 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'grocer' ? 32 + math.mod(query.mark_variant, 2) : (query.variant))))))))]"
+      ]
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:school_bus"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "GGG",
+      "XYX",
+      "BRB"
+    ],
+    "key": {
+      "G": {
+        "item": "minecraft:glass_pane"
+      },
+      "X": {
+        "item": "minecraft:iron_block"
+      },
+      "Y": {
+        "item": "minecraft:yellow_dye"
+      },
+      "B": {
+        "item": "minecraft:black_concrete"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:school_bus",
+      "count": 1
+    }
+  }
+}

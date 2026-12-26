@@ -1,0 +1,47 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Life (Behavior)",
+    "description": "The people of Cooper City: friendly townspeople who walk around, say hello and tell you their name, and Cooper Coins to pay with. Needs Cooper City Core.",
+    "uuid": "3cc70692-0b8e-4702-9e31-2d2797fd3ac3",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "84e39023-c344-4c2e-b432-1f31500134e5",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "0dced4aa-6ba8-45aa-9d14-df76e238ba61",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "uuid": "424bfe93-bc2d-42f2-9266-5eb86adfde1e",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

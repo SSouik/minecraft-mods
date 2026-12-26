@@ -1,0 +1,146 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.furn_car.drive_4": {
+      "loop": true,
+      "bones": {
+        "wheel_fl": {
+          "rotation": [
+            "query.modified_distance_moved * -229.2",
+            0,
+            0
+          ]
+        },
+        "wheel_fr": {
+          "rotation": [
+            "query.modified_distance_moved * -229.2",
+            0,
+            0
+          ]
+        },
+        "wheel_rl": {
+          "rotation": [
+            "query.modified_distance_moved * -229.2",
+            0,
+            0
+          ]
+        },
+        "wheel_rr": {
+          "rotation": [
+            "query.modified_distance_moved * -229.2",
+            0,
+            0
+          ]
+        },
+        "steer_fl": {
+          "rotation": [
+            0,
+            "query.property('furn:steer') * 25",
+            0
+          ]
+        },
+        "steer_fr": {
+          "rotation": [
+            0,
+            "query.property('furn:steer') * 25",
+            0
+          ]
+        }
+      }
+    },
+    "animation.furn_car.drive_6": {
+      "loop": true,
+      "bones": {
+        "wheel_fl": {
+          "rotation": [
+            "query.modified_distance_moved * -152.8",
+            0,
+            0
+          ]
+        },
+        "wheel_fr": {
+          "rotation": [
+            "query.modified_distance_moved * -152.8",
+            0,
+            0
+          ]
+        },
+        "wheel_rl": {
+          "rotation": [
+            "query.modified_distance_moved * -152.8",
+            0,
+            0
+          ]
+        },
+        "wheel_rr": {
+          "rotation": [
+            "query.modified_distance_moved * -152.8",
+            0,
+            0
+          ]
+        },
+        "steer_fl": {
+          "rotation": [
+            0,
+            "query.property('furn:steer') * 25",
+            0
+          ]
+        },
+        "steer_fr": {
+          "rotation": [
+            0,
+            "query.property('furn:steer') * 25",
+            0
+          ]
+        }
+      }
+    },
+    "animation.furn_car.drive_4_5": {
+      "loop": true,
+      "bones": {
+        "wheel_fl": {
+          "rotation": [
+            "query.modified_distance_moved * -203.7",
+            0,
+            0
+          ]
+        },
+        "wheel_fr": {
+          "rotation": [
+            "query.modified_distance_moved * -203.7",
+            0,
+            0
+          ]
+        },
+        "wheel_rl": {
+          "rotation": [
+            "query.modified_distance_moved * -203.7",
+            0,
+            0
+          ]
+        },
+        "wheel_rr": {
+          "rotation": [
+            "query.modified_distance_moved * -203.7",
+            0,
+            0
+          ]
+        },
+        "steer_fl": {
+          "rotation": [
+            0,
+            "query.property('furn:steer') * 25",
+            0
+          ]
+        },
+        "steer_fr": {
+          "rotation": [
+            0,
+            "query.property('furn:steer') * 25",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

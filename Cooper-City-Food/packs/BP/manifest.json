@@ -1,0 +1,47 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Food (Behavior)",
+    "description": "Food for Cooper City: coffee, hot cocoa, latte, muffins, cookies and croissants from the coffee shop, and bread, apples, bananas, cheese and milk from the grocery store. Needs Cooper City Core.",
+    "uuid": "2db9a9db-67e5-4e1d-86ff-4ec3d7e09eec",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "91fd9097-1cff-42aa-b40d-73661e69ac20",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "a9cbeb1a-0a6b-4cbc-83ae-afcff261b845",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "uuid": "424bfe93-bc2d-42f2-9266-5eb86adfde1e",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

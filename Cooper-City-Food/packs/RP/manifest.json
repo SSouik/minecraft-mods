@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Food (Resources)",
+    "description": "Icons and names for the Cooper City Food add-on.",
+    "uuid": "a9cbeb1a-0a6b-4cbc-83ae-afcff261b845",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "966131b2-d885-40e0-af73-4412eb92ab1e",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

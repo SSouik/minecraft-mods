@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Cars (Resources)",
+    "description": "Models, textures, icons and names for the Cooper City Cars add-on.",
+    "uuid": "8fafa384-705d-43e4-ae01-4e6a42b75eeb",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "4fc5cad5-7351-442e-a67a-4b039a85431c",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
