@@ -103,7 +103,7 @@ jobs:
           {
             echo "Release **v$VERSION** ($BUMP${WHY:+: $WHY})."
             echo ""
-            echo "**Before merging:** install the beta on the iPad (ready a few minutes after this PR opens): [Family-Mods-Beta.mcaddon]($BETA). Try it in a test world, then add the label \`playtest-ok\` and merge (or turn on auto-merge)."
+            echo "**Before merging:** install the beta on the iPad (ready a few minutes after this PR opens): [Family-Mods-Beta.mcaddon]($BETA). Try it in a test world, then add the label \`playtest-ok\`, approve the PR (Files changed -> Review changes -> Approve: GitHub wants one review on a PR the bot opened) and merge (or turn on auto-merge)."
             echo "**Merging publishes the release:** tag \`v$VERSION\` and the downloads on $RELEASES_REPO; the iPad's usual link then gets this version."
             echo "Wrong version? Close this PR, delete the branch, and run **Start a release** again with patch / minor / major / x.y.z."
             echo ""
@@ -118,6 +118,33 @@ jobs:
             echo ""
             echo "$(gh pr view "release/v$VERSION" --json url --jq .url)"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      # Opening the PR also queues its pull_request runs (CI, PR, PR lifecycle, Beta), but GitHub holds runs a bot
+      # started as "action_required" (waiting for approval). The ruleset reads that held CI run, not the dispatched
+      # one below, so the PR stayed BLOCKED with every check green (v1.0.0, 2026-12-25). Approve them here.
+      - name: Approve the PR's held runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          SHA=$(git rev-parse HEAD)
+          held=""
+          for i in $(seq 1 12); do
+            held=$(gh api "repos/$REPO/actions/runs?head_sha=$SHA&event=pull_request" --jq '.workflow_runs[] | select(.conclusion == "action_required") | .id')
+            [ -n "$held" ] && break
+            sleep 5
+          done
+          if [ -z "$held" ]; then echo "No held runs (GitHub ran them, or didn't start any)."; exit 0; fi
+          failed=0
+          for id in $held; do
+            if gh api -X POST "repos/$REPO/actions/runs/$id/approve" >/dev/null; then echo "Approved run $id"; else failed=1; fi
+          done
+          if [ "$failed" = 1 ]; then
+            msg="Some of the Release PR's checks are waiting for approval: open the PR and press **Approve and run** (or Actions -> the run -> Approve), or the PR stays BLOCKED."
+            echo "::warning::$msg"
+            echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Start its checks and beta
         env:
