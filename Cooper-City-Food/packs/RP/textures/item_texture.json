@@ -1,0 +1,39 @@
+{
+  "resource_pack_name": "furniture",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "furn_takeaway_coffee": {
+      "textures": "textures/items/takeaway_coffee"
+    },
+    "furn_hot_cocoa": {
+      "textures": "textures/items/hot_cocoa"
+    },
+    "furn_latte": {
+      "textures": "textures/items/latte"
+    },
+    "furn_blueberry_muffin": {
+      "textures": "textures/items/blueberry_muffin"
+    },
+    "furn_chocolate_chip_cookie": {
+      "textures": "textures/items/chocolate_chip_cookie"
+    },
+    "furn_croissant": {
+      "textures": "textures/items/croissant"
+    },
+    "furn_bread_loaf": {
+      "textures": "textures/items/bread_loaf"
+    },
+    "furn_red_apple": {
+      "textures": "textures/items/red_apple"
+    },
+    "furn_banana": {
+      "textures": "textures/items/banana"
+    },
+    "furn_cheese_wedge": {
+      "textures": "textures/items/cheese_wedge"
+    },
+    "furn_milk_carton": {
+      "textures": "textures/items/milk_carton"
+    }
+  }
+}
