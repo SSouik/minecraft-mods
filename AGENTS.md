@@ -99,6 +99,8 @@ Full details: **`docs/releases.md`** (versioning, release steps, beta builds, kn
 
 ## Ways of working
 
+**Threads (since 2026-12-25):** one lead thread per pack type plans and delegates. Each body of work goes to its own worker thread, which owns the PR. Samuel talks to the leads, never to workers. Details: `docs/pr-lifecycle.md` section 0.
+
 ### Add-on layout (every add-on)
 
 ```

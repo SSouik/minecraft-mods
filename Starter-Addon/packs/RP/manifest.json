@@ -4,14 +4,14 @@
     "name": "Starter Add-on (Resources)",
     "description": "Textures and names for the Leap Wand.",
     "uuid": "13d1fa7c-3386-4409-8271-a585839b8707",
-    "version": [0, 0, 1],
+    "version": [1, 0, 0],
     "min_engine_version": [1, 26, 70]
   },
   "modules": [
     {
       "type": "resources",
       "uuid": "98b6d6f4-93ca-45c2-9ac8-4c49bdb75dd1",
-      "version": [0, 0, 1]
+      "version": [1, 0, 0]
     }
   ]
 }
