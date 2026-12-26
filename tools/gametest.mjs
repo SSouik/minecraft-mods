@@ -271,7 +271,7 @@ async function main() {
   writeFileSync(join(testTo, "scripts", "blueprints.js"), `export * from "./blueprints/index.js";\n`);
   mkdirSync(join(testTo, "structures", "mcmods"), { recursive: true });
   writeFileSync(join(testTo, "structures", "mcmods", "floor.mcstructure"), floorStructure());
-  // For the build kits that are wider than 13 (the Farm): harness.ts BIG_FLOOR.
+  // For the build kits that are wider than 13 (the two farms): harness.ts BIG_FLOOR.
   writeFileSync(join(testTo, "structures", "mcmods", "floor_big.mcstructure"), floorStructure(17));
   const tm = readJson(join(repoRoot, "gametest", "pack", "manifest.json"));
   worldBp.push({ pack_id: tm.header.uuid, version: tm.header.version });

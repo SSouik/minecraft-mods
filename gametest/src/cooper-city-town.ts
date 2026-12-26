@@ -2,18 +2,20 @@
 // to build there (Core's src/kitplacer.ts); a kit block of the old kind is tapped. Either way Core's script
 // (src/buildkits.ts) raises the building from its blueprint (Core's src/blueprints/, which the runner copies in as blueprints.js).
 // The tests work out where every block should be with their own turning tables (TURN, DIR_AFTER), not Core's maths.
-import { BlockPermutation, Direction, GameMode, ItemStack, system, Vector3 } from "@minecraft/server";
+import { BlockPermutation, Direction, type Entity, GameMode, ItemStack, system, Vector3 } from "@minecraft/server";
 import { LookDuration, type SimulatedPlayer, type Test } from "@minecraft/server-gametest";
-import { BLUEPRINTS, SELFTEST, layoutOf, type Blueprint, type Cardinal, type Entry } from "./blueprints.js";
+import { BLUEPRINTS, SELFTEST, layoutOf, pensOf as recordPens, type Blueprint, type Cardinal, type Entry } from "./blueprints.js";
 import { BIG_FLOOR, BIG_FLOOR_SIDE, expect, gametest, note } from "./harness.js";
 
-/** Kit builds run apart from the other tests (they place hundreds of blocks), and at most 8 buildings at a time: Core
- *  remembers 12 builds at once and tells the next player the builders are busy. */
+/** Kit builds run apart from the other tests (they place hundreds of blocks), and at most 8 buildings at a time (two
+ *  kits, each facing four ways): Core remembers 12 builds at once and tells the next player the builders are busy. */
 const BATCH = "cooper-city-kits";
-const batchOf = (bp: Blueprint): string => `${BATCH}-${Object.keys(BLUEPRINTS).indexOf(bp.id) < 2 ? "a" : "b"}`;
+const batchOf = (bp: Blueprint): string => `${BATCH}-${"abcdefgh"[Math.floor(Object.keys(BLUEPRINTS).indexOf(bp.id) / 2)]}`;
+/** The Animal Farm's own tests: each builds a whole farm on the big floor. */
+const FARM_BATCH = `${BATCH}-animals`;
 const FACINGS: Cardinal[] = ["south", "west", "north", "east"];
 /** The test area: 13 x 13, its stone floor at relative y = 1. A kit stands on it (y = 2); the ground layer replaces the floor.
- *  A building wider or deeper than that (the Farm) gets the big floor, 17 x 17. */
+ *  A building wider or deeper than that (the Crop Farm, the Animal Farm) gets the big floor, 17 x 17. */
 const AREA = 13;
 const isBig = (bp: Blueprint): boolean => Math.max(bp.layers[0][0].length, bp.layers[0].length) > AREA;
 const areaOf = (bp: Blueprint): number => (isBig(bp) ? BIG_FLOOR_SIDE : AREA);
@@ -35,12 +37,21 @@ const DIR_AFTER: Record<Cardinal, Record<Cardinal, Cardinal>> = {
 };
 
 // ===== the "building finished" script event Core sends =====
+interface BuiltPen {
+  id: string;
+  type: string;
+  count: number;
+  min: Vector3;
+  max: Vector3;
+}
 interface Built {
   blueprint: string;
   kit: Vector3;
   facing: string;
   job: string;
   worker: Vector3;
+  /** Only for a building with animals. */
+  pens?: BuiltPen[];
 }
 const built = new Map<string, Built>();
 const keyOf = (p: Vector3): string => `${p.x},${p.y},${p.z}`;
@@ -122,8 +133,48 @@ function snapshot(test: Test, site: Site): string {
   return parts.join("|");
 }
 
-/** Puts the area back: air where the building and its foundation were, the stone floor at its level. */
+// ===== animal pens (the Animal Farm) =====
+/** Core tags the animals a kit brings. */
+const ANIMAL_TAG = "furn:farm_animal";
+const FARM_ANIMALS = ["minecraft:cow", "minecraft:sheep", "minecraft:pig", "minecraft:chicken"];
+
+/** The pens the built event should name, worked out here (the tests' own turning table): the floor box in world
+ *  block coordinates, min and max inclusive, from the kit's level to the block above it. */
+function pensOf(test: Test, site: Site): BuiltPen[] {
+  return (site.bp.animals ?? []).map((a) => {
+    const p = test.worldBlockLocation(cellPos(site, ...a.from));
+    const q = test.worldBlockLocation(cellPos(site, ...a.to));
+    return { id: a.pen, type: a.type, count: a.count, min: { x: Math.min(p.x, q.x), y: p.y, z: Math.min(p.z, q.z) }, max: { x: Math.max(p.x, q.x), y: p.y + 1, z: Math.max(p.z, q.z) } };
+  });
+}
+
+/** The animals of a kind whose feet are in a box of blocks (world coordinates, inclusive). */
+function animalsIn(test: Test, type: string, min: Vector3, max: Vector3): Entity[] {
+  return test.getDimension().getEntities({ type }).filter((e) => {
+    const at = e.location;
+    return Math.floor(at.x) >= min.x && Math.floor(at.x) <= max.x && Math.floor(at.y) >= min.y && Math.floor(at.y) <= max.y && Math.floor(at.z) >= min.z && Math.floor(at.z) <= max.z;
+  });
+}
+
+/** Every farm animal on the site, also the ones outside their pen (the footprint, from 3 below the kit to the top). */
+function animalsOnSite(test: Test, site: Site): Entity[] {
+  const p = test.worldBlockLocation(cellPos(site, 0, 0, 0));
+  const q = test.worldBlockLocation(cellPos(site, site.cols - 1, site.rows - 1, site.layers));
+  const min = { x: Math.min(p.x, q.x), y: p.y - 3, z: Math.min(p.z, q.z) };
+  const max = { x: Math.max(p.x, q.x), y: q.y, z: Math.max(p.z, q.z) };
+  return FARM_ANIMALS.flatMap((type) => animalsIn(test, type, min, max));
+}
+
+/** "cows 2, sheep 2, ...": how many animals of its kind each pen holds right now. */
+function penCounts(test: Test, pens: BuiltPen[]): { text: string; counts: Record<string, number> } {
+  const counts: Record<string, number> = {};
+  for (const pen of pens) counts[pen.id] = animalsIn(test, pen.type, pen.min, pen.max).length;
+  return { text: pens.map((pen) => `${pen.id} ${counts[pen.id]}`).join(", "), counts };
+}
+
+/** Puts the area back: the animals gone, air where the building and its foundation were, the stone floor at its level. */
 function cleanUp(test: Test, site: Site): void {
+  if (site.bp.animals) for (const animal of animalsOnSite(test, site)) animal.remove();
   const corners = [cellPos(site, 0, 0, 0), cellPos(site, site.cols - 1, site.rows - 1, 0)];
   for (let x = Math.min(corners[0].x, corners[1].x); x <= Math.max(corners[0].x, corners[1].x); x++)
     for (let z = Math.min(corners[0].z, corners[1].z); z <= Math.max(corners[0].z, corners[1].z); z++)
@@ -157,6 +208,7 @@ function compareLayout(test: Test, site: Site): string[] {
       : c.kind === "water" ? ids[0] === "minecraft:water"
       : c.kind === "field" ? ids[0] === "minecraft:farmland"
       : c.kind === "path" ? ids[0] === "minecraft:grass_path"
+      : c.kind === "pen" ? /grass_block|dirt/.test(ids[0]) && !/fence|planks|masonry|concrete/.test(ids[1])
       : c.kind === "floor" ? !["minecraft:air", "minecraft:grass_block", "minecraft:dirt"].includes(ids[0])
       : true;
     if (!ok) wrong.push(`${where}: the building has ${ids.join(" / ")} there (ground first)`);
@@ -184,7 +236,7 @@ function compare(test: Test, site: Site): { wrong: string[]; blocks: number } {
     }
     const entry: Entry = site.bp.palette[ch];
     blocks++;
-    // Grass under a hay bale or a barrel may turn to dirt, as it does in any world.
+    // Grass under a hay bale or a barrel may turn to dirt, as it does in any world (and sheep eat it).
     const ok = b.typeId === entry.id || (entry.id === "minecraft:grass_block" && b.typeId === "minecraft:dirt");
     if (!ok) {
       wrong.push(`${where} '${ch}' should be ${entry.id}, is ${b.typeId}`);
@@ -276,6 +328,53 @@ const KEY_BLOCKS: Record<string, { at: [number, number, number]; id: string; dir
     { at: [4, 4, 6], id: "furn:stone_roof_block" },
     { at: [4, 4, 5], id: "minecraft:lantern" },
   ],
+  animal_farm: [
+    { at: [7, 16, 1], id: "minecraft:fence_gate", dir: "south" }, // where the kit stood
+    { at: [7, 12, 0], id: "minecraft:grass_path" },
+    // the farmhouse
+    { at: [3, 6, 1], id: "furn:front_door_red", dir: "south" },
+    { at: [3, 6, 2], id: "furn:front_door_red", cell: true },
+    { at: [0, 1, 1], id: "furn:white_masonry" },
+    { at: [0, 0, 1], id: "minecraft:oak_log" },
+    { at: [1, 2, 1], id: "furn:single_bed_red", dir: "south" },
+    { at: [1, 1, 1], id: "furn:single_bed_red", cell: true },
+    { at: [5, 1, 1], id: "furn:wood_stove", dir: "south" },
+    { at: [5, 1, 2], id: "furn:wood_stove", cell: true },
+    { at: [5, 1, 6], id: "furn:chimney_pipe", dir: "south" },
+    { at: [2, 6, 2], id: "furn:wide_window_wood", cell: true },
+    { at: [0, 3, 2], id: "furn:window_wood", dir: "west" },
+    { at: [0, 3, 4], id: "furn:stone_roof", dir: "west" },
+    { at: [3, 3, 6], id: "furn:stone_roof_block" },
+    // the barn: red walls, white corners, a doorway three wide and two high, hay, the ridge two layers above the farmhouse's
+    { at: [8, 0, 1], id: "minecraft:white_concrete" },
+    { at: [9, 0, 1], id: "minecraft:mangrove_planks" },
+    { at: [12, 6, 3], id: "minecraft:white_concrete" },
+    { at: [9, 1, 1], id: "minecraft:hay_block" },
+    { at: [10, 3, 1], id: "minecraft:cauldron" },
+    { at: [16, 3, 2], id: "furn:window_wood", dir: "east" },
+    { at: [12, 6, 5], id: "furn:window_wood", dir: "south" },
+    { at: [8, 3, 4], id: "furn:stone_roof", dir: "west" },
+    { at: [16, 3, 4], id: "furn:stone_roof", dir: "east" },
+    { at: [12, 3, 8], id: "furn:stone_roof_block" },
+    { at: [12, 3, 7], id: "minecraft:mangrove_planks" }, // the beam the lantern hangs from
+    { at: [12, 3, 6], id: "minecraft:lantern" },
+    // the pond and its lily pads
+    { at: [9, 8, 0], id: "minecraft:water" },
+    { at: [12, 10, 0], id: "minecraft:water" },
+    { at: [8, 9, 0], id: "minecraft:sand" },
+    { at: [12, 8, 1], id: "minecraft:waterlily" },
+    { at: [10, 10, 1], id: "minecraft:waterlily" },
+    // the pens: a gate each (the cows', the sheep's, the pigs', the chickens'), the coop
+    { at: [6, 10, 1], id: "minecraft:fence_gate", dir: "east" },
+    { at: [6, 14, 1], id: "minecraft:fence_gate", dir: "east" },
+    { at: [8, 13, 1], id: "minecraft:fence_gate", dir: "east" },
+    { at: [14, 11, 1], id: "minecraft:fence_gate", dir: "south" },
+    { at: [6, 12, 1], id: "minecraft:oak_fence" },
+    { at: [12, 13, 1], id: "minecraft:oak_fence" },
+    { at: [10, 14, 0], id: "minecraft:coarse_dirt" },
+    { at: [14, 15, 1], id: "minecraft:hay_block" },
+    { at: [14, 15, 2], id: "furn:stone_roof", dir: "west" },
+  ],
 };
 
 for (const bp of Object.values(BLUEPRINTS))
@@ -322,8 +421,19 @@ for (const bp of Object.values(BLUEPRINTS))
         if (keyOf(event!.worker) !== keyOf(spot)) wrong.push(`the worker spot is ${keyOf(event!.worker)}, should be ${keyOf(spot)}`);
         const standing = test.getBlock(cellPos(site, ...bp.worker.spot));
         if (!standing.isAir) wrong.push(`the worker spot is inside ${standing.typeId}`);
+        // a farm's pens: the event names each with its box (turned with the building), and its animals are in it
+        const pens = pensOf(test, site);
+        let animals = "";
+        if (JSON.stringify(event!.pens ?? []) !== JSON.stringify(pens)) wrong.push(`the built event's pens are ${JSON.stringify(event!.pens)}, should be ${JSON.stringify(pens)}`);
+        if (pens.length > 0) {
+          const { text, counts } = penCounts(test, pens);
+          animals = `; animals in their pens: ${text}`;
+          for (const pen of pens) if (counts[pen.id] !== pen.count) wrong.push(`${counts[pen.id]} ${pen.type} in the ${pen.id} pen, should be ${pen.count}`);
+          const all = animalsOnSite(test, site).length;
+          if (all !== pens.reduce((n, pen) => n + pen.count, 0)) wrong.push(`${all} farm animals on the farm, some outside their pen`);
+        } else if (event!.pens !== undefined) wrong.push("a building without animals should send no pens");
 
-        note(test, `cooper-city:${name}`, `${blocks} blocks right in ${ticks} ticks after the tap (waiting its turn included)${wrong.length > 0 ? `; ${wrong.length} wrong` : ""}`);
+        note(test, `cooper-city:${name}`, `${blocks} blocks right in ${ticks} ticks after the tap (waiting its turn included)${animals}${wrong.length > 0 ? `; ${wrong.length} wrong` : ""}`);
         cleanUp(test, site);
         expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
       },
@@ -336,6 +446,7 @@ for (const bp of Object.values(BLUEPRINTS))
 interface PreviewState {
   player: string;
   blueprint: string | null;
+  name?: string;
   origin?: Vector3;
   facing?: string;
   turns?: number;
@@ -500,6 +611,118 @@ gametest(
     expect(held === "furn:kit_house", `a creative player keeps the kit, holds ${held}`);
   },
   { maxTicks: 900, batch: BATCH },
+);
+
+// ===== two farms: the Farm Kit is the Crop Farm Kit now (same ids), the Animal Farm Kit is new =====
+gametest(
+  "cooper-city",
+  "crop_farm_kit_is_still_furn_kit_farm",
+  async (test) => {
+    // The old id still makes the item and the block, and the block still builds when tapped (its component).
+    const item = new ItemStack("furn:kit_farm", 1);
+    test.setBlockPermutation(BlockPermutation.resolve("furn:kit_farm"), { x: 2, y: FLOOR_Y + 1, z: 2 });
+    const block = test.getBlock({ x: 2, y: FLOOR_Y + 1, z: 2 });
+    const tappable = block.typeId === "furn:kit_farm" && block.getComponent("furn:build_kit") !== undefined;
+    test.setBlockType("minecraft:air", { x: 2, y: FLOOR_Y + 1, z: 2 });
+    // In the hand it is the Crop Farm: Core's map says which building and its name (the one in the action bar and chat).
+    const player = test.spawnSimulatedPlayer({ x: 6, y: FLOOR_Y + 1, z: 9 }, "two_farms", GameMode.Creative);
+    await test.idle(10);
+    const maps: PreviewState[] = [];
+    for (const id of ["furn:kit_farm", "furn:kit_animal_farm"]) {
+      player.setItem(new ItemStack(id, 1), 0, true);
+      lookAtTop(player, { x: 6, y: FLOOR_Y, z: 7 });
+      await test.idle(MAP_TICKS);
+      maps.push(await previewOf(test, player));
+    }
+    const [crop, animal] = maps;
+    note(
+      test,
+      "cooper-city:crop_farm_kit_is_still_furn_kit_farm",
+      `${item.typeId} in the hand: blueprint ${String(crop.blueprint)}, "${String(crop.name)}", map of ${String(crop.cells)} tiles and ${String(crop.particles)} particles; furn:kit_animal_farm: blueprint ${String(animal.blueprint)}, "${String(animal.name)}", ${String(animal.cells)} tiles and ${String(animal.particles)} particles; old kit block ${tappable ? "still builds when tapped" : "LOST its furn:build_kit component"}`,
+    );
+    expect(tappable, "a furn:kit_farm block of the old kind should still have the furn:build_kit component");
+    expect(crop.blueprint === "farm" && crop.name === "Crop Farm", `furn:kit_farm should be the Crop Farm (blueprint farm), is ${String(crop.blueprint)} "${String(crop.name)}"`);
+    expect(BLUEPRINTS.farm.name === "Crop Farm" && BLUEPRINTS.farm.id === "farm", `the blueprint farm is named ${BLUEPRINTS.farm.name}`);
+    expect(crop.cells === 17 * 15 && crop.particles === 17 * 15 + 2 * (17 + 15), `the Crop Farm's map should be 255 tiles and 319 particles, is ${String(crop.cells)} and ${String(crop.particles)}`);
+    expect(animal.blueprint === "animal_farm" && animal.name === "Animal Farm", `furn:kit_animal_farm should be the Animal Farm, is ${String(animal.blueprint)} "${String(animal.name)}"`);
+    // The biggest map there is: 17 x 17 tiles and 68 outline bars, under Core's cap of 400.
+    expect(animal.cells === 17 * 17 && animal.particles === 17 * 17 + 2 * (17 + 17), `the Animal Farm's map should be 289 tiles and 357 particles, is ${String(animal.cells)} and ${String(animal.particles)}`);
+  },
+  { maxTicks: 300, batch: BATCH },
+);
+
+// ===== the Animal Farm: two of each animal move into their pens, and stay there =====
+/** Builds the Animal Farm facing south on the big floor. */
+async function buildAnimalFarm(test: Test): Promise<{ site: Site; event: Built | undefined; ticks: number; pens: BuiltPen[] }> {
+  const site = siteFor(BLUEPRINTS.animal_farm, "south");
+  const w = test.worldBlockLocation(site.kit);
+  built.delete(keyOf(w));
+  system.sendScriptEvent("furn:build_kit", `animal_farm ${w.x} ${w.y} ${w.z} south`);
+  const { event, ticks } = await waitBuilt(test, site, 1200);
+  return { site, event, ticks, pens: pensOf(test, site) };
+}
+
+gametest(
+  "cooper-city",
+  "animal_farm_animals_move_in_and_stay",
+  async (test) => {
+    const { site, event, ticks, pens } = await buildAnimalFarm(test);
+    expect(event !== undefined, `the Animal Farm wasn't finished after ${ticks} ticks`);
+    // The moment the farm is finished the animals are there: the event comes after they moved in.
+    const atOnce = penCounts(test, pens);
+    const sent = JSON.stringify(event!.pens);
+    // Grown animals, tagged as the kit's own.
+    const herd = animalsOnSite(test, site);
+    const babies = herd.filter((e) => e.getComponent("minecraft:is_baby") !== undefined).length;
+    const tagged = herd.filter((e) => e.hasTag(ANIMAL_TAG)).length;
+    // Half a minute of wandering: nobody gets over a fence, through a gate or onto the coop.
+    await test.idle(600);
+    const later = penCounts(test, pens);
+    const outside = animalsOnSite(test, site).length - pens.reduce((n, pen) => n + later.counts[pen.id], 0);
+    note(
+      test,
+      "cooper-city:animal_farm_animals_move_in_and_stay",
+      `farm up ${ticks} ticks after the tap; at once: ${atOnce.text} (${herd.length} animals, ${babies} babies, ${tagged} tagged ${ANIMAL_TAG}); 600 ticks later: ${later.text}, ${outside} outside a pen; pens in the event: ${sent}`,
+    );
+    // What a later add-on works out from the building's record (blueprint, where the kit stood, facing): the same pens.
+    const fromRecord = JSON.stringify(recordPens(site.bp, event!.kit, "south"));
+    cleanUp(test, site);
+    expect(sent === JSON.stringify(pens), `the built event's pens are ${sent}, should be ${JSON.stringify(pens)}`);
+    expect(fromRecord === sent, `pensOf() from the building's record gives ${fromRecord}, the built event said ${sent}`);
+    expect(pens.map((p) => `${p.id}:${p.type}`).join() === "cows:minecraft:cow,sheep:minecraft:sheep,pigs:minecraft:pig,chickens:minecraft:chicken", `the pens are ${pens.map((p) => p.id).join()}`);
+    for (const pen of pens) expect(atOnce.counts[pen.id] === 2, `${atOnce.counts[pen.id]} ${pen.type} in the ${pen.id} pen when the farm was finished, should be 2`);
+    expect(herd.length === 8 && babies === 0 && tagged === 8, `the farm should bring 8 grown, tagged animals: ${herd.length} animals, ${babies} babies, ${tagged} tagged`);
+    for (const pen of pens) expect(later.counts[pen.id] === 2, `after 600 ticks ${later.counts[pen.id]} ${pen.type} are in the ${pen.id} pen, should still be 2`);
+    expect(outside === 0, `${outside} animals got out of their pen`);
+  },
+  { maxTicks: 2200, batch: FARM_BATCH, structure: BIG_FLOOR },
+);
+
+gametest(
+  "cooper-city",
+  "animal_farm_tops_up_animals_already_there",
+  async (test) => {
+    // Animals are already standing where the pens will be (a farm that is built again on its old spot, a finish that
+    // comes twice): one pig, two chickens, three cows, no sheep. They stay put (no behaviours) while the farm rises.
+    const site = siteFor(BLUEPRINTS.animal_farm, "south");
+    const before: Record<string, number> = { pigs: 1, chickens: 2, cows: 3, sheep: 0 };
+    for (const a of BLUEPRINTS.animal_farm.animals ?? []) for (let i = 0; i < before[a.pen]; i++) test.spawnWithoutBehaviors(a.type, cellPos(site, a.from[0] + i, a.from[1] + 1, a.from[2]));
+    await test.idle(5);
+    const had = penCounts(test, pensOf(test, site));
+    const { event, ticks, pens } = await buildAnimalFarm(test);
+    expect(event !== undefined, `the Animal Farm wasn't finished after ${ticks} ticks`);
+    const now = penCounts(test, pens);
+    const brought = animalsOnSite(test, site).filter((e) => e.hasTag(ANIMAL_TAG)).length;
+    note(test, "cooper-city:animal_farm_tops_up_animals_already_there", `before the build: ${had.text}; after: ${now.text}; the kit brought ${brought} (a pen is topped up to 2, never more)`);
+    cleanUp(test, site);
+    expect(had.text === "cows 3, sheep 0, pigs 1, chickens 2", `the test's own animals should be in the pens' places before the build: ${had.text}`);
+    expect(now.counts.pigs === 2, `a pen with 1 pig should be topped up to 2, has ${now.counts.pigs}`);
+    expect(now.counts.chickens === 2, `a pen with 2 chickens should get no more, has ${now.counts.chickens}`);
+    expect(now.counts.cows === 3, `a pen with 3 cows should get no more (and lose none), has ${now.counts.cows}`);
+    expect(now.counts.sheep === 2, `an empty pen should get 2 sheep, has ${now.counts.sheep}`);
+    expect(brought === 3, `the kit should bring 3 animals (1 pig, 2 sheep), brought ${brought}`);
+  },
+  { maxTicks: 1600, batch: FARM_BATCH, structure: BIG_FLOOR },
 );
 
 // ===== kit blocks from before kits were placed by looking: a tap still builds them =====
@@ -1269,18 +1492,27 @@ for (const [i, bp] of Object.values(BLUEPRINTS).entries()) {
       tapBall(test, tapAt);
       const { event, count, ticks } = await waitRemoved(test, site, 1500);
       expect(event !== undefined, `the ${bp.name} wasn't down after ${ticks} ticks`);
+      // A farm's animals aren't part of the building: they all stay, alive, where the pens were. (The test takes them
+      // away right after counting: a sheep that eats the new grass would turn it into dirt.)
+      const herd = bp.animals ? animalsOnSite(test, site) : [];
+      const alive = herd.filter((e) => e.isValid && e.hasTag(ANIMAL_TAG)).length;
+      const brought = (bp.animals ?? []).reduce((n, a) => n + a.count, 0);
+      for (const animal of herd) animal.remove();
       await test.idle(10);
       const { wrong, cells } = leftOf(test, site);
       const changed = changedAround(before, around(test, site));
       const items = itemsAt(test, site);
-      note(test, `cooper-city:${name}`, `facing ${facing}: up in ${up} ticks, down in ${ticks} ticks (waiting its turn included); ${cells} cells clean (${wrong.length} wrong); ${changed.length} blocks around it changed; items lying there: ${listOf(items)}`);
+      note(test, `cooper-city:${name}`, `facing ${facing}: up in ${up} ticks, down in ${ticks} ticks (waiting its turn included); ${cells} cells clean (${wrong.length} wrong); ${changed.length} blocks around it changed; items lying there: ${listOf(items)}${bp.animals ? `; ${alive} of its ${brought} animals still there` : ""}`);
       cleanUpWreck(test, site, markers);
+      expect(alive === brought, `${alive} of the ${bp.name}'s ${brought} animals were still there after it came down`);
       expect(wrong.length === 0, `${wrong.length} of ${cells} cells weren't cleared: ${wrong.slice(0, 6).join("; ")}`);
       expect(changed.length === 0, `${changed.length} blocks around the ${bp.name} changed: ${changed.slice(0, 4).join("; ")}`);
       expect(count === 1 && event!.blueprint === bp.id && event!.facing === facing, `furn:kit_removed came ${count} times and says ${JSON.stringify(event)}`);
       // No player took it down: the kit lies where it stood, and nothing else does.
       expect(items[`furn:kit_${bp.id}`] === 1 && Object.keys(items).length === 1, `only the kit should be lying there, found ${listOf(items)}`);
     },
-    { maxTicks: 4000, batch: WRECK_BATCH, structure: isBig(bp) ? BIG_FLOOR : undefined },
+    // A building with animals runs with the Animal Farm's tests: the wrecker batch has 9 tests already, and a 10th at
+    // once gets no ticking area of its own from the game, so its animals would be asleep (not there for a script).
+    { maxTicks: 4000, batch: bp.animals ? FARM_BATCH : WRECK_BATCH, structure: isBig(bp) ? BIG_FLOOR : undefined },
   );
 }

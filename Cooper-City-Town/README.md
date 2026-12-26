@@ -22,6 +22,7 @@ What the colours mean:
 | Orange-brown | The floor inside |
 | Sand | Paths |
 | Green | Fields |
+| Pink | Animal pens |
 | Blue | Water |
 | Little grey dots | Grass that stays grass |
 | **Red** | **Something is in the way here** |
@@ -49,7 +50,8 @@ Things you put inside yourself (your chest, your own furniture) are not lost: th
 | **House Kit** | A cosy brick house with a bed, a fireplace, a kitchen, a dining table, couches and a TV. |
 | **Coffee Shop Kit** | A shop with big windows and an awning, a counter, a coffee machine that works, tables and chairs. |
 | **Grocery Store Kit** | A shop full of food: barrels, melons, pumpkins, fridges, and a checkout by the door. |
-| **Farm Kit** | A fenced farm with wheat, carrots, potatoes and beetroot ready to pick, water for the fields, a farmhouse for the farmer (bed, wood stove, table and chair, a chest) and a little barn. |
+| **Crop Farm Kit** | A fenced farm with wheat, carrots, potatoes and beetroot ready to pick, water for the fields, a farmhouse for the farmer (bed, wood stove, table and chair, a chest) and a little barn. It used to be called the Farm Kit. |
+| **Animal Farm Kit** | A farm with animals! A big red barn full of hay, a farmhouse for the farmer, a pond with lily pads, and four pens with gates. **Two pigs, two cows, two chickens and two sheep move in** as soon as the farm is ready. The chickens have a little coop. |
 
 In the creative inventory they're in the group **Build Kits**.
 
@@ -60,11 +62,12 @@ Every kit has **planks, a chest, planks** in the bottom row. Above that:
 - **House Kit:** 3 bricks blocks on top; planks, a wooden door, planks in the middle.
 - **Coffee Shop Kit:** 3 glass on top; cocoa beans, a wooden door, cocoa beans in the middle.
 - **Grocery Store Kit:** 3 cobblestone on top; an apple, a wooden door, a carrot in the middle.
-- **Farm Kit:** fence, fence gate, fence on top; wheat seeds, a hay bale, a carrot in the middle.
+- **Crop Farm Kit:** fence, fence gate, fence on top; wheat seeds, a hay bale, a carrot in the middle.
+- **Animal Farm Kit:** fence, fence gate, fence on top; wheat, a hay bale, an egg in the middle.
 
 ## Coming later
 
-People who work in the shops and on the farm, roads, street lamps and signs.
+People who work in the shops and on the farms (a farmer who collects the eggs, milks the cows and shears the sheep), roads, street lamps and signs.
 
 ## For grown-ups
 

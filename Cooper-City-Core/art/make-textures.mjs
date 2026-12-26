@@ -1735,11 +1735,19 @@ export const KIT_PICTURES = {
     for (let x = 3; x <= 12; x++) rect(g, x, 6, 1, 2, x % 2 ? "#2f9e44" : "#fbfbf8");
     rect(g, 4, 8, 8, 5, "#9a958c"); rect(g, 5, 9, 3, 2, "#8fd0ff"); rect(g, 9, 9, 2, 4, "#9cae8a"); rect(g, 5, 12, 3, 1, "#8f6a3c");
   },
-  // a red barn with a white door, wheat beside it
+  // the Crop Farm (id "farm"): a red barn with a white door, wheat beside it
   farm: (g) => {
     rect(g, 5, 3, 3, 1, "#4d5361"); rect(g, 4, 4, 5, 1, "#4d5361"); rect(g, 3, 5, 7, 1, "#4d5361");
     rect(g, 3, 6, 7, 7, "#b5332e"); rect(g, 5, 9, 3, 4, "#f4f4f0"); px(g, 6, 10, "#b5332e"); px(g, 6, 12, "#b5332e"); px(g, 6, 7, "#f4f4f0");
     for (const x of [11, 12]) { rect(g, x, 8, 1, 5, "#e2c65a"); px(g, x, 7 + (x % 2), "#f4de8a"); px(g, x, 12, "#5c9e2e"); }
+  },
+  // the Animal Farm: a pink pig looking out of a red barn, a fence post on each side
+  animal_farm: (g) => {
+    rect(g, 6, 3, 4, 1, "#4d5361"); rect(g, 5, 4, 6, 1, "#4d5361"); rect(g, 4, 5, 8, 1, "#4d5361");
+    rect(g, 4, 6, 8, 7, "#b5332e"); rect(g, 7, 6, 2, 1, "#f4f4f0");
+    rect(g, 5, 8, 6, 5, "#f4a6b8"); px(g, 5, 7, "#e07f98"); px(g, 10, 7, "#e07f98"); // the face and its ears
+    px(g, 6, 9, "#2b2b31"); px(g, 9, 9, "#2b2b31"); rect(g, 7, 10, 2, 2, "#e07f98"); px(g, 7, 11, "#a84a66"); px(g, 8, 11, "#a84a66"); // eyes, snout
+    for (const x of [3, 12]) { rect(g, x, 10, 1, 3, "#8f6a3c"); px(g, x, 9, "#b8935a"); }
   },
 };
 function kitSide(draw) {
