@@ -32,6 +32,16 @@ Kits you put down as a crate before this update still work: tap the crate.
 
 A kit never breaks what you built. If something is in the way the map shows it in **red** and tells you which block, and a tap builds nothing. Grass, flowers and snow don't count, and neither do **trees**: a tree in the way is cleared, the whole tree. The builders only clear what is surely a tree, so your log cabin is safe: logs without leaves, a tree that touches something you built and giant trees stay (cut them down first). Leaves you placed yourself, stripped logs and planks are yours too.
 
+## Taking a building down: the Wrecking Ball
+
+Put a building in the wrong place? Craft a **Wrecking Ball** (two sticks, two iron chains and an iron block).
+
+1. **Hold it and look at the building.** The whole building lights up **red** on the ground.
+2. **Tap.** It asks: "Tap again to take down the House."
+3. **Tap again.** The building comes down, layer by layer, the grass comes back, and **you get your kit back** to build it somewhere else.
+
+Things you put inside yourself (your chest, your own furniture) are not lost: they pop out as items. The Wrecking Ball only works on buildings a kit built, and only on ones built after this update. It never touches anything else.
+
 ## The kits
 
 | Kit | What you get |

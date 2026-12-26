@@ -3,6 +3,7 @@ import { registerTownspeople } from "./townspeople.js";
 import { registerCars } from "./cars.js";
 import { registerBuildKits } from "./buildkits.js";
 import { registerKitPlacer } from "./kitplacer.js";
+import { registerWrecker } from "./wrecker.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 const SEAT_ENTITY = "furn:seat";
@@ -1015,3 +1016,5 @@ registerCars();
 // in kitplacer.ts (the map and the tap), buildkits.ts (the builder) and blueprints/ (the buildings).
 registerBuildKits();
 registerKitPlacer();
+// The Wrecking Ball takes a kit's building down again: wrecker.ts (the red map and the two taps); buildkits.ts does the work.
+registerWrecker();

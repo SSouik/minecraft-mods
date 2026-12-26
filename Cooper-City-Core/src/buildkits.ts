@@ -6,8 +6,15 @@
 //   clear (natural blocks in the way, top down; a tree whose trunk is in the way goes whole) -> foundation (fill gaps under the floor) -> build (a layer, a pause, the next).
 // Jobs are saved in a world dynamic property after every layer, so a build that was cut short (the world closed,
 // the chunk unloaded) carries on when the place is loaded again. Every step can be repeated safely.
-import { system, world, BlockPermutation, Player, type Block, type Dimension, type Vector3 } from "@minecraft/server";
-import { AIR, BLUEPRINTS, KEEP, SELFTEST, cellOffset, charAt, offsetCell, rotateStates, sizeOf, type Blueprint, type Cardinal, type Cell, type Spec } from "./blueprints/index.js";
+//
+// Taking a building down again (the Wrecking Ball, ./wrecker.ts) is a job of the same kind, phase DEMOLISH: top layer
+// first, only the building's own cells. Which buildings there are is remembered in a second world dynamic property
+// (finished builds only: ./blueprints/records.ts); a building that isn't in it is never touched.
+import { system, world, BlockPermutation, ItemStack, Player, type Block, type Dimension, type Vector3 } from "@minecraft/server";
+import {
+  AIR, BLUEPRINTS, KEEP, SELFTEST, addRecord, cellOffset, charAt, findRecord, inFootprint, offsetCell, parseRecords, recordAt, recordsAt, removeRecord, rotateStates, serializeRecords, sizeOf,
+  type Blueprint, type BuildingRecord, type Cardinal, type Cell, type Spec,
+} from "./blueprints/index.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 /** Kits are furn:kit_<blueprint id>: the item a player holds, and the kit block of worlds from before kits were
@@ -43,6 +50,18 @@ const DONE_SOUND = "random.levelup";
 const NO_ROOM_SOUND = "note.bass";
 const LAYER_PARTICLE = "minecraft:villager_happy";
 const BLOCKER_PARTICLE = "minecraft:villager_angry";
+/** Taking a building down: a soft thud per layer, lower with every layer, and a puff of dust. Nothing loud. */
+const DEMOLISH_START_SOUND = "random.pop";
+const DEMOLISH_LAYER_SOUND = "dig.stone";
+const DEMOLISH_DONE_SOUND = "random.orb";
+const DEMOLISH_PARTICLE = "minecraft:basic_smoke_particle";
+/** A recorded building only counts while it still stands: at least this share of its own blocks above the ground
+ *  layer are where the kit put them. One that was broken down by hand (and maybe built over with something else) is
+ *  never taken down by the Wrecking Ball: it would wreck what stands there now. Looked at again every STANDING_TICKS. */
+const STANDING_SHARE = 0.25;
+const STANDING_TICKS = 40;
+/** What the ground is again once a building is gone. */
+const DEMOLISHED_GROUND = "minecraft:grass_block";
 const MESSAGES = {
   start: (name: string) => `§aBuilding the ${name}! Stand back and watch it grow.`,
   queued: (name: string) => `§eThe builders are busy. They'll start the ${name} as soon as they can.`,
@@ -55,6 +74,17 @@ const MESSAGES = {
   playerInWay: (name: string, who: string) => `§eStep back! ${who} standing where the ${name} goes.`,
   notLoaded: (name: string) => `§eThe ${name} doesn't fit here: part of the spot is too far away. Stand closer to the middle and try again.`,
   outOfWorld: (name: string) => `§eThe ${name} doesn't fit here: too close to the top or the bottom of the world.`,
+  // the Wrecking Ball
+  demolishStart: (name: string) => `§aTaking down the ${name}. Stand back!`,
+  demolishQueued: (name: string) => `§eThe builders are busy. They'll take down the ${name} as soon as they can.`,
+  demolishDone: (name: string) => `§aThe ${name} is down.`,
+  kitBack: " Here is your kit back.",
+  kitOnGround: " The kit is on the ground where the door was.",
+  notRecorded: "§eThis one wasn't built by a kit, so the Wrecking Ball can't take it down.",
+  fallen: (name: string) => `§eThere is too little left of the ${name} for the Wrecking Ball.`,
+  stillBuilding: (name: string) => `§eThe builders are still building the ${name}.`,
+  comingDown: (name: string) => `§eThe ${name} is already coming down.`,
+  demolishNotLoaded: (name: string) => `§ePart of the ${name} is too far away. Walk closer and try again.`,
 };
 /**
  * The only blocks a building may replace. Anything else in the way = "Not enough room", so a kit never wrecks
@@ -95,8 +125,14 @@ const LEAVES_PLACED_STATE = "persistent_bit";
  *  Built: sent when a building is finished, for other add-ons (Cooper City Life's workers): see BuiltMessage. */
 const BUILD_EVENT = "furn:build_kit";
 const BUILT_EVENT = "furn:kit_built";
-/** World dynamic property that remembers unfinished builds. */
+/** Removed: sent when the Wrecking Ball has taken a building down (see RemovedMessage), so its worker can leave. */
+const REMOVED_EVENT = "furn:kit_removed";
+/** World dynamic property that remembers unfinished builds (and buildings being taken down). */
 const JOBS_PROPERTY = "furn:build_jobs";
+/** World dynamic property that remembers the finished buildings (./blueprints/records.ts: at most MAX_RECORDS). */
+const RECORDS_PROPERTY = "furn:built_buildings";
+/** Block state of lanterns and the like hanging from the block above: taken off before that block goes. */
+const HANGING_STATE = "hanging";
 
 /** The message (JSON) of the furn:kit_built script event. */
 export interface BuiltMessage {
@@ -108,6 +144,15 @@ export interface BuiltMessage {
   /** The worker's job ("none" for a house) and the block they stand in. */
   job: string;
   worker: Vector3;
+}
+
+/** The message (JSON) of the furn:kit_removed script event: the building of that furn:kit_built message is gone. */
+export interface RemovedMessage {
+  blueprint: string;
+  dimension: string;
+  /** Where the kit stood: the same `kit` as in the furn:kit_built message of this building. */
+  kit: Vector3;
+  facing: Cardinal;
 }
 
 // ===== helpers =====
@@ -136,6 +181,8 @@ const isFoliage = (b: Block): boolean => isCrown(b) || HANGERS.has(b.typeId);
 const isSoft = (b: Block): boolean => SOFT.has(b.typeId) || isGrownLeaves(b);
 /** A building may replace this block. Not a tree's wood or a mushroom's cap: those only go as part of a whole tree. */
 const isNatural = (b: Block): boolean => GROUND.has(b.typeId) || isSoft(b);
+/** Nobody built this: the ground, plants, a tree. (For telling a player what they look at; not what a kit may replace.) */
+export const isWildBlock = (b: Block): boolean => isNatural(b) || isTrunk(b) || isFoliage(b);
 const keyOf = (p: Vector3): string => `${p.x},${p.y},${p.z}`;
 
 /** The block there, or undefined while that place isn't loaded. */
@@ -165,6 +212,8 @@ function resolve(spec: Spec, facing: Cardinal): BlockPermutation | undefined {
 const CLEAR = 0;
 const FOUNDATION = 1;
 const BUILD = 2;
+/** Taking a finished building down, top layer first (the Wrecking Ball). */
+const DEMOLISH = 3;
 
 interface Job {
   bp: Blueprint;
@@ -188,6 +237,9 @@ interface Job {
   /** The blocks of the trees in the way (scanTrees), cleared before anything else. Undefined: not looked for yet
    *  (a build that carries on after the world was closed looks again). */
   tree?: Vector3[];
+  /** Taking down: other recorded buildings that share blocks with this one (those blocks are theirs and stay).
+   *  Undefined: not looked up yet. */
+  others?: BuildingRecord[];
 }
 
 const jobs: Job[] = [];
@@ -214,8 +266,9 @@ function resumeJobs(): void {
     const bp = blueprintOf(String(j?.b));
     const numbers = [j?.x, j?.y, j?.z, j?.p, j?.l].every((n) => typeof n === "number" && Number.isFinite(n));
     if (!bp || !numbers || !CARDINALS.includes(j.f) || typeof j.d !== "string" || jobs.length >= MAX_JOBS) continue;
+    if (![CLEAR, FOUNDATION, BUILD, DEMOLISH].includes(j.p) || j.l < 0 || j.l >= sizeOf(bp)[2]) continue;
     if (jobs.some((o) => o.dimension === j.d && o.origin.x === j.x && o.origin.y === j.y && o.origin.z === j.z)) continue;
-    jobs.push({ bp, dimension: j.d, origin: { x: j.x, y: j.y, z: j.z }, facing: j.f, phase: j.p, layer: j.l, index: 0, wait: 0, asleep: false, perms: new Map(), errors: 0 });
+    jobs.push({ bp, dimension: j.d, origin: { x: j.x, y: j.y, z: j.z }, facing: j.f, phase: j.p, layer: j.l, index: 0, wait: 0, asleep: false, perms: new Map(), errors: 0, ...(j.p === DEMOLISH ? { tree: [] } : {}) });
   }
   saveJobs();
   startTicker();
@@ -293,6 +346,13 @@ function work(job: Job, budget: number): number {
       } else if (job.phase === FOUNDATION) {
         job.phase = BUILD;
         job.layer = 0;
+      } else if (job.phase === DEMOLISH) {
+        demolishEffects(job, dimension);
+        if (--job.layer < 0) {
+          finishDemolition(job, dimension);
+          return used;
+        }
+        job.wait = LAYER_TICKS;
       } else {
         layerEffects(job, dimension);
         if (++job.layer >= layers) {
@@ -307,7 +367,11 @@ function work(job: Job, budget: number): number {
     }
     const col = job.index % cols;
     const row = Math.floor(job.index / cols);
-    const cost = job.phase === CLEAR ? clearCell(job, dimension, col, row) : job.phase === FOUNDATION ? foundCell(job, dimension, col, row) : buildCell(job, dimension, col, row);
+    const cost =
+      job.phase === CLEAR ? clearCell(job, dimension, col, row)
+      : job.phase === FOUNDATION ? foundCell(job, dimension, col, row)
+      : job.phase === DEMOLISH ? demolishCell(job, dimension, col, row)
+      : buildCell(job, dimension, col, row);
     if (cost < 0) {
       // Not loaded (the players walked away): look again later, from this cell.
       job.wait = RETRY_TICKS;
@@ -408,11 +472,310 @@ function layerEffects(job: Job, dimension: Dimension): void {
 function finish(job: Job, dimension: Dimension): void {
   drop(job);
   const { bp, origin, facing } = job;
+  // Remembered, so the Wrecking Ball can take it down again (and only what was built by a kit).
+  saveRecords(addRecord(loadRecords(), { b: bp.id, d: dimension.id, x: origin.x, y: origin.y, z: origin.z, f: facing }));
+  standing.delete(`${dimension.id}|${keyOf(origin)}`);
   safe("kit done effects", () => dimension.playSound(DONE_SOUND, origin));
   if (job.player?.isValid) job.player.sendMessage(MESSAGES.done(bp.name));
   // The hook for the townspeople (Cooper City Life): where the building is and where its worker stands.
   const message: BuiltMessage = { blueprint: bp.id, dimension: dimension.id, kit: origin, facing, job: bp.worker.job, worker: worldPos(bp, origin, facing, bp.worker.spot) };
   safe("kit built event", () => system.sendScriptEvent(BUILT_EVENT, JSON.stringify(message)));
+}
+
+// ===== the record of finished buildings =====
+let records: BuildingRecord[] | undefined;
+
+/** The finished buildings (read from the world once, then kept here). */
+function loadRecords(): BuildingRecord[] {
+  if (records) return records;
+  try {
+    records = parseRecords(world.getDynamicProperty(RECORDS_PROPERTY), blueprintOf);
+  } catch {
+    return []; // the world isn't ready yet: look again next time
+  }
+  return records;
+}
+
+function saveRecords(next: BuildingRecord[]): void {
+  records = next;
+  safe("kit records save", () => world.setDynamicProperty(RECORDS_PROPERTY, next.length > 0 ? serializeRecords(next) : undefined));
+}
+
+/** A finished building of the record. */
+export interface Building {
+  bp: Blueprint;
+  dimension: string;
+  /** Where its kit stood, and the way its front faces. */
+  origin: Vector3;
+  facing: Cardinal;
+}
+
+const recordKey = (r: BuildingRecord): string => `${r.d}|${r.x},${r.y},${r.z}`;
+const standing = new Map<string, { ok: boolean; tick: number }>();
+const ownBlocks = new Map<string, number>();
+
+/**
+ * Does the recorded building still stand: are at least STANDING_SHARE of its own blocks (above the ground layer)
+ * where the kit put them? Undefined while part of it isn't loaded. The answer is kept for STANDING_TICKS unless `fresh`.
+ */
+function isStanding(dimension: Dimension, r: BuildingRecord, fresh = false): boolean | undefined {
+  const bp = blueprintOf(r.b);
+  if (!bp) return false;
+  const key = recordKey(r);
+  const known = standing.get(key);
+  if (!fresh && known && system.currentTick - known.tick < STANDING_TICKS) return known.ok;
+  const [cols, rows, layers] = sizeOf(bp);
+  const own = (col: number, row: number, layer: number): boolean => {
+    const ch = charAt(bp, col, row, layer);
+    return ch !== KEEP && ch !== AIR && bp.palette[ch] !== undefined;
+  };
+  let total = ownBlocks.get(bp.id);
+  if (total === undefined) {
+    total = 0;
+    for (let layer = 1; layer < layers; layer++) for (let row = 0; row < rows; row++) for (let col = 0; col < cols; col++) if (own(col, row, layer)) total++;
+    ownBlocks.set(bp.id, total);
+  }
+  const need = Math.max(1, Math.ceil(total * STANDING_SHARE));
+  let have = 0;
+  let ok = false;
+  scan: for (let layer = 1; layer < layers; layer++)
+    for (let row = 0; row < rows; row++)
+      for (let col = 0; col < cols; col++) {
+        if (!own(col, row, layer)) continue;
+        const b = blockAt(dimension, worldPos(bp, r, r.f, [col, row, layer]));
+        if (!b) return undefined;
+        if (isOurs(bp, charAt(bp, col, row, layer), b) && ++have >= need) {
+          ok = true;
+          break scan;
+        }
+      }
+  standing.set(key, { ok, tick: system.currentTick });
+  return ok;
+}
+
+/** The finished, recorded building that the block at `at` belongs to (its walls, rooms and yard; see footprintCells),
+ *  if it still stands. */
+export function buildingAt(dimension: Dimension, at: Vector3): Building | undefined {
+  const r = recordsAt(loadRecords(), dimension.id, at, blueprintOf).find((r) => isStanding(dimension, r) === true);
+  const bp = r ? blueprintOf(r.b) : undefined;
+  return r && bp ? { bp, dimension: r.d, origin: { x: r.x, y: r.y, z: r.z }, facing: r.f } : undefined;
+}
+
+/**
+ * A Wrecking Ball tap on the block at `at`: recorded buildings there that no longer stand (broken down by hand) are
+ * taken off the record, and furn:kit_removed is sent for each, as for a building the Wrecking Ball took down.
+ */
+export function forgetFallen(dimension: Dimension, at: Vector3): void {
+  for (const r of recordsAt(loadRecords(), dimension.id, at, blueprintOf)) {
+    if (isStanding(dimension, r, true) !== false || workAt(dimension, { origin: r })) continue;
+    saveRecords(removeRecord(loadRecords(), r.d, r));
+    standing.delete(recordKey(r));
+    const message: RemovedMessage = { blueprint: r.b, dimension: r.d, kit: { x: r.x, y: r.y, z: r.z }, facing: r.f };
+    safe("kit removed event", () => system.sendScriptEvent(REMOVED_EVENT, JSON.stringify(message)));
+  }
+}
+
+/** How many finished buildings are remembered. */
+export const buildingCount = (): number => loadRecords().length;
+
+/** What the builders are doing right now with the building whose kit stands (or stood) at `origin`, or that the block `at` belongs to. */
+export function workAt(dimension: Dimension, where: { origin: Vector3 } | { at: Vector3 }): { bp: Blueprint; demolishing: boolean } | undefined {
+  const job = jobs.find((j) => j.dimension === dimension.id && ("origin" in where ? keyOf(j.origin) === keyOf(where.origin) : inFootprint(j.bp, j.origin, j.facing, where.at)));
+  return job ? { bp: job.bp, demolishing: job.phase === DEMOLISH } : undefined;
+}
+
+// ===== taking a building down (the Wrecking Ball) =====
+/** Is the block there the one the blueprint put in this cell (or its stand-in)? Only the type counts: states change when couches join, lights are switched on. */
+function isOurs(bp: Blueprint, ch: string, b: Block): boolean {
+  const entry = ch === AIR || ch === KEEP ? undefined : bp.palette[ch];
+  return entry !== undefined && (b.typeId === entry.id || b.typeId === entry.fallback?.id);
+}
+
+const middleOf = (b: Block): Vector3 => ({ x: b.location.x + 0.5, y: b.location.y + 0.5, z: b.location.z + 0.5 });
+
+/** What is inside a chest, barrel or furnace comes out as items (and is taken out of the block, so nothing comes out twice). */
+function spill(dimension: Dimension, b: Block): void {
+  const container = b.getComponent("minecraft:inventory")?.container;
+  if (!container) return;
+  for (let slot = 0; slot < container.size; slot++) {
+    const item = container.getItem(slot);
+    if (!item) continue;
+    container.setItem(slot, undefined);
+    dimension.spawnItem(item, middleOf(b));
+  }
+}
+
+/**
+ * A block that isn't the building's (something a player put in it): it pops off as items, like breaking it, so
+ * nothing is lost. `setblock ... destroy` is the game's own breaking: the block's drops, and what is in a chest.
+ * (Glass and the like drop nothing, as when broken by hand.) If the command can't (drops are switched off in the
+ * world), the block is handed over as an item by the script instead.
+ */
+function pop(dimension: Dimension, b: Block): void {
+  const { x, y, z } = b.location;
+  if (world.gameRules.doTileDrops) {
+    try {
+      dimension.runCommand(`setblock ${x} ${y} ${z} air destroy`);
+    } catch {
+      // by hand, below
+    }
+    if (b.isAir) return;
+  }
+  spill(dimension, b);
+  const item = b.getItemStack(1);
+  const at = middleOf(b);
+  b.setType("minecraft:air");
+  if (item) dimension.spawnItem(item, at);
+}
+
+/** Other recorded buildings, still standing, that have blocks in this one's box (a house in the yard of a farm): looked up once per job. */
+function othersOf(job: Job, dimension: Dimension): BuildingRecord[] {
+  if (job.others) return job.others;
+  const reach = (bp: Blueprint): number => Math.max(...sizeOf(bp));
+  job.others = loadRecords().filter((r) => {
+    const bp = blueprintOf(r.b);
+    if (!bp || r.d !== job.dimension || keyOf(r) === keyOf(job.origin)) return false;
+    const far = reach(bp) + reach(job.bp);
+    return Math.abs(r.x - job.origin.x) <= far && Math.abs(r.y - job.origin.y) <= far && Math.abs(r.z - job.origin.z) <= far && isStanding(dimension, r, true) === true;
+  });
+  return job.others;
+}
+
+/**
+ * Take down: one cell of the building. Never anything outside the building's own cells (footprintCells).
+ *   - the blueprint's own block: gone, no drop (what is in its chests and barrels comes out as items);
+ *   - air: nothing; plants, snow, water that got in: gone;
+ *   - anything else (what a player put in the building): popped as items, see pop();
+ *   - the ground layer: the same, then grass again. The foundation under it stays;
+ *   - a block that also belongs to another recorded building: left alone, it is theirs.
+ */
+function demolishCell(job: Job, dimension: Dimension, col: number, row: number): number {
+  const { bp, layer } = job;
+  const ch = charAt(bp, col, row, layer);
+  if (ch === KEEP) return 0;
+  const at = worldPos(bp, job.origin, job.facing, [col, row, layer]);
+  const b = blockAt(dimension, at);
+  if (!b) return -1;
+  if (recordAt(othersOf(job, dimension), job.dimension, at, blueprintOf)) return 1;
+  const ours = isOurs(bp, ch, b);
+  if (layer === 0) {
+    if (b.typeId === DEMOLISHED_GROUND) return 1;
+    if (ours) spill(dimension, b);
+    else if (!b.isAir && !isNatural(b)) pop(dimension, b);
+    b.setType(DEMOLISHED_GROUND);
+    return SET_COST;
+  }
+  if (b.isAir) return 1;
+  // A lantern of the building hanging from this block would fall off as an item: it goes first.
+  const below = layer > 1 ? blockAt(dimension, { x: at.x, y: at.y - 1, z: at.z }) : undefined;
+  if (below && isOurs(bp, charAt(bp, col, row, layer - 1), below) && below.permutation.getState(HANGING_STATE as never) === true) below.setType("minecraft:air");
+  if (ours) {
+    spill(dimension, b);
+    b.setType("minecraft:air");
+  } else if (isNatural(b)) b.setType("minecraft:air");
+  else pop(dimension, b);
+  return SET_COST;
+}
+
+/** A thud and a puff of dust on the corners and sides of the layer that just went. */
+function demolishEffects(job: Job, dimension: Dimension): void {
+  safe("kit demolish effects", () => {
+    const [cols, rows, layers] = sizeOf(job.bp);
+    const mid = worldPos(job.bp, job.origin, job.facing, [Math.floor(cols / 2), Math.floor(rows / 2), job.layer]);
+    dimension.playSound(DEMOLISH_LAYER_SOUND, mid, { volume: 0.8, pitch: 0.6 + (0.5 * job.layer) / layers });
+    for (const c of [0, Math.floor(cols / 2), cols - 1])
+      for (const r of [0, Math.floor(rows / 2), rows - 1]) {
+        const p = worldPos(job.bp, job.origin, job.facing, [c, r, job.layer]);
+        dimension.spawnParticle(DEMOLISH_PARTICLE, { x: p.x + 0.5, y: p.y + 0.6, z: p.z + 0.5 });
+      }
+  });
+}
+
+/** The kit goes back to the player (survival and creative); to the ground where it stood when they have no room or are gone. */
+function giveKitBack(bp: Blueprint, dimension: Dimension, origin: Vector3, player?: Player): "given" | "dropped" | "none" {
+  let kit: ItemStack | undefined;
+  try {
+    kit = new ItemStack(KIT_PREFIX + bp.id, 1);
+  } catch {
+    return "none"; // no such kit (the Town add-on is off, or the GameTests' hut)
+  }
+  let how: "given" | "dropped" = "dropped";
+  try {
+    const container = player?.isValid ? player.getComponent("minecraft:inventory")?.container : undefined;
+    if (container) {
+      kit = container.addItem(kit);
+      how = kit ? "dropped" : "given";
+    }
+  } catch {
+    // dropped, below
+  }
+  if (kit) dimension.spawnItem(kit, { x: origin.x + 0.5, y: origin.y + 0.5, z: origin.z + 0.5 });
+  return how;
+}
+
+function finishDemolition(job: Job, dimension: Dimension): void {
+  drop(job);
+  const { bp, origin, facing } = job;
+  saveRecords(removeRecord(loadRecords(), dimension.id, origin));
+  standing.delete(`${dimension.id}|${keyOf(origin)}`);
+  safe("kit demolished effects", () => dimension.playSound(DEMOLISH_DONE_SOUND, origin));
+  // The townspeople's side (Cooper City Life): the building of that furn:kit_built message is gone.
+  const message: RemovedMessage = { blueprint: bp.id, dimension: dimension.id, kit: origin, facing };
+  safe("kit removed event", () => system.sendScriptEvent(REMOVED_EVENT, JSON.stringify(message)));
+  const kit = { went: "none" };
+  safe("kit back", () => {
+    kit.went = giveKitBack(bp, dimension, origin, job.player);
+  });
+  if (job.player?.isValid) job.player.sendMessage(MESSAGES.demolishDone(bp.name) + (kit.went === "given" ? MESSAGES.kitBack : kit.went === "dropped" ? MESSAGES.kitOnGround : ""));
+}
+
+/**
+ * Starts taking down the recorded building whose kit stood at `origin`: top layer first, a layer at a time, only its
+ * own cells. Refuses (and changes nothing) when no such building is recorded, when it is still being built or is
+ * already coming down, when part of it isn't loaded, or when it no longer stands (isStanding). Tells `player` what happens; they get the kit back at the
+ * end. Returns whether it started.
+ */
+export function startDemolition(dimension: Dimension, origin: Vector3, player?: Player): boolean {
+  const tell = (message: string): void => {
+    if (player?.isValid) player.sendMessage(message);
+  };
+  const record = findRecord(loadRecords(), dimension.id, origin);
+  const bp = record ? blueprintOf(record.b) : undefined;
+  const busy = workAt(dimension, { origin });
+  if (busy) {
+    tell(busy.demolishing ? MESSAGES.comingDown(busy.bp.name) : MESSAGES.stillBuilding(busy.bp.name));
+    return false;
+  }
+  if (!record || !bp) {
+    tell(MESSAGES.notRecorded);
+    return false;
+  }
+  const stale = jobs.length >= MAX_JOBS ? jobs.find((j) => j.asleep) : undefined;
+  if (jobs.length >= MAX_JOBS && !stale) {
+    tell(MESSAGES.busy);
+    return false;
+  }
+  // Every column of the building must be loaded before anything changes.
+  const [cols, rows, layers] = sizeOf(bp);
+  for (let row = 0; row < rows; row++)
+    for (let col = 0; col < cols; col++)
+      for (const layer of [0, layers - 1])
+        if (!blockAt(dimension, worldPos(bp, origin, record.f, [col, row, layer]))) {
+          tell(MESSAGES.demolishNotLoaded(bp.name));
+          return false;
+        }
+  if (isStanding(dimension, record, true) !== true) {
+    tell(MESSAGES.fallen(bp.name));
+    return false;
+  }
+  if (stale) drop(stale);
+  const queued = jobs.filter((j) => !j.asleep).length >= MAX_ACTIVE;
+  jobs.push({ bp, dimension: dimension.id, origin: { ...origin }, facing: record.f, phase: DEMOLISH, layer: layers - 1, index: 0, wait: 0, asleep: false, player, perms: new Map(), errors: 0, tree: [] });
+  saveJobs();
+  startTicker();
+  tell(queued ? MESSAGES.demolishQueued(bp.name) : MESSAGES.demolishStart(bp.name));
+  safe("kit demolish start effects", () => dimension.playSound(DEMOLISH_START_SOUND, origin));
+  return true;
 }
 
 // ===== starting a build =====
@@ -421,7 +784,7 @@ export function blueprintOf(id: string): Blueprint | undefined {
 }
 
 type Survey = { problem: "none"; tree: Vector3[] } | { problem: "notLoaded" } | { problem: "outOfWorld" } | { problem: "blocked"; blockers: Block[]; tree?: boolean };
-/** What checkSpot() found: a Survey, or a build that is already rising there, or a player standing where a wall goes. */
+/** What checkSpot() found: a Survey, or a build that is already rising there (or a building coming down there), or a player standing where a wall goes. */
 export type Spot = Survey | { problem: "underway" } | { problem: "player"; who: Player };
 
 /** Looks at every cell the building touches: only air and natural blocks may be there, the kit itself, and trees that
