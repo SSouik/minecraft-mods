@@ -4,7 +4,7 @@
 // The tests work out where every block should be with their own turning tables (TURN, DIR_AFTER), not Core's maths.
 import { BlockPermutation, Direction, type Entity, GameMode, ItemStack, system, Vector3 } from "@minecraft/server";
 import { LookDuration, type SimulatedPlayer, type Test } from "@minecraft/server-gametest";
-import { BLUEPRINTS, SELFTEST, layoutOf, type Blueprint, type Cardinal, type Entry } from "./blueprints.js";
+import { BLUEPRINTS, SELFTEST, layoutOf, pensOf as recordPens, type Blueprint, type Cardinal, type Entry } from "./blueprints.js";
 import { BIG_FLOOR, BIG_FLOOR_SIDE, expect, gametest, note } from "./harness.js";
 
 /** Kit builds run apart from the other tests (they place hundreds of blocks), and at most 8 buildings at a time (two
@@ -684,8 +684,11 @@ gametest(
       "cooper-city:animal_farm_animals_move_in_and_stay",
       `farm up ${ticks} ticks after the tap; at once: ${atOnce.text} (${herd.length} animals, ${babies} babies, ${tagged} tagged ${ANIMAL_TAG}); 600 ticks later: ${later.text}, ${outside} outside a pen; pens in the event: ${sent}`,
     );
+    // What a later add-on works out from the building's record (blueprint, where the kit stood, facing): the same pens.
+    const fromRecord = JSON.stringify(recordPens(site.bp, event!.kit, "south"));
     cleanUp(test, site);
     expect(sent === JSON.stringify(pens), `the built event's pens are ${sent}, should be ${JSON.stringify(pens)}`);
+    expect(fromRecord === sent, `pensOf() from the building's record gives ${fromRecord}, the built event said ${sent}`);
     expect(pens.map((p) => `${p.id}:${p.type}`).join() === "cows:minecraft:cow,sheep:minecraft:sheep,pigs:minecraft:pig,chickens:minecraft:chicken", `the pens are ${pens.map((p) => p.id).join()}`);
     for (const pen of pens) expect(atOnce.counts[pen.id] === 2, `${atOnce.counts[pen.id]} ${pen.type} in the ${pen.id} pen when the farm was finished, should be 2`);
     expect(herd.length === 8 && babies === 0 && tagged === 8, `the farm should bring 8 grown, tagged animals: ${herd.length} animals, ${babies} babies, ${tagged} tagged`);
@@ -1489,18 +1492,27 @@ for (const [i, bp] of Object.values(BLUEPRINTS).entries()) {
       tapBall(test, tapAt);
       const { event, count, ticks } = await waitRemoved(test, site, 1500);
       expect(event !== undefined, `the ${bp.name} wasn't down after ${ticks} ticks`);
+      // A farm's animals aren't part of the building: they all stay, alive, where the pens were. (The test takes them
+      // away right after counting: a sheep that eats the new grass would turn it into dirt.)
+      const herd = bp.animals ? animalsOnSite(test, site) : [];
+      const alive = herd.filter((e) => e.isValid && e.hasTag(ANIMAL_TAG)).length;
+      const brought = (bp.animals ?? []).reduce((n, a) => n + a.count, 0);
+      for (const animal of herd) animal.remove();
       await test.idle(10);
       const { wrong, cells } = leftOf(test, site);
       const changed = changedAround(before, around(test, site));
       const items = itemsAt(test, site);
-      note(test, `cooper-city:${name}`, `facing ${facing}: up in ${up} ticks, down in ${ticks} ticks (waiting its turn included); ${cells} cells clean (${wrong.length} wrong); ${changed.length} blocks around it changed; items lying there: ${listOf(items)}`);
+      note(test, `cooper-city:${name}`, `facing ${facing}: up in ${up} ticks, down in ${ticks} ticks (waiting its turn included); ${cells} cells clean (${wrong.length} wrong); ${changed.length} blocks around it changed; items lying there: ${listOf(items)}${bp.animals ? `; ${alive} of its ${brought} animals still there` : ""}`);
       cleanUpWreck(test, site, markers);
+      expect(alive === brought, `${alive} of the ${bp.name}'s ${brought} animals were still there after it came down`);
       expect(wrong.length === 0, `${wrong.length} of ${cells} cells weren't cleared: ${wrong.slice(0, 6).join("; ")}`);
       expect(changed.length === 0, `${changed.length} blocks around the ${bp.name} changed: ${changed.slice(0, 4).join("; ")}`);
       expect(count === 1 && event!.blueprint === bp.id && event!.facing === facing, `furn:kit_removed came ${count} times and says ${JSON.stringify(event)}`);
       // No player took it down: the kit lies where it stood, and nothing else does.
       expect(items[`furn:kit_${bp.id}`] === 1 && Object.keys(items).length === 1, `only the kit should be lying there, found ${listOf(items)}`);
     },
-    { maxTicks: 4000, batch: WRECK_BATCH, structure: isBig(bp) ? BIG_FLOOR : undefined },
+    // A building with animals runs with the Animal Farm's tests: the wrecker batch has 9 tests already, and a 10th at
+    // once gets no ticking area of its own from the game, so its animals would be asleep (not there for a script).
+    { maxTicks: 4000, batch: bp.animals ? FARM_BATCH : WRECK_BATCH, structure: isBig(bp) ? BIG_FLOOR : undefined },
   );
 }
