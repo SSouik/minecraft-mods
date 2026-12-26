@@ -312,6 +312,9 @@ function tick(): void {
  * walker gone, stopWalking(), or a newer walkTo() for the same walker. When there is no way and no player is near
  * enough to see (NO_WATCHER_RANGE), the walker is put there instead and the promise resolves true.
  * `speed` is in blocks per tick (default WALK_SPEED). Same dimension only. It never rejects.
+ * The caller owns the trip back: whoever sends somebody away walks them home again (or on to their next stop), so a
+ * walk never ends past a worker's leash (WORK_FAR_RANGE in townspeople.ts, 24 blocks) or its home (24 blocks), which
+ * would put them back the moment the walk is over.
  */
 export function walkTo(person: Entity, target: Vector3, opts: { reach?: number; speed?: number } = {}): Promise<boolean> {
   return new Promise<boolean>((resolve) => {
