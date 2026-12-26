@@ -35,7 +35,7 @@ A player sprints at 5.6 blocks/s and a boat does 8.
 - **Driving** is all in Core's `src/cars.ts` (its header explains the choices): each tick, for every car with a driver, it reads the driver's movement input (forward / back = throttle, brake, reverse; left / right = steering wheel), turns the car and sets its velocity; the game's physics does gravity, collisions, stepping up one block and floating. Riders are carried by the engine. Only cars with a driver cost anything.
 - **Getting in / out:** `minecraft:rideable`: tap (touch: the **Drive** button) to get in, sneak to get out. The first rider drives.
 - **Horn:** the driver's **Jump** button (`world.afterEvents.playerButtonInput`), or using the Car Key while driving. Police: toggles the entity property `furn:siren`; the lights flash on the client from that property (no server cost, also when parked) and the two-note siren plays while someone drives. Ice cream truck: the jingle, note by note.
-- **Car Key:** the entity's `minecraft:interact` fires `furn:pick_up` when someone holding the key taps it (touch: the **Pick Up** button); the script gives that player the spawn item (in the car's colour) and removes the car. Not while someone is inside.
+- **Car Key:** the entity's `minecraft:interact` fires `furn:pick_up` when someone holding the key taps it (touch: the **Pick Up** button); the script gives that player the spawn item (in the car's colour) and removes the car. Not while someone is inside. **Hitting** a car with the key picks it up too (so left-click works on PC); hitting it without the key shows the hint "Tap the car with a Car Key to pick it up" (`CAR_HIT_MESSAGE`), since nothing breaks a car.
 - **Headlights:** at night a driven car carries the invisible light block `furn:car_light` with it (moved every 2 blocks). The block removes itself within a second when no occupied car is near, so a crash or reload can't leave lights behind.
 - **Colours:** one entity for all family cars; the item places `furn:family_car<furn:blue>` and that spawn event sets `minecraft:variant`, which picks the texture.
 - **Models:** blocky, 16 px per block, every cube face painted by the generator. Windows are holes, so riders show and can see out. Wheels turn with the distance driven and the front wheels steer (client animation, no script).
@@ -54,7 +54,7 @@ A player sprints at 5.6 blocks/s and a boat does 8.
 - Build and deploy from the repo root: `npm run deploy -- Cooper-City-Core Cooper-City-Cars` (both: the cars need Core's script). Agents deploy only via the user's Terminal panel.
 - Tests: `npm run gametest` (`cooper-city-cars:*`, listed in `../gametest/AGENTS.md`), `npm test` (`tools/test/cooper-city-cars.test.mjs`).
 - Trying things without a driver: `/scriptevent furn:car_input <x> <y>` run by a player holds their stick (x: 1 = left, y: 1 = forward; `off` lets go), `/scriptevent furn:car_horn` honks. The GameTests drive this way.
-- `/kill` doesn't remove a car (it takes no damage): use the Car Key.
+- `/kill` doesn't remove a car (it takes no damage): use the Car Key (tap or hit the car with it; a hit without it shows a hint).
 
 ## Check in game
 

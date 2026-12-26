@@ -103,6 +103,8 @@ const PICK_UP_EVENT = "furn:pick_up";
 const KEY_REACH = 8;
 const PICK_UP_SOUND = "random.pop";
 const CAR_BUSY_MESSAGE = "Someone is in it!";
+/** Shown to a player who hits a car without the key: nothing breaks a car, so say how to take it away. */
+const CAR_HIT_MESSAGE = "Tap the car with a Car Key to pick it up";
 /** /scriptevent furn:car_input <x> <y> (run by, or as, the driver) holds the stick for them; "furn:car_input off" lets go.
  *  The GameTests drive with it: a simulated player has no movement input the script could read. */
 const INPUT_EVENT = "furn:car_input";
@@ -440,6 +442,14 @@ export function registerCars(): void {
     event.cancel = true;
     const { target, player } = event;
     system.run(() => safe("car key", () => pickUp(target, player)));
+  });
+  // Hitting a car: nothing breaks it, so the key picks it up on a hit too, and without the key a hint says how.
+  world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
+    if (!(damagingEntity instanceof Player) || !VEHICLES[hitEntity.typeId]) return;
+    safe("car hit", () => {
+      if (holdsKey(damagingEntity)) pickUp(hitEntity, damagingEntity);
+      else damagingEntity.onScreenDisplay.setActionBar(CAR_HIT_MESSAGE);
+    });
   });
 
   system.afterEvents.scriptEventReceive.subscribe(

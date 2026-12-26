@@ -412,6 +412,67 @@ gametest(CLS, "car_key_picks_up_the_colour", async (test) => {
   expect(owner.getComponent(EntityComponentTypes.Riding) === undefined, "the owner ended up riding");
 }, { maxTicks: 300 });
 
+gametest(CLS, "hitting_a_car_without_the_key_leaves_it", async (test) => {
+  const car = park(test, "furn:family_car", 6.5, 6.5, "furn:pink");
+  await test.idle(5);
+  const health = (): number => car.getComponent(EntityComponentTypes.Health)?.currentValue ?? -1;
+  const before = health();
+  const hits: string[] = [];
+  const seen = world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
+    if (hitEntity.id === car.id) hits.push(damagingEntity.id);
+  });
+  test.runOnFinish(() => world.afterEvents.entityHitEntity.unsubscribe(seen));
+  const player = test.spawnSimulatedPlayer({ x: 4, y: standY(test), z: 6 }, "hitter", GameMode.Survival);
+  await test.idle(5);
+  // Empty hand, then something that isn't the key.
+  player.attackEntity(car);
+  await test.idle(12);
+  player.setItem(new ItemStack("minecraft:stick"), 0, true);
+  await test.idle(3);
+  player.attackEntity(car);
+  await test.idle(12);
+  const inv = player.getComponent(EntityComponentTypes.Inventory)?.container;
+  let cars = 0;
+  for (let i = 0; inv && i < inv.size; i++) if (inv.getItem(i)?.typeId.startsWith("furn:family_car")) cars++;
+  note(test, `${CLS}:hitting_a_car_without_the_key_leaves_it`, `2 hits without the key (empty hand, a stick): ${hits.filter((h) => h === player.id).length} hit events reached the script (each shows the hint), car ${car.isValid ? "still there" : "gone"}, health ${before} -> ${car.isValid ? health() : "gone"}, ${cars} cars in the inventory`);
+  expect(hits.filter((h) => h === player.id).length === 2, `the script saw ${hits.length} of the 2 hits, so the hint can't show`);
+  expect(car.isValid, "a hit without the key removed the car");
+  expect(health() === before && before > 0, `its health went from ${before} to ${health()}`);
+  expect(cars === 0, "a hit without the key gave the car as an item");
+}, { maxTicks: 200 });
+
+gametest(CLS, "hitting_a_car_with_the_key_picks_it_up", async (test) => {
+  const id = `${CLS}:hitting_a_car_with_the_key_picks_it_up`;
+  const has = (player: SimulatedPlayer, item: string): number => {
+    const inv = player.getComponent(EntityComponentTypes.Inventory)?.container;
+    let n = 0;
+    for (let i = 0; inv && i < inv.size; i++) if (inv.getItem(i)?.typeId === item) n += inv.getItem(i)?.amount ?? 0;
+    return n;
+  };
+  const owner = test.spawnSimulatedPlayer({ x: 3, y: standY(test), z: 6 }, "owner", GameMode.Survival);
+  await test.idle(5);
+  const blue = park(test, "furn:family_car", 6.5, 6.5, "furn:blue");
+  await test.idle(5);
+  // With someone in it a hit with the key does nothing.
+  const sitter = await getIn(test, blue, "sitter");
+  owner.setItem(new ItemStack("furn:car_key"), 0, true);
+  await test.idle(3);
+  owner.attackEntity(blue);
+  await test.idle(10);
+  const busy = blue.isValid && has(owner, "furn:family_car_blue") === 0;
+  expect(busy, "a hit with the key took a car with someone in it");
+  blue.getComponent(EntityComponentTypes.Rideable)?.ejectRider(sitter);
+  await test.idle(10);
+  // Empty car: a hit with the key puts it in the inventory, in its colour.
+  owner.attackEntity(blue);
+  await test.idle(10);
+  const got = has(owner, "furn:family_car_blue");
+  note(test, id, `hit with the key on a blue family car: ${got} furn:family_car_blue in the inventory, car ${blue.isValid ? "still there" : "gone"}; with someone inside: left alone`);
+  expect(!blue.isValid, "a hit with the key left the car standing");
+  expect(got === 1, `the owner has ${got} furn:family_car_blue`);
+  expect(owner.getComponent(EntityComponentTypes.Riding) === undefined, "the owner ended up riding");
+}, { maxTicks: 300 });
+
 gametest(CLS, "horn_switches_the_police_siren", async (test) => {
   const car = park(test, "furn:police_car", 6.5, 6.5);
   await test.idle(5);
