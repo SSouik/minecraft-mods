@@ -5,9 +5,9 @@
     "description": "Game room: gaming PCs, laptops and desks, game, handheld and retro consoles, arcade machines, phones and tablets, gaming chairs, headsets and controllers. Needs Cooper City Core.",
     "uuid": "7bd7b9d4-8b6b-4f12-84cc-f1e87d254c1e",
     "version": [
+      1,
       0,
-      0,
-      1
+      0
     ],
     "min_engine_version": [
       1,
@@ -20,9 +20,9 @@
       "type": "data",
       "uuid": "f1c250ab-cf02-4eb6-a592-1453c3a45a69",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     }
   ],
@@ -30,17 +30,17 @@
     {
       "uuid": "bbf9e43f-fbad-4496-8e3b-bf5df0af4d79",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     },
     {
       "uuid": "424bfe93-bc2d-42f2-9266-5eb86adfde1e",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     }
   ]

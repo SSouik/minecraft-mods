@@ -5,9 +5,9 @@
     "description": "Models, icons and names for the Cooper City Bathroom add-on.",
     "uuid": "e57d86b0-c728-4309-974e-79caab639f42",
     "version": [
+      1,
       0,
-      0,
-      1
+      0
     ],
     "min_engine_version": [
       1,
@@ -20,9 +20,9 @@
       "type": "resources",
       "uuid": "ab31f04f-9acc-4fbe-b85e-739abaa97c1f",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     }
   ]

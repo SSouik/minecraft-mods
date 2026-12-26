@@ -5,9 +5,9 @@
     "description": "Living room: TVs, couches, arm chairs, coffee tables, lamps, lights, plants, trees, flowers, pillows and blankets, fireplaces and chimneys. Needs Cooper City Core.",
     "uuid": "4eba9e9b-79fc-42c1-b8e5-b16a61811738",
     "version": [
+      1,
       0,
-      0,
-      1
+      0
     ],
     "min_engine_version": [
       1,
@@ -20,9 +20,9 @@
       "type": "data",
       "uuid": "849b8309-1ff8-41d5-ba00-0c7dee6d7527",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     }
   ],
@@ -30,17 +30,17 @@
     {
       "uuid": "2248058d-f203-48f0-9564-fbc5dae6022c",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     },
     {
       "uuid": "424bfe93-bc2d-42f2-9266-5eb86adfde1e",
       "version": [
+        1,
         0,
-        0,
-        1
+        0
       ]
     }
   ]
