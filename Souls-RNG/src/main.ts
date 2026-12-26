@@ -19,6 +19,7 @@ import {
 import { add, canHurt, dot, hand, length, NOT_TARGETS, NS, playAt, safe, scale, sideHands, sub, TICKS } from "./core/helpers.js";
 import { anyFallRule, fallSafe, forgetHeld, noteHeld } from "./core/fall.js";
 import { glideTick, stopGlide } from "./core/glide.js";
+import { giveGuide } from "./core/guide.js";
 import { elementOfItemId, powerItemId, registerElementItems } from "./core/items.js";
 import { on } from "./core/settings.js";
 import { isInstant, type BlockHit, type Element, type InstantSpecial, type ProjectileSpecial } from "./core/types.js";
@@ -121,6 +122,8 @@ const ROLL_JOIN_DELAY_TICKS = 60;
 /** The spin: element names flash on screen this many times, one every ROLL_SPIN_EVERY_TICKS, slowing down at the end. */
 const ROLL_SPIN_STEPS = 14;
 const ROLL_SPIN_EVERY_TICKS = 2;
+/** Give the Souls RNG Guide (a book: how to use a power, one page per power; core/guide.ts) after the first-join roll. */
+const GUIDE_ON_FIRST_JOIN = true;
 
 // --- Holder effects (Element.holderEffect: Fire / Lava Fire Resistance, Water Breathing) ---
 /** Holder effects are given for this long and topped up every half second while held. Kept above 10 s so the effect
@@ -525,6 +528,8 @@ function rollPower(player: Player, reroll: boolean): void {
       if (!player.isValid) return;
       if (reroll && before) takeSet(player, before);
       equipSuit(player, picked);
+      // After the suit, so the book takes a free slot instead of the power's or weapon's.
+      if (!reroll && GUIDE_ON_FIRST_JOIN) giveGuide(player, ELEMENTS);
       player.onScreenDisplay.setTitle(ELEMENTS[picked].label, { subtitle: "§7is your Souls power!", fadeInDuration: 5, stayDuration: 50, fadeOutDuration: 15 });
       world.sendMessage([{ text: `§e${player.name}§7 rolled ` }, { text: `${ELEMENTS[picked].label}§7!` }]);
     });
@@ -571,6 +576,20 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
         for (const player of players) if (player.isValid) safe("suit command", () => equipSuit(player, element));
       });
       return { status: CustomCommandStatus.Success, message: `You have the ${element} power (${players.length} player${players.length === 1 ? "" : "s"})` };
+    },
+  );
+  customCommandRegistry.registerCommand(
+    {
+      name: `${CMD_NS}:guide`,
+      description: "Souls RNG: get the Souls RNG Guide, a book with a page for every power, e.g. /guide",
+      permissionLevel: CommandPermissionLevel.Any,
+      cheatsRequired: false,
+    },
+    (origin) => {
+      const player = origin.sourceEntity;
+      if (!(player instanceof Player)) return { status: CustomCommandStatus.Failure, message: "Only a player can get the guide" };
+      system.run(() => safe("guide command", () => player.isValid && giveGuide(player, ELEMENTS)));
+      return { status: CustomCommandStatus.Success, message: "Here is your Souls RNG Guide" };
     },
   );
   customCommandRegistry.registerCommand(
