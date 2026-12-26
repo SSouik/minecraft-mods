@@ -379,3 +379,52 @@ gametest(
   },
   { maxTicks: 2400, batch: BATCH_NO_STORE, structure: BIG_FLOOR },
 );
+
+gametest(
+  CLS,
+  "farmer_keeps_off_a_farm_coming_down",
+  async (test) => {
+    let farmer: Entity | undefined;
+    try {
+      // A real Farm kit, then the Wrecking Ball (two taps). A crop the farmer planted on farmland the builders are
+      // about to take away would pop off and lie where the farm was, so while they work the farmer keeps off.
+      const kit = test.worldBlockLocation(FARM_KIT);
+      const spot = test.worldBlockLocation({ x: FARM.worker.spot[0], y: FLOOR_Y + 1, z: FARM.worker.spot[1] });
+      system.sendScriptEvent("furn:build_kit", `farm ${kit.x} ${kit.y} ${kit.z} south`);
+      let waited = 0;
+      for (; waited < 900 && !farmer; waited += 10) {
+        await test.idle(10);
+        farmer = test.getDimension().getEntities({ type: PERSON, location: { x: spot.x + 0.5, y: spot.y, z: spot.z + 0.5 }, maxDistance: 3, closest: 1 })[0];
+      }
+      expect(farmer !== undefined, `no farmer ${waited} ticks after the Farm kit was started`);
+      const cells: [number, number][] = [];
+      FARM.layers[0]!.forEach((line, row) => [...line].forEach((ch, col) => void (FARM.palette[ch]?.id === "minecraft:farmland" && cells.push([col, row]))));
+      // Every crop picked bare, so a farmer that works plants at once.
+      for (const [col, row] of cells) test.setBlockType("minecraft:air", cropAt(col, row));
+      const wreck = (): void => system.sendScriptEvent("furn:demolish", `${kit.x} ${kit.y} ${kit.z}`);
+      wreck();
+      await test.idle(20);
+      wreck();
+      await test.idle(4);
+      const during = await step(test, farmer!);
+      const planted = cells.filter(([col, row]) => plantAt(test, cropAt(col, row)) !== "air").length;
+      // Then wait for the farm to be gone and look for anything left lying there (the kit itself is given back).
+      let gone = 0;
+      for (; gone < 1500; gone += 20) {
+        await test.idle(20);
+        if (cells.every(([col, row]) => soilOf(test, col, row) !== "farmland")) break;
+      }
+      await test.idle(40);
+      const centre = test.worldLocation({ x: 8, y: FLOOR_Y + 1, z: 7 });
+      const lying = test.getDimension().getEntities({ type: "minecraft:item", location: centre, maxDistance: 14 })
+        .map((e) => e.getComponent("minecraft:item")?.itemStack.typeId ?? "?").filter((id) => id !== "furn:kit_farm");
+      note(test, `${CLS}:farmer_keeps_off_a_farm_coming_down`, `farmer there after ${waited} ticks; during the wrecking the farmer did "${during.did}", ${planted} of ${cells.length} bare field cells planted; farm gone after ${gone} ticks; lying there besides the kit: ${lying.join(", ") || "nothing"}`);
+      expect(during.did === "builders" && planted === 0, `while the farm came down the farmer did "${during.did}" and planted ${planted} field cells`);
+      expect(lying.length === 0, `left lying where the farm was: ${lying.join(", ")}`);
+    } finally {
+      for (const e of test.getDimension().getEntities({ type: "minecraft:item", location: test.worldLocation({ x: 8, y: FLOOR_Y + 1, z: 7 }), maxDistance: 16 })) e.remove();
+      tidy(test, [farmer], FARM.layers.length);
+    }
+  },
+  { maxTicks: 3600, batch: BATCH_NO_STORE, structure: BIG_FLOOR },
+);

@@ -7,7 +7,7 @@
 // looks at and changes the crop blocks of those cells: never the farmland, never anything outside the farm.
 import { BlockPermutation, ItemStack, system, world, type Block, type Container, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
 import { BLUEPRINTS, FARMLAND, fieldPlacesOf, placeOf, type Blueprint, type Cardinal, type FieldPlace } from "./blueprints/index.js";
-import { CARDINALS, blockAt, safe } from "./buildkits.js";
+import { CARDINALS, blockAt, safe, workAt } from "./buildkits.js";
 import { TOWNSPERSON, WORKPLACE_PROPERTY, WORK_SPOT_PROPERTY, isLeaving, jobOf, nameOf, say, workersOnErrand } from "./townspeople.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
@@ -88,6 +88,7 @@ interface Report {
   /**
    * harvest / plant (a crop, `at`), deliver (`delivered`: what went into the crate, `thanked`: the grocer's name),
    * crate_full, no_store, stuck (didn't get there: somebody in the way, not loaded), idle (nothing to do),
+   * builders (the builders are at work on the farm, e.g. the Wrecking Ball is taking it down: hands off),
    * unloaded (the farm isn't all loaded), forgot (no farmland left: the farm is gone), basket (BASKET_EVENT),
    * not_a_farmer, gone.
    */
@@ -287,6 +288,7 @@ function storesNear(farm: Workplace): { store: Store; crate: Block }[] {
     const bp = crateBlueprint(place);
     const far = Math.hypot(place.kit.x - farm.kit.x, place.kit.y - farm.kit.y, place.kit.z - farm.kit.z);
     if (!bp?.crate || place.dimension !== farm.dimension || far > DELIVERY_RANGE) continue;
+    if (workAt(dimension, { origin: place.kit })) continue; // being built or taken down: not open for deliveries
     const crate = blockAt(dimension, placeOf(bp, place.kit, place.facing, bp.crate.at));
     if (!crate) continue; // not loaded: too far to go to right now
     if (crateOf(crate)) found.push({ store: { ...place, bp }, crate, far });
@@ -374,6 +376,9 @@ async function work(farmer: Entity): Promise<Report> {
   const fields = farm ? fieldsOfFarm(farm) : [];
   if (!farm || fields.length === 0) return { id, did: "not_a_farmer", basket };
   if (isLeaving(farmer) || farmer.dimension.id !== farm.dimension) return { id, did: "stuck", basket };
+  // While builders work on the farm (the Wrecking Ball taking it down) the farmer keeps off: a crop planted on
+  // farmland that is about to go would pop off as an item and be left lying where the farm was.
+  if (workAt(farmer.dimension, { origin: farm.kit })) return { id, did: "builders", basket };
   // The fields as they are now. Only these blocks are ever looked at.
   const dimension = farmer.dimension;
   const ripe: Vector3[] = [];
