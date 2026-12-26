@@ -1,0 +1,40 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:kit_coffee_shop"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "GGG",
+      "KDK",
+      "PCP"
+    ],
+    "key": {
+      "G": {
+        "item": "minecraft:glass"
+      },
+      "K": {
+        "item": "minecraft:cocoa_beans"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      },
+      "D": {
+        "item": "minecraft:wooden_door"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:kit_coffee_shop",
+      "count": 1
+    }
+  }
+}

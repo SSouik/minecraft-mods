@@ -12,6 +12,9 @@ declare const console: { warn(message: string): void };
 
 /** Every test uses this structure: a stone floor, 13 x 13, with room above. tools/gametest.mjs writes it. */
 export const FLOOR = "mcmods:floor";
+/** The same with a 17 x 17 floor, for tests that need more ground (the Farm build kit): `structure: BIG_FLOOR`. */
+export const BIG_FLOOR = "mcmods:floor_big";
+export const BIG_FLOOR_SIDE = 17;
 /** Tag of every test: tools/gametest.mjs runs `/gametest runset mcmods`. */
 export const TAG = "mcmods";
 
@@ -24,6 +27,8 @@ export interface Options {
   batch?: string;
   /** Blocks of space around the test's structure (GameTest's default otherwise). */
   padding?: number;
+  /** The structure the test runs on. Default FLOOR (13 x 13). */
+  structure?: string;
 }
 
 export function gametest(cls: string, name: string, fn: (test: Test) => Promise<void>, options: Options = {}): void {
@@ -42,7 +47,7 @@ export function gametest(cls: string, name: string, fn: (test: Test) => Promise<
   })
     .tag(TAG)
     .maxTicks(options.maxTicks ?? 200)
-    .structureName(FLOOR);
+    .structureName(options.structure ?? FLOOR);
   if (options.batch) builder.batch(options.batch);
   if (options.padding !== undefined) builder.padding(options.padding);
 }
