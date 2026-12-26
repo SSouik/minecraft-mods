@@ -116,10 +116,10 @@ function isSomebodys(animal: Entity): boolean {
   return animal.nameTag !== "" || animal.getComponent("minecraft:is_tamed") !== undefined || animal.getComponent("minecraft:leashable")?.isLeashed === true;
 }
 
-/** Everything of a type whose feet are in the pen. */
+/** Everything of a type whose feet are in the pen (inPen: also leaning on its fence, so the box asked for is a block bigger all round). */
 function inside(dimension: Dimension, pen: Pen, type: string): Entity[] {
-  const location = { x: pen.min.x, y: pen.min.y - 1, z: pen.min.z };
-  const volume = { x: pen.max.x - pen.min.x + 1, y: pen.max.y - pen.min.y + 3, z: pen.max.z - pen.min.z + 1 };
+  const location = { x: pen.min.x - 1, y: pen.min.y - 1, z: pen.min.z - 1 };
+  const volume = { x: pen.max.x - pen.min.x + 3, y: pen.max.y - pen.min.y + 3, z: pen.max.z - pen.min.z + 3 };
   return dimension.getEntities({ type, location, volume }).filter((e) => e.isValid && inPen(pen, e.location));
 }
 

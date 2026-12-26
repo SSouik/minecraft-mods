@@ -5,6 +5,7 @@
 // will (furn:kit_built with `pens`: boxes in world coordinates, the provisional shape of Core's pens.ts). Like the
 // farmer tests: `/scriptevent furn:farmer_work <id>` makes the farmer take its turn and Core answers with
 // furn:farmer_report; furn:farmer_reset ends the waits (milking again, the next baby). No players in these tests.
+// The farmer walks (Core's walking.ts): into the pen through its gate, which closes behind it, and home again.
 import { BlockPermutation, ItemStack, system, type Container, type Entity, type Vector3 } from "@minecraft/server";
 import type { Test } from "@minecraft/server-gametest";
 import { BLUEPRINTS } from "./blueprints.js";
@@ -22,6 +23,8 @@ const KINDS = [PIG, COW, CHICKEN, SHEEP];
 const Y = 2;
 /** The pen: 5 x 5 blocks inside a fence, in a corner of the 17 x 17 floor. */
 const PEN_MIN = 3, PEN_MAX = 7;
+/** Core's tunable (pens.ts): an animal leaning on the fence has its middle up to this far in the fence's block, and is in the pen. */
+const PEN_EDGE = 0.2;
 /** The farm's gate and the block its farmer appears on, away from the pen and from the store of the delivery test. */
 const FARM_KIT: Vector3 = { x: 14, y: Y, z: 16 };
 const FARM_SPOT: Vector3 = { x: 10, y: Y, z: 8 };
@@ -54,11 +57,20 @@ const show = (basket: Record<string, number> | undefined): string =>
   Object.entries(basket ?? {}).map(([item, n]) => `${n} ${item.replace("minecraft:", "")}`).sort().join(", ") || "nothing";
 const short = (id: string): string => id.replace("minecraft:", "");
 
-/** The fence around the pen. */
+/** The pen's gate, in the middle of its south fence. */
+const GATE: Vector3 = { x: 5, y: Y, z: PEN_MAX + 1 };
+/** The fence around the pen, with the gate (closed). */
 function fence(test: Test): void {
   for (let x = PEN_MIN - 1; x <= PEN_MAX + 1; x++)
     for (let z = PEN_MIN - 1; z <= PEN_MAX + 1; z++)
       if (x < PEN_MIN || x > PEN_MAX || z < PEN_MIN || z > PEN_MAX) test.setBlockType("minecraft:oak_fence", { x, y: Y, z });
+  test.setBlockPermutation(BlockPermutation.resolve("minecraft:fence_gate", { "minecraft:cardinal_direction": "south" }), GATE);
+}
+const gateIsOpen = (test: Test): boolean => test.getBlock(GATE).permutation.getState("open_bit" as never) === (true as never);
+/** Is somebody inside the pen's fence? */
+function inThePen(test: Test, who: Entity): boolean {
+  const at = test.relativeLocation(who.location);
+  return at.x >= PEN_MIN - PEN_EDGE && at.x < PEN_MAX + 1 + PEN_EDGE && at.z >= PEN_MIN - PEN_EDGE && at.z < PEN_MAX + 1 + PEN_EDGE;
 }
 
 /** The farmer of an animal farm with this one pen, as the finished kit will report it; kept from wandering. */
@@ -92,7 +104,7 @@ const isBaby = (e: Entity): boolean => e.getComponent("minecraft:is_baby") !== u
 function onFloor(test: Test, type: string, penOnly = false): Entity[] {
   const lo = test.worldBlockLocation({ x: 0, y: Y, z: 0 }), hi = test.worldBlockLocation({ x: BIG_FLOOR_SIDE - 1, y: Y, z: BIG_FLOOR_SIDE - 1 });
   const pMin = test.worldBlockLocation({ x: PEN_MIN, y: Y, z: PEN_MIN }), pMax = test.worldBlockLocation({ x: PEN_MAX, y: Y, z: PEN_MAX });
-  const [x0, x1, z0, z1] = penOnly ? [Math.min(pMin.x, pMax.x), Math.max(pMin.x, pMax.x) + 1, Math.min(pMin.z, pMax.z), Math.max(pMin.z, pMax.z) + 1] : [Math.min(lo.x, hi.x), Math.max(lo.x, hi.x) + 1, Math.min(lo.z, hi.z), Math.max(lo.z, hi.z) + 1];
+  const [x0, x1, z0, z1] = penOnly ? [Math.min(pMin.x, pMax.x) - PEN_EDGE, Math.max(pMin.x, pMax.x) + 1 + PEN_EDGE, Math.min(pMin.z, pMax.z) - PEN_EDGE, Math.max(pMin.z, pMax.z) + 1 + PEN_EDGE] : [Math.min(lo.x, hi.x), Math.max(lo.x, hi.x) + 1, Math.min(lo.z, hi.z), Math.max(lo.z, hi.z) + 1];
   return test.getDimension().getEntities({ type }).filter((e) => e.isValid && e.location.x >= x0 && e.location.x < x1 && e.location.z >= z0 && e.location.z < z1 && Math.abs(e.location.y - lo.y) < 6);
 }
 /** "3 grown + 2 babies". */
@@ -139,7 +151,7 @@ function tidy(test: Test, people: (Entity | undefined)[]): void {
   for (let x = 0; x < BIG_FLOOR_SIDE; x++)
     for (let z = 0; z < BIG_FLOOR_SIDE; z++) if (test.getBlock({ x, y: Y, z }).typeId !== "minecraft:air") test.setBlockType("minecraft:air", { x, y: Y, z });
 }
-const OPTIONS = { maxTicks: 900, batch: BATCH, structure: BIG_FLOOR };
+const OPTIONS = { maxTicks: 1800, batch: BATCH, structure: BIG_FLOOR };
 
 gametest(
   CLS,
@@ -218,12 +230,21 @@ gametest(
       animal(test, COW, 5, 5);
       animal(test, COW, 6, 4, true);
       await test.idle(5);
+      const home = { ...farmer.location };
       const first = await step(test, farmer);
+      await test.idle(10);
+      // It walked in through the gate (the fence is closed all round), and the gate is shut behind it.
+      const wentIn = inThePen(test, farmer), openIn = gateIsOpen(test);
       const second = await step(test, farmer);
+      await test.idle(10);
+      // Nothing more to do: it walked home, and the gate is shut again.
+      const fromHome = Math.hypot(farmer.location.x - home.x, farmer.location.z - home.z), openOut = gateIsOpen(test);
       await reset(test, farmer);
       const third = await step(test, farmer);
       const cows = herd(test, COW);
-      note(test, `${CLS}:rancher_milks_a_cow_once_until_it_has_milk_again`, `a cow and a calf: the farmer did "${first.did}" (basket ${show(first.basket)}), right after it "${second.did}" (basket ${show(second.basket)}), and with the wait over "${third.did}" (basket ${show(third.basket)}); the pen still has ${cows.text}`);
+      note(test, `${CLS}:rancher_milks_a_cow_once_until_it_has_milk_again`, `a cow and a calf: the farmer did "${first.did}" (basket ${show(first.basket)}; inside the pen: ${wentIn}, gate open: ${openIn}), right after it "${second.did}" (basket ${show(second.basket)}; ${fromHome.toFixed(1)} blocks from its work spot, gate open: ${openOut}), and with the wait over "${third.did}" (basket ${show(third.basket)}); the pen still has ${cows.text}`);
+      expect(wentIn && !openIn, `after milking the farmer is ${wentIn ? "in" : "not in"} the pen and the gate is ${openIn ? "open" : "closed"}`);
+      expect(fromHome <= 3 && !openOut, `with nothing more to do the farmer is ${fromHome.toFixed(1)} blocks from its work spot and the gate is ${openOut ? "open" : "closed"}`);
       expect(first.did === "milk" && show(first.basket) === "1 milk_bucket", `with a cow in the pen the farmer did "${first.did}", basket: ${show(first.basket)}`);
       expect(second.did === "idle" && show(second.basket) === "1 milk_bucket", `right after milking the farmer did "${second.did}", basket: ${show(second.basket)}`);
       expect(third.did === "milk" && show(third.basket) === "2 milk_bucket", `with the wait over the farmer did "${third.did}", basket: ${show(third.basket)}`);
@@ -343,6 +364,59 @@ gametest(
       expect(kept.every((k) => k), `Bacon, the pig outside the pen and the cow are still there: ${kept.join(", ")}`);
       expect(Object.keys(second.basket).join() === "minecraft:porkchop", `the basket holds ${show(second.basket)} (the cow in the pig pen is not milked)`);
     } finally {
+      tidy(test, [farmer]);
+    }
+  },
+  OPTIONS,
+);
+
+gametest(
+  CLS,
+  "rancher_gate_lets_no_animal_out",
+  async (test) => {
+    let farmer: Entity | undefined;
+    let run: number | undefined;
+    try {
+      ({ farmer } = await rancher(test, "pig_pen", PIG));
+      // A pig and a piglet just inside the gate that run for it the whole time (pushed at it every tick, far harder
+      // than an animal wanders), and an egg at the back of the pen for the farmer to fetch.
+      const runners = [animal(test, PIG, GATE.x, PEN_MAX), animal(test, PIG, GATE.x - 1, PEN_MAX, true)];
+      drop(test, "minecraft:egg", 1, 4, 4);
+      await test.idle(10);
+      const outside = test.worldBlockLocation({ x: GATE.x, y: Y, z: GATE.z + 2 });
+      const gateLine = GATE.z + 0.5;
+      let furthest = -99, opened = 0;
+      run = system.runInterval(() => {
+        try {
+          for (const pig of runners) {
+            if (!pig.isValid) continue;
+            const dx = outside.x + 0.5 - pig.location.x, dz = outside.z + 0.5 - pig.location.z, d = Math.hypot(dx, dz) || 1;
+            pig.clearVelocity();
+            pig.applyImpulse({ x: (dx / d) * 0.15, y: 0, z: (dz / d) * 0.15 });
+            furthest = Math.max(furthest, test.relativeLocation(pig.location).z);
+          }
+          if (gateIsOpen(test)) opened++;
+        } catch {
+          // the test is over
+        }
+      }, 1);
+      await test.idle(20);
+      const pressed = furthest;
+      const home = { ...farmer.location };
+      const inTurn = await step(test, farmer);
+      await test.idle(10);
+      const wentIn = inThePen(test, farmer), openedIn = opened;
+      const outTurn = await step(test, farmer);
+      await test.idle(20);
+      const fromHome = Math.hypot(farmer.location.x - home.x, farmer.location.z - home.z);
+      const stillIn = runners.filter((pig) => pig.isValid && inThePen(test, pig)).length;
+      note(test, `${CLS}:rancher_gate_lets_no_animal_out`, `a pig and a piglet pushed at the pen's gate every tick (against the closed gate they got to z ${pressed.toFixed(2)}; the middle of the gate is ${gateLine}): the farmer did "${inTurn.did}" (inside the pen: ${wentIn}; the gate was open for ${openedIn} ticks), then "${outTurn.did}" (${fromHome.toFixed(1)} blocks from its work spot; the gate open for another ${opened - openedIn} ticks, open now: ${gateIsOpen(test)}); the runners got to z ${furthest.toFixed(2)} at most and ${stillIn} of 2 are in the pen`);
+      expect(inTurn.did === "collect" && wentIn && openedIn > 0, `the farmer did "${inTurn.did}", is ${wentIn ? "in" : "not in"} the pen and the gate was open for ${openedIn} ticks: it never went in through the gate, so the test proves nothing`);
+      expect(outTurn.did === "idle" && fromHome <= 3 && opened > openedIn, `the farmer did "${outTurn.did}", is ${fromHome.toFixed(1)} blocks from its work spot and the gate was open for ${opened - openedIn} ticks on its way out`);
+      expect(furthest < gateLine - 0.1 && stillIn === 2, `an animal got out through the gate the farmer opened: the runners got to z ${furthest.toFixed(2)} (the gate is at ${gateLine}) and ${stillIn} of 2 are in the pen`);
+      expect(!gateIsOpen(test), "the gate is still open");
+    } finally {
+      if (run !== undefined) system.clearRun(run);
       tidy(test, [farmer]);
     }
   },

@@ -3,7 +3,8 @@
 // tools/test/cooper-city-walking.test.mjs uses little maps), so `npm test` checks the rules without Minecraft.
 //
 // The rules:
-// - Somebody stands in a cell when it and the cell above are free and the cell below is not.
+// - Somebody stands in a cell when it and the cell above are free and the cell below is not (or, when the caller
+//   says what a floor is (PathOptions.floor): the cell below is a floor. Water and fences are neither free nor a floor).
 // - Eight directions on one level. A diagonal step needs both cells beside it free at feet and head height,
 //   so nobody cuts a corner.
 // - A step up of one block, only straight, and only with room to jump (the cell above the head free).
@@ -44,6 +45,11 @@ export interface PathOptions {
   maxDrop?: number;
   /** false: every cell of the way is returned; otherwise the points a straight walk skips are left out (simplify()). */
   simplify?: boolean;
+  /**
+   * Can somebody stand on the block in this cell? Without it every cell that isn't free is a floor. For blocks that
+   * are in the way but nothing to stand on: water, and fences and walls (a block and a half high: no step up onto them).
+   */
+  floor?: Free;
 }
 
 /**
@@ -90,7 +96,8 @@ export function* findPath(from: Cell, to: Cell, isFree: Free, options: PathOptio
   const perStep = Math.max(1, options.nodesPerStep ?? NODES_PER_STEP);
   const maxDrop = options.maxDrop ?? MAX_DROP;
   const { free, key } = remember(isFree, from);
-  const stand = (x: number, y: number, z: number): boolean => free(x, y, z) && free(x, y + 1, z) && !free(x, y - 1, z);
+  const floor: Free = options.floor ? remember(options.floor, from).free : (x, y, z) => !free(x, y, z);
+  const stand = (x: number, y: number, z: number): boolean => free(x, y, z) && free(x, y + 1, z) && floor(x, y - 1, z);
   // The guess for the rest: diagonal steps as far as they go, then straight ones, plus the height.
   const guess = (x: number, y: number, z: number): number => {
     const dx = Math.abs(x - to.x), dz = Math.abs(z - to.z);
@@ -182,7 +189,7 @@ export function* findPath(from: Cell, to: Cell, isFree: Free, options: PathOptio
   const path: Cell[] = [];
   for (let n: Node | undefined = found; n; n = n.parent) path.push({ x: n.x, y: n.y, z: n.z });
   path.reverse();
-  return options.simplify === false ? path : simplify(path, free);
+  return options.simplify === false ? path : simplify(path, free, floor);
 }
 
 /** findPath() in one go, for tests and short searches. */
@@ -198,13 +205,13 @@ export function findPathNow(from: Cell, to: Cell, free: Free, options: PathOptio
  * Leaves out the points of a way that a straight walk skips anyway: runs on one level with nothing in the way
  * (clearLine()). Corners, steps up and drops keep their points.
  */
-export function simplify(path: Cell[], free: Free): Cell[] {
+export function simplify(path: Cell[], free: Free, floor?: Free): Cell[] {
   if (path.length < 3) return path;
   const out: Cell[] = [path[0]!];
   let anchor = path[0]!;
   for (let i = 2; i < path.length; i++) {
     const cell = path[i]!, before = path[i - 1]!;
-    if (cell.y !== anchor.y || before.y !== anchor.y || !clearLine(anchor, cell, free)) {
+    if (cell.y !== anchor.y || before.y !== anchor.y || !clearLine(anchor, cell, free, floor)) {
       out.push(before);
       anchor = before;
     }
@@ -214,7 +221,7 @@ export function simplify(path: Cell[], free: Free): Cell[] {
 }
 
 /** Can a walker go straight from the middle of one cell to the middle of another on the same level? Every block its footprint touches on the way is open at feet and head height and has a floor. */
-export function clearLine(a: Cell, b: Cell, free: Free): boolean {
+export function clearLine(a: Cell, b: Cell, free: Free, floor: Free = (x, y, z) => !free(x, y, z)): boolean {
   if (a.y !== b.y) return false;
   const ax = a.x + 0.5, az = a.z + 0.5, bx = b.x + 0.5, bz = b.z + 0.5;
   const steps = Math.ceil(Math.hypot(bx - ax, bz - az) / LINE_SAMPLE);
@@ -224,7 +231,7 @@ export function clearLine(a: Cell, b: Cell, free: Free): boolean {
     for (const ox of [-HALF_WIDTH, HALF_WIDTH]) {
       for (const oz of [-HALF_WIDTH, HALF_WIDTH]) {
         const cx = Math.floor(x + ox), cz = Math.floor(z + oz);
-        if (!free(cx, a.y, cz) || !free(cx, a.y + 1, cz) || free(cx, a.y - 1, cz)) return false;
+        if (!free(cx, a.y, cz) || !free(cx, a.y + 1, cz) || !floor(cx, a.y - 1, cz)) return false;
       }
     }
   }

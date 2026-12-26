@@ -8,12 +8,13 @@
 //
 // A farm with pens (an animal farm: the kit's message has `pens`, see pens.ts) makes its farmer look after the
 // animals too: rancher.ts, called from work() here, on the same turns, with the same basket and deliveries.
-import { BlockPermutation, ItemStack, system, world, type Block, type Container, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
+import { BlockPermutation, ItemStack, system, world, type Block, type Container, type Entity, type Vector3 } from "@minecraft/server";
 import { BLUEPRINTS, FARMLAND, fieldPlacesOf, placeOf, type Blueprint, type Cardinal, type FieldPlace } from "./blueprints/index.js";
 import { CARDINALS, blockAt, safe } from "./buildkits.js";
 import { parsePens, type Pen } from "./pens.js";
 import { produceName, ranch, resetRanchCooldowns } from "./rancher.js";
 import { TOWNSPERSON, WORKPLACE_PROPERTY, WORK_SPOT_PROPERTY, isLeaving, jobOf, nameOf, say, workersOnErrand } from "./townspeople.js";
+import { stopWalking, walkTo } from "./walking.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 /** A farmer does one thing (pick a crop, plant one, a delivery) every this many ticks (20 = 1 second). */
@@ -58,16 +59,9 @@ const COMPLAIN_TICKS = 2400;
 const NIGHT_START = 13000;
 const NIGHT_END = 23000;
 /**
- * Moving (see goTo): a hop of HOP_BLOCKS every HOP_TICKS (1 block every 4 ticks = 5 blocks a second, a brisk walk).
- * A spot they can't stand on (a wall, water) is skipped, up to HOP_SKIP blocks further along. With a player within
- * WATCH_RANGE blocks they stand still instead, and give up after WATCH_WAIT_TICKS of that.
+ * Moving (see goTo; the walk itself is walking.ts). Close enough (blocks, flat) to a place to stand on: the crate's
+ * side, and the work spot when the farmer goes home after its errands.
  */
-const HOP_BLOCKS = 1;
-const HOP_TICKS = 4;
-const HOP_SKIP = 3;
-const WATCH_RANGE = 4;
-const WATCH_WAIT_TICKS = 200;
-/** Close enough (blocks) to a place to stand on: the crate's side, the work spot. */
 const ARRIVE = 1;
 const HOME_REACH = 2;
 /**
@@ -160,79 +154,47 @@ function setBasket(farmer: Entity, basket: Basket): void {
 }
 
 // ===== moving =====
-/** Can somebody stand in this block (feet or head)? Air, and crops (walking through them tramples nothing). */
-const isOpen = (b: Block): boolean => b.isAir || Object.hasOwn(CROPS, b.typeId);
-/** Nobody stands on these: they are taller than they look, and a farmer put on a pen's fence stays stuck in it. They are hopped over. */
-const TOO_TALL = /fence|wall/;
-/**
- * The height to stand at in a column, near `guess`: on something, feet and head free. Undefined: nowhere to stand
- * there (a wall, water); "unloaded": that place isn't loaded.
- */
-function standingHeight(dimension: Dimension, x: number, z: number, guess: number): number | undefined | "unloaded" {
-  for (const dy of [0, -1, 1, -2, 2]) {
-    const feet = blockAt(dimension, { x, y: guess + dy, z });
-    if (!feet) return "unloaded";
-    const below = feet.below();
-    const head = feet.above();
-    if (below && head && isOpen(feet) && isOpen(head) && !isOpen(below) && !below.isLiquid && !TOO_TALL.test(below.typeId)) return guess + dy;
-  }
-  return undefined;
-}
+/** Farmers that walked away from their work spot and haven't been walked home yet (see goHome). */
+const away = new Set<string>();
 
-/** One hop towards the target. True: there; false: can't (gone, not loaded); undefined: on the way (or waiting for a player to step back). */
-function hop(person: Entity, target: Vector3, reach: number): boolean | undefined {
-  if (!person.isValid || isLeaving(person)) return false;
-  const dimension = person.dimension;
-  const at = person.location;
-  const left = flat(at, target);
-  if (left <= reach && Math.abs(at.y - target.y) <= 2) return true;
-  if (!blockAt(dimension, target)) return false;
-  // Somebody is standing right here: no hopping about in front of them.
-  if (dimension.getPlayers({ location: at, maxDistance: WATCH_RANGE }).length > 0) return undefined;
-  const look = (y: number): Vector3 => ({ x: target.x, y: y + 1.5, z: target.z });
-  for (let skip = 0; skip <= HOP_SKIP; skip++) {
-    const far = HOP_BLOCKS + skip;
-    if (far >= left) break; // the last hop goes to the place itself
-    const x = Math.floor(at.x + ((target.x - at.x) * far) / left) + 0.5;
-    const z = Math.floor(at.z + ((target.z - at.z) * far) / left) + 0.5;
-    if (Math.floor(x) === Math.floor(at.x) && Math.floor(z) === Math.floor(at.z)) continue; // the block it is in already: no step at all
-    const y = standingHeight(dimension, x, z, Math.round(at.y + ((target.y - at.y) * far) / left));
-    if (y === "unloaded") return false;
-    // Never a jump or a fall: it is put on the ground there (also on farmland: nothing is trampled). Not into a fence or a wall.
-    if (y !== undefined && person.tryTeleport({ x, y, z }, { checkForBlocks: true, facingLocation: look(y) })) return undefined;
+/**
+ * The one seam every move of a farmer goes through (rancher.ts gets it lent). Walks a townsperson to `target` (a
+ * place to stand: anywhere in the block, feet height) and resolves true once it is within `reach` blocks of it
+ * (flat), false when it didn't get there (it is gone or waving goodbye, there is no way and somebody is watching,
+ * its walk was stopped). The walk is walking.ts's walkTo(): it finds the way round fences, walls and water, and
+ * through fence gates and front doors, which close behind it. Somebody who is there already doesn't move.
+ * Whoever sends a farmer somewhere walks it home again: goHome().
+ */
+export async function goTo(person: Entity, target: Vector3, reach = ARRIVE): Promise<boolean> {
+  try {
+    if (!person.isValid || isLeaving(person)) return false;
+    const at = person.location;
+    if (flat(at, target) <= reach && Math.abs(at.y - target.y) <= 2) return true;
+    away.add(person.id);
+  } catch {
+    return false; // the entity went away
   }
-  // Nothing to stand on in between (a wall, a pond), or nearly there: straight to the place, which the caller knows is free.
-  person.tryTeleport(target, { facingLocation: look(target.y) });
-  return undefined;
+  return walkTo(person, target, { reach });
 }
 
 /**
- * THE SEAM TO SWAP: every move a farmer makes goes through here. Takes a townsperson to `target` (a place to stand:
- * the middle of a block, feet height) and resolves true once it is within `reach` blocks of it, false when it
- * didn't get there (it is gone, the place isn't loaded, a player stood in the way for too long).
- *
- * For now: short teleport hops along the straight line, on the ground, facing the target (see HOP_BLOCKS), which
- * looks like gliding and goes through walls and fences instead of doors. Stable scripts can't give a mob a place
- * to walk to (see "Front doors" in Cooper-City-Life/AGENTS.md); a real walk replaces the inside of this function.
+ * The trip back: a farmer that walked somewhere (goTo) walks to its work spot again. Called when its errands are
+ * over: after a delivery, and after the turn in which it found nothing more to do or didn't get somewhere (see
+ * start()). Not between two crops or two animals: it stays in the field until the work there is done.
+ * If the walk home fails too (no way and somebody is watching), keepWorkersAtWork (townspeople.ts) puts it back.
  */
-export function goTo(person: Entity, target: Vector3, reach = ARRIVE): Promise<boolean> {
-  return new Promise((resolve) => {
-    let until = -1;
-    const step = (): void => {
-      let there: boolean | undefined = false;
-      try {
-        // Twice the time the hops take, plus the wait for players in the way.
-        if (until < 0) until = system.currentTick + Math.ceil(flat(person.location, target) / HOP_BLOCKS) * HOP_TICKS * 2 + WATCH_WAIT_TICKS;
-        there = hop(person, target, reach);
-      } catch {
-        there = false; // the entity went away between two hops
-      }
-      if (there !== undefined) resolve(there);
-      else if (system.currentTick >= until) resolve(false);
-      else system.runTimeout(step, HOP_TICKS);
-    };
-    step();
-  });
+async function goHome(farmer: Entity): Promise<void> {
+  let id: string | undefined;
+  try {
+    id = farmer.id;
+    if (!away.delete(id) || !farmer.isValid || isLeaving(farmer)) return;
+    const spot = farmer.getDynamicProperty(WORK_SPOT_PROPERTY);
+    if (isVector(spot)) await goTo(farmer, spot, HOME_REACH);
+  } catch {
+    // the entity went away
+  } finally {
+    if (id !== undefined) away.delete(id);
+  }
 }
 
 // ===== the farm =====
@@ -358,7 +320,8 @@ async function deliver(farmer: Entity, farm: Workplace, basket: Basket): Promise
   }
   const { store } = near;
   const crateAt = placeOf(store.bp, store.kit, store.facing, store.bp.crate!.at);
-  // keepWorkersAtWork (townspeople.ts) leaves them alone for the trip.
+  // keepWorkersAtWork (townspeople.ts) leaves a walking worker alone by itself; this covers the whole trip, also
+  // the moments between its walks (at the crate, far past the leash), so it is never put back half way.
   workersOnErrand.add(id);
   try {
     if (!(await goTo(farmer, middle(placeOf(store.bp, store.kit, store.facing, store.bp.crate!.from))))) return { id, did: "stuck", basket };
@@ -380,10 +343,9 @@ async function deliver(farmer: Entity, farm: Workplace, basket: Basket): Promise
     if (grocer) say(grocer, THANKS_LINE.replaceAll("{name}", nameOf(grocer)).replaceAll("{farmer}", nameOf(farmer)));
     return { id, did: "deliver", basket, delivered, thanked: grocer?.nameTag };
   } finally {
-    // Back to the farm, whatever happened; if that fails too, keepWorkersAtWork brings them back.
+    // Back to the farm on foot, whatever happened; if that fails too, keepWorkersAtWork brings them back.
     try {
-      const spot = farmer.isValid ? farmer.getDynamicProperty(WORK_SPOT_PROPERTY) : undefined;
-      if (isVector(spot)) await goTo(farmer, spot, HOME_REACH);
+      await goHome(farmer);
     } finally {
       workersOnErrand.delete(id);
     }
@@ -471,10 +433,11 @@ async function tendAnimals(farmer: Entity, farm: Workplace, basket: Basket): Pro
   return turn;
 }
 
-/** The farm is gone: the farmer forgets it (and keeps what is in the basket). */
+/** The farm is gone: the farmer forgets it (and keeps what is in the basket), and stops where it is if it was walking for the farm. */
 function forget(farmer: Entity): void {
   farmer.setDynamicProperty(WORKPLACE_PROPERTY, undefined);
   roster.delete(farmer.id);
+  if (away.has(farmer.id)) stopWalking(farmer);
 }
 
 /** Farmers that are loaded, and when each does its next thing (tick). */
@@ -493,7 +456,20 @@ function start(farmer: Entity): void {
     working.delete(id);
     if (reportWanted.delete(id)) report(r);
   };
-  work(farmer).then(done, (err: unknown) => {
+  // The turn, and then the trip back when the errands are over: a result with a place (`at`: a crop, an animal)
+  // means there is more to do out there, so the farmer stays; everything else (nothing to do, didn't get there,
+  // the farm isn't loaded or gone) ends with the walk home. deliver() has walked home already.
+  const turn = async (): Promise<Report> => {
+    try {
+      const result = await work(farmer);
+      if (result.at === undefined) await goHome(farmer);
+      return result;
+    } catch (err) {
+      await goHome(farmer);
+      throw err;
+    }
+  };
+  turn().then(done, (err: unknown) => {
     safe("farmer", () => {
       throw err;
     });
@@ -580,6 +556,7 @@ export function registerFarmers(): void {
   world.afterEvents.entityRemove.subscribe(({ removedEntityId }) => {
     roster.delete(removedEntityId);
     workersOnErrand.delete(removedEntityId);
+    away.delete(removedEntityId);
     complained.delete(removedEntityId);
   });
 }

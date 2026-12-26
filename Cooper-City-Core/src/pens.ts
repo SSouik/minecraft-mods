@@ -21,6 +21,13 @@ export interface Pen {
 
 /** At most this many pens per farm are kept (the workplace is stored on the farmer). */
 const MAX_PENS = 16;
+/**
+ * An animal leaning on the pen's fence is in the pen: its middle may be this far (blocks) into the fence's block.
+ * A fence rail is 0.25 thick in the middle of its block, a baby animal 0.45 wide: pushed at the fence its middle is
+ * 0.15 blocks into the fence's block (measured: z 8.15 for a fence at 8), and it wasn't counted. One outside the
+ * fence can't get nearer than 0.85 from the pen's edge.
+ */
+export const PEN_EDGE = 0.2;
 
 const isPoint = (v: unknown): v is Point => typeof v === "object" && v !== null && (["x", "y", "z"] as const).every((k) => Number.isFinite((v as Record<string, unknown>)[k]));
 
@@ -55,10 +62,9 @@ export function parsePens(raw: unknown): Pen[] {
   return pens;
 }
 
-/** Is this place (an entity's feet) in the pen? Sideways exactly its blocks; in height from its floor to a block above its top (a chicken on a hay bale). */
+/** Is this place (an entity's feet) in the pen? Sideways its blocks and PEN_EDGE more (leaning on the fence); in height from its floor to a block above its top (a chicken on a hay bale). */
 export function inPen(pen: Pen, at: Point): boolean {
-  const x = Math.floor(at.x), z = Math.floor(at.z);
-  return x >= pen.min.x && x <= pen.max.x && z >= pen.min.z && z <= pen.max.z && at.y >= pen.min.y - 0.5 && at.y < pen.max.y + 2;
+  return at.x >= pen.min.x - PEN_EDGE && at.x < pen.max.x + 1 + PEN_EDGE && at.z >= pen.min.z - PEN_EDGE && at.z < pen.max.z + 1 + PEN_EDGE && at.y >= pen.min.y - 0.5 && at.y < pen.max.y + 2;
 }
 
 /**

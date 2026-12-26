@@ -1,7 +1,7 @@
 // Cooper City Life's animal farms (Cooper-City-Core/src/pens.ts and rancher.ts), without the game. Needs
 // `npm run build` first (it loads the compiled pens.js, which imports nothing from the game).
 //   - parsePens reads the provisional `pens` of a furn:kit_built message and drops what isn't a pen
-//   - inPen: only the pen's own blocks
+//   - inPen: only the pen's own blocks, and an animal leaning on its fence
 //   - tooMany / roomForBaby: the limit rules (one goes at limit + 1, never below the parents; a baby only under the limit)
 //   - rancher.ts has a limit, meat and a line for every kind
 // The in-game side (collecting, shearing, milking, babies, the butcher) is gametest/src/cooper-city-rancher.ts.
@@ -14,7 +14,7 @@ import { repoRoot } from "../addons.mjs";
 
 const compiled = join(repoRoot, "Cooper-City-Core", "build", "pens.js");
 assert.ok(existsSync(compiled), "Cooper-City-Core/build/pens.js is missing: run npm run build first");
-const { KINDS, parsePens, kindOf, inPen, tooMany, roomForBaby } = await import(pathToFileURL(compiled).href);
+const { KINDS, parsePens, kindOf, inPen, tooMany, roomForBaby, PEN_EDGE } = await import(pathToFileURL(compiled).href);
 const script = readFileSync(join(repoRoot, "Cooper-City-Core", "src", "rancher.ts"), "utf8");
 
 test("parsePens reads the pens of a kit_built message", () => {
@@ -52,10 +52,14 @@ test("kindOf knows the four animals by id or pen name", () => {
   for (const other of ["minecraft:wolf", "barn", "", undefined, 4]) assert.equal(kindOf(other), undefined);
 });
 
-test("inPen is exactly the pen's blocks", () => {
+test("inPen is the pen's blocks, and leaning on its fence", () => {
   const pen = { id: "p", min: { x: -3, y: 64, z: 10 }, max: { x: 1, y: 64, z: 12 } };
   for (const at of [{ x: -3, y: 64, z: 10 }, { x: 1.99, y: 64, z: 12.99 }, { x: -0.5, y: 64.5, z: 11 }, { x: 0, y: 65.5, z: 11 }, { x: 0, y: 63.9, z: 11 }]) assert.ok(inPen(pen, at), `${JSON.stringify(at)} is in the pen`);
-  for (const at of [{ x: -3.01, y: 64, z: 11 }, { x: 2, y: 64, z: 11 }, { x: 0, y: 64, z: 9.99 }, { x: 0, y: 64, z: 13 }, { x: 0, y: 66, z: 11 }, { x: 0, y: 63, z: 11 }]) assert.ok(!inPen(pen, at), `${JSON.stringify(at)} is outside the pen`);
+  // A baby pushed at the fence has its middle 0.15 blocks in the fence's block: still in the pen.
+  for (const at of [{ x: -3.15, y: 64, z: 11 }, { x: 2.15, y: 64, z: 11 }, { x: 0, y: 64, z: 9.85 }, { x: 0, y: 64, z: 13.15 }]) assert.ok(inPen(pen, at), `${JSON.stringify(at)} leans on the fence: in the pen`);
+  assert.ok(PEN_EDGE >= 0.15 && PEN_EDGE < 0.5, "an animal on the other side of the fence must stay outside");
+  // The nearest an animal outside the fence gets: 0.85 from the pen's edge.
+  for (const at of [{ x: -3.85, y: 64, z: 11 }, { x: 2.85, y: 64, z: 11 }, { x: 0, y: 64, z: 9.15 }, { x: 0, y: 64, z: 13.85 }, { x: 0, y: 66, z: 11 }, { x: 0, y: 63, z: 11 }]) assert.ok(!inPen(pen, at), `${JSON.stringify(at)} is outside the pen`);
 });
 
 test("one goes only over the limit, and a baby is born only under it", () => {

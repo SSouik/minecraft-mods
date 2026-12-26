@@ -5,7 +5,9 @@
 // (furn:kit_built), so the farmer's workplace is the real Farm blueprint. Core's dynamic properties (the basket)
 // can't be read from this pack: `/scriptevent furn:farmer_work <id>` makes a farmer do its next thing now and Core
 // answers with furn:farmer_report (what it did, the basket); furn:farmer_basket fills the basket.
-// No players in these tests (a farmer stands still while a player is within 4 blocks), and their own batches.
+// The farmers walk (Core's walking.ts): round fences and water, through the fence gate, home again when the work is
+// done. No players in these tests (with nobody watching, a walker without a way is put there: the trail() of a test
+// shows such a jump), and their own batches.
 import { BlockPermutation, ItemStack, system, type Container, type Entity, type Vector3 } from "@minecraft/server";
 import type { Test } from "@minecraft/server-gametest";
 import { BLUEPRINTS } from "./blueprints.js";
@@ -64,7 +66,7 @@ function plantAt(test: Test, at: Vector3): string {
 }
 const soilOf = (test: Test, col: number, row: number): string => test.getBlock(soilAt(col, row)).typeId.replace("minecraft:", "");
 
-/** Somebody a finished building brought, on the worker's block; kept from wandering (a farmer still moves: it is hopped along by Core). */
+/** Somebody a finished building brought, on the worker's block; kept from wandering (a farmer still moves: Core's script walks it). */
 async function worker(test: Test, blueprint: string, job: string, kit: Vector3, spot: Vector3): Promise<Entity> {
   const message = { blueprint, dimension: test.getDimension().id, kit: test.worldBlockLocation(kit), facing: "south", job, worker: test.worldBlockLocation(spot) };
   system.sendScriptEvent("furn:kit_built", JSON.stringify(message));
@@ -73,6 +75,8 @@ async function worker(test: Test, blueprint: string, job: string, kit: Vector3, 
   const who = test.getDimension().getEntities({ type: PERSON, location: { x: w.x + 0.5, y: w.y, z: w.z + 0.5 }, maxDistance: 2, closest: 1 })[0];
   expect(who !== undefined && who.getProperty("furn:job") === job, `the finished ${blueprint} brought no ${job}`);
   who!.addEffect("slowness", 20000, { amplifier: 255, showParticles: false });
+  // It takes its turns only when the test says so (Core's PAUSED_TAG): a turn of its own in between would be counted too.
+  who!.addTag("furn_farmer_paused");
   return who!;
 }
 const farmerOf = (test: Test): Promise<Entity> => worker(test, "farm", "farmer", FARM_KIT, { x: FARM.worker.spot[0], y: FLOOR_Y + 1, z: FARM.worker.spot[1] });
@@ -125,7 +129,45 @@ function tidy(test: Test, people: (Entity | undefined)[], height = 1): void {
       if (test.getBlock({ x, y: FLOOR_Y, z }).typeId !== "minecraft:stone") test.setBlockType("minecraft:stone", { x, y: FLOOR_Y, z });
     }
 }
-const OPTIONS = { maxTicks: 900, batch: BATCH, structure: BIG_FLOOR };
+const OPTIONS = { maxTicks: 1500, batch: BATCH, structure: BIG_FLOOR };
+
+/** Where somebody went, looked at every tick until stop(). */
+interface Trail {
+  /** The floor cells ("x,z", the test's own coordinates) its feet were in. */
+  cells: Set<string>;
+  /** Ticks with its feet in a column with a fence or wall, and ticks in water. */
+  onFence: number;
+  inWater: number;
+  /** Blocks walked (flat), and the biggest move in one tick (walking is 0.1; a teleport shows as a jump). */
+  walked: number;
+  jump: number;
+  /** Ticks the gate (if one is watched) was open. */
+  gateOpen: number;
+  stop(): void;
+}
+function trail(test: Test, who: Entity, gate?: Vector3): Trail {
+  let last = who.location;
+  const level = test.worldBlockLocation({ x: 0, y: FLOOR_Y + 1, z: 0 }).y;
+  const t: Trail = { cells: new Set(), onFence: 0, inWater: 0, walked: 0, jump: 0, gateOpen: 0, stop: () => system.clearRun(run) };
+  const run = system.runInterval(() => {
+    try {
+      if (!who.isValid) return;
+      const at = who.location;
+      const rel = test.relativeLocation(at);
+      t.cells.add(`${Math.floor(rel.x)},${Math.floor(rel.z)}`);
+      if (/fence$|_wall$/.test(who.dimension.getBlock({ x: at.x, y: level, z: at.z })?.typeId ?? "")) t.onFence++;
+      if (who.dimension.getBlock({ x: at.x, y: at.y + 0.2, z: at.z })?.isLiquid || who.isInWater) t.inWater++;
+      const moved = Math.hypot(at.x - last.x, at.z - last.z);
+      t.walked += moved;
+      t.jump = Math.max(t.jump, moved);
+      last = at;
+      if (gate && test.getBlock(gate).permutation.getState("open_bit" as never) === (true as never)) t.gateOpen++;
+    } catch {
+      // the test is over
+    }
+  }, 1);
+  return t;
+}
 
 gametest(
   CLS,
@@ -331,20 +373,83 @@ gametest(
 
 gametest(
   CLS,
+  "farmer_walks_round_the_fence_and_through_the_gate",
+  async (test) => {
+    let farmer: Entity | undefined;
+    let there: Trail | undefined, back: Trail | undefined;
+    try {
+      // The Farm's wheat field with a fence all round it and one gate, in the south fence. The farmer appears on its
+      // work spot east of the fence; the one ripe wheat is at the north end of the field, 7 blocks away, the fence between.
+      const y = FLOOR_Y + 1;
+      const GATE: Vector3 = { x: 2, y, z: 14 };
+      for (let x = 0; x <= 4; x++) for (let z = 8; z <= 14; z++) if (x === 0 || x === 4 || z === 8 || z === 14) test.setBlockType("minecraft:oak_fence", { x, y, z });
+      test.setBlockPermutation(BlockPermutation.resolve("minecraft:fence_gate", { "minecraft:cardinal_direction": "south" }), GATE);
+      field(test, 1, 9, "minecraft:wheat", 7);
+      const gateIsOpen = (): boolean => test.getBlock(GATE).permutation.getState("open_bit" as never) === (true as never);
+      const inField = (at: Vector3): boolean => {
+        const rel = test.relativeLocation(at);
+        return rel.x > 1 && rel.x < 4 && rel.z > 9 && rel.z < 14;
+      };
+      farmer = await farmerOf(test);
+      const home = { ...farmer.location };
+      const openBefore = gateIsOpen();
+      // The way there.
+      there = trail(test, farmer, GATE);
+      const started = system.currentTick;
+      const picked = await step(test, farmer);
+      const took = system.currentTick - started;
+      await test.idle(10);
+      there.stop();
+      const wheat = plantAt(test, cropAt(1, 9));
+      const inside = inField(farmer.location), openThen = gateIsOpen();
+      // Nothing more to do: the farmer walks home, out through the gate.
+      back = trail(test, farmer, GATE);
+      const next = await step(test, farmer);
+      await test.idle(10);
+      back.stop();
+      const fromHome = Math.hypot(farmer.location.x - home.x, farmer.location.z - home.z), openAfter = gateIsOpen();
+      const gateCell = `${GATE.x},${GATE.z}`;
+      note(test, `${CLS}:farmer_walks_round_the_fence_and_through_the_gate`, `ripe wheat 7 blocks away behind a fence with one gate: the farmer did "${picked.did}" after ${(took / 20).toFixed(1)} s and ${there.walked.toFixed(1)} blocks (biggest move in a tick ${there.jump.toFixed(2)}), through the gate: ${there.cells.has(gateCell)}, ticks on a fence: ${there.onFence}, gate open for ${there.gateOpen} ticks and open afterwards: ${openThen}, the farmer inside the fence: ${inside}, the wheat: ${wheat}; then "${next.did}" and home: ${back.walked.toFixed(1)} blocks (biggest move ${back.jump.toFixed(2)}), through the gate: ${back.cells.has(gateCell)}, ticks on a fence: ${back.onFence}, gate open for ${back.gateOpen} ticks and open afterwards: ${openAfter}, ${fromHome.toFixed(1)} blocks from where it started`);
+      expect(!openBefore, "the gate was open before the farmer set off");
+      expect(picked.did === "harvest" && (wheat === "wheat 0" || wheat === "wheat 1"), `the farmer did "${picked.did}" and the wheat is ${wheat}`);
+      expect(there.cells.has(gateCell), `the farmer never passed the gate on its way to the wheat (it was in ${there.cells.size} cells; biggest move in a tick ${there.jump.toFixed(2)} blocks)`);
+      expect(there.onFence === 0, `the farmer was on or in a fence for ${there.onFence} ticks on its way to the wheat`);
+      expect(there.jump < 0.3, `the farmer moved ${there.jump.toFixed(2)} blocks in one tick on its way to the wheat: that is no walk`);
+      expect(there.gateOpen > 0 && there.gateOpen <= 60, `the gate was open for ${there.gateOpen} ticks while the farmer went in`);
+      expect(!openThen, "the gate is still open after the farmer went in");
+      expect(inside, "after picking the wheat the farmer isn't inside the fence");
+      expect(next.did === "idle", `with nothing ripe left the farmer did "${next.did}"`);
+      expect(back.cells.has(gateCell) && back.onFence === 0 && back.jump < 0.3, `on the way home: through the gate: ${back.cells.has(gateCell)}, ticks on a fence: ${back.onFence}, biggest move in a tick ${back.jump.toFixed(2)}`);
+      expect(fromHome <= 3, `after its work the farmer is ${fromHome.toFixed(1)} blocks from its work spot`);
+      expect(back.gateOpen > 0 && !openAfter, `the gate was open for ${back.gateOpen} ticks on the way home and is ${openAfter ? "still open" : "closed"} now`);
+    } finally {
+      there?.stop();
+      back?.stop();
+      tidy(test, [farmer]);
+    }
+  },
+  OPTIONS,
+);
+
+gametest(
+  CLS,
   "farmer_tends_a_farm_a_kit_built",
   async (test) => {
     let farmer: Entity | undefined;
+    let walk: Trail | undefined;
     try {
       // A real Farm kit builds the farm (fences, water channels, the farmhouse) and reports it itself; its farmer goes to work.
       const kit = test.worldBlockLocation(FARM_KIT);
       const spot = test.worldBlockLocation({ x: FARM.worker.spot[0], y: FLOOR_Y + 1, z: FARM.worker.spot[1] });
       system.sendScriptEvent("furn:build_kit", `farm ${kit.x} ${kit.y} ${kit.z} south`);
       let waited = 0;
-      for (; waited < 900 && !farmer; waited += 10) {
-        await test.idle(10);
+      for (; waited < 900 && !farmer; waited += 2) {
+        await test.idle(2);
         farmer = test.getDimension().getEntities({ type: PERSON, location: { x: spot.x + 0.5, y: spot.y, z: spot.z + 0.5 }, maxDistance: 3, closest: 1 })[0];
       }
       expect(farmer !== undefined && farmer.getProperty("furn:job") === "farmer", `no farmer ${waited} ticks after the Farm kit was started`);
+      // Its turns are the test's (Core's PAUSED_TAG): a turn of its own in between would pick a sixth crop.
+      farmer!.addTag("furn_farmer_paused");
       const cells: [number, number][] = [];
       FARM.layers[0]!.forEach((line, row) => [...line].forEach((ch, col) => void (FARM.palette[ch]?.id === "minecraft:farmland" && cells.push([col, row]))));
       const ripeNow = (): number => cells.filter(([col, row]) => plantAt(test, cropAt(col, row)).endsWith(" 7")).length;
@@ -354,26 +459,40 @@ gametest(
         return n;
       };
       const ripeBefore = ripeNow(), fencesBefore = fences();
+      // The two fields beside the path are picked already (seedlings): the ripe crops are in the outer fields, behind
+      // the water channels, so the farmer has to walk there, round the water.
+      for (const [col, row] of cells) {
+        if (col < 5 || col > 11) continue;
+        const crop = test.getBlock(cropAt(col, row));
+        test.setBlockPermutation(crop.permutation.withState("growth" as never, 0 as never), cropAt(col, row));
+      }
+      const ripeOuter = ripeNow();
       // Five crops: at most 15 items, so the basket never gets full here.
       const done: Report[] = [];
       const stoodOn: string[] = [];
+      walk = trail(test, farmer!);
       for (let i = 0; i < 5; i++) {
         done.push(await step(test, farmer!));
         const at = farmer!.location;
         stoodOn.push(test.getDimension().getBlock({ x: at.x, y: at.y - 0.5, z: at.z })?.typeId.replace("minecraft:", "") ?? "?");
       }
+      walk.stop();
       const soils = new Set(cells.map(([col, row]) => soilOf(test, col, row)));
       const picked = done.filter((r) => r.did === "harvest");
       const far = Math.max(...picked.map((r) => (r.at ? Math.hypot(r.at.x + 0.5 - farmer!.location.x, r.at.z + 0.5 - farmer!.location.z) : 99)));
       const basket = done[done.length - 1]!.basket;
-      note(test, `${CLS}:farmer_tends_a_farm_a_kit_built`, `a Farm kit's farmer was there ${waited} ticks after the kit started; ${ripeBefore} ripe crops, then the farmer did ${done.map((r) => r.did).join(", ")}: ${ripeNow()} ripe left, basket ${show(basket)}; it stood on ${[...new Set(stoodOn)].join(", ")}; soil of the 60 field cells: ${[...soils].join(", ")}; fence blocks ${fencesBefore} -> ${fences()}`);
+      note(test, `${CLS}:farmer_tends_a_farm_a_kit_built`, `a Farm kit's farmer was there ${waited} ticks after the kit started; ${ripeBefore} ripe crops, ${ripeOuter} with the two fields by the path picked; then the farmer did ${done.map((r) => r.did).join(", ")}: ${ripeNow()} ripe left, basket ${show(basket)}; it walked ${walk.walked.toFixed(1)} blocks (biggest move in a tick ${walk.jump.toFixed(2)}), ticks in water: ${walk.inWater}, on a fence: ${walk.onFence}; it stood on ${[...new Set(stoodOn)].join(", ")}; soil of the 60 field cells: ${[...soils].join(", ")}; fence blocks ${fencesBefore} -> ${fences()}`);
       expect(cells.length === 60 && ripeBefore === 60, `the built farm has ${ripeBefore} ripe crops on ${cells.length} field cells`);
-      expect(picked.length === 5 && ripeNow() === 55, `the farmer did ${done.map((r) => r.did).join(", ")} and ${ripeNow()} crops are still ripe`);
+      expect(ripeOuter === 30, `with the two fields by the path picked ${ripeOuter} crops are ripe, not 30`);
+      expect(picked.length === 5 && ripeNow() === 25, `the farmer did ${done.map((r) => r.did).join(", ")} and ${ripeNow()} crops are still ripe`);
+      expect(walk.walked > 3 && walk.jump < 0.3, `the farmer walked ${walk.walked.toFixed(1)} blocks to the outer field, biggest move in a tick ${walk.jump.toFixed(2)}`);
+      expect(walk.inWater === 0 && walk.onFence === 0, `the farmer was in the water for ${walk.inWater} ticks and on a fence for ${walk.onFence}`);
       expect(count(basket) >= 5 && count(basket) < BASKET_FULL, `the basket holds ${show(basket)}`);
       expect(soils.size === 1 && soils.has("farmland"), `the soil of the fields is now ${[...soils].join(", ")}`);
       expect(fences() === fencesBefore && fencesBefore > 50, `the farm had ${fencesBefore} fence blocks and now has ${fences()}`);
       expect(far <= 6, `the farmer ended ${far.toFixed(1)} blocks from a crop it picked`);
     } finally {
+      walk?.stop();
       tidy(test, [farmer], FARM.layers.length);
     }
   },

@@ -5,6 +5,7 @@
 //   - the farmer knows every crop the Farm grows
 //   - the Grocery Store's delivery crate is a barrel inside the store with a free cell to stand on next to it
 //   - the swing the script plays is an animation of the Cooper City Life pack
+//   - farmers move by walking (walking.ts), never by teleport, and can walk between the crops they know
 // The in-game side (picking, planting, delivering) is gametest/src/cooper-city-farmer.ts.
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
@@ -105,4 +106,15 @@ test("the farmer's swing is an animation of Cooper City Life", () => {
   const file = JSON.parse(readFileSync(join(repoRoot, "Cooper-City-Life", "packs", "RP", "animations", "townsperson.animation.json"), "utf8"));
   assert.ok(file.animations[name], `${name} is not in townsperson.animation.json`);
   assert.ok(file.animations[name].animation_length > 0 && !file.animations[name].loop, "the swing ends by itself");
+});
+
+test("farmers walk: every move is walkTo, and their crops are no walls", () => {
+  assert.match(script, /export async function goTo\(person: Entity, target: Vector3, reach = ARRIVE\): Promise<boolean>/, "goTo() is the seam rancher.ts is lent");
+  assert.match(script, /return walkTo\(person, target, \{ reach \}\);/, "goTo() doesn't walk (walking.ts walkTo)");
+  assert.ok(!/[tT]eleport\(/.test(script), "farmer.ts teleports somebody");
+  const walking = readFileSync(join(repoRoot, "Cooper-City-Core", "src", "walking.ts"), "utf8");
+  const through = new RegExp(/const WALK_THROUGH = \/(.+)\/;/.exec(walking)?.[1] ?? "^$");
+  for (const crop of CROPS.keys()) assert.ok(through.test(crop), `a walker takes ${crop} for a wall: the farmer can't get to it`);
+  const rancher = readFileSync(join(repoRoot, "Cooper-City-Core", "src", "rancher.ts"), "utf8");
+  assert.ok(!/[tT]eleport\(/.test(rancher) && /tools\.goTo\(/.test(rancher), "rancher.ts moves the farmer by itself");
 });
