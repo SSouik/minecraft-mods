@@ -100,6 +100,8 @@ const gametests = readFileSync(join(repoRoot, "gametest", "src", "cooper-city-li
 const lang = readFileSync(join(life, "RP", "texts", "en_US.lang"), "utf8");
 /** Jobs that have a work outfit: a skin <job>_0. */
 const outfitJobs = entity.description.properties["furn:job"].values.filter((job) => skinNames.includes(`${job}_0`));
+/** Jobs without a spawn egg: their people come with Cooper City Town's build kits. */
+const EGGLESS_JOBS = ["farmer", "barista", "grocer"];
 
 test("kids are a small, quick kind of townsperson with their own looks", () => {
   const kid = entity.component_groups["furn:kid"];
@@ -122,8 +124,9 @@ test("kids are a small, quick kind of townsperson with their own looks", () => {
   assert.ok(readJson(join(life, "RP", "animations", "townsperson.animation.json")).animations["animation.furn_townsperson.kid"].bones.head.scale > 1);
 });
 
-test("every job with a work outfit: skins, the render controller, lines and a count the GameTests know", () => {
-  assert.deepEqual(outfitJobs, ["mail_carrier", "doctor", "teacher", "police", "firefighter"]);
+test("every job has a work outfit: skins, the render controller, lines and a count the GameTests know", () => {
+  assert.deepEqual(outfitJobs, entity.description.properties["furn:job"].values.filter((job) => job !== "none"), "every job but none has a skin <job>_0");
+  assert.deepEqual(outfitJobs, ["farmer", "barista", "grocer", "mail_carrier", "doctor", "teacher", "police", "firefighter"]);
   const controller = readJson(join(life, "RP", "render_controllers", "townsperson.render_controllers.json")).render_controllers["controller.render.furn_townsperson"];
   const pick = controller.textures[0];
   const outfits = Number(/const OUTFITS = (\d+);/.exec(gametests)?.[1]);
@@ -134,18 +137,22 @@ test("every job with a work outfit: skins, the render controller, lines and a co
     assert.ok(pick.includes(`query.property('furn:job') == '${job}' ? ${skinNames.indexOf(`${job}_0`)} + math.mod(query.mark_variant, ${count})`), `the render controller doesn't dress a ${job}: ${pick}`);
   }
   assert.ok(pick.endsWith(`query.variant${")".repeat(outfitJobs.length)}]`), "everybody else wears their own look");
+  assert.ok(!pick.includes("== 'none'"), "no job: the everyday look");
+  // No skin is left over, and none is missing: the client entity and the render controller list the same ones, in the same order.
+  assert.deepEqual(controller.arrays.textures["Array.looks"], skinNames.map((name) => `Texture.${name}`));
+  for (const name of skinNames) assert.ok(existsSync(join(life, "RP", "textures", "entity", "townsperson", `${name}.png`)), `no skin file ${name}.png`);
   // Which outfit: minecraft:mark_variant, picked on spawn.
   const marks = entity.events["minecraft:entity_spawned"].sequence[1].randomize.map((r) => entity.component_groups[r.add.component_groups[0]]["minecraft:mark_variant"].value);
   assert.deepEqual(marks, Array.from({ length: outfits }, (_, i) => i));
-  // Every job (also the ones without an outfit yet) has its own lines.
+  // Every job has its own lines.
   const jobs = entity.description.properties["furn:job"].values.filter((job) => job !== "none");
   for (const job of jobs) assert.ok(new RegExp(`^  ${job}: \\[".*\\{name\\}`, "m").test(script), `JOB_LINES has no lines with {name} for ${job}`);
 });
 
-test("one spawn egg for kids and for every job with an outfit", () => {
+test("one spawn egg for kids and for every job that has one", () => {
   const items = join(life, "BP", "items");
   const eggs = readdirSync(items).filter((f) => f.endsWith("_spawn_egg.json")).map((f) => f.replace("_spawn_egg.json", "")).sort();
-  assert.deepEqual(eggs, ["kid", ...outfitJobs].sort());
+  assert.deepEqual(eggs, ["kid", ...outfitJobs.filter((job) => !EGGLESS_JOBS.includes(job))].sort());
   const icons = readJson(join(life, "RP", "textures", "item_texture.json")).texture_data;
   for (const kind of eggs) {
     const item = readJson(join(items, `${kind}_spawn_egg.json`))["minecraft:item"];

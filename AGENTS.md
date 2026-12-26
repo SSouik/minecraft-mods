@@ -49,7 +49,7 @@ Pretend-life add-ons for the kids (furniture, decorating, cooking, driving, role
 | Cooper City Food | Foods and ingredients, cooking on the kitchen's stoves / ovens / microwaves, plates and trays | Planned after the room split; builds on Kitchen |
 | Cooper City Cars | Rideable, steerable cars in colours (police, fire truck, ice cream truck, bus), car key, horn, petrol pump | Planned; prototype one car first |
 | Cooper City Town | Roads, lane lines, crosswalks, traffic lights, street lamps, signs, shop counters, shelves, cash register | Planned |
-| `Cooper-City-Life/` | Townspeople (custom humans with names and looks, kids, five jobs with work outfits) and Cooper Coins; later what the jobs do (also farmer, barista, grocer), an ATM, shops that sell, a phone with simple apps (needs `@minecraft/server-ui`, check its stable version first), pets | Layer 1 (townspeople, kids, job outfits, Cooper Coin) new 2026-12-23 / 24, after v1.0.0; job behaviour, shops and earning planned |
+| `Cooper-City-Life/` | Townspeople (custom humans with names and looks, kids, eight jobs with work outfits) and Cooper Coins; later what the jobs do, an ATM, shops that sell, a phone with simple apps (needs `@minecraft/server-ui`, check its stable version first), pets | Layer 1 (townspeople, kids, job outfits, Cooper Coin) new 2026-12-23 / 24, after v1.0.0; job behaviour, shops and earning planned |
 | Cooper City world | A ready-made furnished town as a world template for the iPad; maybe building kits | Planned |
 
 - Split before the v1.0.0 Christmas release, so the iPad starts with the final set of packs (done 2026-12-21: Core plus six rooms).

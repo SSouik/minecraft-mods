@@ -7,8 +7,8 @@ import { EntityTypes, system, world, type Block, type Dimension, type Entity, ty
 export const TOWNSPERSON = "furn:townsperson";
 /**
  * The job of a townsperson: an entity property (see the entity JSON). Read it with jobOf(), set it with setJob().
- * For now a job is an outfit (the render controller reads the property: mail carrier, doctor, teacher, police,
- * firefighter have one; farmer, barista and grocer not yet) and what they say when tapped (JOB_LINES).
+ * For now a job is an outfit (the render controller reads the property; every job has one) and what they say
+ * when tapped (JOB_LINES).
  * What they do all day (deliver mail, patrol, sell) comes with the jobs PR.
  */
 export const JOB_PROPERTY = "furn:job";

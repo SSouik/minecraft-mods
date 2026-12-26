@@ -64,10 +64,15 @@ export const KID_LOOKS = [
 /**
  * The work outfits, a couple of people per job so they aren't clones. The key is the furn:job value; which of a
  * job's looks a townsperson wears is its minecraft:mark_variant.
- * Extra top kinds: uniform, coat, tie, turnout. Extra hair style: helmet. Cap: [style, hair, cap, badge].
- * Extras: mailbag, stethoscope, badge, belt. bottom[2]: a reflective stripe.
+ * Extra top kinds: uniform, coat, tie, turnout, dungarees [kind, denim, shirt, sleeves, plaid colour or nothing],
+ * apron [kind, apron, shirt, sleeves, stripe colour or nothing] (the apron itself is drawn with the extras, over the clothes).
+ * Extra hair styles: helmet, bun, strawhat, visor. Cap and helmet: [style, hair, hat, badge]. Straw hat and visor:
+ * [style, hair, hat, band, the hair under it (short, long, ponytail, bob, curly, bun)].
+ * Extra bottom kind: workpants (rolled cuffs and work boots; bottom[2]: a knee patch). pants bottom[2]: a reflective stripe.
+ * Extras: mailbag, stethoscope, badge, belt, bandana, cup (a little cup on the apron), nametag (colour of its top bar in tag).
+ * New jobs go at the end: the skins of the jobs before them keep their place in the render controller.
  */
-const POST = "#2f66c4", NAVY = "#1f2a44", GOLD = "#f2c14e", HIVIS = "#e8e03a";
+const POST = "#2f66c4", NAVY = "#1f2a44", GOLD = "#f2c14e", HIVIS = "#e8e03a", STRAW = "#e2c26a", DENIM = "#3f66a3", CREAM = "#f1ead8";
 export const JOB_LOOKS = {
   mail_carrier: [
     { skin: SKIN.light, hair: ["cap", HAIR.ginger, POST, WHITE], eyes: "#3f8f4f", top: ["uniform", "#5b8fd9", POST, "short"], bottom: ["shorts", "#2b3350"], shoes: "#2d2f33", extras: ["mailbag"] },
@@ -88,6 +93,18 @@ export const JOB_LOOKS = {
   firefighter: [
     { skin: SKIN.olive, hair: ["helmet", HAIR.dark, "#d9382c", GOLD], eyes: "#4a2f1a", top: ["turnout", "#c9a46a", HIVIS, "long"], bottom: ["pants", "#c9a46a", HIVIS], shoes: "#17181b" },
     { skin: SKIN.deep, hair: ["helmet", HAIR.black, "#f0c93a", "#d9382c"], eyes: "#3a2616", top: ["turnout", "#b0392f", HIVIS, "long"], bottom: ["pants", "#b0392f", HIVIS], shoes: "#17181b" },
+  ],
+  farmer: [
+    { skin: SKIN.light, hair: ["strawhat", HAIR.brown, STRAW, "#c8382f"], eyes: "#3d6fb3", top: ["dungarees", DENIM, "#c8382f", "long", "#7d1f1a"], bottom: ["workpants", DENIM, "#c9b78f"], shoes: "#6b4423", extras: ["beard"] },
+    { skin: SKIN.deep, hair: ["strawhat", HAIR.black, STRAW, "#3f8f4f", "long"], eyes: "#3a2616", top: ["dungarees", "#34507f", "#f0d98a", "short"], bottom: ["workpants", "#34507f"], shoes: "#6b4423", extras: ["bandana", "blush"] },
+  ],
+  barista: [
+    { skin: SKIN.olive, hair: ["bun", HAIR.dark], eyes: "#4a2f1a", top: ["apron", "#6b4a2f", CREAM, "long"], bottom: ["pants", "#26282d"], shoes: "#17181b", extras: ["cup", "blush"] },
+    { skin: SKIN.pale, hair: ["cap", HAIR.ginger, "#26282d", "#b5583a"], eyes: "#3f8f4f", top: ["apron", "#b5583a", "#34373d", "short"], bottom: ["pants", "#26282d"], shoes: WHITE, extras: ["cup"] },
+  ],
+  grocer: [
+    { skin: SKIN.brown, hair: ["visor", HAIR.black, "#2e9b6a", WHITE, "curly"], eyes: "#3a2616", top: ["apron", "#2e9b6a", WHITE, "short", WHITE], bottom: ["pants", "#b59a6c"], shoes: "#5a4630", extras: ["nametag"], tag: "#d9382c" },
+    { skin: SKIN.light, hair: ["bob", HAIR.grey], eyes: "#3d6fb3", top: ["apron", "#c8382f", "#a9c7e8", "long", WHITE], bottom: ["pants", "#4a5568"], shoes: "#2d2f33", extras: ["nametag", "glasses"], tag: "#2f66c4" },
   ],
 };
 export const JOB_KEYS = Object.keys(JOB_LOOKS);
@@ -149,12 +166,12 @@ function sides(skin, part, fromFront, cols, y, h, c, layer = 0) {
 const ARMS = ["rightArm", "leftArm"], LEGS = ["rightLeg", "leftLeg"];
 
 // ---------- painting one townsperson ----------
-function drawHair(s, [style, col, hatCol, badgeCol = WHITE]) {
-  const dark = shade(col, -0.18);
+function drawHair(s, [style, col, hatCol, badgeCol = WHITE, under = "short"]) {
+  const dark = shade(col, -0.18), hair = ["strawhat", "visor"].includes(style) ? under : style; // hair: what grows under a straw hat or visor
   const fringe = () => { paint(s, "head", "front", 0, 0, 8, 2, col); paint(s, "head", "front", 0, 2, 1, 1, col); paint(s, "head", "front", 7, 2, 1, 1, col); };
   const cropped = () => { paint(s, "head", "top", 0, 0, 8, 8, col); paint(s, "head", "back", 0, 0, 8, 6, col); sides(s, "head", 0, 8, 0, 3, col); sides(s, "head", 2, 6, 3, 2, col); fringe(); };
-  if (["short", "cap", "beanie", "ponytail", "pigtails", "helmet"].includes(style)) cropped();
-  if (style === "pigtails") {
+  if (["short", "cap", "beanie", "ponytail", "pigtails", "helmet", "bun"].includes(hair)) cropped();
+  if (hair === "pigtails") {
     // a bunch on each side of the head, on the hat layer, each with a hair tie
     sides(s, "head", 3, 3, 2, 6, col, 1); sides(s, "head", 3, 3, 7, 1, dark, 1); sides(s, "head", 3, 3, 2, 1, "#e24a5a", 1);
     paint(s, "head", "front", 0, 3, 1, 5, col, 1); paint(s, "head", "front", 7, 3, 1, 5, col, 1);
@@ -168,30 +185,50 @@ function drawHair(s, [style, col, hatCol, badgeCol = WHITE]) {
     ring(s, "head", 0, 2, hatCol, 1); ring(s, "head", 2, 1, brim, 1); paint(s, "head", "back", 0, 3, 8, 2, brim, 1); sides(s, "head", 6, 2, 3, 1, brim, 1);
     paint(s, "head", "front", 3, 0, 2, 2, badgeCol, 1); paint(s, "head", "front", 3, 1, 2, 1, shade(badgeCol, -0.2), 1);
   }
-  if (style === "ponytail") {
+  if (hair === "bun") {
+    // hair pulled back into a bun high on the back of the head (hat layer), with a hair tie
+    paint(s, "head", "back", 0, 6, 8, 1, col); paint(s, "head", "front", 2, 1, 4, 1, shade(col, 0.12));
+    paint(s, "head", "top", 2, 0, 4, 3, dark, 1); paint(s, "head", "back", 2, 0, 4, 3, dark, 1); paint(s, "head", "back", 3, 1, 2, 1, shade(col, 0.15), 1);
+    paint(s, "head", "top", 2, 3, 4, 1, "#e24a5a", 1);
+  }
+  if (hair === "ponytail") {
     paint(s, "head", "back", 0, 6, 8, 1, col);
     paint(s, "head", "back", 3, 1, 2, 7, dark, 1); paint(s, "head", "back", 3, 2, 2, 1, "#e24a5a", 1); // the tail and its hair tie, on the hat layer
     paint(s, "body", "back", 3, 0, 2, 4, dark, 1);
   }
-  if (style === "bob" || style === "long") {
-    const len = style === "bob" ? 7 : 8;
+  if (hair === "bob" || hair === "long") {
+    const len = hair === "bob" ? 7 : 8;
     paint(s, "head", "top", 0, 0, 8, 8, col); paint(s, "head", "back", 0, 0, 8, len, col);
     sides(s, "head", 0, 8, 0, 3, col); sides(s, "head", 1, 7, 3, len - 3, col);
     fringe(); paint(s, "head", "front", 0, 2, 1, len - 3, col); paint(s, "head", "front", 7, 2, 1, len - 3, col);
     paint(s, "head", "front", 2, 1, 3, 1, shade(col, 0.12)); // a side parting
   }
-  if (style === "long") { paint(s, "body", "back", 0, 0, 8, 5, col, 1); paint(s, "body", "back", 1, 5, 6, 1, dark, 1); sides(s, "body", 2, 2, 0, 4, col, 1); }
-  if (style === "curly") {
+  if (hair === "long") { paint(s, "body", "back", 0, 0, 8, 5, col, 1); paint(s, "body", "back", 1, 5, 6, 1, dark, 1); sides(s, "body", 2, 2, 0, 4, col, 1); }
+  if (hair === "curly") {
     cropped();
     // a round cloud of curls on the hat layer
     paint(s, "head", "top", 0, 0, 8, 8, col, 1); paint(s, "head", "back", 0, 0, 8, 6, col, 1); sides(s, "head", 0, 8, 0, 4, col, 1); sides(s, "head", 2, 6, 4, 1, col, 1);
     paint(s, "head", "front", 0, 0, 8, 2, col, 1); paint(s, "head", "front", 0, 2, 1, 2, col, 1); paint(s, "head", "front", 7, 2, 1, 2, col, 1);
     for (const side of [...RING, "top"]) { const [fx, fy, fw, fh] = faceRect("head", side, 1); for (let j = 0; j < fh; j++) for (let i = 0; i < fw; i++) if (get(s, fx + i, fy + j)[3] && rand() < 0.4) px(s, fx + i, fy + j, shade(col, 0.16)); }
   }
-  if (style === "sides") { paint(s, "head", "back", 0, 2, 8, 4, col); sides(s, "head", 2, 6, 2, 3, col); paint(s, "head", "top", 0, 6, 8, 2, col); }
+  if (hair === "sides") { paint(s, "head", "back", 0, 2, 8, 4, col); sides(s, "head", 2, 6, 2, 3, col); paint(s, "head", "top", 0, 6, 8, 2, col); }
   if (style === "cap") {
     paint(s, "head", "top", 0, 0, 8, 8, hatCol, 1); ring(s, "head", 0, 2, hatCol, 1); paint(s, "head", "top", 3, 3, 2, 2, shade(hatCol, 0.25), 1);
     paint(s, "head", "front", 0, 2, 8, 1, shade(hatCol, -0.3), 1); paint(s, "head", "front", 3, 0, 2, 2, badgeCol, 1); // the peak and a plain badge
+  }
+  if (style === "strawhat") {
+    // a farmer's straw hat: a woven crown with a band, and a wide brim (the darker rim) all round
+    const brim = shade(hatCol, -0.22), weave = shade(hatCol, 0.2);
+    paint(s, "head", "top", 0, 0, 8, 8, brim, 1); paint(s, "head", "top", 1, 1, 6, 6, hatCol, 1);
+    for (let j = 1; j < 7; j++) for (let i = 1; i < 7; i++) if ((i + j) % 2) paint(s, "head", "top", i, j, 1, 1, weave, 1);
+    ring(s, "head", 0, 1, hatCol, 1); for (const side of RING) for (let i = 0; i < 8; i += 2) paint(s, "head", side, i, 0, 1, 1, weave, 1);
+    ring(s, "head", 1, 1, badgeCol, 1); ring(s, "head", 2, 1, brim, 1);
+    paint(s, "head", "back", 0, 3, 8, 1, brim, 1); sides(s, "head", 5, 3, 3, 1, brim, 1);
+    paint(s, "head", "front", 0, 3, 1, 1, col); paint(s, "head", "front", 7, 3, 1, 1, col); // hair showing under the brim
+  }
+  if (style === "visor") {
+    // a shop visor: a band round the head and a peak, open on top so the hair shows
+    ring(s, "head", 1, 1, hatCol, 1); paint(s, "head", "front", 0, 2, 8, 1, shade(hatCol, -0.3), 1); paint(s, "head", "front", 3, 1, 2, 1, badgeCol, 1);
   }
   if (style === "beanie") {
     paint(s, "head", "top", 0, 0, 8, 8, hatCol, 1); ring(s, "head", 0, 3, hatCol, 1); ring(s, "head", 2, 1, shade(hatCol, 0.3), 1); paint(s, "head", "top", 3, 3, 2, 2, shade(hatCol, 0.3), 1);
@@ -228,14 +265,16 @@ function drawTop(s, look) {
   const [kind, col, col2, sleeves] = look.top, dark = shade(col, -0.18), light = shade(col, 0.18);
   const sleeveRows = sleeves === "long" ? 10 : 4;
   const shirt = (c) => { whole(s, "body", c); for (const a of ARMS) { ring(s, a, 0, sleeveRows, c); paint(s, a, "top", 0, 0, 4, 4, c); ring(s, a, sleeveRows - 1, 1, shade(c, -0.15)); } };
-  shirt(kind === "overalls" ? col2 : col);
+  shirt(["overalls", "dungarees", "apron"].includes(kind) ? col2 : col);
+  /** Checks in a second colour over the shirt and its sleeves. */
+  const checks = (c2) => { for (const part of ["body", ...ARMS]) for (const side of RING) { const [fx, fy, fw, fh] = faceRect(part, side); const rows = part === "body" ? fh : sleeveRows; for (let j = 0; j < rows; j++) for (let i = 0; i < fw; i++) if (i % 3 === 1 || j % 3 === 1) px(s, fx + i, fy + j, i % 3 === 1 && j % 3 === 1 ? shade(c2, -0.2) : c2); } };
   const neck = () => paint(s, "body", "front", 3, 0, 2, 1, look.skin);
   if (kind === "tee") { neck(); ring(s, "body", 3, 2, col2); }
   if (kind === "heart") { neck(); for (const [x, y, w] of [[1, 3, 2], [4, 3, 2], [1, 4, 5], [2, 5, 3], [3, 6, 1]]) paint(s, "body", "front", x, y, w, 1, col2); }
   if (kind === "star") { neck(); for (const [x, y, w] of [[3, 3, 2], [1, 4, 6], [2, 5, 4], [2, 6, 4]]) paint(s, "body", "front", x, y, w, 1, col2); paint(s, "body", "front", 3, 6, 2, 1, col); }
   if (kind === "stripes") { neck(); for (let y = 1; y < 12; y += 2) ring(s, "body", y, 1, col2); for (const a of ARMS) for (let y = 1; y < sleeveRows - 1; y += 2) ring(s, a, y, 1, col2); }
   if (kind === "plaid") {
-    for (const part of ["body", ...ARMS]) for (const side of RING) { const [fx, fy, fw, fh] = faceRect(part, side); const rows = part === "body" ? fh : sleeveRows; for (let j = 0; j < rows; j++) for (let i = 0; i < fw; i++) if (i % 3 === 1 || j % 3 === 1) px(s, fx + i, fy + j, i % 3 === 1 && j % 3 === 1 ? shade(col2, -0.2) : col2); }
+    checks(col2);
     paint(s, "body", "front", 3, 0, 2, 2, look.skin); paint(s, "body", "front", 2, 0, 1, 2, light); paint(s, "body", "front", 5, 0, 1, 2, light);
   }
   if (kind === "polo") { paint(s, "body", "front", 2, 0, 4, 1, col2); paint(s, "body", "front", 3, 0, 2, 1, look.skin); paint(s, "body", "front", 3, 1, 2, 3, light); paint(s, "body", "front", 4, 2, 1, 1, col2); paint(s, "body", "back", 2, 0, 4, 1, col2); }
@@ -254,6 +293,19 @@ function drawTop(s, look) {
     paint(s, "body", "back", 1, 0, 1, 6, bib); paint(s, "body", "back", 6, 0, 1, 6, bib); paint(s, "body", "bottom", 0, 0, 8, 4, bib);
     paint(s, "body", "front", 1, 3, 1, 1, "#f0c93a"); paint(s, "body", "front", 6, 3, 1, 1, "#f0c93a"); paint(s, "body", "front", 3, 5, 2, 2, shade(bib, -0.15)); // buttons and a pocket
   }
+  if (kind === "dungarees") { // a farmer's: denim to the chest over a plain or checked shirt, brass buckles, stitched pockets
+    const stitch = shade(col, 0.28), seam = shade(col, -0.2);
+    if (look.top[4]) checks(look.top[4]);
+    paint(s, "body", "front", 3, 0, 2, 1, look.skin); paint(s, "body", "front", 2, 0, 1, 1, shade(col2, 0.2)); paint(s, "body", "front", 5, 0, 1, 1, shade(col2, 0.2));
+    ring(s, "body", 5, 7, col); paint(s, "body", "front", 1, 2, 6, 3, col); paint(s, "body", "front", 1, 0, 1, 2, col); paint(s, "body", "front", 6, 0, 1, 2, col);
+    paint(s, "body", "back", 1, 0, 1, 5, col); paint(s, "body", "back", 6, 0, 1, 5, col); paint(s, "body", "back", 2, 3, 4, 2, col); paint(s, "body", "bottom", 0, 0, 8, 4, col);
+    paint(s, "body", "front", 1, 2, 1, 1, GOLD); paint(s, "body", "front", 6, 2, 1, 1, GOLD); // buckles
+    paint(s, "body", "front", 3, 3, 2, 2, seam); paint(s, "body", "front", 3, 3, 2, 1, stitch); // the chest pocket
+    ring(s, "body", 5, 1, seam); paint(s, "body", "front", 1, 5, 6, 1, col);
+    for (const x of [0, 6]) { paint(s, "body", "front", x, 8, 2, 1, stitch); paint(s, "body", "back", x === 0 ? 1 : 5, 8, 2, 1, stitch); paint(s, "body", "back", x === 0 ? 1 : 5, 9, 2, 2, seam); } // hip and back pockets
+    sides(s, "body", 1, 1, 6, 1, GOLD); // side buttons
+  }
+  if (kind === "apron") paint(s, "body", "front", 3, 0, 2, 1, look.skin); // the apron itself: drawApron(), over the clothes
   if (kind === "uniform") { // a work shirt: collar, button line, chest pocket, shoulder bars in the second colour
     paint(s, "body", "front", 3, 0, 2, 1, look.skin); paint(s, "body", "front", 2, 0, 1, 2, col2); paint(s, "body", "front", 5, 0, 1, 2, col2); paint(s, "body", "back", 2, 0, 4, 1, col2);
     paint(s, "body", "front", 4, 1, 1, 10, dark); for (const y of [3, 6, 9]) paint(s, "body", "front", 4, y, 1, 1, light);
@@ -287,19 +339,49 @@ function drawBottom(s, look) {
   for (const leg of LEGS) {
     paint(s, leg, "top", 0, 0, 4, 4, col);
     if (kind === "pants") { ring(s, leg, 0, 10, col); ring(s, leg, 9, 1, shade(col, -0.15)); if (look.bottom[2]) { ring(s, leg, 6, 1, look.bottom[2]); ring(s, leg, 7, 1, "#d8dde2"); } }
+    if (kind === "workpants") { ring(s, leg, 0, 9, col); ring(s, leg, 7, 1, shade(col, -0.15)); ring(s, leg, 8, 1, shade(col, 0.3)); } // a rolled cuff over the boots
     if (kind === "shorts") { ring(s, leg, 0, 5, col); ring(s, leg, 4, 1, shade(col, -0.15)); ring(s, leg, 8, 2, WHITE); } // socks
     if (kind === "skirt") {
       ring(s, leg, 0, 5, col); ring(s, leg, 0, 6, col, 1); ring(s, leg, 5, 1, shade(col, -0.18), 1); // the skirt flares out on the pants layer
       if (look.top[0] === "dress") for (const [x, y] of [[1, 1], [3, 3], [0, 4]]) paint(s, leg, ["front", "back"], x, y, 1, 1, look.top[2], 1);
     }
     ring(s, leg, 10, 2, shoe); paint(s, leg, "bottom", 0, 0, 4, 4, shade(shoe, -0.3)); ring(s, leg, 11, 1, shade(shoe, -0.25));
+    if (kind === "workpants") { ring(s, leg, 9, 1, shade(shoe, 0.12)); paint(s, leg, "front", 1, 9, 2, 1, shade(shoe, 0.4)); paint(s, leg, "front", 1, 10, 2, 1, shade(shoe, 0.25)); } // boots, laced
   }
+  if (kind === "workpants" && look.bottom[2]) { paint(s, "rightLeg", "front", 1, 4, 2, 2, look.bottom[2]); paint(s, "leftLeg", "back", 1, 2, 2, 2, look.bottom[2]); } // patches
   if (kind !== "skirt" || look.top[0] !== "dress") { ring(s, "body", 11, 1, shade(col, -0.1)); paint(s, "body", "bottom", 0, 0, 8, 4, col); }
+}
+
+/**
+ * A bib apron over the shirt: a strap round the neck, the bib, a waist tie with a bow at the back, and a front panel
+ * that hangs over the top of the legs (pants layer). top[4]: stripes down it in that colour.
+ */
+function drawApron(s, look) {
+  const [, col, , , stripe] = look.top, tie = shade(col, -0.32), ex = look.extras ?? [];
+  const colAt = (x) => (stripe && x % 2 === 0 ? stripe : col);
+  paint(s, "body", "front", 2, 0, 1, 2, tie); paint(s, "body", "front", 5, 0, 1, 2, tie); paint(s, "body", "back", 2, 0, 4, 1, tie);
+  for (let x = 1; x < 7; x++) {
+    if (x > 1 && x < 6) paint(s, "body", "front", x, 2, 1, 3, colAt(x));
+    paint(s, "body", "front", x, 5, 1, 7, colAt(x));
+    paint(s, x < 4 ? "rightLeg" : "leftLeg", "front", x % 4, 0, 1, 3, colAt(x), 1); paint(s, x < 4 ? "rightLeg" : "leftLeg", "front", x % 4, 2, 1, 1, shade(colAt(x), -0.2), 1);
+  }
+  ring(s, "body", 5, 1, tie); paint(s, "body", "front", 1, 5, 6, 1, shade(col, -0.18));
+  for (const [x, y] of [[2, 4], [5, 4], [3, 5], [4, 5], [2, 6], [5, 6], [3, 7], [4, 7]]) paint(s, "body", "back", x, y, 1, 1, tie); // the bow
+  if (!stripe) { paint(s, "body", "front", 2, 8, 4, 1, shade(col, -0.2)); paint(s, "body", "front", 2, 9, 4, 2, shade(col, -0.08)); } // a wide pocket
+  if (ex.includes("cup")) { // a little cup with steam, no brand
+    paint(s, "body", "front", 3, 3, 2, 2, CREAM); paint(s, "body", "front", 3, 4, 2, 1, shade(CREAM, -0.18)); paint(s, "body", "front", 4, 2, 1, 1, shade(col, 0.35));
+  }
+  if (ex.includes("nametag")) { paint(s, "body", "front", 4, 2, 2, 1, look.tag ?? "#d9382c"); paint(s, "body", "front", 4, 3, 2, 1, "#ffffff"); }
 }
 
 /** What people carry and wear over their clothes. */
 function drawExtras(s, look) {
   const ex = look.extras ?? [];
+  if (look.top[0] === "apron") drawApron(s, look);
+  if (ex.includes("bandana")) { // a red neckerchief, knotted at the front
+    const red = "#d9382c";
+    paint(s, "body", "front", 2, 0, 4, 1, red, 1); paint(s, "body", "front", 3, 1, 2, 1, red, 1); paint(s, "body", "front", 3, 2, 1, 1, shade(red, -0.25), 1); paint(s, "body", "back", 2, 0, 4, 1, red, 1); paint(s, "body", "back", 3, 1, 2, 1, shade(red, -0.2), 1);
+  }
   if (ex.includes("belt")) { ring(s, "body", 10, 1, "#17181b"); paint(s, "body", "front", 3, 10, 2, 1, GOLD); paint(s, "body", "front", 6, 10, 1, 2, "#17181b"); }
   if (ex.includes("badge")) { paint(s, "body", "front", 5, 2, 2, 2, GOLD); paint(s, "body", "front", 5, 3, 1, 1, shade(GOLD, -0.25)); paint(s, "body", "front", 6, 2, 1, 1, "#fff3c2"); }
   if (ex.includes("stethoscope")) {

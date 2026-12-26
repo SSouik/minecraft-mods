@@ -34,7 +34,13 @@
         "police_0": "textures/entity/townsperson/police_0",
         "police_1": "textures/entity/townsperson/police_1",
         "firefighter_0": "textures/entity/townsperson/firefighter_0",
-        "firefighter_1": "textures/entity/townsperson/firefighter_1"
+        "firefighter_1": "textures/entity/townsperson/firefighter_1",
+        "farmer_0": "textures/entity/townsperson/farmer_0",
+        "farmer_1": "textures/entity/townsperson/farmer_1",
+        "barista_0": "textures/entity/townsperson/barista_0",
+        "barista_1": "textures/entity/townsperson/barista_1",
+        "grocer_0": "textures/entity/townsperson/grocer_0",
+        "grocer_1": "textures/entity/townsperson/grocer_1"
       },
       "geometry": {
         "default": "geometry.furn_townsperson"
