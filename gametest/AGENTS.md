@@ -82,6 +82,7 @@ One bullet per test or check, grouped by element. A change to a power updates it
   - **Souls and the giant wolf** (9 kills holding Soul, plus one with a stick: the call makes the pack; the 10th: the giant wolf; then the pack again)
 - **Random power**
   - **Random power**: a player joining gets a full set of one element (power in slot 0 selected, the set worn) while an untagged player doesn't (`souls_no_join_roll`, see `src/main.ts`), and `/reroll` swaps it for a different element with none of the old set left
+  - **Guidebook**: the joining player also gets exactly one Souls RNG Guide, not in slot 0 or 1, signed with the right title, 16 pages (cover, how to use, one per element, each titled with its name and with "Stream:", "Special:" and "Weapon"), every page at most 256 characters; `/guide` gives a player another one
 
 ## How to use
 

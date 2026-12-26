@@ -207,6 +207,8 @@ The first time you join a world with Souls RNG, the wheel spins: power names fla
 
 Want another spin? Type `/reroll` (cheats on). Your last rolled set is swapped for a new, different power. `/reroll Steve` spins for someone else.
 
+You also get the **Souls RNG Guide**, a book with a page for every power: what its stream, special, perks and weapon do. Lost it? Type `/guide` (no cheats needed) for a new copy.
+
 ## Block effects
 
 The powers change the blocks they hit (always on since 2026-12-22):
