@@ -2,6 +2,7 @@
 // Core runs this, like every other furn: behaviour, so Cooper City Life needs no script of its own.
 // With Cooper City Life turned off there are no townspeople and nothing here ever runs.
 import { EntityTypes, system, world, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
+import { isWalking, registerWalking, stopWalking } from "./walking.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 export const TOWNSPERSON = "furn:townsperson";
@@ -157,6 +158,7 @@ const WORKER_NUMBER_PROPERTY = "furn:worker_number";
  * back (nobody sees the jump); further than WORK_FAR_RANGE (or in another dimension): put back whoever is looking.
  * In between it is left alone, and the entity's own home (where it spawned, 24 blocks) walks it back.
  * Stable scripts can't tell a mob where to walk, so putting back is a teleport.
+ * Somebody on a script walk (walking.ts: walkTo) is left alone until the walk is over.
  */
 const WORK_CHECK_TICKS = 40;
 const WORK_RANGE = 10;
@@ -259,6 +261,7 @@ const leaving = new Set<string>();
 function goodbye(person: Entity, player: Player | undefined, line: string = pick(GOODBYE_LINES)): void {
   if (leaving.has(person.id)) return;
   leaving.add(person.id);
+  stopWalking(person); // it stands still to wave
   const id = person.id;
   say(person, line.replaceAll("{name}", `${NAME_COLOUR}${person.nameTag || NO_NAME}§r`));
   person.addEffect("slowness", GOODBYE_WAVE_TICKS + 20, { amplifier: 255, showParticles: false });
@@ -285,11 +288,36 @@ const openedDoors = new Map<string, { dimension: Dimension; at: Vector3; lastNea
 const walkingThrough = new Map<string, { person: Entity; from: Vector3; dx: number; dz: number; until: number }>();
 const isDoor = (block: Block | undefined): block is Block => block !== undefined && block.typeId.startsWith(DOOR_PREFIX);
 const doorOpen = (door: Block): boolean => door.permutation.getState(DOOR_OPEN_STATE as never) === (1 as never);
+const doorKey = (door: Block): string => `${door.dimension.id} ${door.x} ${door.y} ${door.z}`;
+/** main.ts's door toggle (TownspeopleHooks), from registerTownspeople(). */
+let toggleFrontDoor: ((door: Block) => void) | undefined;
+
+/**
+ * A front door on somebody's way (walking.ts calls this for the doors just ahead of a script walk, every tick it
+ * is near one): a closed one is opened, and a door a townsperson opened stays open while this keeps being called.
+ * `block` is either half of the door. It closes behind them like every door a townsperson opened (closeDoorsBehind).
+ */
+export function openDoorFor(person: Entity, block: Block): void {
+  if (!isDoor(block) || !toggleFrontDoor) return;
+  const door = block.permutation.getState(DOOR_CELL_STATE as never) === (1 as never) ? block.below() : block;
+  if (!isDoor(door)) return;
+  const key = doorKey(door);
+  const now = system.currentTick;
+  if (!doorOpen(door)) {
+    toggleFrontDoor(door);
+    openedDoors.set(key, { dimension: door.dimension, at: door.location, lastNear: now, opener: person.id });
+    return;
+  }
+  // Already open: one a townsperson opened is held open; one a player left open is none of our business.
+  const opened = openedDoors.get(key);
+  if (opened) opened.lastNear = now;
+}
 
 /** A walking townsperson with a closed front door ahead, across its way: open it and walk through. */
 function useDoorAhead(person: Entity, toggleDoor: (door: Block) => void): void {
   const now = system.currentTick;
-  if (walkingThrough.has(person.id) || leaving.has(person.id)) return;
+  // Somebody on a script walk opens its own doors (walking.ts), and must not be pushed straight through one.
+  if (walkingThrough.has(person.id) || leaving.has(person.id) || isWalking(person)) return;
   const v = person.getVelocity();
   const speed = Math.hypot(v.x, v.z);
   if (speed < DOOR_MIN_SPEED) return;
@@ -305,7 +333,7 @@ function useDoorAhead(person: Entity, toggleDoor: (door: Block) => void): void {
     if (Math.abs(alongZ ? v.z : v.x) < speed * 0.5) return;
     const centre = door.center();
     toggleDoor(door);
-    openedDoors.set(`${door.dimension.id} ${door.x} ${door.y} ${door.z}`, { dimension: door.dimension, at: door.location, lastNear: now, opener: person.id });
+    openedDoors.set(doorKey(door), { dimension: door.dimension, at: door.location, lastNear: now, opener: person.id });
     walkingThrough.set(person.id, {
       person,
       from: centre,
@@ -324,7 +352,7 @@ function walkThroughDoors(): void {
   for (const [id, walk] of walkingThrough) {
     safe("door walk", () => {
       const { person, from, dx, dz } = walk;
-      if (!person.isValid || now >= walk.until || leaving.has(id)) return void walkingThrough.delete(id);
+      if (!person.isValid || now >= walk.until || leaving.has(id) || isWalking(person)) return void walkingThrough.delete(id);
       const { x, z } = person.location;
       if ((x - from.x) * dx + (z - from.z) * dz >= DOOR_WALK_PAST) return void walkingThrough.delete(id); // through
       // Forward at walking speed, and back to the middle of the doorway; the push is what its own speed lacks.
@@ -489,7 +517,7 @@ function keepWorkersAtWork(): void {
         safe("worker", () => {
           if (!leaving.has(person.id) && movesOutLate(person, movedOut)) return;
           const spot = person.getDynamicProperty(WORK_SPOT_PROPERTY);
-          if (!isVector(spot) || leaving.has(person.id) || walkingThrough.has(person.id)) return;
+          if (!isVector(spot) || leaving.has(person.id) || walkingThrough.has(person.id) || isWalking(person)) return;
           const home = String(person.getDynamicProperty(WORK_DIMENSION_PROPERTY) ?? person.dimension.id);
           const at = person.location;
           const away = home === person.dimension.id ? Math.hypot(at.x - spot.x, at.y - spot.y, at.z - spot.z) : Infinity;
@@ -514,6 +542,9 @@ export interface TownspeopleHooks {
 
 /** Called once by main.ts. */
 export function registerTownspeople(hooks: TownspeopleHooks): void {
+  toggleFrontDoor = hooks.toggleDoor;
+  // Walking somewhere on purpose (walking.ts) uses the same doors, so they close behind those walkers too.
+  registerWalking({ useDoor: openDoorFor });
   world.afterEvents.entitySpawn.subscribe(({ entity }) => safe("name", () => nameNewcomer(entity)));
   // A tap runs the entity's own event furn:talk (its minecraft:interact component; not with a name tag in hand),
   // or furn:goodbye with the Wave Goodbye item.
