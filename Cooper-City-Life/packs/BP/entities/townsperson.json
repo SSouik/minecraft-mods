@@ -97,13 +97,18 @@
         }
       },
       "furn:chatting": {
-        "minecraft:behavior.look_at_player": {
+        "minecraft:behavior.look_at_entity": {
           "priority": 1,
           "look_distance": 8,
           "probability": 1.0,
           "look_time": {
             "min": 4,
             "max": 5
+          },
+          "filters": {
+            "test": "is_family",
+            "subject": "other",
+            "value": "player"
           }
         },
         "minecraft:timer": {
