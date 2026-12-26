@@ -12,7 +12,7 @@
 // (finished builds only: ./blueprints/records.ts); a building that isn't in it is never touched.
 import { system, world, BlockPermutation, ItemStack, Player, type Block, type Dimension, type Vector3 } from "@minecraft/server";
 import {
-  AIR, BLUEPRINTS, KEEP, SELFTEST, addRecord, cellOffset, charAt, findRecord, inFootprint, offsetCell, parseRecords, recordAt, recordsAt, removeRecord, rotateStates, serializeRecords, sizeOf,
+  AIR, BLUEPRINTS, KEEP, SELFTEST, addRecord, cellOffset, charAt, findRecord, inFootprint, offsetCell, parseRecords, recordAt, recordsAt, placeOf, removeRecord, rotateStates, serializeRecords, sizeOf,
   type Blueprint, type BuildingRecord, type Cardinal, type Cell, type Spec,
 } from "./blueprints/index.js";
 
@@ -194,10 +194,7 @@ export function blockAt(dimension: Dimension, at: Vector3): Block | undefined {
   }
 }
 
-function worldPos(bp: Blueprint, origin: Vector3, facing: Cardinal, cell: Cell): Vector3 {
-  const o = cellOffset(bp, cell, facing);
-  return { x: origin.x + o.x, y: origin.y + o.y, z: origin.z + o.z };
-}
+const worldPos = (bp: Blueprint, origin: Vector3, facing: Cardinal, cell: Cell): Vector3 => placeOf(bp, origin, facing, cell);
 
 /** A blueprint block turned for the building's facing; undefined when the game doesn't know it (its add-on is off). */
 function resolve(spec: Spec, facing: Cardinal): BlockPermutation | undefined {

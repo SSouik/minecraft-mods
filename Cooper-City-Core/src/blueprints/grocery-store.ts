@@ -1,6 +1,7 @@
 // The Grocery Store kit: fieldstone, 11 wide x 8 deep plus an awning, flat roof with a green sign board.
 // Inside: crates, melons, pumpkins and hay along the walls, two fridges, an island of crates and one of
-// counters with food on display, and a checkout counter with a till (a tablet) by the door.
+// counters with food on display, and a checkout counter with a till (a tablet) by the door. Behind the checkout, in
+// the front corner, stands the delivery crate (a barrel): the farmers put their crops in it (../farmer.ts).
 import { block, facing, or, part, stairs, type Blueprint } from "./types.js";
 
 const GLASS = block("minecraft:glass_pane");
@@ -12,6 +13,8 @@ export const GROCERY_STORE: Blueprint = {
   foundation: block("minecraft:cobblestone"),
   // Behind the checkout counter.
   worker: { job: "grocer", spot: [8, 5, 1] },
+  // The barrel in the corner behind the checkout; the farmer stands next to the grocer to fill it.
+  crate: { at: [9, 6, 1], from: [9, 5, 1] },
   palette: {
     // shell
     "#": or(block("furn:stone_masonry"), block("minecraft:stone_bricks")),
@@ -69,7 +72,7 @@ export const GROCERY_STORE: Blueprint = {
       "#H.OOO.CCC#",
       "#U........#",
       "#M.....K..#",
-      "#O.....K..#",
+      "#O.....K.O#",
       "#Pv##D##Pv#",
       "           ",
     ],

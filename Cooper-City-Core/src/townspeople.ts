@@ -74,7 +74,7 @@ const TALK_EVENT = "furn:talk";
 const TAP_MEMORY_TICKS = 2;
 const TALK_REACH = 8;
 /** Everybody within this many blocks of the townsperson reads what it says. */
-const CHAT_RANGE = 16;
+export const CHAT_RANGE = 16;
 /** The entity event the Wave Goodbye item runs (it also starts the wave: the furn:waving property). */
 const GOODBYE_EVENT = "furn:goodbye";
 /** How long a townsperson waves before it goes (ticks), and what its going looks and sounds like. */
@@ -117,7 +117,7 @@ const UNIQUE_NAME_RANGE = 48;
  * ("none" for a house: somebody moves in) and worker the block they stand in. One townsperson is spawned there,
  * once per building: buildings that got theirs are remembered in a world dynamic property (dimension + kit place),
  * the newest MAX_STAFFED_BUILDINGS of them, so building on the same spot again, or waving the worker goodbye,
- * never brings a second one.
+ * never brings a second one. The worker remembers its building (WORKPLACE_PROPERTY).
  *
  * When a kit building comes down (Town's Wrecking Ball) Town sends KIT_REMOVED_EVENT, JSON:
  * { blueprint, dimension, kit: {x,y,z}, facing }, the same dimension and kit place, so the same building key.
@@ -146,11 +146,14 @@ const MOVING_OUT_LINE = "{name} is moving out. Bye!";
 /** The entity property that makes a townsperson wave (the Wave Goodbye item's event sets it too). */
 const WAVING_PROPERTY = "furn:waving";
 /** On a worker (entity dynamic properties): the place it works (or lives) and the dimension of it. */
-const WORK_SPOT_PROPERTY = "furn:work_spot";
+export const WORK_SPOT_PROPERTY = "furn:work_spot";
 const WORK_DIMENSION_PROPERTY = "furn:work_dimension";
 /** On a worker (entity dynamic properties): its building's key (dimension and kit place) and its number. */
 const BUILDING_PROPERTY = "furn:building";
 const WORKER_NUMBER_PROPERTY = "furn:worker_number";
+/** On a worker too: its building, the JSON `{ blueprint, dimension, kit, facing }` of the furn:kit_built message
+ *  (what the job does there is the job's own file: farmer.ts reads the farm's fields from it). */
+export const WORKPLACE_PROPERTY = "furn:workplace";
 /**
  * Workers stay at their job. Every WORK_CHECK_TICKS each one's distance from its work spot is looked at:
  * further than WORK_RANGE blocks and no player within WORK_SEEN_RANGE blocks of it or of its work spot: it is put
@@ -196,6 +199,16 @@ export function setJob(person: Entity, job: Job): boolean {
   person.setProperty(JOB_PROPERTY, job);
   return true;
 }
+/** A townsperson's name the way it is written in chat. */
+export const nameOf = (person: Entity): string => `${NAME_COLOUR}${person.nameTag || NO_NAME}§r`;
+/**
+ * Workers that are away from their work on purpose (a farmer taking crops to the store, farmer.ts): keepWorkersAtWork
+ * leaves them alone. By entity id; in memory only, so nobody stays "away" after the world was closed.
+ */
+export const workersOnErrand = new Set<string>();
+/** Is this townsperson waving goodbye (about to go)? */
+export const isLeaving = (person: Entity): boolean => leaving.has(person.id);
+
 /** Whose lines a townsperson speaks: "kid", its job, or "none" (LINES). */
 function voiceOf(person: Entity): Job | "kid" {
   return isKid(person) ? "kid" : jobOf(person);
@@ -228,11 +241,11 @@ function nextLine(player: Player, person: Entity): string {
   // Chat can't be read by a script, so the townsperson also carries a tag saying whose lines it last spoke (for the GameTests).
   for (const tag of person.getTags()) if (tag.startsWith(SPOKE_TAG)) person.removeTag(tag);
   person.addTag(SPOKE_TAG + voice);
-  return lines[line]!.replaceAll("{name}", `${NAME_COLOUR}${person.nameTag || NO_NAME}§r`);
+  return lines[line]!.replaceAll("{name}", nameOf(person));
 }
 
 /** Everybody near the townsperson reads the line. */
-function say(person: Entity, line: string): void {
+export function say(person: Entity, line: string): void {
   for (const listener of person.dimension.getPlayers({ location: person.location, maxDistance: CHAT_RANGE })) listener.sendMessage(line);
 }
 
@@ -392,7 +405,7 @@ function staffedBuildings(): string[] {
 function kitBuilt(message: string): void {
   // Without Cooper City Life there are no townspeople: nothing happens, and nothing is remembered.
   if (!EntityTypes.get(TOWNSPERSON)) return;
-  let built: { dimension?: unknown; kit?: unknown; job?: unknown; worker?: unknown };
+  let built: { blueprint?: unknown; dimension?: unknown; kit?: unknown; facing?: unknown; job?: unknown; worker?: unknown };
   try {
     built = JSON.parse(message) as typeof built;
   } catch {
@@ -418,6 +431,8 @@ function kitBuilt(message: string): void {
   setJob(person, job);
   person.setDynamicProperty(WORK_SPOT_PROPERTY, spot);
   person.setDynamicProperty(WORK_DIMENSION_PROPERTY, dimension.id);
+  if (typeof built.blueprint === "string" && typeof built.facing === "string")
+    person.setDynamicProperty(WORKPLACE_PROPERTY, JSON.stringify({ blueprint: built.blueprint, dimension: dimension.id, kit: built.kit, facing: built.facing }));
 }
 
 /** Buildings that came down while their worker wasn't loaded: [key, the newest worker number then], oldest first. */
@@ -489,7 +504,7 @@ function keepWorkersAtWork(): void {
         safe("worker", () => {
           if (!leaving.has(person.id) && movesOutLate(person, movedOut)) return;
           const spot = person.getDynamicProperty(WORK_SPOT_PROPERTY);
-          if (!isVector(spot) || leaving.has(person.id) || walkingThrough.has(person.id)) return;
+          if (!isVector(spot) || leaving.has(person.id) || walkingThrough.has(person.id) || workersOnErrand.has(person.id)) return;
           const home = String(person.getDynamicProperty(WORK_DIMENSION_PROPERTY) ?? person.dimension.id);
           const at = person.location;
           const away = home === person.dimension.id ? Math.hypot(at.x - spot.x, at.y - spot.y, at.z - spot.z) : Infinity;
