@@ -7,7 +7,7 @@
         "awake": {
           "transitions": [
             {
-              "sleeping": "q.is_sleeping"
+              "sleeping": "q.is_sleeping || q.property('ember:resting')"
             }
           ]
         },
@@ -17,7 +17,7 @@
           ],
           "transitions": [
             {
-              "awake": "!q.is_sleeping"
+              "awake": "!q.is_sleeping && !q.property('ember:resting')"
             }
           ]
         }

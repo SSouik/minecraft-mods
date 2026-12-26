@@ -9,3 +9,4 @@ entity.ember:hiker_guard.name=Guard
 item.spawn_egg.entity.ember:hiker_guard.name=Guard Spawn Egg
 entity.ember:hiker_hunter.name=Hunter
 item.spawn_egg.entity.ember:hiker_hunter.name=Hunter Spawn Egg
+action.interact.ember_hiker=Talk
