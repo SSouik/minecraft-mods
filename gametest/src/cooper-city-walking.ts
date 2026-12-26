@@ -451,10 +451,12 @@ gametest(
       // (How far it got is measured during the walk: the leash can have it back in the very tick it arrives.)
       // The walk is over: now the leash has it again (further than WORK_FAR_RANGE: put back whoever is looking).
       let home = -1;
-      for (let tick = 2; tick <= WORK_CHECK_TICKS * 2 + 10 && home < 0; tick += 2) {
+      // Three leash checks (one was missed once in about five full runs after #94; the reason is in the failure message).
+      for (let tick = 2; tick <= WORK_CHECK_TICKS * 3 + 10 && home < 0; tick += 2) {
         await test.idle(2);
-        if (off(test, grocer!, spot) < 0.6) home = tick;
+        if (grocer!.isValid && off(test, grocer!, spot) < 0.6) home = tick;
       }
+      const after = grocer!.isValid ? `${off(test, grocer!, spot).toFixed(1)} blocks from work` : "gone (moved out?)";
       const neighbourEnd = offBlock(test, n!.at, neighbourTarget);
       const fromHome = offBlock(test, n!.at, neighbourHome);
       await test.idle(160);
@@ -470,7 +472,7 @@ gametest(
       expect(w!.arrived === true, `the grocer ${said(w!)}: it got ${farthest.toFixed(1)} blocks from work and was moved back ${back.toFixed(1)} blocks on the way`);
       expect(farthest > WORK_FAR_RANGE + 1.5, `the grocer only got ${farthest.toFixed(1)} blocks from work`);
       expect(back < 1 && w!.jump < 1, `the walking grocer was moved back ${back.toFixed(1)} blocks (biggest move in 2 ticks ${w!.jump.toFixed(1)})`);
-      expect(home >= 0, "after the walk the leash didn't put the grocer back at work: this test proves nothing about the leash");
+      expect(home >= 0, `after the walk the leash didn't put the grocer back at work (it is ${after}): this test proves nothing about the leash`);
       expect(n!.arrived === true, `the townsperson without a workplace ${said(n!)}`);
     } finally {
       test.removeSimulatedPlayer(player);
