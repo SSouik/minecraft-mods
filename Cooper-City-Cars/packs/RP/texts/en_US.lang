@@ -1,0 +1,23 @@
+## Cooper City Cars. Written by Cooper-City-Core/art/make-cars.mjs: change names there.
+furn:cars=Cars
+action.interact.furn.drive=Drive
+action.interact.furn.pick_up=Pick Up
+tile.furn:car_light.name=Car Headlights
+item.furn:family_car_red=Red Family Car
+item.furn:family_car_blue=Blue Family Car
+item.furn:family_car_green=Green Family Car
+item.furn:family_car_yellow=Yellow Family Car
+item.furn:family_car_white=White Family Car
+item.furn:family_car_black=Black Family Car
+item.furn:family_car_pink=Pink Family Car
+item.furn:family_car_purple=Purple Family Car
+entity.furn:family_car.name=Family Car
+item.furn:police_car=Police Car
+entity.furn:police_car.name=Police Car
+item.furn:fire_truck=Fire Truck
+entity.furn:fire_truck.name=Fire Truck
+item.furn:ice_cream_truck=Ice Cream Truck
+entity.furn:ice_cream_truck.name=Ice Cream Truck
+item.furn:school_bus=School Bus
+entity.furn:school_bus.name=School Bus
+item.furn:car_key=Car Key

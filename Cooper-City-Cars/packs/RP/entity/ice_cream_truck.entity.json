@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "furn:ice_cream_truck",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/cars/ice_cream_truck"
+      },
+      "geometry": {
+        "default": "geometry.furn_ice_cream_truck"
+      },
+      "animations": {
+        "drive": "animation.furn_car.drive_4_5"
+      },
+      "scripts": {
+        "animate": [
+          "drive"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.furn_car"
+      ]
+    }
+  }
+}

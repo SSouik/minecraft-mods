@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "furn:school_bus",
+      "materials": {
+        "default": "entity_alphatest",
+        "glow": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/cars/school_bus"
+      },
+      "geometry": {
+        "default": "geometry.furn_school_bus"
+      },
+      "animations": {
+        "drive": "animation.furn_car.drive_6"
+      },
+      "scripts": {
+        "animate": [
+          "drive"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.furn_car"
+      ]
+    }
+  }
+}
