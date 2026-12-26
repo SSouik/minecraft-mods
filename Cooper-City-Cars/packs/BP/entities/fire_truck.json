@@ -1,0 +1,134 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "furn:fire_truck",
+      "is_summonable": true,
+      "is_spawnable": false,
+      "properties": {
+        "furn:siren": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "furn:steer": {
+          "type": "int",
+          "range": [
+            -1,
+            1
+          ],
+          "default": 0,
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {},
+    "events": {
+      "furn:pick_up": {}
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": [
+          "furn_car",
+          "inanimate"
+        ]
+      },
+      "minecraft:collision_box": {
+        "width": 2.1,
+        "height": 2.25
+      },
+      "minecraft:physics": {},
+      "minecraft:health": {
+        "value": 20,
+        "max": 20
+      },
+      "minecraft:damage_sensor": {
+        "triggers": {
+          "cause": "all",
+          "deals_damage": "no"
+        }
+      },
+      "minecraft:knockback_resistance": {
+        "value": 1
+      },
+      "minecraft:fire_immune": {},
+      "minecraft:persistent": {},
+      "minecraft:body_rotation_always_follows_head": {},
+      "minecraft:variable_max_auto_step": {
+        "base_value": 1.0625,
+        "controlled_value": 1.0625,
+        "jump_prevented_value": 1.0625
+      },
+      "minecraft:buoyant": {
+        "apply_gravity": true,
+        "base_buoyancy": 1,
+        "movement_type": "none",
+        "can_auto_step_from_liquid": true,
+        "liquid_blocks": [
+          "minecraft:water",
+          "minecraft:flowing_water"
+        ]
+      },
+      "minecraft:interact": {
+        "interactions": [
+          {
+            "on_interact": {
+              "filters": {
+                "test": "has_equipment",
+                "subject": "other",
+                "domain": "hand",
+                "value": "furn:car_key"
+              },
+              "event": "furn:pick_up",
+              "target": "self"
+            },
+            "interact_text": "action.interact.furn.pick_up",
+            "swing": true
+          }
+        ]
+      },
+      "minecraft:rideable": {
+        "seat_count": 4,
+        "family_types": [
+          "player"
+        ],
+        "crouching_skip_interact": true,
+        "pull_in_entities": false,
+        "rider_can_interact": false,
+        "controlling_seat": 0,
+        "interact_text": "action.interact.furn.drive",
+        "dismount_mode": "default",
+        "seats": [
+          {
+            "position": [
+              0.46875,
+              0.65625,
+              2
+            ]
+          },
+          {
+            "position": [
+              -0.46875,
+              0.65625,
+              2
+            ]
+          },
+          {
+            "position": [
+              0.46875,
+              0.65625,
+              1.1875
+            ]
+          },
+          {
+            "position": [
+              -0.46875,
+              0.65625,
+              1.1875
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

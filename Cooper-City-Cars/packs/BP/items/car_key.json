@@ -1,0 +1,23 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:car_key",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:cars"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_car_key"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.furn:car_key"
+      },
+      "minecraft:max_stack_size": 1
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:kit_farm"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "FGF",
+      "SHR",
+      "PCP"
+    ],
+    "key": {
+      "F": {
+        "item": "minecraft:oak_fence"
+      },
+      "G": {
+        "item": "minecraft:fence_gate"
+      },
+      "S": {
+        "item": "minecraft:wheat_seeds"
+      },
+      "H": {
+        "item": "minecraft:hay_block"
+      },
+      "R": {
+        "item": "minecraft:carrot"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:kit_farm",
+      "count": 1
+    }
+  }
+}

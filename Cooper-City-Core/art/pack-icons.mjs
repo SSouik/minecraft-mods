@@ -3,7 +3,7 @@
 // add-ons read as one family in the pack list. Used by make-textures.mjs.
 // Core (2026-12-22, picked by the kids): a dollhouse, front open, one room per add-on
 // (kitchen, bathroom, living room, bedroom, game room in the attic, brick chimney for Building).
-// Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night. Bathroom: bubble bath. Bedroom: bunk beds. Game Room: arcade corner. Building: a house being built.
+// Kitchen (2026-12-22, picked by the kids): the big frying pan. Living Room: movie night. Bathroom: bubble bath. Bedroom: bunk beds. Game Room: arcade corner. Building: a house being built. Town: a little street.
 // Life (2026-12-23): townspeople in front of a shop, a Cooper Coin in the sky.
 
 const hex = (c) => { if (Array.isArray(c)) return c; const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255]; };
@@ -338,5 +338,69 @@ export function lifePackIcon() {
   townsperson(g, 8, 56, { skin: "#eec39a", hair: "#6a4423", top: "#c8382f", bottom: "#3b5c94", shoes: "#f4f4f0", wave: true });
   townsperson(g, 22, 57, { skin: "#6b4226", hair: "#22201f", top: "#f0b429", bottom: "#5b6068" });
   townsperson(g, 36, 56, { skin: "#d9a877", hair: "#22201f", top: "#1f9c94", bottom: "#7a4fb5", long: true });
+  frame(g); return toImage(g);
+}
+
+// Cars: a sunny drive, the red family car on the road with the ice cream truck behind it
+export function carsPackIcon() {
+  const g = img();
+  for (let y = 0; y < 64; y++) rect(g, 0, y, 64, 1, mix("#63b9ff", "#d6f0ff", y / 44));
+  disc(g, 50, 12, 5, "#ffe04a"); disc(g, 50, 12, 3, "#fff2a0");
+  for (const [x, y, r] of [[18, 13, 3], [22, 12, 4], [27, 14, 3]]) disc(g, x, y, r, "#ffffff");
+  // hills, a little house and a tree on the horizon
+  ell(g, 14, 44, 22, 10, "#4caf3c"); ell(g, 50, 46, 24, 11, "#3f9a34");
+  rect(g, 38, 29, 9, 7, "#fff4dc"); for (let i = 0; i < 6; i++) rect(g, 42 - i, 24 + i, i * 2 + 1, 1, "#b5332e"); rect(g, 41, 32, 3, 4, "#7a4f2c");
+  rect(g, 53, 30, 2, 6, "#6e472a"); disc(g, 54, 28, 3, "#2e8b3e");
+  // the road
+  rect(g, 0, 44, 64, 17, "#4a4d55"); rect(g, 0, 44, 64, 1, "#6a6e78"); rect(g, 0, 60, 64, 1, "#34363c");
+  for (let x = 2; x < 64; x += 12) rect(g, x, 55, 7, 2, "#f4f4f0");
+  const wheel = (x, y, r) => { disc(g, x, y, r, "#1d1d23"); disc(g, x, y, r - 2, "#c3c7cc"); px(g, x, y, "#7d8187"); };
+  // ice cream truck, small, further back
+  rect(g, 6, 27, 14, 13, "#fbf3df"); rect(g, 6, 27, 14, 2, "#f58cb6"); rect(g, 6, 36, 18, 2, "#f58cb6");
+  rect(g, 20, 32, 5, 8, "#fbf3df"); rect(g, 21, 33, 3, 3, "#9fd8ff"); rect(g, 9, 31, 8, 4, "#9fd8ff");
+  for (let x = 8; x < 18; x++) px(g, x, 30, x % 2 ? "#e2463f" : "#ffffff");
+  rect(g, 12, 25, 2, 2, "#d9a25a"); disc(g, 13, 23, 2, "#f58cb6"); px(g, 13, 20, "#d4252a");
+  rect(g, 6, 40, 19, 1, "#26262c"); wheel(10, 41, 3); wheel(21, 41, 3);
+  // the red family car, big, in front
+  const red = "#c8302c";
+  rect(g, 30, 36, 18, 8, red); rect(g, 31, 36, 16, 1, shade(red, -0.15));
+  rect(g, 32, 38, 6, 5, "#9fd8ff"); rect(g, 40, 38, 6, 5, "#9fd8ff"); px(g, 33, 39, "#ffffff"); px(g, 41, 39, "#ffffff");
+  rect(g, 22, 44, 36, 8, red); rect(g, 22, 44, 36, 1, shade(red, 0.25)); rect(g, 22, 50, 36, 2, shade(red, -0.2));
+  rect(g, 39, 45, 1, 6, shade(red, -0.25)); rect(g, 35, 46, 2, 1, "#dde0e4"); rect(g, 42, 46, 2, 1, "#dde0e4");
+  rect(g, 56, 46, 2, 2, "#fff3b0"); rect(g, 22, 46, 1, 2, "#ff3b30"); rect(g, 21, 51, 38, 1, "#8b9095");
+  wheel(29, 53, 4); wheel(51, 53, 4);
+  frame(g); return toImage(g);
+}
+
+// Town (2026-12-23): a little street, the buildings of the build kits: a brick house, the coffee shop with its
+// striped awning, the grocery store with a green one, a road in front.
+function awning(g, x, y, w, a, b = "#f6f6f0") {
+  for (let i = 0; i < w; i++) { const c = (i >> 1) % 2 ? b : a; rect(g, x + i, y, 1, 3, c); px(g, x + i, y + 3, (i >> 1) % 2 ? shade(b, -0.12) : shade(a, -0.2)); }
+  rect(g, x, y - 1, w, 1, shade(a, -0.3));
+}
+export function townPackIcon() {
+  const g = img();
+  for (let y = 0; y < 64; y++) rect(g, 0, y, 64, 1, mix("#7fc8ff", "#d6f0ff", y / 64));
+  disc(g, 52, 11, 4, "#ffe04a");
+  for (const [x, y, r] of [[20, 9, 3], [24, 8, 4], [29, 10, 3]]) disc(g, x, y, r, "#ffffff");
+  // pavement and road
+  rect(g, 0, 50, 64, 3, "#c9c5bb"); rect(g, 0, 50, 64, 1, "#dedad0");
+  rect(g, 0, 53, 64, 8, "#4a4d55"); for (let x = 5; x < 64; x += 10) rect(g, x, 56, 5, 1, "#f2e9b0");
+  // the house (left): brick, shingled gable roof, chimney, red door
+  rect(g, 17, 20, 3, 6, BRICK_D); rect(g, 16, 19, 5, 1, "#d8c8b0");
+  bricks(g, 6, 32, 18, 18);
+  shingleRoof(g, 15, 21, 12, 11);
+  bigWindow(g, 8, 37, 4, 5); frontDoor(g, 16, 40, 5, 10);
+  // the coffee shop (middle): white, flat roof, sign board with a cup, red and white awning
+  rect(g, 26, 27, 16, 23, "#ecebe6"); rect(g, 26, 26, 16, 2, "#a5523e");
+  rect(g, 29, 21, 10, 6, "#4a3220"); rect(g, 32, 23, 4, 3, "#f6efe0"); px(g, 36, 24, "#f6efe0"); rect(g, 32, 23, 4, 1, "#7a4a26"); px(g, 33, 21, "#c9ccd2"); px(g, 34, 20, "#c9ccd2");
+  awning(g, 25, 31, 18, "#d6312b");
+  rect(g, 28, 37, 5, 8, "#8fd0ff"); px(g, 29, 38, "#ffffff"); rect(g, 35, 37, 5, 13, "#2b2b31"); rect(g, 36, 38, 1, 9, "#8fd0ff"); px(g, 38, 44, "#c3c7cc");
+  // the grocery store (right): fieldstone, green sign, green and white awning, crates of food outside
+  rect(g, 44, 29, 17, 21, "#8f8a82"); for (let y = 30; y < 50; y += 4) for (let x = 45 + ((y >> 2) % 2) * 3; x < 60; x += 6) rect(g, x, y, 3, 2, "#a6a199");
+  rect(g, 44, 26, 17, 4, "#5faa1f"); for (const [x, c] of [[48, "#d6312b"], [52, "#f4d03f"], [56, "#f08a24"]]) disc(g, x, 28, 1, c);
+  awning(g, 43, 33, 19, "#2f9e44");
+  rect(g, 46, 39, 6, 6, "#8fd0ff"); px(g, 47, 40, "#ffffff"); rect(g, 54, 39, 5, 11, "#9cae8a"); px(g, 57, 45, GOLD);
+  rect(g, 45, 46, 7, 4, "#8f6a3c"); rect(g, 45, 46, 7, 1, "#b8935a"); for (const [x, c] of [[46, "#d6312b"], [48, "#5c9e2e"], [50, "#f08a24"]]) rect(g, x, 45, 2, 1, c);
   frame(g); return toImage(g);
 }

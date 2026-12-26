@@ -1,0 +1,37 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:kit_house"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "BBB",
+      "PDP",
+      "PCP"
+    ],
+    "key": {
+      "B": {
+        "item": "minecraft:brick_block"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      },
+      "D": {
+        "item": "minecraft:wooden_door"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:kit_house",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Cooper City Town (Behavior)",
+    "description": "Build kits: place a kit, tap it and a furnished House, Coffee Shop, Grocery Store or Farm builds itself. Needs Cooper City Core.",
+    "uuid": "cff5315d-24e2-4c8b-afcc-c5650a30369c",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      70
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "54540b96-750e-4e3c-8dec-7513c7c5c40f",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "863fad73-5877-47dc-89f1-d64c77ba74ef",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "uuid": "424bfe93-bc2d-42f2-9266-5eb86adfde1e",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

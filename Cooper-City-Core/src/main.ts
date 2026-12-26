@@ -1,5 +1,8 @@
 import { system, world, Direction, ItemStack, Player, type Block, type BlockPermutation, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
 import { registerTownspeople } from "./townspeople.js";
+import { registerCars } from "./cars.js";
+import { registerBuildKits } from "./buildkits.js";
+import { registerKitPlacer } from "./kitplacer.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 const SEAT_ENTITY = "furn:seat";
@@ -1006,3 +1009,9 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation })
 
 // Cooper City Life: the townspeople (names, saying hello, front doors). All of it is in townspeople.ts.
 registerTownspeople({ toggleDoor: toggleFridge });
+// Cooper City Cars: driving, horns, headlights and the car key (src/cars.ts).
+registerCars();
+// Build kits (Cooper City Town): hold a kit, see its layout on the ground, tap and the building rises. All of it is
+// in kitplacer.ts (the map and the tap), buildkits.ts (the builder) and blueprints/ (the buildings).
+registerBuildKits();
+registerKitPlacer();

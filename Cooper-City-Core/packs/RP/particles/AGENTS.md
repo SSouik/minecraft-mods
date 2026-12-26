@@ -11,6 +11,7 @@
 | `steam.json` | `furn:steam` | Full bathtub |
 | `chimney_smoke.json` | `furn:chimney_smoke` | Lit fireplace / wood stove: grey smoke rising out of the chimney (above the roof when indoors) (steam copy, bigger, longer) |
 | `fire_flame.json` | `furn:fire_flame` | Lit fireplace: small flames in the firebox (vanilla flame sprite at uv 0,24) |
+| `kit_grid.json` | `furn:kit_grid` | The build kit placement map (`../../../src/kitplacer.ts`): one flat square lying on the ground (`facing_camera_mode` `emitter_transform_xz`, material `particles_blend`, own texture `textures/particle/kit_grid`). The script sets everything per particle with a `MolangVariableMap`: `variable.color` (tint), `variable.half_x` / `variable.half_z` (half size in blocks along x and z), `variable.life` (seconds), `variable.u` (0 = tile with a frame, 16 = plain: outline bars and yard dots). Not yet seen in game (2026-12-25) |
 
 Untested in game (2026-12-20).
 

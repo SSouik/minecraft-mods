@@ -6,11 +6,12 @@
 //   packs/RP/textures/blocks/*.png   16x16 materials and screens (terrain atlas)
 //   packs/RP/textures/items/*.png    16x16 inventory icons
 //   packs/RP/textures/entity/seat.png  fully transparent (the seat is invisible)
+//   packs/RP/textures/particle/kit_grid.png  32x16, the build kit placement map's tile and bar
 //   packs/BP/pack_icon.png, packs/RP/pack_icon.png   128x128
 //   furniture_preview.png            everything side by side, scaled up
 import { mkdirSync, writeFileSync } from "node:fs";
 import { rpPath } from "./route.mjs";
-import { corePackIcon, kitchenPackIcon, livingRoomPackIcon, bathroomPackIcon, bedroomPackIcon, gameRoomPackIcon, buildingPackIcon, christmasPackIcon, lifePackIcon } from "./pack-icons.mjs";
+import { corePackIcon, kitchenPackIcon, livingRoomPackIcon, bathroomPackIcon, bedroomPackIcon, gameRoomPackIcon, buildingPackIcon, christmasPackIcon, lifePackIcon, carsPackIcon, townPackIcon } from "./pack-icons.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
@@ -1708,6 +1709,67 @@ function roundFloorIcon(c) {
 for (const s of [...Object.keys(RUGS), "persian", "striped", "checker", "shaggy"]) vi(`rug_floor_${s}`, rugFloorIcon(s));
 for (const c of Object.keys(ROUND_RUGS)) vi(`round_rug_floor_${c}`, roundFloorIcon(c));
 
+// ===== Cooper City Town (2026-12-23): build kits. No rand() here. =====
+// A kit is a wooden crate tied with a red ribbon (kit_top), a paper label on every side with a picture of
+// the building inside (kit_<building>). The icon is the crate seen from the front with a strip of its lid.
+export const KIT = { wood: "#c9a063", woodDark: "#8a5f3a", woodLight: "#ddb97c", label: "#f6edd2", ribbon: "#d62828", ribbonLight: "#f25c54" };
+const K = KIT;
+// Each picture is drawn inside the label, x and y from 3 to 12.
+export const KIT_PICTURES = {
+  // a brick house: slate roof, yellow door, a window
+  house: (g) => {
+    for (let i = 0; i < 4; i++) rect(g, 7 - i, 3 + i, 2 + 2 * i, 1, "#4d5361");
+    rect(g, 5, 7, 6, 6, "#a5523e"); rect(g, 6, 10, 2, 3, "#f2c14e"); rect(g, 9, 8, 1, 2, "#8fd0ff"); px(g, 10, 4, "#8a4a3a"); px(g, 10, 3, "#8a4a3a");
+  },
+  // a white shop with a red and white awning and a coffee cup on its sign
+  coffee_shop: (g) => {
+    rect(g, 6, 4, 4, 2, "#7a4a26"); rect(g, 6, 4, 4, 1, "#4a2c14"); px(g, 10, 4, "#7a4a26"); px(g, 7, 3, "#9aa0a6"); px(g, 8, 2, "#9aa0a6");
+    for (let x = 3; x <= 12; x++) rect(g, x, 6, 1, 2, x % 2 ? "#d62828" : "#fbfbf8");
+    rect(g, 4, 8, 8, 5, "#dcdad2"); rect(g, 5, 9, 2, 2, "#8fd0ff"); rect(g, 8, 9, 3, 4, "#2b2b31"); px(g, 9, 10, "#8fd0ff");
+  },
+  // a stone shop with a green awning, an apple and a carrot on its sign
+  grocery_store: (g) => {
+    rect(g, 5, 4, 2, 2, "#d62828"); px(g, 6, 3, "#2f9e44"); rect(g, 9, 3, 1, 3, "#f08a24"); px(g, 10, 3, "#2f9e44");
+    for (let x = 3; x <= 12; x++) rect(g, x, 6, 1, 2, x % 2 ? "#2f9e44" : "#fbfbf8");
+    rect(g, 4, 8, 8, 5, "#9a958c"); rect(g, 5, 9, 3, 2, "#8fd0ff"); rect(g, 9, 9, 2, 4, "#9cae8a"); rect(g, 5, 12, 3, 1, "#8f6a3c");
+  },
+  // a red barn with a white door, wheat beside it
+  farm: (g) => {
+    rect(g, 5, 3, 3, 1, "#4d5361"); rect(g, 4, 4, 5, 1, "#4d5361"); rect(g, 3, 5, 7, 1, "#4d5361");
+    rect(g, 3, 6, 7, 7, "#b5332e"); rect(g, 5, 9, 3, 4, "#f4f4f0"); px(g, 6, 10, "#b5332e"); px(g, 6, 12, "#b5332e"); px(g, 6, 7, "#f4f4f0");
+    for (const x of [11, 12]) { rect(g, x, 8, 1, 5, "#e2c65a"); px(g, x, 7 + (x % 2), "#f4de8a"); px(g, x, 12, "#5c9e2e"); }
+  },
+};
+function kitSide(draw) {
+  const g = image(16, 16, K.wood);
+  for (const y of [5, 10]) rect(g, 0, y, 16, 1, shade(K.wood, -0.12)); // planks
+  rect(g, 0, 0, 16, 1, K.woodLight); rect(g, 0, 15, 16, 1, K.woodDark); rect(g, 0, 0, 1, 16, K.woodDark); rect(g, 15, 0, 1, 16, K.woodDark);
+  for (const [x, y] of [[1, 1], [14, 1], [1, 14], [14, 14]]) px(g, x, y, K.woodDark); // nails
+  rect(g, 2, 2, 12, 12, shade(K.label, -0.2)); rect(g, 2, 2, 12, 11, K.label); // the paper label
+  rect(g, 7, 0, 2, 2, K.ribbon); // the ribbon coming over the edge
+  draw(g);
+  return g;
+}
+for (const [n, draw] of Object.entries(KIT_PICTURES)) blocks[`kit_${n}`] = kitSide(draw);
+{
+  const top = image(16, 16, K.wood);
+  for (const x of [5, 10]) rect(top, x, 0, 1, 16, shade(K.wood, -0.12));
+  rect(top, 0, 0, 16, 1, K.woodLight); rect(top, 0, 15, 16, 1, K.woodDark); rect(top, 0, 0, 1, 16, K.woodDark); rect(top, 15, 0, 1, 16, K.woodDark);
+  rect(top, 7, 0, 2, 16, K.ribbon); rect(top, 0, 7, 16, 2, K.ribbon); // ribbon both ways
+  rect(top, 5, 5, 6, 6, K.ribbon); rect(top, 6, 6, 4, 4, K.ribbonLight); rect(top, 7, 7, 2, 2, K.ribbon); // the bow
+  blocks.kit_top = top;
+  const crate = image(16, 16, K.wood);
+  for (const y of [5, 10]) rect(crate, 0, y, 16, 1, shade(K.wood, -0.12));
+  rect(crate, 0, 0, 16, 1, K.woodDark); rect(crate, 0, 15, 16, 1, K.woodDark); rect(crate, 0, 0, 1, 16, K.woodDark); rect(crate, 15, 0, 1, 16, K.woodDark);
+  blocks.kit_crate = crate;
+}
+for (const n of Object.keys(KIT_PICTURES)) vi(`kit_${n}`, icon((g) => {
+  // the lid seen at a slant (rows 0-2), then the front of the crate
+  rect(g, 1, 0, 14, 3, K.woodLight); rect(g, 1, 2, 14, 1, shade(K.wood, -0.12)); rect(g, 7, 0, 2, 3, K.ribbon); rect(g, 5, 0, 6, 1, K.ribbonLight);
+  const side = blocks[`kit_${n}`];
+  for (let y = 3; y < 16; y++) for (let x = 0; x < 16; x++) px(g, x, y, get(side, x, y === 15 ? 15 : y - 2));
+}));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));
@@ -1716,13 +1778,19 @@ for (const [n, img] of Object.entries(blocks)) writePng(join(RP, "textures", "bl
 // Icons go to the Cooper City add-on that owns them (art/route.mjs): Core, or a room after the split.
 for (const [n, img] of Object.entries(icons)) writePng(rpPath(`textures/items/${n}.png`), img);
 writePng(join(RP, "textures", "entity", "seat.png"), image(16, 16));
+// The build kit placement map (src/kitplacer.ts, particles/kit_grid.json): white, tinted by the script. Left half: a
+// tile, see-through with a solid frame; right half: plain (outline bars, yard dots).
+const KIT_GRID_FILL = 150; // how solid a tile is inside its frame, 0 to 255
+const kitGrid = image(32, 16, [255, 255, 255, 255]);
+rect(kitGrid, 1, 1, 14, 14, [255, 255, 255, KIT_GRID_FILL]);
+writePng(join(RP, "textures", "particle", "kit_grid.png"), kitGrid);
 
 // Pack icon: the dollhouse with every room (art/pack-icons.mjs).
 const pi = corePackIcon();
 writePng(join(BP, "pack_icon.png"), pi);
 writePng(join(RP, "pack_icon.png"), pi);
 // Room add-ons get their own picture in the same frame.
-const ROOM_ICONS = { "Cooper-City-Kitchen": kitchenPackIcon, "Cooper-City-Living-Room": livingRoomPackIcon, "Cooper-City-Bathroom": bathroomPackIcon, "Cooper-City-Bedroom": bedroomPackIcon, "Cooper-City-Game-Room": gameRoomPackIcon, "Cooper-City-Building": buildingPackIcon, "Cooper-City-Christmas": christmasPackIcon, "Cooper-City-Life": lifePackIcon };
+const ROOM_ICONS = { "Cooper-City-Kitchen": kitchenPackIcon, "Cooper-City-Living-Room": livingRoomPackIcon, "Cooper-City-Bathroom": bathroomPackIcon, "Cooper-City-Bedroom": bedroomPackIcon, "Cooper-City-Game-Room": gameRoomPackIcon, "Cooper-City-Building": buildingPackIcon, "Cooper-City-Christmas": christmasPackIcon, "Cooper-City-Life": lifePackIcon, "Cooper-City-Cars": carsPackIcon, "Cooper-City-Town": townPackIcon };
 for (const [room, draw] of Object.entries(ROOM_ICONS)) {
   const icon = draw();
   for (const pack of ["BP", "RP"]) writePng(join(ROOT, "..", room, "packs", pack, "pack_icon.png"), icon);

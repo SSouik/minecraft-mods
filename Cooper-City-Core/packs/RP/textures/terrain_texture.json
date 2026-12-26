@@ -2,6 +2,24 @@
   "resource_pack_name": "furniture",
   "texture_name": "atlas.terrain",
   "texture_data": {
+    "furn_kit_coffee_shop": {
+      "textures": "textures/blocks/kit_coffee_shop"
+    },
+    "furn_kit_crate": {
+      "textures": "textures/blocks/kit_crate"
+    },
+    "furn_kit_farm": {
+      "textures": "textures/blocks/kit_farm"
+    },
+    "furn_kit_grocery_store": {
+      "textures": "textures/blocks/kit_grocery_store"
+    },
+    "furn_kit_house": {
+      "textures": "textures/blocks/kit_house"
+    },
+    "furn_kit_top": {
+      "textures": "textures/blocks/kit_top"
+    },
     "furn_plastic_black": {
       "textures": "textures/blocks/plastic_black"
     },

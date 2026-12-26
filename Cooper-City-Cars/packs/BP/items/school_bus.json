@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:school_bus",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:cars"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_school_bus"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "item.furn:school_bus"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:entity_placer": {
+        "entity": "furn:school_bus"
+      }
+    }
+  }
+}

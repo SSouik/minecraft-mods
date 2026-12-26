@@ -1,0 +1,40 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:ice_cream_truck"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "ISI",
+      "IPI",
+      "BRB"
+    ],
+    "key": {
+      "S": {
+        "item": "minecraft:snowball"
+      },
+      "P": {
+        "item": "minecraft:pink_dye"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "B": {
+        "item": "minecraft:black_concrete"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:ice_cream_truck",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:police_car"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "UGE",
+      "IWI",
+      "BRB"
+    ],
+    "key": {
+      "U": {
+        "item": "minecraft:blue_dye"
+      },
+      "E": {
+        "item": "minecraft:red_dye"
+      },
+      "W": {
+        "item": "minecraft:white_dye"
+      },
+      "I": {
+        "item": "minecraft:iron_ingot"
+      },
+      "G": {
+        "item": "minecraft:glass_pane"
+      },
+      "B": {
+        "item": "minecraft:black_concrete"
+      },
+      "R": {
+        "item": "minecraft:redstone"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:police_car",
+      "count": 1
+    }
+  }
+}

@@ -3,6 +3,8 @@ import "./content.js";
 import "./souls-rng.js";
 import "./cooper-city.js";
 import "./cooper-city-life.js";
+import "./cooper-city-cars.js";
+import "./cooper-city-town.js";
 import "./souls-rng-weapons.js";
 
 // Souls RNG gives every player a random power on first join (rollPower in Souls-RNG/src/main.ts), which would fill the

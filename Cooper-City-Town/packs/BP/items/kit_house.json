@@ -1,0 +1,29 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:kit_house",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:build_kits"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_kit_house"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:kit_house.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:kit_house",
+        "replace_block_item": true,
+        "use_on": [
+          "minecraft:structure_void"
+        ]
+      }
+    }
+  }
+}
