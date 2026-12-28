@@ -5,9 +5,10 @@
 // Shopkeepers come the way a kit sends them: the script event furn:kit_built, each test at its own kit place.
 // What a script can't see stays an in-game check: the menu itself (title, icons, prices, the notes), the "Shop"
 // button text, the thank-you line in chat.
-import { EntityComponentTypes, GameMode, ItemStack, system, type Entity, type Player, type Vector3 } from "@minecraft/server";
+import { BlockPermutation, EntityComponentTypes, GameMode, ItemStack, system, type Container, type Entity, type Player, type Vector3 } from "@minecraft/server";
 import { SimulatedPlayer, Test } from "@minecraft/server-gametest";
-import { expect, gametest, note, standY } from "./harness.js";
+import { BLUEPRINTS } from "./blueprints.js";
+import { BIG_FLOOR, expect, gametest, note, standY } from "./harness.js";
 
 const CLS = "cooper-city-shops";
 const PERSON = "furn:townsperson";
@@ -243,4 +244,59 @@ gametest(
     expect(coins === 19 && bananas === 1, `20 coins -> ${coins}, ${bananas} Bananas: only one sale should have happened`);
   },
   { maxTicks: 300 },
+);
+
+// The grocery store's delivery crate (the farmers fill it, Core's farmer.ts): the grocer sells what is in it, 1 coin
+// each. Like the farmer tests, only the crate of a Grocery Store kit facing south is built, on the big floor, with
+// the tests' own arithmetic (column -> x, row -> z).
+const STORE = BLUEPRINTS.grocery_store;
+const STORE_KIT: Vector3 = { x: 8, y: 2, z: 13 };
+const storeCell = (cell: [number, number, number]): Vector3 => ({ x: STORE_KIT.x + cell[0] - STORE.kit[0], y: STORE_KIT.y + cell[2] - STORE.kit[2], z: STORE_KIT.z + cell[1] - STORE.kit[1] });
+function crateCount(crate: Container, id: string): number {
+  let n = 0;
+  for (let slot = 0; slot < crate.size; slot++) {
+    const item = crate.getItem(slot);
+    if (item?.typeId === id) n += item.amount;
+  }
+  return n;
+}
+
+gametest(
+  CLS,
+  "grocer_sells_what_the_farmers_brought",
+  async (test) => {
+    expect(STORE.crate !== undefined, "the Grocery Store blueprint has no delivery crate");
+    const crateAt = storeCell(STORE.crate!.at);
+    test.setBlockPermutation(BlockPermutation.resolve("minecraft:barrel", { facing_direction: 1 }), crateAt);
+    const crate = test.getBlock(crateAt).getComponent("minecraft:inventory")!.container!;
+    crate.setItem(0, new ItemStack("minecraft:carrot", 3));
+    crate.setItem(5, new ItemStack("minecraft:egg", 1));
+    crate.setItem(9, new ItemStack("minecraft:cobblestone", 2));
+    const spot = storeCell(STORE.worker.spot);
+    const at = test.worldBlockLocation(spot);
+    system.sendScriptEvent("furn:kit_built", JSON.stringify({ blueprint: "grocery_store", dimension: test.getDimension().id, kit: test.worldBlockLocation(STORE_KIT), facing: "south", job: "grocer", worker: at }));
+    await test.idle(5);
+    const grocer = test.getDimension().getEntities({ type: PERSON, location: { x: at.x + 0.5, y: at.y, z: at.z + 0.5 }, maxDistance: 2, closest: 1 })[0];
+    expect(grocer !== undefined && grocer.getProperty("furn:job") === "grocer", "the finished grocery store brought no grocer");
+    grocer!.addEffect("slowness", 20000, { amplifier: 255, showParticles: false });
+    const player = shopper(test, { x: spot.x + 2, y: spot.y, z: spot.z }, "ShopCrate", [[0, COIN, 5]]);
+    await test.idle(4);
+    player.interactWithEntity(grocer!);
+    await test.idle(4);
+    const menu = await shopState(test, player);
+    const carrot = await buy(test, player, grocer!, "minecraft:carrot");
+    const carrotsLeft = crateCount(crate, "minecraft:carrot");
+    const egg = await buy(test, player, grocer!, "minecraft:egg");
+    const eggAgain = await buy(test, player, grocer!, "minecraft:egg");
+    const cobble = await buy(test, player, grocer!, "minecraft:cobblestone");
+    const coins = countOf(player, COIN);
+    const got = `${countOf(player, "minecraft:carrot")} carrot, ${countOf(player, "minecraft:egg")} egg, ${countOf(player, "minecraft:cobblestone")} cobblestone`;
+    note(test, `${CLS}:grocer_sells_what_the_farmers_brought`, `crate with 3 carrots, 1 egg, 2 cobblestone: the menu lists ${menu.items.length} items (${menu.items.filter((i) => i.startsWith("minecraft:")).join(", ")} from the crate); a carrot: ${carrot.result} for ${carrot.price} -> ${carrotsLeft} carrots in the crate; the egg: ${egg.result}, again: ${eggAgain.result}; cobblestone: ${cobble.result}; 5 coins -> ${coins}, player has ${got}, crate eggs ${crateCount(crate, "minecraft:egg")}, cobblestone ${crateCount(crate, "minecraft:cobblestone")}`);
+    test.setBlockType("minecraft:air", crateAt);
+    expect(menu.items.includes("minecraft:carrot") && menu.items.includes("minecraft:egg") && !menu.items.includes("minecraft:cobblestone") && menu.items.length === 7, `the grocer's menu: ${menu.items.join(", ")}`);
+    expect(carrot.result === "bought" && carrot.price === 1 && carrotsLeft === 2, `a carrot from the crate: ${JSON.stringify(carrot)}, ${carrotsLeft} left in the crate`);
+    expect(egg.result === "bought" && eggAgain.result === "unknown" && cobble.result === "unknown", `the egg: ${egg.result}, again: ${eggAgain.result}, cobblestone: ${cobble.result}`);
+    expect(coins === 3 && got === "1 carrot, 1 egg, 0 cobblestone", `5 coins -> ${coins}, ${got}`);
+  },
+  { maxTicks: 300, structure: BIG_FLOOR, batch: "cooper-city-shops-crate" },
 );
