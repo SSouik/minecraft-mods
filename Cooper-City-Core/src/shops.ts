@@ -27,7 +27,9 @@ import { WORKPLACE_PROPERTY, answerTaps, isAtWork, isKid, jobOf, say, type Job }
 import { coinsText, noteShopSpending } from "./mayor.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
-const COIN = "furn:cooper_coin";
+export const COIN = "furn:cooper_coin";
+/** A full stack of Cooper Coins. */
+const COIN_STACK = 64;
 /** One item for sale: its id, its name on the button (as in Cooper City Food's en_US.lang) and its price in Cooper Coins. */
 export interface ShopItem {
   item: string;
@@ -205,7 +207,7 @@ export function coinsOf(player: Player): number {
 }
 
 /** Takes exactly this many coins out of the inventory, from the last slot backwards (the hotbar last). False, and nothing taken, without enough. */
-function takeCoins(player: Player, coins: number): boolean {
+export function takeCoins(player: Player, coins: number): boolean {
   const inv = inventoryOf(player);
   if (!inv || coinsOf(player) < coins) return false;
   let left = coins;
@@ -222,6 +224,19 @@ function takeCoins(player: Player, coins: number): boolean {
     }
   }
   return true;
+}
+
+/** How many Cooper Coins still fit in the inventory (space on coin stacks, and empty slots). */
+export function coinRoom(player: Player): number {
+  const inv = inventoryOf(player);
+  if (!inv) return 0;
+  let room = 0;
+  for (let slot = 0; slot < inv.size; slot++) {
+    const stack = inv.getItem(slot);
+    if (!stack) room += COIN_STACK;
+    else if (stack.typeId === COIN) room += Math.max(0, stack.maxAmount - stack.amount);
+  }
+  return room;
 }
 
 /** Room for one more of this item: an empty slot, or a stack of it that isn't full. */
