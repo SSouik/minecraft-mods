@@ -23,6 +23,9 @@
     "furn_kit_house": {
       "textures": "textures/blocks/kit_house"
     },
+    "furn_kit_police_station": {
+      "textures": "textures/blocks/kit_police_station"
+    },
     "furn_kit_top": {
       "textures": "textures/blocks/kit_top"
     },

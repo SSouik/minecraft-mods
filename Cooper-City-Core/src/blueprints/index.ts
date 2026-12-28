@@ -6,6 +6,7 @@ import { COFFEE_SHOP } from "./coffee-shop.js";
 import { FARM } from "./farm.js";
 import { GROCERY_STORE } from "./grocery-store.js";
 import { HOUSE } from "./house.js";
+import { POLICE_STATION } from "./police-station.js";
 import { block, or, part, type Blueprint } from "./types.js";
 
 export * from "./types.js";
@@ -21,6 +22,7 @@ export const BLUEPRINTS: Record<string, Blueprint> = {
   farm: FARM,
   animal_farm: ANIMAL_FARM,
   bank: BANK,
+  police_station: POLICE_STATION,
 };
 
 /**
@@ -33,6 +35,8 @@ export const SELFTEST: Blueprint = {
   kit: [1, 2, 1],
   foundation: block("minecraft:cobblestone"),
   worker: { job: "none", spot: [1, 1, 1] },
+  // A vehicle whose add-on isn't there: the builder parks nothing and says nothing.
+  vehicles: [{ type: "furn:not_a_real_car", at: [1, 1, 1], facing: "south" }],
   palette: {
     _: block("minecraft:stone_bricks"),
     "?": or(block("furn:not_a_real_block"), block("minecraft:gold_block")),

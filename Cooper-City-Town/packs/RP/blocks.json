@@ -17,5 +17,8 @@
   },
   "furn:kit_bank": {
     "sound": "wood"
+  },
+  "furn:kit_police_station": {
+    "sound": "wood"
   }
 }

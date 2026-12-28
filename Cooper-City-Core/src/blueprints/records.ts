@@ -154,6 +154,26 @@ export function pensOf(bp: Blueprint, origin: Position, facing: Cardinal): PenBo
   });
 }
 
+/** A parked vehicle (Blueprint.vehicles) in the world: where its middle is (on the ground of its cell) and its yaw. */
+export interface ParkedVehicle {
+  type: string;
+  location: Position;
+  facing: Cardinal;
+  /** Degrees, as the game's rotation y: south 0, west 90, north 180, east -90. */
+  yaw: number;
+}
+const YAW: Record<Cardinal, number> = { south: 0, west: 90, north: 180, east: -90 };
+
+/** The vehicles of a building whose kit stood at `origin` and whose front faces `facing` ([] for most buildings). */
+export function vehiclesOf(bp: Blueprint, origin: Position, facing: Cardinal): ParkedVehicle[] {
+  const turns = (CLOCKWISE.indexOf(facing) - CLOCKWISE.indexOf("south") + 4) % 4;
+  return (bp.vehicles ?? []).map((v) => {
+    const o = cellOffset(bp, v.at, facing);
+    const to = CLOCKWISE[(CLOCKWISE.indexOf(v.facing) + turns) % 4];
+    return { type: v.type, location: { x: origin.x + o.x + 0.5, y: origin.y + o.y, z: origin.z + o.z + 0.5 }, facing: to, yaw: YAW[to] };
+  });
+}
+
 /** A block of a building: where it is in the world and which cell of the blueprint it is. */
 export interface FootprintCell extends Position {
   cell: Cell;

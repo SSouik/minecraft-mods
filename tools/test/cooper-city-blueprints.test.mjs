@@ -17,7 +17,7 @@ import { repoRoot } from "../addons.mjs";
 
 const compiled = join(repoRoot, "Cooper-City-Core", "build", "blueprints", "index.js");
 assert.ok(existsSync(compiled), "Cooper-City-Core/build/blueprints/index.js is missing: run npm run build first");
-const { BLUEPRINTS, HOUSE_VARIANTS, SELFTEST, SELFTEST_BIG, MAX_SIZE, UNSUPPORTED_STATES, FRONT, CELL_KINDS, sizeOf, charAt, cellOffset, offsetCell, rotateStates, rotateCardinal, kindOf, layoutOf, layoutMap, facingFor, inLayout } = await import(pathToFileURL(compiled).href);
+const { BLUEPRINTS, HOUSE_VARIANTS, SELFTEST, SELFTEST_BIG, MAX_SIZE, UNSUPPORTED_STATES, FRONT, CELL_KINDS, sizeOf, charAt, cellOffset, offsetCell, rotateStates, rotateCardinal, kindOf, layoutOf, inLayout, vehiclesOf } = await import(pathToFileURL(compiled).href);, layoutMap, facingFor, inLayout } = await import(pathToFileURL(compiled).href);
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
 /** The size limit (Core's MAX_SIZE), written out here too so a change to it is seen: 17 x 17 until 2027-01-01, 12 layers since the House Kit's 2-story house (2026-12-28). */
@@ -88,7 +88,7 @@ const eachCell = (bp, fn) => {
 };
 
 test("there is a blueprint for every kit", () => {
-  assert.deepEqual(Object.keys(BLUEPRINTS).sort(), ["animal_farm", "bank", "coffee_shop", "farm", "grocery_store", "house"]);
+  assert.deepEqual(Object.keys(BLUEPRINTS).sort(), ["animal_farm", "bank", "coffee_shop", "farm", "grocery_store", "house", "police_station"]);
   for (const [id, bp] of Object.entries(BLUEPRINTS)) assert.equal(bp.id, id);
 });
 
@@ -298,7 +298,8 @@ test("placement map: what a tile is comes from the blueprint (doors, windows, wa
         if (kind === "wall" && !body) problems.push(`${where} nothing stands there`);
         if (kind === "water" && !/water/.test(ground)) problems.push(`${where} the ground is ${ground}`);
         if (kind === "field" && !/farmland/.test(ground)) problems.push(`${where} the ground is ${ground}`);
-        if (kind === "path" && !/grass_path/.test(ground)) problems.push(`${where} the ground is ${ground}`);
+        // Paths, and since 2026-12-28 the concrete of parking spots and fire station bays.
+        if (kind === "path" && !/grass_path|_concrete$/.test(ground)) problems.push(`${where} the ground is ${ground}`);
         if (kind === "floor" && (!ground || /grass_block|dirt/.test(ground))) problems.push(`${where} the ground is ${ground || "left alone"}`);
         // A fence, a brick or plank wall on the edge of the footprint is never shown as open ground.
         const edge = col === 0 || row === 0 || col === cols - 1 || row === rows - 1;
@@ -518,4 +519,43 @@ test("turning: directions, stairs, barrels and logs follow the building; four qu
   assert.deepEqual(cellOffset(bp, [10, 7, 3], "north"), { x: -5, y: 2, z: 0 });
   assert.deepEqual(cellOffset(bp, [10, 7, 3], "east"), { x: 0, y: 2, z: -5 });
   for (const to of ["north", "east", "south", "west"]) for (const cell of [[0, 0, 0], [10, 7, 7], [3, 5, 2]]) assert.deepEqual(offsetCell(bp, cellOffset(bp, cell, to), to), cell);
+});
+
+// ===== parked vehicles (Blueprint.vehicles, 2026-12-28: the police car, the fire truck) =====
+/** Half the length and width of Cooper City Cars' vehicles, from Core's cars.ts. */
+function carSizes() {
+  const cars = readFileSync(join(repoRoot, "Cooper-City-Core", "src", "cars.ts"), "utf8");
+  return new Map([...cars.matchAll(/"(furn:\w+)": \{[^}]*halfLength: ([\d.]+), halfWidth: ([\d.]+)/g)].map((m) => [m[1], { half: +m[2], side: +m[3] }]));
+}
+
+test("parked vehicles are Cooper City cars on a clear spot inside the footprint, and turn with the building", () => {
+  const sizes = carSizes();
+  const problems = [];
+  for (const bp of all) {
+    const [cols, rows] = sizeOf(bp);
+    for (const v of bp.vehicles ?? []) {
+      const size = sizes.get(v.type);
+      if (!size) { problems.push(`${bp.id}: ${v.type} isn't a car of Cooper City Cars`); continue; }
+      // The car's box, in cells: along its facing (rows for north / south) half its length, across it half its width.
+      const alongRows = v.facing === "north" || v.facing === "south";
+      const [hc, hr] = alongRows ? [size.side, size.half] : [size.half, size.side];
+      const [cx, cy, layer] = v.at;
+      for (let r = Math.floor(cy - hr + 0.5); r <= Math.floor(cy + hr - 0.5 + 0.999); r++)
+        for (let c = Math.floor(cx - hc + 0.5); c <= Math.floor(cx + hc - 0.5 + 0.999); c++) {
+          if (c < 0 || r < 0 || c >= cols || r >= rows) { problems.push(`${bp.id}: ${v.type} sticks out of the footprint at [${c},${r}]`); continue; }
+          for (const l of [layer, layer + 1]) if (charAt(bp, c, r, l) !== ".") problems.push(`${bp.id}: ${v.type} has '${charAt(bp, c, r, l)}' in its way at [${c},${r},${l}]`);
+          if (!bp.palette[charAt(bp, c, r, layer - 1)]) problems.push(`${bp.id}: ${v.type} has no ground under it at [${c},${r}]`);
+        }
+    }
+  }
+  assert.deepEqual(problems, []);
+  // Turned with the building: the police car's nose points the building's way, and it stays on its spot.
+  const bp = BLUEPRINTS.police_station;
+  for (const to of FACINGS) {
+    const [car] = vehiclesOf(bp, { x: 0, y: 0, z: 0 }, to);
+    const [dx, dz] = TURN[to](bp.vehicles[0].at[0] - bp.kit[0], bp.vehicles[0].at[1] - bp.kit[1]);
+    assert.deepEqual([car.location.x, car.location.z], [dx + 0.5, dz + 0.5], `facing ${to}`);
+    assert.equal(car.facing, to, "a car parked nose to the street faces the way the building does");
+    assert.equal(car.yaw, { south: 0, west: 90, north: 180, east: -90 }[to]);
+  }
 });
