@@ -20,6 +20,9 @@
     "furn_kit_fire_station": {
       "textures": "textures/blocks/kit_fire_station"
     },
+    "furn_kit_gas_station": {
+      "textures": "textures/blocks/kit_gas_station"
+    },
     "furn_kit_grocery_store": {
       "textures": "textures/blocks/kit_grocery_store"
     },
@@ -34,6 +37,12 @@
     },
     "furn_kit_top": {
       "textures": "textures/blocks/kit_top"
+    },
+    "furn_fuel_pump_red": {
+      "textures": "textures/blocks/fuel_pump_red"
+    },
+    "furn_fuel_pump_screen": {
+      "textures": "textures/blocks/fuel_pump_screen"
     },
     "furn_mailbox_blue": {
       "textures": "textures/blocks/mailbox_blue"

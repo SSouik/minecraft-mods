@@ -29,11 +29,17 @@
     "furn_kit_mail_office": {
       "textures": "textures/items/kit_mail_office"
     },
+    "furn_kit_gas_station": {
+      "textures": "textures/items/kit_gas_station"
+    },
     "furn_wrecking_ball": {
       "textures": "textures/items/wrecking_ball"
     },
     "furn_mailbox": {
       "textures": "textures/items/mailbox"
+    },
+    "furn_fuel_pump": {
+      "textures": "textures/items/fuel_pump"
     }
   }
 }

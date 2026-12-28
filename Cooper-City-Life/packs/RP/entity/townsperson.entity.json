@@ -42,7 +42,9 @@
         "grocer_0": "textures/entity/townsperson/grocer_0",
         "grocer_1": "textures/entity/townsperson/grocer_1",
         "banker_0": "textures/entity/townsperson/banker_0",
-        "banker_1": "textures/entity/townsperson/banker_1"
+        "banker_1": "textures/entity/townsperson/banker_1",
+        "attendant_0": "textures/entity/townsperson/attendant_0",
+        "attendant_1": "textures/entity/townsperson/attendant_1"
       },
       "geometry": {
         "default": "geometry.furn_townsperson"

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:fuel_pump",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:street"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_fuel_pump"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:fuel_pump.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:fuel_pump",
+        "replace_block_item": true
+      }
+    }
+  }
+}

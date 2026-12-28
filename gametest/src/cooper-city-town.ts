@@ -510,6 +510,30 @@ const KEY_BLOCKS: Record<string, { at: [number, number, number]; id: string; dir
     { at: [9, 4, 1], id: "minecraft:fence_gate", dir: "south" },
     { at: [3, 6, 1], id: "furn:dining_chair_oak", dir: "north" },
   ],
+  gas_station: [
+    { at: [3, 10, 1], id: "furn:front_door_white", dir: "south" }, // where the kit stood
+    { at: [3, 10, 2], id: "furn:front_door_white", cell: true },
+    { at: [2, 10, 2], id: "furn:picture_window_metal", cell: true },
+    { at: [4, 10, 2], id: "furn:window_metal", dir: "south" },
+    // the shop: the counter with the till, the fridge (2 high), the snacks, the red sign board
+    { at: [2, 7, 1], id: "furn:kitchen_cabinet_white_black", dir: "west" },
+    { at: [2, 7, 2], id: "furn:tablet", dir: "west" },
+    { at: [4, 6, 1], id: "furn:fridge_steel", dir: "west" },
+    { at: [4, 6, 2], id: "furn:fridge_steel", cell: true },
+    { at: [4, 7, 2], id: "furn:bread_box", dir: "west" },
+    { at: [1, 10, 5], id: "minecraft:red_concrete" },
+    // the pumps either side of the island, the garbage can between them
+    { at: [9, 5, 1], id: "furn:fuel_pump", dir: "west" },
+    { at: [9, 7, 1], id: "furn:fuel_pump", dir: "east" },
+    { at: [9, 6, 1], id: "furn:outdoor_garbage_can_grey", dir: "east" },
+    { at: [9, 6, 0], id: "minecraft:smooth_stone" },
+    // the canopy: its pillars, red edge, lights, and the parking spot's lines
+    { at: [6, 3, 1], id: "minecraft:white_concrete" },
+    { at: [12, 9, 3], id: "minecraft:white_concrete" },
+    { at: [6, 6, 4], id: "minecraft:red_concrete" },
+    { at: [9, 5, 4], id: "minecraft:sea_lantern" },
+    { at: [3, 2, 0], id: "minecraft:white_concrete" },
+  ],
 };
 
 for (const bp of Object.values(BLUEPRINTS))
