@@ -215,7 +215,8 @@ gametest(
     const inGarage = cellPos(site, 12, 4, 1);
     test.setBlockType("minecraft:oak_planks", inGarage);
     buildHouse(test, site, "garage");
-    await test.idle(60);
+    // Long enough for a whole house to rise (about 100 ticks): nothing may come.
+    await waitFor(test, () => builtAt(test, site) !== undefined, 400);
     const kitCell = test.getBlock(cellPos(site, 5, 7, 1)).typeId;
     const garageRefused = builtAt(test, site) === undefined && kitCell === "minecraft:air" && test.getBlock(cellPos(site, 0, 0, 1)).isAir;
     // The same spot without a garage: the house fits, and the planks stay.
@@ -381,7 +382,7 @@ gametest(
     system.sendScriptEvent("furn:house_answer", `${player.name} cancel`);
     await test.idle(2); // the answer arrives a tick later
     player.useItemInSlotOnBlock(0, floor, Direction.Up);
-    await test.idle(60);
+    await waitFor(test, () => builtAt(test, site) !== undefined, 400);
     const kitCell = test.getBlock(cellPos(site, 5, 7, 1)).typeId;
     const cancelled = builtAt(test, site) === undefined && kitCell === "minecraft:air" && test.getBlock(cellPos(site, 0, 0, 1)).isAir;
     const kits = player.getComponent("minecraft:inventory")?.container.getItem(0)?.amount ?? 0;
