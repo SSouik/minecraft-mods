@@ -1,6 +1,6 @@
 // Placing build kits (Cooper City Town): hold a kit, look at the ground, and the building's layout is drawn there as
 // a 2D map: the outline of the whole footprint, one tile per block (so it can be counted and lined up with roads
-// and other buildings), walls, doors, windows, paths, fields and water in their own colours, and red where
+// and other buildings), walls, doors, windows, paths, fields, water and animal pens in their own colours, and red where
 // something is in the way. A tap builds it right there; a tap while sneaking turns it a quarter.
 //
 // The preview and the build ask the same questions (aim() for the spot, checkSpot() in ./buildkits.ts for what is in
@@ -25,8 +25,8 @@ const STEADY_TICKS = 4;
 const PREVIEW_TICKS = 8;
 /** The spot is checked again this often (what is in the way, how high the ground is): the costly part. */
 const SURVEY_TICKS = 20;
-/** Particles per drawing, at most. The Farm (17 x 15) needs 255 tiles + 64 outline bars = 319; the biggest blueprint
- *  allowed (17 x 17) 357. Over the cap, the yard dots go first. */
+/** Particles per drawing, at most. The Crop Farm (17 x 15) needs 255 tiles + 64 outline bars = 319; the Animal Farm
+ *  is the biggest blueprint allowed (17 x 17): 289 + 68 = 357. Over the cap, the yard dots go first. */
 const MAX_PARTICLES = 400;
 /** How long a particle stays, in seconds: a little longer than the time to the next drawing, so the map doesn't blink. */
 const MAP_LIFE = (PREVIEW_TICKS + 2) / 20;
@@ -56,6 +56,7 @@ const COLOURS: Record<CellKind | "blocked" | "outlineOk" | "outlineBad", RGBA> =
   path: { red: 0.95, green: 0.88, blue: 0.6, alpha: 1 },
   field: { red: 0.3, green: 0.8, blue: 0.2, alpha: 1 },
   water: { red: 0.15, green: 0.4, blue: 1, alpha: 1 },
+  pen: { red: 1, green: 0.55, blue: 0.75, alpha: 1 },
   yard: { red: 0.85, green: 0.85, blue: 0.85, alpha: 0.9 },
   blocked: { red: 1, green: 0.1, blue: 0.1, alpha: 1 },
   outlineOk: { red: 0.2, green: 1, blue: 0.3, alpha: 1 },
@@ -81,6 +82,8 @@ const PREVIEW_STATE_EVENT = "furn:kit_preview_state";
 export interface PreviewState {
   player: string;
   blueprint: string | null;
+  /** The building's name as the action bar and chat say it ("Crop Farm"). */
+  name?: string;
   /** Where the building would go: the kit's place (the front door or gate) and the way the front faces. */
   origin?: Vector3;
   facing?: Cardinal;
@@ -404,7 +407,7 @@ function stateOf(name: string): PreviewState {
   if (!p?.origin) return { player: name, blueprint: null };
   const origin = p.origin;
   const redAt = p.cells.filter((_, i) => p.red[i]).map((c): [number, number] => [origin.x + c.x, origin.z + c.z]);
-  return { player: name, blueprint: p.bp.id, origin, facing: p.facing, turns: p.turns, problem: p.problem ?? "unknown", cells: p.cells.length, red: redAt.length, redAt: redAt.slice(0, 64), particles: p.particles };
+  return { player: name, blueprint: p.bp.id, name: p.bp.name, origin, facing: p.facing, turns: p.turns, problem: p.problem ?? "unknown", cells: p.cells.length, red: redAt.length, redAt: redAt.slice(0, 64), particles: p.particles };
 }
 
 /** Called once by main.ts. */

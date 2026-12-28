@@ -3,6 +3,7 @@
 //   - the saved text: garbage is left out, a place is recorded once, the list never outgrows a dynamic property
 //   - the footprint: every cell of the blueprint that isn't " ", where the builder puts it, never a " " cell
 //   - recordAt: finds the building for every one of its blocks, facing all four ways, and nothing just outside it
+//   - pensOf: a recorded farm's animal pens, turned with the building, inside its footprint, none for other buildings
 // The in-game side (a building really comes down, and nothing else) is gametest/src/cooper-city-town.ts.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
@@ -13,7 +14,7 @@ import { repoRoot } from "../addons.mjs";
 
 const compiled = join(repoRoot, "Cooper-City-Core", "build", "blueprints", "index.js");
 assert.ok(existsSync(compiled), "Cooper-City-Core/build/blueprints/index.js is missing: run npm run build first");
-const { BLUEPRINTS, SELFTEST, MAX_RECORDS, MAX_RECORD_CHARS, sizeOf, charAt, cellOffset, parseRecords, serializeRecords, addRecord, removeRecord, findRecord, footprintCells, inFootprint, recordAt, recordsAt } = await import(
+const { BLUEPRINTS, SELFTEST, MAX_RECORDS, MAX_RECORD_CHARS, PEN_HEIGHT, sizeOf, charAt, cellOffset, parseRecords, serializeRecords, addRecord, removeRecord, findRecord, footprintCells, inFootprint, recordAt, recordsAt, pensOf } = await import(
   pathToFileURL(compiled).href
 );
 
@@ -164,4 +165,29 @@ test("two buildings share a block (a hut in the yard of a farm): the newer one h
   assert.deepEqual(recordsAt([farm, hut], "minecraft:nether", yard, blueprintOf), []);
   assert.equal(recordAt([hut, farm], OVERWORLD, yard, blueprintOf), farm);
   assert.equal(recordAt([farm, hut], OVERWORLD, farm, blueprintOf), farm, "the farm's gate is still the farm's");
+});
+
+test("pensOf: a recorded farm's pens are where its pen floors are, facing every way; no pens for other buildings", () => {
+  for (const bp of ALL) {
+    if (!bp.animals) assert.deepEqual(pensOf(bp, { x: 5, y: 70, z: -9 }, "east"), [], `${bp.id} has no pens`);
+  }
+  const bp = BLUEPRINTS.animal_farm;
+  assert.equal(PEN_HEIGHT, 2);
+  for (const facing of FACINGS) {
+    const record = rec(bp.id, 100, 64, -200, facing);
+    const pens = pensOf(blueprintOf(record.b), { x: record.x, y: record.y, z: record.z }, record.f);
+    assert.deepEqual(pens.map((p) => [p.id, p.type, p.count]), bp.animals.map((a) => [a.pen, a.type, a.count]));
+    const cells = footprintCells(bp, record, facing);
+    for (const [i, pen] of pens.entries()) {
+      const a = bp.animals[i];
+      // The tests' own turning table: the pen's two corners, from the kit.
+      const corners = [a.from, a.to].map(([c, r]) => TURN[facing](c - bp.kit[0], r - bp.kit[1]));
+      assert.deepEqual([pen.min.x, pen.max.x], [100 + Math.min(corners[0][0], corners[1][0]), 100 + Math.max(corners[0][0], corners[1][0])], `${a.pen} ${facing} x`);
+      assert.deepEqual([pen.min.z, pen.max.z], [-200 + Math.min(corners[0][1], corners[1][1]), -200 + Math.max(corners[0][1], corners[1][1])], `${a.pen} ${facing} z`);
+      assert.deepEqual([pen.min.y, pen.max.y], [64, 64 + PEN_HEIGHT - 1], `${a.pen} ${facing} y: from the kit's level, ${PEN_HEIGHT} high`);
+      // The same number of floor blocks whichever way it faces, and every one of them is a cell of the building.
+      const floor = cells.filter((c) => c.y === 64 && c.x >= pen.min.x && c.x <= pen.max.x && c.z >= pen.min.z && c.z <= pen.max.z);
+      assert.equal(floor.length, (a.to[0] - a.from[0] + 1) * (a.to[1] - a.from[1] + 1), `${a.pen} ${facing}: every pen block is in the footprint`);
+    }
+  }
 });

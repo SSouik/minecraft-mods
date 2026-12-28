@@ -15,6 +15,8 @@ export interface Blueprint {
   kit: [number, number, number];
   foundation: Spec;
   worker: { job: string; spot: [number, number, number] };
+  /** Animal pens (the Animal Farm): `count` of `type` move into the box of cells from `from` to `to`. */
+  animals?: { pen: string; type: string; count: number; from: [number, number, number]; to: [number, number, number] }[];
   palette: Record<string, Entry>;
   layers: string[][];
 }
@@ -24,9 +26,18 @@ export declare const SELFTEST: Blueprint;
 export interface LayoutCell {
   col: number;
   row: number;
-  kind: "door" | "window" | "wall" | "floor" | "path" | "field" | "water" | "yard";
+  kind: "door" | "window" | "wall" | "floor" | "path" | "field" | "water" | "pen" | "yard";
   x: number;
   z: number;
   edges: { x: number; z: number }[];
 }
 export declare function layoutOf(bp: Blueprint, to: Cardinal): LayoutCell[];
+/** A building's animal pens in world blocks (Core's src/blueprints/records.ts): from its record, or from the built event's kit and facing. */
+export interface PenBox {
+  id: string;
+  type: string;
+  count: number;
+  min: { x: number; y: number; z: number };
+  max: { x: number; y: number; z: number };
+}
+export declare function pensOf(bp: Blueprint, origin: { x: number; y: number; z: number }, facing: Cardinal): PenBox[];
