@@ -1825,6 +1825,24 @@ vi("wrecking_ball", icon((g) => {
   rect(g, 10, 9, 2, 1, W.ballLight); rect(g, 9, 10, 1, 2, W.ballLight); px(g, 10, 10, W.shine);
 }));
 
+// Street furniture of the civic build kits (Cooper City Town, 2026-12-28). No rand() here.
+// The mailbox (mailbox.geo.json): its blue body is furn_mailbox_blue, the label on its front furn_mailbox_label.
+export const STREET = { mailBlue: "#2f5fb3", mailDark: "#1f3f7a", label: "#f4f4f0", envelope: "#e9d9a8", envelopeLine: "#b59a6c", pumpRed: "#d62828", pumpDark: "#9e1b1b", screen: "#1d2b24", digits: "#5cff8a" };
+blocks.mailbox_blue = pattern(STREET.mailBlue, (x, y) => (y % 8 === 7 ? shade(STREET.mailBlue, -0.08) : null));
+{
+  const g = image(16, 16, STREET.label);
+  rect(g, 0, 0, 16, 1, STREET.mailDark); rect(g, 0, 15, 16, 1, STREET.mailDark);
+  rect(g, 3, 4, 10, 8, STREET.envelope); for (let i = 0; i < 5; i++) { px(g, 3 + i, 4 + i, STREET.envelopeLine); px(g, 12 - i, 4 + i, STREET.envelopeLine); }
+  rect(g, 3, 11, 10, 1, STREET.envelopeLine);
+  blocks.mailbox_label = g;
+}
+vi("mailbox", icon((g) => {
+  const S = STREET;
+  rect(g, 3, 3, 10, 10, S.mailBlue); rect(g, 4, 2, 8, 1, S.mailBlue); rect(g, 6, 1, 4, 1, S.mailBlue); rect(g, 12, 3, 1, 10, S.mailDark);
+  rect(g, 5, 5, 6, 1, "#646b74"); rect(g, 5, 8, 6, 3, S.label); px(g, 6, 9, S.envelopeLine); px(g, 9, 9, S.envelopeLine);
+  for (const x of [4, 11]) rect(g, x, 13, 1, 2, "#33373d");
+}));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));
