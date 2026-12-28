@@ -221,7 +221,7 @@ function look(p: Preview, player: Player): void {
     }
     const first = spot.blockers[0];
     const more = spot.blockers.length - 1;
-    p.status = { rawtext: [{ text: MESSAGES.blockedBefore(bp.name) }, { translate: first.localizationKey }, { text: MESSAGES.blockedAfter(more) + (spot.tree ? MESSAGES.tree : "") }] };
+    p.status = { rawtext: [{ text: MESSAGES.blockedBefore(bp.name) }, spot.building ? { text: spot.building } : { translate: first.localizationKey }, { text: MESSAGES.blockedAfter(more) + (spot.tree ? MESSAGES.tree : "") }] };
   }
 }
 
