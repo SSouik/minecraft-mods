@@ -11,6 +11,7 @@ export * from "./types.js";
 export * from "./layout.js";
 export * from "./records.js";
 export * from "./fields.js";
+export * from "./house-options.js";
 
 export const BLUEPRINTS: Record<string, Blueprint> = {
   house: HOUSE,

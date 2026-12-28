@@ -155,6 +155,13 @@ const WORKER_NUMBER_PROPERTY = "furn:worker_number";
  *  (what the job does there is the job's own file: farmer.ts reads the farm's fields from it). */
 export const WORKPLACE_PROPERTY = "furn:workplace";
 /**
+ * On a townsperson who lives in a kit's house (entity dynamic property): that house's key (dimension and kit place,
+ * as BUILDING_PROPERTY). Read it with homeOf(). For now only the House Kit's resident has one (2026-12-28); jobs will
+ * give workers a home as well. A house built with the House Kit's options (`options` in the built event) only gets
+ * somebody when `options.resident` is true: otherwise the players live there.
+ */
+const HOME_PROPERTY = "furn:home";
+/**
  * Workers stay at their job. Every WORK_CHECK_TICKS each one's distance from its work spot is looked at:
  * further than WORK_RANGE blocks and no player within WORK_SEEN_RANGE blocks of it or of its work spot: it is put
  * back (nobody sees the jump); further than WORK_FAR_RANGE (or in another dimension): put back whoever is looking.
@@ -267,6 +274,8 @@ export function say(person: Entity, line: string): void {
 
 /** A tap: the townsperson says a line (in chat, to everybody near), turns to the player, and a heart pops up. */
 function talk(person: Entity, player: Player): void {
+  // Somebody else answers this tap instead (a shopkeeper at work opens the shop: shops.ts).
+  if (tapAnswers.some((answer) => answer(person, player))) return;
   const last = lastTalk.get(player.id);
   if (last && system.currentTick - last.tick < TALK_COOLDOWN_TICKS) return;
   say(person, nextLine(player, person));
@@ -394,6 +403,29 @@ function doorTick(toggleDoor: (door: Block) => void): void {
   closeDoorsBehind(toggleDoor);
 }
 
+/**
+ * Other parts of Core that answer a tap on a townsperson instead of the hello (shops.ts: a shopkeeper at work opens
+ * the shop). An answer returns true when it took the tap; the first one that does wins, and then nothing is said.
+ */
+type TapAnswer = (person: Entity, player: Player) => boolean;
+const tapAnswers: TapAnswer[] = [];
+export function answerTaps(answer: TapAnswer): void {
+  tapAnswers.push(answer);
+}
+
+/**
+ * Is this townsperson a worker of a build kit, at work right now: it has a work spot (it came with a kit building)
+ * and stands within WORK_RANGE of it, in that dimension, and isn't on its way out.
+ */
+export function isAtWork(person: Entity): boolean {
+  if (!person.isValid || leaving.has(person.id)) return false;
+  const spot = person.getDynamicProperty(WORK_SPOT_PROPERTY);
+  if (!isVector(spot)) return false;
+  if (String(person.getDynamicProperty(WORK_DIMENSION_PROPERTY) ?? person.dimension.id) !== person.dimension.id) return false;
+  const at = person.location;
+  return Math.hypot(at.x - spot.x, at.y - spot.y, at.z - spot.z) <= WORK_RANGE;
+}
+
 /** Who tapped which townsperson, and when (from the tap itself, just before the townsperson's own event). */
 const lastTap = new Map<string, { player: Player; tick: number }>();
 
@@ -422,13 +454,15 @@ function staffedBuildings(): string[] {
 function kitBuilt(message: string): void {
   // Without Cooper City Life there are no townspeople: nothing happens, and nothing is remembered.
   if (!EntityTypes.get(TOWNSPERSON)) return;
-  let built: { blueprint?: unknown; dimension?: unknown; kit?: unknown; facing?: unknown; job?: unknown; worker?: unknown };
+  let built: { blueprint?: unknown; dimension?: unknown; kit?: unknown; facing?: unknown; job?: unknown; worker?: unknown; options?: { resident?: unknown } };
   try {
     built = JSON.parse(message) as typeof built;
   } catch {
     return;
   }
   if (typeof built !== "object" || built === null || typeof built.dimension !== "string" || !isVector(built.kit) || !isVector(built.worker)) return;
+  // A house whose builder chose nobody: it is the players' own.
+  if (typeof built.options === "object" && built.options !== null && built.options.resident !== true) return;
   const key = `${built.dimension} ${Math.floor(built.kit.x)} ${Math.floor(built.kit.y)} ${Math.floor(built.kit.z)}`;
   const staffed = staffedBuildings();
   if (staffed.includes(key)) return;
@@ -450,6 +484,13 @@ function kitBuilt(message: string): void {
   person.setDynamicProperty(WORK_DIMENSION_PROPERTY, dimension.id);
   if (typeof built.blueprint === "string" && typeof built.facing === "string")
     person.setDynamicProperty(WORKPLACE_PROPERTY, JSON.stringify({ blueprint: built.blueprint, dimension: dimension.id, kit: built.kit, facing: built.facing }));
+  if (typeof built.blueprint === "string" && built.blueprint.startsWith("house")) person.setDynamicProperty(HOME_PROPERTY, key);
+}
+
+/** The key (dimension and kit place) of the kit house a townsperson lives in, if any. */
+export function homeOf(person: Entity): string | undefined {
+  const home = person.getDynamicProperty(HOME_PROPERTY);
+  return typeof home === "string" ? home : undefined;
 }
 
 /** Buildings that came down while their worker wasn't loaded: [key, the newest worker number then], oldest first. */

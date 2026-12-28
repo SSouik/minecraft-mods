@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { deflateSync } from "node:zlib";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { BLUEPRINTS, sizeOf, charAt, kindOf } = await import(pathToFileURL(join(here, "..", "build", "blueprints", "index.js")).href);
+const { BLUEPRINTS, HOUSE_VARIANTS, sizeOf, charAt, kindOf, inLayout } = await import(pathToFileURL(join(here, "..", "build", "blueprints", "index.js")).href);
 const out = process.argv[2] ?? join(tmpdir(), "cooper-city-blueprints");
 
 // ---------- how a block looks: [colour, kind] ----------
@@ -29,6 +29,8 @@ const LOOKS = [
   [/white_masonry|quartz/, "#ecebe6", "full"],
   [/stone_masonry|stone_bricks|cobblestone/, "#8f8a82", "full"],
   [/smooth_stone/, "#b9b9b6", "full"],
+  [/polished_andesite/, "#9c9e9b", "full"],
+  [/gray_concrete/, "#5b5e63", "full"],
   [/rug_floor_red|red_wool/, "#b8383a", "full"],
   [/rug_floor_green|green_wool/, "#4f8a3c", "full"],
   [/lime_concrete/, "#5faa1f", "full"],
@@ -180,6 +182,7 @@ function map(img, bp, x0, y0, cell) {
   rect(img, x0, y0, cols * cell, rows * cell, hex("#4a7a3a")); // grass under the map
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < cols; c++) {
+      if (!inLayout(bp, c, r)) continue; // ground the building leaves alone: no tile (just grass)
       const kind = kindOf(bp, c, r);
       const k = kind === "yard" ? Math.round(cell * 0.37) : 2;
       rect(img, x0 + c * cell + k, y0 + r * cell + k, cell - 2 * k, cell - 2 * k, hex(MAP_COLOURS[kind]));
@@ -220,7 +223,8 @@ function encodePng({ w, h, data }) {
 }
 
 mkdirSync(out, { recursive: true });
-for (const bp of Object.values(BLUEPRINTS)) {
+// The kits' buildings, and the House with its options (a garage, a driveway for the car).
+for (const bp of [...Object.values(BLUEPRINTS), ...Object.values(HOUSE_VARIANTS)]) {
   const file = join(out, `blueprint_${bp.id}.png`);
   writeFileSync(file, encodePng(picture(bp)));
   console.log(file);

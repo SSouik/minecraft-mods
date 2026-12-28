@@ -17,6 +17,12 @@
             "min": 0,
             "max": 1
           }
+        },
+        "furn:roof": {
+          "values": {
+            "min": 0,
+            "max": 1
+          }
         }
       }
     },
@@ -25,7 +31,8 @@
       "minecraft:geometry": {
         "identifier": "geometry.furn_chimney_pipe",
         "bone_visibility": {
-          "crown": "query.block_state('furn:under') == 0"
+          "crown": "query.block_state('furn:under') == 0",
+          "base": "query.block_state('furn:roof') == 1"
         }
       },
       "minecraft:material_instances": {

@@ -1,8 +1,8 @@
 # Minecraft-Mods/Cooper-City-Food
 
 **What:** Bedrock add-on with **food for Cooper City** (`furn:` items): coffee, hot cocoa, latte, blueberry muffins, chocolate chip cookies and croissants from the coffee shop; bread loaves, red apples, bananas, cheese wedges and milk cartons from the grocery store. 11 items, all eatable.
-**Why:** The goods Cooper City's shops will sell for Cooper Coins (the shops come in another add-on). For now they are in the creative inventory and most can be crafted.
-**Cooper City Core** (`../Cooper-City-Core/`): the BP manifest depends on Core's BP like every Cooper City add-on, so turning this one on turns Core on. Nothing here uses Core's script yet (plain food items); the icons are drawn by Core's art generators.
+**Why:** The goods Cooper City's shops sell for Cooper Coins (since 2026-12-28, Core's `shops.ts`). They are also in the creative inventory and most can be crafted.
+**Cooper City Core** (`../Cooper-City-Core/`): the BP manifest depends on Core's BP like every Cooper City add-on, so turning this one on turns Core on. Nothing here needs Core's script (plain food items; Core's shops sell them); the icons are drawn by Core's art generators.
 **Changelog:** `CHANGELOG.md`; PRs add a change file in `../changes/` (see "Commits, PR titles and changelogs" in `../AGENTS.md`).
 **Status:** new 2026-12-26; GameTests pass (every food is eaten by a simulated player); not yet seen in game.
 
@@ -58,7 +58,7 @@ Not visible to the GameTests: how the icons look in the hotbar and in the hand, 
 - **Bag of Groceries** (one item that gives several foods when used): no item component can hand out several items, so it needs a script (Core's, or a custom component here). Not in this add-on yet.
 - **Milk Carton clearing effects** like a milk bucket: also needs a script (the stable `minecraft:food` has no effect removal). For now it is a plain drink.
 - **Empty cups and cartons** after drinking (`using_converts_to`): left out, so drinks just get used up.
-- **Shops** that sell these for Cooper Coins: another add-on (see "Cooper City bundle" in `../AGENTS.md`).
+- **Shops** sell these for Cooper Coins since 2026-12-28: the barista and the grocer (Core's `shops.ts`; "Shops" in `../Cooper-City-Life/AGENTS.md`). A new food for a shop: a row in `SHOPS` there.
 
 ## Related
 

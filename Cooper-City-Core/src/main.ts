@@ -2,8 +2,10 @@ import { system, world, Direction, ItemStack, Player, type Block, type BlockPerm
 import { registerTownspeople } from "./townspeople.js";
 import { registerCars } from "./cars.js";
 import { registerMayor } from "./mayor.js";
+import { registerShops } from "./shops.js";
 import { registerBuildKits } from "./buildkits.js";
 import { registerKitPlacer } from "./kitplacer.js";
+import { registerHouseOptions } from "./houseoptions.js";
 import { registerWrecker } from "./wrecker.js";
 import { registerFarmers } from "./farmer.js";
 
@@ -94,6 +96,8 @@ const CHIMNEY_MAX_RISE = 32;
 /** Roof chimneys (furn:chimney_*): smoke comes out of one placed on top of the column above the fireplace, or one block behind it. */
 const CHIMNEY_PREFIX = "furn:chimney_";
 const UNDER_STATE = "furn:under";
+/** A roof chimney standing on a sloped roof, stairs or a bottom slab: its base reaches down into it. */
+const ROOF_STATE = "furn:roof";
 /** How high above the chimney block the smoke starts (the stove pipe's rain cap is taller). */
 const CHIMNEY_SMOKE_UP: Record<string, number> = { "furn:chimney_pipe": 1.3 };
 const COOK_TICKS = 60;
@@ -516,11 +520,27 @@ function roofChimney(dimension: Dimension, topCells: Vector3[], back: Vector3, t
     }
   return undefined;
 }
-/** Stacked chimneys: only the top one shows its crown (furn:under 0). */
+/** Does the block under a chimney have a low top it should reach down into? A sloped roof, stairs, a bottom slab. */
+function sinksChimney(below: Block | undefined): boolean {
+  if (!below) return false;
+  const id = below.typeId;
+  if (id.startsWith("furn:") && id.endsWith("_roof")) return true;
+  if (id.endsWith("_stairs")) return below.permutation.getState("upside_down_bit" as never) !== (true as never);
+  if (id.endsWith("_slab")) return below.permutation.getState("minecraft:vertical_half" as never) === ("bottom" as never);
+  return false;
+}
+/**
+ * Stacked chimneys: only the top one shows its crown (furn:under 0). A chimney on a sloped roof (or stairs, a bottom
+ * slab) reaches down into it (furn:roof 1, bone "base"), so it comes up out of the roof instead of floating over it.
+ */
 function capChimney(block: Block | undefined): void {
   if (!block?.typeId.startsWith(CHIMNEY_PREFIX)) return;
   const under = block.above()?.typeId.startsWith(CHIMNEY_PREFIX) ? 1 : 0;
-  if (getNum(block.permutation, UNDER_STATE) !== under) block.setPermutation(withNum(block.permutation, UNDER_STATE, under));
+  const roof = sinksChimney(block.below()) ? 1 : 0;
+  let perm = block.permutation;
+  if (getNum(perm, UNDER_STATE) !== under) perm = withNum(perm, UNDER_STATE, under);
+  if (getNum(perm, ROOF_STATE) !== roof) perm = withNum(perm, ROOF_STATE, roof);
+  if (perm !== block.permutation) block.setPermutation(perm);
 }
 /** The anchor of a lit fire: flames in the firebox, smoke out of the chimney (above the roof indoors), crackling. */
 function fireplaceTick(block: Block): void {
@@ -1014,12 +1034,14 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation })
 registerTownspeople({ toggleDoor: toggleFridge });
 // The mayor (Cooper City Life): taxes every morning, paid to the players, and the Mayor's Report (src/mayor.ts).
 registerMayor();
+registerShops();
 // Cooper City Cars: driving, horns, headlights and the car key (src/cars.ts).
 registerCars();
 // Build kits (Cooper City Town): hold a kit, see its layout on the ground, tap and the building rises. All of it is
 // in kitplacer.ts (the map and the tap), buildkits.ts (the builder) and blueprints/ (the buildings).
 registerBuildKits();
 registerKitPlacer();
+registerHouseOptions();
 // The Wrecking Ball takes a kit's building down again: wrecker.ts (the red map and the two taps); buildkits.ts does the work.
 registerWrecker();
 // Cooper City Life: the farmers tend their farm and bring the crops to the grocery store. All of it is in farmer.ts.

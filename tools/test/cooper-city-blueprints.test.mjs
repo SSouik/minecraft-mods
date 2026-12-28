@@ -17,7 +17,7 @@ import { repoRoot } from "../addons.mjs";
 
 const compiled = join(repoRoot, "Cooper-City-Core", "build", "blueprints", "index.js");
 assert.ok(existsSync(compiled), "Cooper-City-Core/build/blueprints/index.js is missing: run npm run build first");
-const { BLUEPRINTS, SELFTEST, UNSUPPORTED_STATES, FRONT, CELL_KINDS, sizeOf, charAt, cellOffset, offsetCell, rotateStates, rotateCardinal, kindOf, layoutOf, layoutMap, facingFor } = await import(pathToFileURL(compiled).href);
+const { BLUEPRINTS, HOUSE_VARIANTS, SELFTEST, UNSUPPORTED_STATES, FRONT, CELL_KINDS, sizeOf, charAt, cellOffset, offsetCell, rotateStates, rotateCardinal, kindOf, layoutOf, layoutMap, facingFor } = await import(pathToFileURL(compiled).href);
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
 const MAX = { cols: 17, rows: 17, layers: 10 };
@@ -77,7 +77,8 @@ function otherCells(shape, [col, row, layer], dir) {
   return cells;
 }
 
-const all = Object.values(BLUEPRINTS);
+// The kits' buildings, and the House with a garage or a driveway (its options: src/blueprints/house-options.ts).
+const all = [...Object.values(BLUEPRINTS), ...Object.values(HOUSE_VARIANTS)];
 const eachCell = (bp, fn) => {
   const [cols, rows, layers] = sizeOf(bp);
   for (let l = 0; l < layers; l++) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) fn(charAt(bp, c, r, l), [c, r, l]);

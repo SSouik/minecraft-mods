@@ -288,6 +288,56 @@
                     "subject": "other",
                     "value": "furn:goodbye_wave",
                     "operator": "not"
+                  },
+                  {
+                    "test": "bool_property",
+                    "domain": "furn:kid",
+                    "operator": "not"
+                  },
+                  {
+                    "any_of": [
+                      {
+                        "test": "enum_property",
+                        "domain": "furn:job",
+                        "value": "barista"
+                      },
+                      {
+                        "test": "enum_property",
+                        "domain": "furn:job",
+                        "value": "grocer"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "event": "furn:talk",
+              "target": "self"
+            },
+            "swing": true,
+            "interact_text": "action.interact.furn_shop"
+          },
+          {
+            "on_interact": {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_equipment",
+                    "domain": "hand",
+                    "subject": "other",
+                    "value": "name_tag",
+                    "operator": "not"
+                  },
+                  {
+                    "test": "has_equipment",
+                    "domain": "hand",
+                    "subject": "other",
+                    "value": "furn:goodbye_wave",
+                    "operator": "not"
                   }
                 ]
               },
