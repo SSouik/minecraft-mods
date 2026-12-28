@@ -491,6 +491,25 @@ const KEY_BLOCKS: Record<string, { at: [number, number, number]; id: string; dir
     { at: [8, 5, 5], id: "furn:flat_tv", dir: "east" },
     { at: [11, 5, 5], id: "furn:couch_red", dir: "west" },
   ],
+  mail_office: [
+    { at: [5, 7, 1], id: "furn:front_door_sage", dir: "south" }, // where the kit stood
+    { at: [5, 7, 2], id: "furn:front_door_sage", cell: true },
+    { at: [1, 7, 2], id: "furn:picture_window_vinyl", cell: true },
+    // the mailbox out front, the awning and the blue sign board
+    { at: [8, 8, 1], id: "furn:mailbox", dir: "south" },
+    { at: [4, 8, 3], id: "furn:white_roof", dir: "south" },
+    { at: [5, 7, 5], id: "minecraft:blue_concrete" },
+    // the sorting wall (pigeonholes two high) and the table with letters
+    { at: [1, 1, 1], id: "minecraft:barrel" },
+    { at: [1, 1, 2], id: "minecraft:bookshelf" },
+    { at: [3, 2, 1], id: "furn:dining_table_oak" },
+    // the counter with the till, the parcel scale, the gate
+    { at: [1, 4, 1], id: "furn:kitchen_cabinet_blue_white", dir: "north" },
+    { at: [3, 4, 2], id: "furn:tablet", dir: "north" },
+    { at: [5, 4, 2], id: "furn:bathroom_scale", dir: "south" },
+    { at: [9, 4, 1], id: "minecraft:fence_gate", dir: "south" },
+    { at: [3, 6, 1], id: "furn:dining_chair_oak", dir: "north" },
+  ],
 };
 
 for (const bp of Object.values(BLUEPRINTS))
