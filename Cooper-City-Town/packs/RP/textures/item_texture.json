@@ -20,6 +20,9 @@
     "furn_kit_bank": {
       "textures": "textures/items/kit_bank"
     },
+    "furn_kit_police_station": {
+      "textures": "textures/items/kit_police_station"
+    },
     "furn_wrecking_ball": {
       "textures": "textures/items/wrecking_ball"
     }
