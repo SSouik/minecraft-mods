@@ -29,5 +29,11 @@
   },
   "furn:kit_mail_office": {
     "sound": "wood"
+  },
+  "furn:fuel_pump": {
+    "sound": "metal"
+  },
+  "furn:kit_gas_station": {
+    "sound": "wood"
   }
 }

@@ -20,6 +20,7 @@
               "furn:kit_police_station",
               "furn:kit_fire_station",
               "furn:kit_mail_office",
+              "furn:kit_gas_station",
               "furn:wrecking_ball"
             ]
           },
@@ -29,7 +30,8 @@
               "name": "furn:street"
             },
             "items": [
-              "furn:mailbox"
+              "furn:mailbox",
+              "furn:fuel_pump"
             ]
           }
         ]

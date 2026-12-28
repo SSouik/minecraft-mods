@@ -9,6 +9,7 @@ import { HOUSE } from "./house.js";
 import { POLICE_STATION } from "./police-station.js";
 import { FIRE_STATION } from "./fire-station.js";
 import { MAIL_OFFICE } from "./mail-office.js";
+import { GAS_STATION } from "./gas-station.js";
 import { block, or, part, type Blueprint } from "./types.js";
 
 export * from "./types.js";
@@ -27,6 +28,7 @@ export const BLUEPRINTS: Record<string, Blueprint> = {
   police_station: POLICE_STATION,
   fire_station: FIRE_STATION,
   mail_office: MAIL_OFFICE,
+  gas_station: GAS_STATION,
 };
 
 /**
