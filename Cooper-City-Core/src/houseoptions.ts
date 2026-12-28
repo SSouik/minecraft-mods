@@ -1,18 +1,20 @@
 // The House Kit's options (Cooper City Town, 2026-12-28): before a house is built the player chooses, in a form,
-// a garage, how many people live there (and how many of them are kids), and a family car (only with Cooper City Cars). The choices are remembered per
+// a garage, how many people live there (and how many of them are kids), the colours of the walls, the roof and the
+// front door, and a family car (only with Cooper City Cars). The choices are remembered per
 // player and the next form starts from them; the placement map (./kitplacer.ts) already shows the last choices'
 // footprint (a garage is wider). The data (the garage and driveway blueprints, the options) is ./blueprints/house-options.ts.
 //
 // buildHouse() is the one way a house is built: the form's Build button, a House Kit block of the old kind
 // (./buildkits.ts: the player's last choices), `/scriptevent furn:build_kit house <x> <y> <z> <facing> [garage]
-// [people=<0-4>] [kids=<n>] [car=<none|random|colour>]`, and the GameTests. A form can't be clicked in a GameTest, so
+// [people=<0-4>] [kids=<n>] [car=<none|random|colour>] [walls=..] [roof=..] [door=..]`, and the GameTests. A form can't be clicked in a GameTest, so
 // `/scriptevent furn:house_answer <player name> cancel|build [garage] [people=..] [kids=..] [car=...]` answers that player's next
 // House form instead of showing it.
 import { EntityTypes, Player, system, world, type Dimension, type Vector3 } from "@minecraft/server";
 import { ModalFormData } from "@minecraft/server-ui";
 import { blueprintOf, safe, setHouseBuilder, startBuild } from "./buildkits.js";
 import {
-  CAR_CHOICES, CAR_COLOURS, DEFAULT_HOUSE_OPTIONS, MAX_PEOPLE, houseOptionsFromWords, houseVariantId, parseHouseOptions, residents,
+  CAR_CHOICES, CAR_COLOURS, DEFAULT_HOUSE_OPTIONS, DOOR_COLOURS, MAX_PEOPLE, ROOF_COLOURS, WALL_COLOURS, houseOptionsFromWords, houseVariantId,
+  paintedId, parseHouseOptions, residents,
   type Blueprint, type BuiltOptions, type CarChoice, type Cardinal, type HouseOptions,
 } from "./blueprints/index.js";
 
@@ -27,6 +29,9 @@ const FORM = {
   people: "People who live here\n§70: it's your own house",
   kids: "How many of them are kids",
   car: "Car",
+  walls: "Walls",
+  roof: "Roof",
+  door: "Front door",
   build: "Build",
 };
 /** The Car dropdown, one line per CAR_CHOICES entry. */
@@ -68,10 +73,15 @@ function remember(player: Player, options: HouseOptions): void {
 
 const carsLoaded = (): boolean => EntityTypes.get(FAMILY_CAR) !== undefined;
 
-/** The blueprint the options build (a car only counts with Cooper City Cars). */
+/** The blueprint the options build, in their colours (a car only counts with Cooper City Cars). */
 function variantOf(options: HouseOptions): Blueprint | undefined {
-  return blueprintOf(houseVariantId({ garage: options.garage, car: carsLoaded() ? options.car : "none" }));
+  return blueprintOf(paintedId(houseVariantId({ garage: options.garage, car: carsLoaded() ? options.car : "none" }), options));
 }
+/** The keys of a colour list, in the form's order, and their labels. */
+const WALL_KEYS = Object.keys(WALL_COLOURS) as (keyof typeof WALL_COLOURS)[];
+const ROOF_KEYS = Object.keys(ROOF_COLOURS) as (keyof typeof ROOF_COLOURS)[];
+const DOOR_KEYS = Object.keys(DOOR_COLOURS) as (keyof typeof DOOR_COLOURS)[];
+const pick = <K extends string>(keys: K[], value: unknown, last: K): K => (typeof value === "number" ? (keys[value] ?? last) : last);
 
 /** What the placement map shows for a player holding `kit`: for the House Kit, the house of their last choices (with its garage). */
 export function mapBlueprint(player: Player, kit: Blueprint): Blueprint {
@@ -89,7 +99,7 @@ export function buildHouse(dimension: Dimension, origin: Vector3, facing: Cardin
   const bp = variantOf(options);
   if (!bp) return false;
   const car = !carsLoaded() || options.car === "none" ? null : options.car === "random" ? CAR_COLOURS[Math.floor(Math.random() * CAR_COLOURS.length)] : options.car;
-  const built: BuiltOptions = { garage: options.garage, ...residents(options.people, options.kids), car };
+  const built: BuiltOptions = { garage: options.garage, ...residents(options.people, options.kids), car, walls: options.walls, roof: options.roof, door: options.door };
   return startBuild(bp, dimension, origin, facing, player, built);
 }
 
@@ -120,17 +130,27 @@ export function chooseAndBuildHouse(player: Player, origin: Vector3, facing: Car
     .title(FORM.title)
     .toggle(FORM.garage, { defaultValue: last.garage })
     .slider(FORM.people, 0, MAX_PEOPLE, { defaultValue: last.people, valueStep: 1 })
-    .slider(FORM.kids, 0, MAX_PEOPLE, { defaultValue: last.kids, valueStep: 1 });
+    .slider(FORM.kids, 0, MAX_PEOPLE, { defaultValue: last.kids, valueStep: 1 })
+    .dropdown(FORM.walls, WALL_KEYS.map((k) => WALL_COLOURS[k].label), { defaultValueIndex: Math.max(0, WALL_KEYS.indexOf(last.walls)) })
+    .dropdown(FORM.roof, ROOF_KEYS.map((k) => ROOF_COLOURS[k].label), { defaultValueIndex: Math.max(0, ROOF_KEYS.indexOf(last.roof)) })
+    .dropdown(FORM.door, DOOR_KEYS.map((k) => DOOR_COLOURS[k].label), { defaultValueIndex: Math.max(0, DOOR_KEYS.indexOf(last.door)) });
   if (cars) form.dropdown(FORM.car, CAR_CHOICES.map((c) => CAR_LABELS[c]), { defaultValueIndex: Math.max(0, CAR_CHOICES.indexOf(last.car)) });
   form.submitButton(FORM.build);
   form
     .show(player)
     .then((r) => {
       if (r.canceled || !r.formValues) return;
-      const [garage, people, kids, car] = r.formValues;
+      const [garage, people, kids, walls, roof, door, car] = r.formValues;
       // Without Cooper City Cars the last car choice is kept for a world where it is on.
       const choice = cars && typeof car === "number" ? (CAR_CHOICES[car] ?? "none") : last.car;
-      safe("house build", () => answer({ garage: garage === true, ...residents(people, kids), car: choice }));
+      safe("house build", () => answer({
+            garage: garage === true,
+            ...residents(people, kids),
+            car: choice,
+            walls: pick(WALL_KEYS, walls, last.walls),
+            roof: pick(ROOF_KEYS, roof, last.roof),
+            door: pick(DOOR_KEYS, door, last.door),
+          }));
     })
     .catch(() => undefined);
 }

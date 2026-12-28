@@ -2,7 +2,7 @@
 // The Wrecking Ball (../wrecker.ts) only takes down a building that is in this record, and only its own cells.
 // Also here: where a recorded building's animal pens are (pensOf). Pure maths and text, no game imports: Node tests it (tools/test/cooper-city-records.test.mjs). ../buildkits.ts
 // keeps the list in the world dynamic property furn:built_buildings.
-import { CAR_COLOURS, residents, type CarColour } from "./house-options.js";
+import { CAR_COLOURS, DEFAULT_COLOURS, parsePaintedId, residents, type CarColour, type HouseColours } from "./house-options.js";
 import { CLOCKWISE, KEEP, cellOffset, charAt, offsetCell, sizeOf, type Blueprint, type Cardinal, type Cell } from "./types.js";
 
 /** One finished building, kept short (it is saved as text): b = blueprint id, d = dimension id, x y z = where the kit
@@ -22,16 +22,18 @@ export interface BuildingRecord {
 
 /**
  * What a recorded house was built with: a garage, how many people live there (and how many of them are kids), a car
- * (its colour, or null). Undefined: built without options.
+ * (its colour, or null), and its colours (walls, roof, front door). Undefined: built without options.
  */
-export interface BuiltOptions {
+export interface BuiltOptions extends HouseColours {
   garage: boolean;
   people: number;
   kids: number;
   car: CarColour | null;
 }
 export function recordOptions(r: BuildingRecord): BuiltOptions | undefined {
-  return r.o ? { garage: r.o.g === 1, ...residents(r.o.p ?? 0, r.o.k ?? 0), car: r.o.c ?? null } : undefined;
+  // The colours are in the blueprint id (house-options.ts: paintedId()).
+  const colours = parsePaintedId(r.b)?.colours ?? { ...DEFAULT_COLOURS };
+  return r.o ? { garage: r.o.g === 1, ...residents(r.o.p ?? 0, r.o.k ?? 0), car: r.o.c ?? null, ...colours } : undefined;
 }
 /** The short form of BuiltOptions, for BuildingRecord.o. */
 export function shortOptions(o: BuiltOptions): NonNullable<BuildingRecord["o"]> {
