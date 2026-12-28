@@ -30,6 +30,7 @@
 // /time jump backwards can't pay twice or lock anybody out.
 import { EntityTypes, Player, system, world, type Entity } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+import { builtCount } from "./buildkits.js";
 import { JOBS, TOWNSPERSON, jobOf, watchTownspeople } from "./townspeople.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
@@ -52,6 +53,9 @@ const TAXES_IN_LINE = "§6Mayor {name}, taxes are in!§r The town paid you §e{c
 const REPORT_TITLE = "Mayor's Report";
 const REPORT_BUTTON = "Thank you!";
 const REPORT_NOBODY = "Nobody lives in Cooper City yet. Bring some townspeople!";
+/** The report's last line when the town has a bank (a Bank Kit of Cooper City Town), or more than one. */
+const REPORT_BANK = "Cooper City has a bank. Your coins are safe!";
+const REPORT_BANKS = (n: number): string => `Cooper City has ${n} banks. Your coins are safe!`;
 /** Ticks before the same player's coin opens the report again (a tap can arrive as two events). */
 const REPORT_COOLDOWN_TICKS = 10;
 
@@ -111,6 +115,8 @@ export interface TownCount {
   workers: number;
   /** What the next collection brings each mayor. */
   taxes: number;
+  /** Banks a kit built (Cooper City Town's Bank Kit). Only a line in the report: banks change no money rules. */
+  banks?: number;
 }
 
 /** The taxes of a town with this many workers and other residents. */
@@ -137,6 +143,7 @@ export function reportText(mayor: string, town: TownCount, paidSoFar: number, sp
     `Paid to you so far: §l${coinsText(paidSoFar)}§r`,
   );
   if (spentToday > 0) lines.push(`Spent in the shops today: §l${coinsText(spentToday)}§r`);
+  if (town.banks) lines.push("", town.banks === 1 ? REPORT_BANK : REPORT_BANKS(town.banks));
   return lines.join("\n");
 }
 
@@ -215,7 +222,7 @@ function townCount(): TownCount {
   let workers = 0;
   const list = theCensus();
   for (const { job } of list.values()) if (job > 0) workers++;
-  return { townspeople: list.size, workers, taxes: taxesOf(workers, list.size - workers) };
+  return { townspeople: list.size, workers, taxes: taxesOf(workers, list.size - workers), banks: builtCount("bank") };
 }
 
 // ===== Shops =====

@@ -375,6 +375,29 @@ const KEY_BLOCKS: Record<string, { at: [number, number, number]; id: string; dir
     { at: [14, 15, 1], id: "minecraft:hay_block" },
     { at: [14, 15, 2], id: "furn:stone_roof", dir: "west" },
   ],
+  bank: [
+    { at: [5, 7, 1], id: "furn:front_door_oak", dir: "south" }, // where the kit stood
+    { at: [5, 7, 2], id: "furn:front_door_oak", cell: true },
+    { at: [9, 7, 2], id: "furn:picture_window_wood", cell: true },
+    // the vault: iron walls, the heavy door (both halves), a chest
+    { at: [4, 1, 1], id: "minecraft:iron_block" },
+    { at: [1, 4, 2], id: "minecraft:iron_block" },
+    { at: [4, 2, 1], id: "furn:front_door_black", dir: "east" },
+    { at: [4, 2, 2], id: "furn:front_door_black", cell: true },
+    { at: [3, 1, 1], id: "minecraft:chest", dir: "south" },
+    // the teller counter, its bars and the window with the till
+    { at: [6, 4, 1], id: "furn:kitchen_cabinet_walnut_white_marble", dir: "north" },
+    { at: [9, 4, 1], id: "minecraft:fence_gate", dir: "south" },
+    { at: [5, 4, 2], id: "minecraft:iron_bars" },
+    { at: [7, 4, 2], id: "furn:tablet", dir: "north" },
+    { at: [7, 4, 3], id: "minecraft:iron_bars" },
+    { at: [2, 6, 1], id: "furn:armchair_green", dir: "north" },
+    { at: [5, 5, 3], id: "furn:chandelier_brass" },
+    // the porch and the gold sign board
+    { at: [2, 8, 2], id: "minecraft:quartz_pillar" },
+    { at: [5, 8, 4], id: "furn:stone_roof_block" },
+    { at: [5, 7, 5], id: "minecraft:yellow_concrete" },
+  ],
 };
 
 for (const bp of Object.values(BLUEPRINTS))
@@ -1091,6 +1114,10 @@ gametest(
 // ===== the Wrecking Ball: a building a kit built comes down again, and nothing else does =====
 /** Run apart from the other kit tests: Core remembers 12 jobs at once, and each of these is a build and then a take-down. */
 const WRECK_BATCH = "cooper-city-wrecker";
+/** The town's civic buildings (the Bank and the kits after it, 2026-12-28) are taken down in a batch of their own: the
+ *  wrecker batch would hold more builds at once than Core remembers (MAX_JOBS 12). */
+const CIVIC_BATCH = `${WRECK_BATCH}-civic`;
+const CIVIC_KITS = ["bank", "police_station", "fire_station", "mail_office", "gas_station"];
 const BALL = "furn:wrecking_ball";
 /** Core's CONFIRM_TICKS: the second tap must come within this long. */
 const CONFIRM_TICKS = 100;
@@ -1521,6 +1548,60 @@ for (const [i, bp] of Object.values(BLUEPRINTS).entries()) {
     },
     // A building with animals runs with the Animal Farm's tests: the wrecker batch has 9 tests already, and a 10th at
     // once gets no ticking area of its own from the game, so its animals would be asleep (not there for a script).
-    { maxTicks: 4000, batch: bp.animals ? FARM_BATCH : WRECK_BATCH, structure: isBig(bp) ? BIG_FLOOR : undefined },
+    { maxTicks: 4000, batch: bp.animals ? FARM_BATCH : CIVIC_KITS.includes(bp.id) ? CIVIC_BATCH : WRECK_BATCH, structure: isBig(bp) ? BIG_FLOOR : undefined },
   );
 }
+
+// ===== the Bank and the Mayor's Report (Core's mayor.ts counts the banks a kit built) =====
+interface BankReport {
+  player: string;
+  banks?: number;
+  text: string;
+}
+const bankReports = new Map<string, BankReport>();
+system.afterEvents.scriptEventReceive.subscribe(
+  (e) => {
+    if (e.id !== "furn:mayor_report_state") return;
+    const m = JSON.parse(e.message) as BankReport;
+    bankReports.set(m.player, m);
+  },
+  { namespaces: ["furn"] },
+);
+async function bankReportOf(test: Test, player: SimulatedPlayer): Promise<BankReport> {
+  bankReports.delete(player.name);
+  system.sendScriptEvent("furn:mayor_report", player.name);
+  await test.idle(2);
+  const report = bankReports.get(player.name);
+  expect(report !== undefined, `Core didn't answer furn:mayor_report for ${player.name}`);
+  return report!;
+}
+
+gametest(
+  "cooper-city",
+  "bank_shows_in_the_mayors_report",
+  async (test) => {
+    // Other tests may have left banks on the record: count from what the report says before.
+    // High above the spot, flying: never in the builders' way.
+    const mayor = test.spawnSimulatedPlayer({ x: 0, y: 12, z: 0 }, "bank_mayor", GameMode.Creative);
+    mayor.fly();
+    const before = await bankReportOf(test, mayor);
+    const { site } = await buildAt(test, BLUEPRINTS.bank, "west");
+    const after = await bankReportOf(test, mayor);
+    tapBall(test, site.kit);
+    await test.idle(10);
+    tapBall(test, site.kit);
+    const { event } = await waitRemoved(test, site, 1500);
+    await test.idle(5);
+    const down = await bankReportOf(test, mayor);
+    const b0 = before.banks ?? 0, b1 = after.banks ?? 0, b2 = down.banks ?? 0;
+    const line = after.text.split("\n").find((l) => l.startsWith("Cooper City has")) ?? "(no bank line)";
+    note(test, "cooper-city:bank_shows_in_the_mayors_report", `banks in the report: ${b0} before, ${b1} with the Bank built, ${b2} after the Wrecking Ball; the report says "${line}"`);
+    cleanUpWreck(test, site, []);
+    expect(b1 === b0 + 1, `the report counted ${b1} banks with one more built (was ${b0})`);
+    expect(/Cooper City has (a|\d+) banks?\. Your coins are safe!/.test(after.text), `the report doesn't mention the bank: ${after.text}`);
+    expect(event !== undefined && b2 === b0, `after the Bank came down the report counted ${b2} banks, not ${b0}`);
+    if (b0 === 0) expect(!before.text.includes("bank") && !down.text.includes("bank"), "a town without a bank shouldn't have the bank line");
+  },
+  // Its own batch: the count is the whole world's, so no other test may build a bank meanwhile.
+  { maxTicks: 2400, batch: `${CIVIC_BATCH}-report` },
+);

@@ -5,6 +5,9 @@
     "furn_kit_animal_farm": {
       "textures": "textures/blocks/kit_animal_farm"
     },
+    "furn_kit_bank": {
+      "textures": "textures/blocks/kit_bank"
+    },
     "furn_kit_coffee_shop": {
       "textures": "textures/blocks/kit_coffee_shop"
     },

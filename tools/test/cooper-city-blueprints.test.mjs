@@ -21,6 +21,8 @@ const { BLUEPRINTS, HOUSE_VARIANTS, SELFTEST, UNSUPPORTED_STATES, FRONT, CELL_KI
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
 const MAX = { cols: 17, rows: 17, layers: 10 };
+/** The townspeople's jobs (JOBS in Core's townspeople.ts): a building's worker has one of them. */
+const JOBS = JSON.parse(`[${/export const JOBS = \[([^\]]+)\]/.exec(readFileSync(join(repoRoot, "Cooper-City-Core", "src", "townspeople.ts"), "utf8"))[1]}]`);
 
 /** furn: blocks of every Cooper City pack: id -> { states: { name: [min, max] | "cardinal" }, components } */
 function packBlocks() {
@@ -84,8 +86,8 @@ const eachCell = (bp, fn) => {
   for (let l = 0; l < layers; l++) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) fn(charAt(bp, c, r, l), [c, r, l]);
 };
 
-test("there are blueprints for the five kits", () => {
-  assert.deepEqual(Object.keys(BLUEPRINTS).sort(), ["animal_farm", "coffee_shop", "farm", "grocery_store", "house"]);
+test("there is a blueprint for every kit", () => {
+  assert.deepEqual(Object.keys(BLUEPRINTS).sort(), ["animal_farm", "bank", "coffee_shop", "farm", "grocery_store", "house"]);
   for (const [id, bp] of Object.entries(BLUEPRINTS)) assert.equal(bp.id, id);
 });
 
@@ -134,7 +136,7 @@ test("the kit stands in the front row on the ground layer's level, and the worke
     for (let r = kr + 1; r < rows; r++) for (const l of [1, 2]) assert.ok(!bp.palette[charAt(bp, kc, r, l)], `${bp.id}: [${kc},${r},${l}] is in front of the kit, where the player stands`);
     assert.ok(layers > 2);
     const [wc, wr, wl] = bp.worker.spot;
-    assert.ok(["none", "farmer", "barista", "grocer"].includes(bp.worker.job), `${bp.id}: worker job ${bp.worker.job}`);
+    assert.ok(JOBS.includes(bp.worker.job), `${bp.id}: worker job ${bp.worker.job} isn't one of Cooper City Life's jobs (${JOBS.join(", ")})`);
     assert.equal(charAt(bp, wc, wr, wl), ".", `${bp.id}: the worker spot [${bp.worker.spot}] must be an empty cell`);
     assert.ok(!bp.palette[charAt(bp, wc, wr, wl + 1)], `${bp.id}: no head room above the worker spot`);
     assert.ok(bp.palette[charAt(bp, wc, wr, wl - 1)], `${bp.id}: nothing to stand on under the worker spot`);

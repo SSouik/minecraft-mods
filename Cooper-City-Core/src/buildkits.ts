@@ -654,6 +654,8 @@ export function forgetFallen(dimension: Dimension, at: Vector3): void {
 
 /** How many finished buildings are remembered. */
 export const buildingCount = (): number => loadRecords().length;
+/** How many finished buildings of one blueprint are remembered (the mayor's report counts the banks). */
+export const builtCount = (blueprint: string): number => loadRecords().filter((r) => r.b === blueprint).length;
 
 /** What the builders are doing right now with the building whose kit stands (or stood) at `origin`, or that the block `at` belongs to. */
 export function workAt(dimension: Dimension, where: { origin: Vector3 } | { at: Vector3 }): { bp: Blueprint; demolishing: boolean } | undefined {
