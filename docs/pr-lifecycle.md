@@ -46,7 +46,7 @@ Agent work runs in T3 Code threads at three levels:
 - Automatic on every push:
   - **Labels** `kind:*` and `addon:*` (`lifecycle.yml`).
   - **Beta** of the branch for the phone and iPad, with a **Beta** comment holding the link (`beta.yml`; only for PRs that change an add-on's `packs/` or `src/`).
-  - **GameTests** comment with results and measured numbers (`ci.yml`).
+  - **GameTests** comment (`ci.yml`): the `X/Y passed` headline, a table of any failed tests (why, and their numbers) at the top, and the passing tests' measured numbers folded under "Measured numbers"; open that block for the numbers to quote in step 4.
 - Drafts never ask Samuel for anything. Push as often as you like.
 
 ## 4. Hand it to Samuel
