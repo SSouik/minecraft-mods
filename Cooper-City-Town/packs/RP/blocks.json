@@ -35,5 +35,8 @@
   },
   "furn:kit_gas_station": {
     "sound": "wood"
+  },
+  "furn:kit_hotel": {
+    "sound": "wood"
   }
 }

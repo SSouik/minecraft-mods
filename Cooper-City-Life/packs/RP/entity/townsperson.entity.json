@@ -44,7 +44,9 @@
         "banker_0": "textures/entity/townsperson/banker_0",
         "banker_1": "textures/entity/townsperson/banker_1",
         "attendant_0": "textures/entity/townsperson/attendant_0",
-        "attendant_1": "textures/entity/townsperson/attendant_1"
+        "attendant_1": "textures/entity/townsperson/attendant_1",
+        "receptionist_0": "textures/entity/townsperson/receptionist_0",
+        "receptionist_1": "textures/entity/townsperson/receptionist_1"
       },
       "geometry": {
         "default": "geometry.furn_townsperson"

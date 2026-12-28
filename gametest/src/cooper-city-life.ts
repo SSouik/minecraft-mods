@@ -225,7 +225,7 @@ gametest(
     await test.idle(10);
     const job = person.getProperty("furn:job");
     expect(job === "none", `a new townsperson's furn:job is ${JSON.stringify(job)}, not "none"`);
-    for (const next of ["farmer", "barista", "grocer", "mail_carrier", "doctor", "teacher", "police", "firefighter", "banker", "attendant"]) {
+    for (const next of ["farmer", "barista", "grocer", "mail_carrier", "doctor", "teacher", "police", "firefighter", "banker", "attendant", "receptionist"]) {
       person.setProperty("furn:job", next);
       await test.idle(3);
       expect(person.getProperty("furn:job") === next, `furn:job didn't become ${next}`);

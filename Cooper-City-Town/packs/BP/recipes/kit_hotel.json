@@ -1,0 +1,40 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:kit_hotel"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "WWW",
+      "BDB",
+      "PCP"
+    ],
+    "key": {
+      "W": {
+        "tag": "minecraft:wool"
+      },
+      "B": {
+        "item": "minecraft:book"
+      },
+      "D": {
+        "item": "minecraft:wooden_door"
+      },
+      "P": {
+        "tag": "minecraft:planks"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:kit_hotel",
+      "count": 1
+    }
+  }
+}

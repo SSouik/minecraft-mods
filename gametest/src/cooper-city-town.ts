@@ -39,6 +39,9 @@ const DIR_AFTER: Record<Cardinal, Record<Cardinal, Cardinal>> = {
 const FACING_DIRS: Cardinal[] = ["north", "south", "west", "east"];
 const facingDirAfter = (facing: Cardinal, value: number): number =>
   value >= 2 && value <= 5 ? 2 + FACING_DIRS.indexOf(DIR_AFTER[facing][FACING_DIRS[value - 2]]) : value;
+/** weirdo_direction (vanilla stairs): the index is the state, the name is the stairs' high side (the Hotel's stairs). */
+const WEIRDO_DIRS: Cardinal[] = ["east", "west", "south", "north"];
+const weirdoAfter = (facing: Cardinal, value: number): number => WEIRDO_DIRS.indexOf(DIR_AFTER[facing][WEIRDO_DIRS[value]]);
 
 // ===== the "building finished" script event Core sends =====
 interface BuiltPen {
@@ -285,6 +288,7 @@ function compare(test: Test, site: Site): { wrong: string[]; blocks: number } {
       const want =
         name === "minecraft:cardinal_direction" ? DIR_AFTER[site.facing][value as Cardinal]
         : name === "facing_direction" ? facingDirAfter(site.facing, value as number)
+        : name === "weirdo_direction" ? weirdoAfter(site.facing, value as number)
         : value;
       const got = stateOf(test, at, name);
       if (got !== want) wrong.push(`${where} ${entry.id} ${name} should be ${String(want)}, is ${String(got)}`);
@@ -534,6 +538,34 @@ const KEY_BLOCKS: Record<string, { at: [number, number, number]; id: string; dir
     { at: [6, 6, 4], id: "minecraft:red_concrete" },
     { at: [9, 5, 4], id: "minecraft:sea_lantern" },
     { at: [3, 2, 0], id: "minecraft:white_concrete" },
+  ],
+  hotel: [
+    { at: [7, 12, 1], id: "furn:front_door_oak", dir: "south" }, // where the kit stood
+    { at: [7, 12, 2], id: "furn:front_door_oak", cell: true },
+    { at: [2, 12, 2], id: "furn:picture_window_wood", cell: true },
+    { at: [0, 4, 6], id: "furn:window_wood", dir: "west" },
+    { at: [7, 12, 9], id: "minecraft:purple_concrete" },
+    // the lobby: the reception desk with the till, the chandelier, the stairs up (low side to the front)
+    { at: [3, 8, 1], id: "furn:kitchen_cabinet_walnut_white_marble", dir: "north" },
+    { at: [3, 8, 2], id: "furn:tablet", dir: "north" },
+    { at: [7, 9, 3], id: "furn:chandelier_brass" },
+    { at: [13, 11, 1], id: "minecraft:dark_oak_stairs" },
+    { at: [13, 8, 4], id: "minecraft:dark_oak_stairs" },
+    { at: [13, 10, 4], id: "minecraft:air" },
+    { at: [5, 9, 4], id: "minecraft:dark_oak_planks" },
+    // a back room downstairs: the double bed (2 x 2), the bathroom door, toilet and sink
+    { at: [1, 2, 1], id: "furn:double_bed_white", dir: "south" },
+    { at: [2, 1, 1], id: "furn:double_bed_white", cell: true },
+    { at: [5, 3, 1], id: "furn:front_door_white", dir: "south" },
+    { at: [5, 3, 2], id: "furn:front_door_white", cell: true },
+    { at: [6, 1, 1], id: "furn:toilet", dir: "south" },
+    { at: [9, 1, 1], id: "furn:sink", dir: "south" },
+    // upstairs: a front room's bed, nightstand and lamp, a back room's toilet
+    { at: [10, 10, 5], id: "furn:double_bed_white", dir: "south" },
+    { at: [11, 9, 5], id: "furn:double_bed_white", cell: true },
+    { at: [3, 9, 5], id: "furn:nightstand_walnut", dir: "south" },
+    { at: [3, 9, 6], id: "furn:table_lamp_yellow", dir: "south" },
+    { at: [8, 1, 5], id: "furn:toilet", dir: "south" },
   ],
 };
 

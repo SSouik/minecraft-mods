@@ -10,6 +10,7 @@ tile.furn:mailbox.name=Mailbox
 tile.furn:kit_mail_office.name=Mail Office Kit
 tile.furn:fuel_pump.name=Fuel Pump
 tile.furn:kit_gas_station.name=Gas Station Kit
+tile.furn:kit_hotel.name=Hotel Kit
 item.furn:wrecking_ball=Wrecking Ball
 furn:build_kits=Build Kits
 furn:street=Street

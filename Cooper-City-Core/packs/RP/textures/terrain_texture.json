@@ -26,6 +26,9 @@
     "furn_kit_grocery_store": {
       "textures": "textures/blocks/kit_grocery_store"
     },
+    "furn_kit_hotel": {
+      "textures": "textures/blocks/kit_hotel"
+    },
     "furn_kit_house": {
       "textures": "textures/blocks/kit_house"
     },

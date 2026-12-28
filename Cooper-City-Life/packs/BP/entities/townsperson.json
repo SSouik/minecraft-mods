@@ -20,7 +20,8 @@
             "police",
             "firefighter",
             "banker",
-            "attendant"
+            "attendant",
+            "receptionist"
           ],
           "default": "none",
           "client_sync": true

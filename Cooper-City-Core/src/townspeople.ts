@@ -14,7 +14,7 @@ export const TOWNSPERSON = "furn:townsperson";
  * What they do all day (deliver mail, patrol, sell) comes with the jobs PR.
  */
 export const JOB_PROPERTY = "furn:job";
-export const JOBS = ["none", "farmer", "barista", "grocer", "mail_carrier", "doctor", "teacher", "police", "firefighter", "banker", "attendant"] as const;
+export const JOBS = ["none", "farmer", "barista", "grocer", "mail_carrier", "doctor", "teacher", "police", "firefighter", "banker", "attendant", "receptionist"] as const;
 /** Kids are townspeople with this property on (the entity's furn:kid component group makes them small and quick). They have no job. */
 export const KID_PROPERTY = "furn:kid";
 export type Job = (typeof JOBS)[number];
@@ -56,6 +56,7 @@ const JOB_LINES: Record<Exclude<Job, "none">, readonly string[]> = {
   firefighter: ["Firefighter {name}, ready to help!", "I'm {name}. Our fire truck is the shiniest in town!", "{name} here. Remember: never play with fire!"],
   banker: ["Welcome to the bank! I'm {name}. Your coins are safe with us.", "{name} here. The vault is locked up tight!", "I'm {name}, the banker. Saving a little every day adds up!"],
   attendant: ["Hi, I'm {name}! Fill up and grab a snack.", "{name} here. The pumps are ready, drive right in!", "I'm {name}, the attendant. Drive safe out there!"],
+  receptionist: ["Welcome to the Cooper City Hotel! I'm {name}.", "{name} here. Your room is up the stairs, sleep well!", "I'm {name}, at the front desk. Breakfast is at sunrise!"],
 };
 /** What a townsperson says when it is waved goodbye (the Wave Goodbye item), before it goes. */
 const GOODBYE_LINES = [

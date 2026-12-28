@@ -32,6 +32,9 @@
     "furn_kit_gas_station": {
       "textures": "textures/items/kit_gas_station"
     },
+    "furn_kit_hotel": {
+      "textures": "textures/items/kit_hotel"
+    },
     "furn_wrecking_ball": {
       "textures": "textures/items/wrecking_ball"
     },
