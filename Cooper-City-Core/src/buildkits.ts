@@ -12,7 +12,7 @@
 // (finished builds only: ./blueprints/records.ts); a building that isn't in it is never touched.
 import { system, world, BlockPermutation, EntityTypes, ItemStack, Player, type Block, type Dimension, type Vector3 } from "@minecraft/server";
 import {
-  AIR, BLUEPRINTS, CAR_COLOURS, HOUSE_VARIANTS, KEEP, SELFTEST, addRecord, shortOptions, cellOffset, charAt, findRecord, inFootprint, offsetCell, parseRecords, pensOf, recordAt, recordsAt, placeOf, removeRecord, rotateStates, serializeRecords, sizeOf,
+  AIR, BLUEPRINTS, CAR_COLOURS, HOUSE_VARIANTS, KEEP, SELFTEST, addRecord, shortOptions, cellOffset, charAt, findRecord, inFootprint, offsetCell, parseRecords, pensOf, recordAt, recordsAt, placeOf, removeRecord, residents, rotateStates, serializeRecords, sizeOf,
   type Blueprint, type BuildingRecord, type BuiltOptions, type Cardinal, type Cell, type PenBox, type Spec,
 } from "./blueprints/index.js";
 
@@ -163,8 +163,8 @@ export interface BuiltMessage {
    */
   pens?: PenBox[];
   /**
-   * Only for a house built with the House Kit's options (2026-12-28): a garage, whether a townsperson moves in
-   * (`resident`; false = nobody, the players live there) and the car's colour (null = no car). The same is in the
+   * Only for a house built with the House Kit's options (2026-12-28): a garage, how many townspeople move in
+   * (`people`, `kids` of them kids; 0 = nobody, the players live there) and the car's colour (null = no car). The same is in the
    * building's record: recordOptions(record).
    */
   options?: BuiltOptions;
@@ -294,7 +294,7 @@ function resumeJobs(): void {
     if (![CLEAR, FOUNDATION, BUILD, DEMOLISH].includes(j.p) || j.l < 0 || j.l >= sizeOf(bp)[2]) continue;
     if (jobs.some((o) => o.dimension === j.d && o.origin.x === j.x && o.origin.y === j.y && o.origin.z === j.z)) continue;
     const o = j.o;
-    const options: BuiltOptions | undefined = o && typeof o === "object" ? { garage: o.garage === true, resident: o.resident === true, car: CAR_COLOURS.includes(o.car) ? o.car : null } : undefined;
+    const options: BuiltOptions | undefined = o && typeof o === "object" ? { garage: o.garage === true, ...residents(o.people ?? (o.resident === true ? 1 : 0), o.kids), car: CAR_COLOURS.includes(o.car) ? o.car : null } : undefined;
     jobs.push({ bp, dimension: j.d, origin: { x: j.x, y: j.y, z: j.z }, facing: j.f, phase: j.p, layer: j.l, index: 0, wait: 0, asleep: false, perms: new Map(), errors: 0, ...(j.p === DEMOLISH ? { tree: [] } : {}), ...(options ? { options } : {}) });
   }
   saveJobs();
@@ -1104,7 +1104,7 @@ export function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3,
 
 /**
  * Builds a House Kit's house with the options (./houseoptions.ts sets it): `words` as after the facing in
- * `/scriptevent furn:build_kit house ...` ("garage", "resident", "car=red"), or undefined for the player's last choices.
+ * `/scriptevent furn:build_kit house ...` ("garage", "people=2", "kids=1", "car=red"), or undefined for the player's last choices.
  */
 type HouseBuilder = (dimension: Dimension, origin: Vector3, facing: Cardinal, player: Player | undefined, words: string[] | undefined) => boolean;
 let houseBuilder: HouseBuilder | undefined;

@@ -126,13 +126,25 @@ test("placement maps: the garage and the driveway, and no tile where the buildin
 });
 
 test("options: from saved text, from words, and the blueprint they build", () => {
-  assert.deepEqual(DEFAULT_HOUSE_OPTIONS, { garage: false, resident: false, car: "none" });
+  const none = { garage: false, people: 0, kids: 0, car: "none" };
+  assert.deepEqual(DEFAULT_HOUSE_OPTIONS, none);
+  assert.equal(m.MAX_PEOPLE, 4);
   assert.deepEqual(m.parseHouseOptions(undefined), DEFAULT_HOUSE_OPTIONS);
   assert.deepEqual(m.parseHouseOptions("not json"), DEFAULT_HOUSE_OPTIONS);
-  assert.deepEqual(m.parseHouseOptions('{"garage":true,"resident":"yes","car":"teal"}'), { garage: true, resident: false, car: "none" });
-  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ garage: false, resident: true, car: "random" })), { garage: false, resident: true, car: "random" });
+  assert.deepEqual(m.parseHouseOptions('{"garage":true,"people":"two","car":"teal"}'), { ...none, garage: true });
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 3, kids: 2, car: "random" })), { ...none, people: 3, kids: 2, car: "random" });
+  // Too many people, more kids than people, halves: clamped and rounded.
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 9, kids: 7 })), { ...none, people: 4, kids: 4 });
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 2, kids: 3 })), { ...none, people: 2, kids: 2 });
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: -1, kids: 1 })), none);
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 1.6, kids: 0.4 })), { ...none, people: 2 });
+  // Saved before the people count: a resident was one grown-up.
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ garage: false, resident: true, car: "random" })), { ...none, people: 1, car: "random" });
   assert.deepEqual(m.houseOptionsFromWords([]), DEFAULT_HOUSE_OPTIONS);
-  assert.deepEqual(m.houseOptionsFromWords(["garage", "RESIDENT", "car=pink", "jetpack"]), { garage: true, resident: true, car: "pink" });
+  assert.deepEqual(m.houseOptionsFromWords(["garage", "RESIDENT", "car=pink", "jetpack"]), { garage: true, people: 1, kids: 0, car: "pink" });
+  assert.deepEqual(m.houseOptionsFromWords(["people=3", "kids=2"]), { ...none, people: 3, kids: 2 });
+  assert.deepEqual(m.houseOptionsFromWords(["kids=2"]), none);
+  assert.deepEqual(m.houseOptionsFromWords(["people=lots", "kids=1"]), none);
   assert.deepEqual(m.houseOptionsFromWords(["car=teal"]), DEFAULT_HOUSE_OPTIONS);
   assert.deepEqual(CAR_COLOURS, ["red", "blue", "green", "yellow", "white", "black", "pink", "purple"]);
   assert.equal(m.houseVariantId({ garage: false, car: "none" }), "house");
@@ -143,16 +155,21 @@ test("options: from saved text, from words, and the blueprint they build", () =>
 
 test("the record keeps a house's options; other records stay as they were", () => {
   const lookup = (id) => BLUEPRINTS[id] ?? HOUSE_VARIANTS[id];
-  const house = { b: "house_garage", d: "minecraft:overworld", x: 1, y: 64, z: 2, f: "west", o: m.shortOptions({ garage: true, resident: false, car: "blue" }) };
+  const house = { b: "house_garage", d: "minecraft:overworld", x: 1, y: 64, z: 2, f: "west", o: m.shortOptions({ garage: true, people: 3, kids: 1, car: "blue" }) };
   const shop = { b: "coffee_shop", d: "minecraft:overworld", x: 40, y: 64, z: 2, f: "south" };
   const text = m.serializeRecords([house, shop]);
-  assert.ok(!text.includes('"o":{}') && text.includes('"o":{"g":1,"c":"blue"}'), text);
+  assert.ok(!text.includes('"o":{}') && text.includes('"o":{"g":1,"p":3,"k":1,"c":"blue"}'), text);
   const back = m.parseRecords(text, lookup);
   assert.deepEqual(back, [house, shop]);
-  assert.deepEqual(m.recordOptions(back[0]), { garage: true, resident: false, car: "blue" });
+  assert.deepEqual(m.recordOptions(back[0]), { garage: true, people: 3, kids: 1, car: "blue" });
   assert.equal(m.recordOptions(back[1]), undefined);
   // Nonsense in the options is left out, the record stays.
-  const odd = m.parseRecords(JSON.stringify([{ ...shop, o: { g: 2, r: 1, c: "teal" } }]), lookup);
-  assert.deepEqual(odd[0].o, { r: 1 });
-  assert.deepEqual(m.recordOptions({ ...shop, o: m.shortOptions({ garage: false, resident: false, car: null }) }), { garage: false, resident: false, car: null });
+  const odd = m.parseRecords(JSON.stringify([{ ...shop, o: { g: 2, p: 7, k: 9, c: "teal" } }]), lookup);
+  assert.deepEqual(odd[0].o, { p: 4, k: 4 });
+  // A record from before the people count: r = 1 was one person.
+  const old = m.parseRecords(JSON.stringify([{ ...shop, o: { g: 1, r: 1 } }]), lookup);
+  assert.deepEqual(old[0].o, { g: 1, p: 1 });
+  assert.deepEqual(m.recordOptions(old[0]), { garage: true, people: 1, kids: 0, car: null });
+  assert.deepEqual(m.shortOptions({ garage: false, people: 0, kids: 0, car: null }), {});
+  assert.deepEqual(m.recordOptions({ ...shop, o: m.shortOptions({ garage: false, people: 0, kids: 0, car: null }) }), { garage: false, people: 0, kids: 0, car: null });
 });

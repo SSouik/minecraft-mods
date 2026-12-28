@@ -159,9 +159,9 @@ const WORKER_NUMBER_PROPERTY = "furn:worker_number";
 export const WORKPLACE_PROPERTY = "furn:workplace";
 /**
  * On a townsperson who lives in a kit's house (entity dynamic property): that house's key (dimension and kit place,
- * as BUILDING_PROPERTY). Read it with homeOf(). For now only the House Kit's resident has one (2026-12-28); jobs will
- * give workers a home as well. A house built with the House Kit's options (`options` in the built event) only gets
- * somebody when `options.resident` is true: otherwise the players live there.
+ * as BUILDING_PROPERTY). Read it with homeOf(). For now only the House Kit's residents have one (2026-12-28); jobs will
+ * give workers a home as well. A house built with the House Kit's options (`options` in the built event) gets
+ * `options.people` townspeople (`options.kids` of them kids); 0: the players live there.
  */
 const HOME_PROPERTY = "furn:home";
 /**
@@ -480,44 +480,59 @@ function staffedBuildings(): string[] {
   }
 }
 
-/** A build kit finished a building: its worker (or, for a house, somebody who lives there) moves in, once. */
+/** A house can have at most this many townspeople (the House Kit's people slider goes up to 4). */
+const MAX_RESIDENTS = 4;
+
+/**
+ * A build kit finished a building: its worker moves in, once. A house built with the House Kit's options gets
+ * `options.people` townspeople instead (none: the players live there), `options.kids` of them kids, all without a job.
+ */
 function kitBuilt(message: string): void {
   // Without Cooper City Life there are no townspeople: nothing happens, and nothing is remembered.
   if (!EntityTypes.get(TOWNSPERSON)) return;
-  let built: { blueprint?: unknown; dimension?: unknown; kit?: unknown; facing?: unknown; job?: unknown; worker?: unknown; pens?: unknown; options?: { resident?: unknown } };
+  let built: { blueprint?: unknown; dimension?: unknown; kit?: unknown; facing?: unknown; job?: unknown; worker?: unknown; pens?: unknown; options?: { people?: unknown; kids?: unknown } };
   try {
     built = JSON.parse(message) as typeof built;
   } catch {
     return;
   }
   if (typeof built !== "object" || built === null || typeof built.dimension !== "string" || !isVector(built.kit) || !isVector(built.worker)) return;
+  const whole = (n: unknown, max: number): number => (typeof n === "number" && Number.isFinite(n) ? Math.min(max, Math.max(0, Math.round(n))) : 0);
+  // Without options (every other kit, and a house built the old way): one townsperson.
+  const chose = typeof built.options === "object" && built.options !== null;
+  const people = chose ? whole(built.options!.people, MAX_RESIDENTS) : 1;
+  const kids = chose ? whole(built.options!.kids, people) : 0;
   // A house whose builder chose nobody: it is the players' own.
-  if (typeof built.options === "object" && built.options !== null && built.options.resident !== true) return;
+  if (people === 0) return;
   const key = `${built.dimension} ${Math.floor(built.kit.x)} ${Math.floor(built.kit.y)} ${Math.floor(built.kit.z)}`;
   const staffed = staffedBuildings();
   if (staffed.includes(key)) return;
   const count = world.getDynamicProperty(WORKER_COUNT_PROPERTY);
-  const number = (typeof count === "number" ? count : 0) + 1;
+  const first = (typeof count === "number" ? count : 0) + 1;
   const job: Job = (JOBS as readonly unknown[]).includes(built.job) ? (built.job as Job) : "none";
   const dimension = world.getDimension(built.dimension);
   // The worker's block: they stand in the middle of it.
   const spot = { x: Math.floor(built.worker.x) + 0.5, y: Math.floor(built.worker.y), z: Math.floor(built.worker.z) + 0.5 };
-  const person = dimension.spawnEntity(TOWNSPERSON, spot);
-  // Remembered as soon as somebody is there, so nothing below can make a second one.
+  const home = typeof built.blueprint === "string" && built.blueprint.startsWith("house");
+  // The grown-ups first, then the kids (the entity's furn:spawn_kid event makes a kid with a kid's look).
+  const everyone = Array.from({ length: people }, (_, i) => (i < people - kids ? dimension.spawnEntity(TOWNSPERSON, spot) : dimension.spawnEntity(TOWNSPERSON, spot, { spawnEvent: "furn:spawn_kid" })));
+  // Remembered as soon as somebody is there, so nothing below can make a second lot.
   world.setDynamicProperty(STAFFED_PROPERTY, JSON.stringify([...staffed, key].slice(-MAX_STAFFED_BUILDINGS)));
-  world.setDynamicProperty(WORKER_COUNT_PROPERTY, number);
-  person.setDynamicProperty(BUILDING_PROPERTY, key);
-  person.setDynamicProperty(WORKER_NUMBER_PROPERTY, number);
-  nameNewcomer(person);
-  setJob(person, job);
-  person.setDynamicProperty(WORK_SPOT_PROPERTY, spot);
-  person.setDynamicProperty(WORK_DIMENSION_PROPERTY, dimension.id);
-  if (typeof built.blueprint === "string" && typeof built.facing === "string") {
-    // An animal farm also says where its pens are (pens.ts): its farmer looks after the animals in them (rancher.ts).
-    const pens = parsePens(built.pens);
-    person.setDynamicProperty(WORKPLACE_PROPERTY, JSON.stringify({ blueprint: built.blueprint, dimension: dimension.id, kit: built.kit, facing: built.facing, ...(pens.length > 0 ? { pens } : {}) }));
-  }
-  if (typeof built.blueprint === "string" && built.blueprint.startsWith("house")) person.setDynamicProperty(HOME_PROPERTY, key);
+  world.setDynamicProperty(WORKER_COUNT_PROPERTY, first + people - 1);
+  // An animal farm also says where its pens are (pens.ts): its farmer looks after the animals in them (rancher.ts).
+  const pens = parsePens(built.pens);
+  everyone.forEach((person, i) => {
+    person.setDynamicProperty(BUILDING_PROPERTY, key);
+    person.setDynamicProperty(WORKER_NUMBER_PROPERTY, first + i);
+    nameNewcomer(person);
+    // Kids have no job; a kit's worker has the building's.
+    setJob(person, i < people - kids ? job : "none");
+    person.setDynamicProperty(WORK_SPOT_PROPERTY, spot);
+    person.setDynamicProperty(WORK_DIMENSION_PROPERTY, dimension.id);
+    if (typeof built.blueprint === "string" && typeof built.facing === "string")
+      person.setDynamicProperty(WORKPLACE_PROPERTY, JSON.stringify({ blueprint: built.blueprint, dimension: dimension.id, kit: built.kit, facing: built.facing, ...(pens.length > 0 ? { pens } : {}) }));
+    if (home) person.setDynamicProperty(HOME_PROPERTY, key);
+  });
 }
 
 /** The key (dimension and kit place) of the kit house a townsperson lives in, if any. */
