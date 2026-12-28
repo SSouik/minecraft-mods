@@ -1659,6 +1659,9 @@ for (const facing of FACINGS)
       await test.idle(MAP_TICKS);
       const next = await previewOf(test, player);
       built.delete(keyOf(test.worldBlockLocation(touching.kit)));
+      // A free spot opens the House Kit's form first (a refused tap opens none): answered ahead, the plain house.
+      system.sendScriptEvent("furn:house_answer", `${player.name} build`);
+      await test.idle(2);
       player.useItemInSlotOnBlock(0, floorOf(touching), Direction.Up);
       const doneA = await waitBuilt(test, a, 600);
       const doneB = await waitBuilt(test, touching, 600);
