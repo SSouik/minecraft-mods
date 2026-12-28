@@ -2027,6 +2027,16 @@ Object.assign(models, {
     bone("flap", [box([-3.5, 11, -4.75], [3.5, 12.5, -4.5], "metal")]),
     bone("label", [box([-3, 5.5, -4.6], [3, 9.5, -4.5], "label", { north: { mat: "label", win: "full" } })]),
   ]),
+  // A fuel pump for the Gas Station, a block and a half tall: a red body on a dark plinth with a white band, a
+  // white top with the price board, a display on the front, the hose and nozzle hanging on its right side.
+  // Materials * body, metal (plinth, holster), top (top and band), hose, screen (the display: the whole texture).
+  fuel_pump: geo("fuel_pump", [
+    bone("base", [box([-6, 0, -4.5], [6, 1, 4.5], "metal")]),
+    bone("body", [box([-5, 1, -3.5], [5, 21, 3.5], "*"), box([-5.1, 10, -3.6], [5.1, 11.5, 3.6], "top")]),
+    bone("top", [box([-5.5, 21, -4], [5.5, 24, 4], "top")]),
+    bone("screen", [box([-3.5, 14, -3.75], [3.5, 19, -3.5], "screen", { north: { mat: "screen", win: "full" } })]),
+    bone("hose", [box([5, 13, -1.5], [6.5, 17, 1.5], "metal"), box([5.5, 15, -1], [7.5, 18, 1], "hose"), box([6.25, 4, -0.5], [7.25, 15, 0.5], "hose"), box([5, 4, -0.5], [6.25, 5, 0.5], "hose")]),
+  ]),
 });
 
 // ===== Rugs (2026-12-22, Cooper City Living Room) =====
