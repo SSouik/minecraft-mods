@@ -29,7 +29,7 @@ const isSolid = (bp, col, row, layer) => {
 };
 
 test("the shops have visit spots", () => {
-  for (const id of ["coffee_shop", "grocery_store"]) assert.ok((BLUEPRINTS[id].visits ?? []).length >= 2, `${id} has fewer than 2 visit spots`);
+  for (const id of ["coffee_shop", "grocery_store", "bank"]) assert.ok((BLUEPRINTS[id].visits ?? []).length >= 2, `${id} has fewer than 2 visit spots`);
 });
 
 test("every visit spot is a place to stand: air for feet and head, a floor below, inside the walls", () => {
