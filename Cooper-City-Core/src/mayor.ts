@@ -63,6 +63,8 @@ const TAX_TOTAL_PROPERTY = "furn:tax_total";
 /** Player dynamic properties: the round this mayor was last paid for, and all the coins paid to them so far. */
 const MAYOR_ROUND_PROPERTY = "furn:mayor_round";
 const MAYOR_COINS_PROPERTY = "furn:mayor_coins";
+/** World dynamic property: Cooper Coins spent in the town's shops since the last collection, JSON [round, coins] (shops.ts tells). */
+const SHOP_SPENT_PROPERTY = "furn:shop_spent";
 /**
  * Test servers only: while this scoreboard objective exists, only players with the tag MAYOR_TEST_TAG are paid
  * (gametest/src/main.ts adds it, so simulated players in other tests keep their empty hands).
@@ -122,7 +124,7 @@ export function coinsText(coins: number): string {
 }
 
 /** The text of the Mayor's Report. */
-export function reportText(mayor: string, town: TownCount, paidSoFar: number): string {
+export function reportText(mayor: string, town: TownCount, paidSoFar: number, spentToday = 0): string {
   const lines = [`Good day, Mayor ${mayor}!`, ""];
   if (town.townspeople === 0) lines.push(REPORT_NOBODY, "");
   lines.push(
@@ -134,6 +136,7 @@ export function reportText(mayor: string, town: TownCount, paidSoFar: number): s
     "",
     `Paid to you so far: §l${coinsText(paidSoFar)}§r`,
   );
+  if (spentToday > 0) lines.push(`Spent in the shops today: §l${coinsText(spentToday)}§r`);
   return lines.join("\n");
 }
 
@@ -215,6 +218,22 @@ function townCount(): TownCount {
   return { townspeople: list.size, workers, taxes: taxesOf(workers, list.size - workers) };
 }
 
+// ===== Shops =====
+/** Cooper Coins spent in the shops since this morning's collection (the round now). */
+function spentToday(): number {
+  try {
+    const value: unknown = JSON.parse(String(world.getDynamicProperty(SHOP_SPENT_PROPERTY) ?? "[]"));
+    return Array.isArray(value) && value[0] === round() && typeof value[1] === "number" ? value[1] : 0;
+  } catch {
+    return 0;
+  }
+}
+/** A shop sold something for this many coins (shops.ts): it goes on today's line of the Mayor's Report. */
+export function noteShopSpending(coins: number): void {
+  if (!(coins > 0)) return;
+  world.setDynamicProperty(SHOP_SPENT_PROPERTY, JSON.stringify([round(), spentToday() + coins]));
+}
+
 // ===== Dawn and pay =====
 /** The day the GameTests told the town it is (DAWN_EVENT), instead of the real one. */
 let dayOverride: number | undefined;
@@ -285,6 +304,8 @@ export interface ReportState extends TownCount {
   round: number;
   /** How many times this player's coin opened the report (since the script started). */
   opened: number;
+  /** Coins spent in the shops since this morning (everybody's). */
+  spent: number;
   text: string;
 }
 
@@ -292,13 +313,13 @@ function reportOf(player: Player): ReportState {
   countLoaded();
   const town = townCount();
   const paid = numberProperty(player, MAYOR_COINS_PROPERTY) ?? 0;
-  return { ...town, player: player.name, paid, round: numberProperty(player, MAYOR_ROUND_PROPERTY) ?? 0, opened: reportsOpened.get(player.id) ?? 0, text: reportText(player.name, town, paid) };
+  const spent = spentToday();
+  return { ...town, player: player.name, paid, round: numberProperty(player, MAYOR_ROUND_PROPERTY) ?? 0, opened: reportsOpened.get(player.id) ?? 0, spent, text: reportText(player.name, town, paid, spent) };
 }
 
 /**
  * A player used a Cooper Coin: the Mayor's Report opens. The coin is not used up.
- * Shops come next: their menu is a form like this one, but it hangs on a tap on the barista or the grocer
- * (the furn:talk path in townspeople.ts: talk() knows the player and the townsperson's job).
+ * The shops' menu (shops.ts) is a form like this one, opened by a tap on the barista or the grocer.
  */
 function openReport(player: Player): void {
   if (!player.isValid) return;
