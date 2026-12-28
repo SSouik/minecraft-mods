@@ -698,3 +698,67 @@ gametest(
   },
   { maxTicks: 500 },
 );
+
+// ===== Looking at players after a hello (2026-12-26) =====
+// Removing a component group takes its components away for good, also ones the entity's base components (or the
+// kid group) have. The hello's group must not hold minecraft:behavior.look_at_player, or after its first hello a
+// townsperson never looks at a player again. A script can't read behaviours, so this measures what they do: the
+// player stands on a pillar, and only somebody looking at the player looks up (strolling and looking around
+// turn the body, which is why facing the player proves nothing).
+/** Ticks the townspeople are watched for, and how far up (degrees) counts as looking at the player on the pillar. */
+const LOOK_WATCH_TICKS = 600;
+const LOOK_UP = 20;
+
+gametest(
+  CLS,
+  "still_looks_at_players_after_a_hello",
+  async (test) => {
+    const y = standY(test);
+    const player = test.spawnSimulatedPlayer({ x: 6, y, z: 6 }, "neighbour", GameMode.Survival);
+    // Round the player, 3 to 4 blocks away (grown-ups look 6 blocks far, kids 8). The first half of each say hello.
+    const adults = [[3, 6], [9, 6], [4, 4], [8, 8], [6, 3], [6, 9], [4, 8], [8, 4]].map(([x, z]) => still(test, { x: x!, y, z: z! }));
+    const kids = [[3, 3], [9, 9], [3, 9], [9, 3]].map(([x, z]) => stillKind(test, "kid", { x: x!, y, z: z! }));
+    await test.idle(10);
+    for (const who of [...adults.slice(0, 4), ...kids.slice(0, 2)]) {
+      player.lookAtEntity(who);
+      expect(player.interactWithEntity(who), "the tap didn't land");
+      await test.idle(25); // one line a second per player
+      expect(spokeAs(who) !== "nobody", "a tapped townsperson didn't say hello");
+    }
+    // The hello's stare is over 4 s after the tap, and its look 5 s after at most.
+    await test.idle(120);
+    player.teleport(test.worldLocation({ x: 6.5, y: y + 3, z: 6.5 }));
+    for (let up = 0; up < 3; up++) test.setBlockType("minecraft:stone", { x: 6, y: y + up, z: 6 });
+    await test.idle(5);
+    const everybody = [...adults, ...kids];
+    const up = everybody.map(() => 0);
+    for (let tick = 0; tick < LOOK_WATCH_TICKS; tick += 5) {
+      await test.idle(5);
+      everybody.forEach((who, i) => {
+        const pitch = -who.getRotation().x;
+        if (pitch > LOOK_UP) up[i]!++;
+      });
+    }
+    // The hello's own stare, from the pillar: two that never said hello look up at the player for the 3 s after their tap.
+    const stare = [adults[4]!, adults[5]!];
+    const stared = [0, 0];
+    for (const who of stare) expect(player.interactWithEntity(who), "the tap from the pillar didn't land");
+    await test.idle(10);
+    for (let tick = 0; tick < 60; tick += 5) {
+      await test.idle(5);
+      stare.forEach((who, i) => void (-who.getRotation().x > LOOK_UP && stared[i]!++));
+    }
+    const list = (from: number, to: number): string => up.slice(from, to).map((n) => (n / 4).toFixed(1)).join(" ");
+    note(test, `${CLS}:still_looks_at_players_after_a_hello`, `seconds of ${LOOK_WATCH_TICKS / 20} spent looking up at a player on a pillar (more than ${LOOK_UP} degrees up), starting 6 s after a hello: grown-ups that said hello ${list(0, 4)}, grown-ups that never did ${list(4, 8)}; kids that said hello ${list(8, 10)}, kids that never did ${list(10, 12)}; tapped from the pillar, two looked up at the player for ${stared.map((n) => (n / 4).toFixed(1)).join(" and ")} of the 3 s from half a second after`);
+    const hello = [...up.slice(0, 4), ...up.slice(8, 10)], never = [...up.slice(4, 8), ...up.slice(10, 12)];
+    // Looks are random (look_at_player probability 0.08, kids 0.15), so one townsperson can look up for under a second
+    // by chance (0.8 s seen once). The bug gives every one that said hello exactly 0.0, so the groups are compared:
+    // with the bug all six are 0; without it at most one may be, and together they look up at least a quarter as long.
+    const sum = (list: number[]): number => list.reduce((a, b) => a + b, 0);
+    const zeros = (list: number[]): number => list.filter((n) => n === 0).length;
+    expect(zeros(never) <= 1 && sum(never) >= 24, `the townspeople that never said hello looked at the player for only ${(sum(never) / 4).toFixed(1)} s in all (${zeros(never)} never did), so the test proves nothing`);
+    expect(zeros(hello) <= 1 && sum(hello) * 4 >= sum(never), `the townspeople that said hello looked at the player for ${(sum(hello) / 4).toFixed(1)} s in all afterwards and ${zeros(hello)} of 6 never did (those that never said hello: ${(sum(never) / 4).toFixed(1)} s): the hello took their look_at_player away`);
+    expect(Math.min(...stared) >= 11, `after a tap a townsperson looked at the player for only ${(Math.min(...stared) / 4).toFixed(1)} of 3 s`);
+  },
+  { maxTicks: 1200, batch: "cooper-city-life-looks" },
+);
