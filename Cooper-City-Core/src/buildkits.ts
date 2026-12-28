@@ -862,7 +862,8 @@ export function blueprintOf(id: string): Blueprint | undefined {
   return Object.hasOwn(BLUEPRINTS, id) ? BLUEPRINTS[id] : Object.hasOwn(HOUSE_VARIANTS, id) ? HOUSE_VARIANTS[id] : id === SELFTEST.id ? SELFTEST : undefined;
 }
 
-type Survey = { problem: "none"; tree: Vector3[] } | { problem: "notLoaded" } | { problem: "outOfWorld" } | { problem: "blocked"; blockers: Block[]; tree?: boolean };
+/** blocked: `blockers` are in the way; `building` names the other kit building they belong to (see overlap()). */
+type Survey = { problem: "none"; tree: Vector3[] } | { problem: "notLoaded" } | { problem: "outOfWorld" } | { problem: "blocked"; blockers: Block[]; tree?: boolean; building?: string };
 /** What checkSpot() found: a Survey, or a build that is already rising there (or a building coming down there), or a player standing where a wall goes. */
 export type Spot = Survey | { problem: "underway" } | { problem: "player"; who: Player };
 
@@ -898,6 +899,70 @@ function survey(bp: Blueprint, dimension: Dimension, origin: Vector3, facing: Ca
   if (loose.length > 0) return { problem: "blocked", blockers: loose, tree: true };
   // Top down, so nothing hangs in the air for long.
   return { problem: "none", tree: [...trees.blocks.values()].sort((a, b) => b.y - a.y) };
+}
+
+type Box = { min: Vector3; max: Vector3 };
+/** The world box of every cell of a building (all layers). */
+function boxOf(bp: Blueprint, origin: Vector3, facing: Cardinal): Box {
+  const [cols, rows, layers] = sizeOf(bp);
+  const a = cellOffset(bp, [0, 0, 0], facing);
+  const b = cellOffset(bp, [cols - 1, rows - 1, layers - 1], facing);
+  return {
+    min: { x: origin.x + Math.min(a.x, b.x), y: origin.y + Math.min(a.y, b.y), z: origin.z + Math.min(a.z, b.z) },
+    max: { x: origin.x + Math.max(a.x, b.x), y: origin.y + Math.max(a.y, b.y), z: origin.z + Math.max(a.z, b.z) },
+  };
+}
+const meets = (a: Box, b: Box): boolean => a.min.x <= b.max.x && b.min.x <= a.max.x && a.min.y <= b.max.y && b.min.y <= a.max.y && a.min.z <= b.max.z && b.min.z <= a.max.z;
+const inBox = (box: Box, p: Vector3): boolean => p.x >= box.min.x && p.x <= box.max.x && p.y >= box.min.y && p.y <= box.max.y && p.z >= box.min.z && p.z <= box.max.z;
+
+/**
+ * Cells of this building that belong to another kit building: one rising or coming down (survey() can't see the blocks
+ * it hasn't placed yet: two kits tapped one after the other built into each other), or a finished one that still
+ * stands (its rooms and yard are its own, even where they are air). Buildings may touch, never share a cell; only
+ * air on air is fine (two yards). The blocks there come back as `blockers`, so the map is red on those columns.
+ */
+function overlap(bp: Blueprint, dimension: Dimension, origin: Vector3, facing: Cardinal): Survey | undefined {
+  const box = boxOf(bp, origin, facing);
+  const others: { bp: Blueprint; origin: Vector3; facing: Cardinal; box: Box; record?: BuildingRecord }[] = [];
+  for (const j of jobs) {
+    if (j.dimension !== dimension.id) continue;
+    const b = boxOf(j.bp, j.origin, j.facing);
+    if (meets(box, b)) others.push({ bp: j.bp, origin: j.origin, facing: j.facing, box: b });
+  }
+  for (const r of loadRecords()) {
+    const rbp = r.d === dimension.id ? blueprintOf(r.b) : undefined;
+    if (!rbp) continue;
+    const b = boxOf(rbp, r, r.f);
+    if (meets(box, b)) others.push({ bp: rbp, origin: { x: r.x, y: r.y, z: r.z }, facing: r.f, box: b, record: r });
+  }
+  if (others.length === 0) return undefined;
+  const [cols, rows, layers] = sizeOf(bp);
+  const blockers: Block[] = [];
+  let building: string | undefined;
+  /** A recorded building that was broken down by hand is no longer in the way (undefined, not loaded: it is). */
+  const fallen = new Map<BuildingRecord, boolean>();
+  for (let layer = 0; layer < layers; layer++)
+    for (let row = 0; row < rows; row++)
+      for (let col = 0; col < cols; col++) {
+        const ch = charAt(bp, col, row, layer);
+        if (ch === KEEP) continue;
+        const at = worldPos(bp, origin, facing, [col, row, layer]);
+        const other = others.find((o) => {
+          if (!inBox(o.box, at)) return false;
+          const [c, r, l] = offsetCell(o.bp, { x: at.x - o.origin.x, y: at.y - o.origin.y, z: at.z - o.origin.z }, o.facing);
+          const theirs = charAt(o.bp, c, r, l);
+          if (theirs === KEEP || (theirs === AIR && ch === AIR)) return false;
+          if (!o.record) return true;
+          if (!fallen.has(o.record)) fallen.set(o.record, isStanding(dimension, o.record, true) === false);
+          return !fallen.get(o.record);
+        });
+        if (!other) continue;
+        const b = blockAt(dimension, at);
+        if (!b) return { problem: "notLoaded" };
+        blockers.push(b);
+        building ??= other.bp.id === bp.id ? `another ${other.bp.name}` : `the ${other.bp.name}`;
+      }
+  return blockers.length > 0 ? { problem: "blocked", blockers, building } : undefined;
 }
 
 /**
@@ -983,7 +1048,7 @@ function playerInTheWay(bp: Blueprint, dimension: Dimension, origin: Vector3, fa
  */
 export function checkSpot(bp: Blueprint, dimension: Dimension, origin: Vector3, facing: Cardinal): Spot {
   if (jobs.some((j) => j.dimension === dimension.id && j.origin.x === origin.x && j.origin.y === origin.y && j.origin.z === origin.z)) return { problem: "underway" };
-  const found = survey(bp, dimension, origin, facing);
+  const found = overlap(bp, dimension, origin, facing) ?? survey(bp, dimension, origin, facing);
   if (found.problem !== "none") return found;
   const who = playerInTheWay(bp, dimension, origin, facing);
   return who ? { problem: "player", who } : found;
@@ -1010,7 +1075,7 @@ export function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3,
   }
   if (found.problem === "blocked") {
     const first = found.blockers[0];
-    tell({ rawtext: [{ text: MESSAGES.noRoomBefore(bp.name) }, { translate: first.localizationKey }, { text: MESSAGES.noRoomAfter(first.location, found.blockers.length - 1) }] });
+    tell({ rawtext: [{ text: MESSAGES.noRoomBefore(bp.name) }, found.building ? { text: found.building } : { translate: first.localizationKey }, { text: MESSAGES.noRoomAfter(first.location, found.blockers.length - 1) }] });
     safe("kit no room effects", () => {
       dimension.playSound(NO_ROOM_SOUND, origin);
       for (const b of found.blockers.slice(0, BLOCKER_PUFFS)) dimension.spawnParticle(BLOCKER_PARTICLE, { x: b.location.x + 0.5, y: b.location.y + 1.2, z: b.location.z + 0.5 });

@@ -1608,3 +1608,109 @@ gametest(
   // Its own batch: the count is the whole world's, so no other test may build a bank meanwhile.
   { maxTicks: 2400, batch: `${CIVIC_BATCH}-report` },
 );
+
+// ===== a kit never builds into another building (2026-12-28: two houses tapped one after the other ran into each other) =====
+/** Its own batch: each test raises two houses on the big floor (8 at most, under Core's 12 builds). */
+const OVERLAP_BATCH = `${BATCH}-overlap`;
+/** The map's columns (world x,z) of some cells of a site, sorted: what the red tiles should be. */
+const columnsOf = (test: Test, site: Site, cells: [number, number][]): string[] =>
+  [...new Set(cells.map(([c, r]) => test.worldBlockLocation(cellPos(site, c, r, 0))).map((w) => `${w.x},${w.z}`))].sort();
+const redOf = (map: PreviewState): string[] => (map.redAt ?? []).map(([x, z]) => `${x},${z}`).sort();
+
+for (const facing of FACINGS)
+  gametest(
+    "cooper-city",
+    `kit_never_builds_into_a_rising_house_${facing}`,
+    async (test) => {
+      const bp = BLUEPRINTS.house;
+      // House A, and in front of it house B one row into A (B's back row on A's front row: its roof eave and gable
+      // where A's front wall and roof go), or one row further on, just touching. The player stands in front of both.
+      // Rows in A's blueprint: A 0..7, B overlapping 7..14, B touching 8..15, the player on row 16 (17 rows, the big floor).
+      const a: Site = { bp, facing, kit: { x: 0, y: FLOOR_Y + 1, z: 0 }, cols: 11, rows: 8, layers: bp.layers.length };
+      const corners = [cellPos(a, 0, 0, 0), cellPos(a, a.cols - 1, 16, 0)];
+      const fit = (v: number[]): number => -Math.min(...v) + Math.floor((BIG_FLOOR_SIDE - (Math.max(...v) - Math.min(...v) + 1)) / 2);
+      a.kit = { x: fit(corners.map((p) => p.x)), y: a.kit.y, z: fit(corners.map((p) => p.z)) };
+      const kitCol = bp.kit[0];
+      const into: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + 7, 1) };
+      const touching: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + 8, 1) };
+      const stand = cellPos(a, kitCol, 16, 1);
+      const player = test.spawnSimulatedPlayer({ x: stand.x, y: stand.y, z: stand.z }, `overlap_${facing}`, GameMode.Survival);
+      await test.idle(10);
+      player.setItem(new ItemStack("furn:kit_house", 1), 0, true);
+      const floorOf = (s: Site): Vector3 => ({ x: s.kit.x, y: FLOOR_Y, z: s.kit.z });
+      lookAtTop(player, floorOf(into));
+      await test.idle(MAP_TICKS);
+      const free = await previewOf(test, player);
+
+      // A starts rising (no kit block: the script event), and the player taps B straight away, before A's blocks are there.
+      const wa = test.worldBlockLocation(a.kit);
+      built.delete(keyOf(wa));
+      built.delete(keyOf(test.worldBlockLocation(into.kit)));
+      system.sendScriptEvent("furn:build_kit", `house ${wa.x} ${wa.y} ${wa.z} ${facing}`);
+      await test.idle(1);
+      player.useItemInSlotOnBlock(0, floorOf(into), Direction.Up);
+      await test.idle(MAP_TICKS);
+      const red = await previewOf(test, player);
+      const keptKit = heldId(player);
+      const wantRed = columnsOf(test, a, Array.from({ length: a.cols }, (_, c): [number, number] => [c, 7]));
+
+      // Just touching (B's back wall against A's front wall), tapped while A is still rising: built.
+      lookAtTop(player, floorOf(touching));
+      await test.idle(MAP_TICKS);
+      const next = await previewOf(test, player);
+      built.delete(keyOf(test.worldBlockLocation(touching.kit)));
+      player.useItemInSlotOnBlock(0, floorOf(touching), Direction.Up);
+      const doneA = await waitBuilt(test, a, 600);
+      const doneB = await waitBuilt(test, touching, 600);
+      const intoBuilt = built.has(keyOf(test.worldBlockLocation(into.kit)));
+      const wrongA = compare(test, a).wrong;
+      const wrongB = compare(test, touching).wrong;
+      note(
+        test,
+        `cooper-city:kit_never_builds_into_a_rising_house_${facing}`,
+        `before A: map ${String(free.problem)}; tap 1 tick after A started, one row into A: ${intoBuilt ? "BUILT" : "refused"}, kit ${keptKit === "furn:kit_house" ? "kept" : "used up"}, map ${String(red.problem)} with ${String(red.red)} red tiles (want the ${wantRed.length} of A's front row); touching A: map ${String(next.problem)} with ${String(next.red)} red, built ${doneB.event ? "yes" : "NO"}; A ${wrongA.length} wrong, B ${wrongB.length} wrong`,
+      );
+      cleanUp(test, a);
+      cleanUp(test, touching);
+      cleanUp(test, into);
+      expect(free.problem === "none", `before A the spot should be free, says ${String(free.problem)}`);
+      expect(!intoBuilt, "a house tapped one row into a rising house was built into it");
+      expect(keptKit === "furn:kit_house", `a refused tap used the kit up (holding ${keptKit})`);
+      expect(red.problem === "blocked" && redOf(red).join(" ") === wantRed.join(" "), `the map should be red on A's front row (${wantRed.join(" ")}), is ${String(red.problem)}: ${redOf(red).join(" ")}`);
+      expect(next.problem === "none" && next.red === 0, `a house just touching A should be free, says ${String(next.problem)} with ${String(next.red)} red`);
+      expect(doneA.event !== undefined && doneB.event !== undefined, `both houses should be finished (A ${doneA.event ? "yes" : "no"}, B ${doneB.event ? "yes" : "no"})`);
+      expect(wrongA.length === 0 && wrongB.length === 0, `A: ${wrongA.slice(0, 4).join("; ")} | B: ${wrongB.slice(0, 4).join("; ")}`);
+    },
+    { maxTicks: 1500, batch: OVERLAP_BATCH, structure: BIG_FLOOR },
+  );
+
+for (const facing of FACINGS)
+  gametest(
+    "cooper-city",
+    `kit_refuses_a_wall_where_the_gable_goes_${facing}`,
+    async (test) => {
+      const bp = BLUEPRINTS.house;
+      const site = siteFor(bp, facing);
+      // A player's brick wall where the house's left gable goes: column 0, rows 2 to 5, layers 5 and 6 (roof height only).
+      const wall: Vector3[] = [];
+      for (let row = 2; row <= 5; row++) for (const layer of [5, 6]) wall.push(cellPos(site, 0, row, layer));
+      for (const at of wall) test.setBlockType("minecraft:brick_block", at);
+      const [dx, dz] = TURN[facing](0, 2);
+      const { player, floor } = await kitHolder(test, site, { x: dx, z: dz }, `gable_${facing}`, GameMode.Survival);
+      const map = await previewOf(test, player);
+      const before = snapshot(test, site);
+      built.delete(keyOf(test.worldBlockLocation(site.kit)));
+      player.useItemInSlotOnBlock(0, floor, Direction.Up);
+      await test.idle(60);
+      const same = snapshot(test, site) === before && !built.has(keyOf(test.worldBlockLocation(site.kit)));
+      const kept = heldId(player);
+      const wantRed = columnsOf(test, site, [2, 3, 4, 5].map((r): [number, number] => [0, r]));
+      note(test, `cooper-city:kit_refuses_a_wall_where_the_gable_goes_${facing}`, `map faces ${String(map.facing)}, ${String(map.problem)} with ${String(map.red)} red tiles; tap: ${same ? "nothing built" : "BUILT / CHANGED"}, holding ${kept}`);
+      for (const at of wall) test.setBlockType("minecraft:air", at);
+      expect(map.facing === facing, `the map should face ${facing}, faces ${String(map.facing)}`);
+      expect(map.problem === "blocked" && redOf(map).join(" ") === wantRed.join(" "), `the map should be red on the wall's 4 columns (${wantRed.join(" ")}), is ${String(map.problem)}: ${redOf(map).join(" ")}`);
+      expect(same, "a house was built into a player's wall at roof height");
+      expect(kept === "furn:kit_house", `a refused tap used the kit up (holding ${kept})`);
+    },
+    { maxTicks: 600, batch: OVERLAP_BATCH },
+  );
