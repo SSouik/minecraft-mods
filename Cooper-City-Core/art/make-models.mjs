@@ -2017,6 +2017,18 @@ Object.assign(models, {
   ]),
 });
 
+// ===== Cooper City Town (2026-12-28): street furniture of the civic build kits =====
+Object.assign(models, {
+  // A blue street mailbox for the Mail Office on four short legs, a rounded top, the slot flap on the front and a
+  // white label with an envelope on it. Materials * body, metal (legs, flap), label (the whole texture).
+  mailbox: geo("mailbox", [
+    bone("legs", [[-5, -4], [4, -4], [-5, 3], [4, 3]].map(([x, z]) => box([x, 0, z], [x + 1, 3, z + 1], "metal"))),
+    bone("body", [box([-5.5, 3, -4.5], [5.5, 14, 4.5], "*"), box([-5, 14, -4.5], [5, 15.5, 4.5], "*"), box([-4, 15.5, -4.5], [4, 16.5, 4.5], "*"), box([-2.5, 16.5, -4.5], [2.5, 17, 4.5], "*")]),
+    bone("flap", [box([-3.5, 11, -4.75], [3.5, 12.5, -4.5], "metal")]),
+    bone("label", [box([-3, 5.5, -4.6], [3, 9.5, -4.5], "label", { north: { mat: "label", win: "full" } })]),
+  ]),
+});
+
 // ===== Rugs (2026-12-22, Cooper City Living Room) =====
 // Joining rugs lie flat, RUG_T px thick, in world directions (no rotation: -z north, +x WEST).
 // The top is cut into a 3 x 3 grid with no overlaps, so nothing z-fights: the field in the middle,
