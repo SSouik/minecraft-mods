@@ -700,6 +700,10 @@ gametest(
   "cooper-city",
   "animal_farm_animals_move_in_and_stay",
   async (test) => {
+    // Farm animals other tests left loose in the shared world (seen in full runs only: counts one off) are taken off
+    // the site first, and the farm's own herd is followed by id, so a stray walking by later doesn't count either.
+    const strays = animalsOnSite(test, siteFor(BLUEPRINTS.animal_farm, "south"));
+    for (const stray of strays) stray.remove();
     const { site, event, ticks, pens } = await buildAnimalFarm(test);
     expect(event !== undefined, `the Animal Farm wasn't finished after ${ticks} ticks`);
     // The moment the farm is finished the animals are there: the event comes after they moved in.
@@ -711,12 +715,18 @@ gametest(
     const tagged = herd.filter((e) => e.hasTag(ANIMAL_TAG)).length;
     // Half a minute of wandering: nobody gets over a fence, through a gate or onto the coop.
     await test.idle(600);
-    const later = penCounts(test, pens);
-    const outside = animalsOnSite(test, site).length - pens.reduce((n, pen) => n + later.counts[pen.id], 0);
+    const inPen = (e: Entity, pen: BuiltPen): boolean => e.isValid && animalsIn(test, pen.type, pen.min, pen.max).some((a) => a.id === e.id);
+    const later = { counts: {} as Record<string, number>, text: "" };
+    for (const pen of pens) later.counts[pen.id] = herd.filter((e) => inPen(e, pen)).length;
+    later.text = pens.map((pen) => `${pen.id} ${later.counts[pen.id]}`).join(", ");
+    // Every animal of the herd that isn't in its own pen any more, wherever it went (also off the site).
+    const out = herd.filter((e) => !pens.some((pen) => pen.type === e.typeId && inPen(e, pen)));
+    const outside = out.length;
+    const where = out.map((e) => (e.isValid ? `${e.typeId.replace("minecraft:", "")} at ${Math.floor(e.location.x)} ${Math.floor(e.location.y)} ${Math.floor(e.location.z)}` : "one gone")).join(", ");
     note(
       test,
       "cooper-city:animal_farm_animals_move_in_and_stay",
-      `farm up ${ticks} ticks after the tap; at once: ${atOnce.text} (${herd.length} animals, ${babies} babies, ${tagged} tagged ${ANIMAL_TAG}); 600 ticks later: ${later.text}, ${outside} outside a pen; pens in the event: ${sent}`,
+      `farm up ${ticks} ticks after the tap; at once: ${atOnce.text} (${herd.length} animals, ${babies} babies, ${tagged} tagged ${ANIMAL_TAG}); 600 ticks later: ${later.text}, ${outside} outside a pen${where ? ` (${where})` : ""}; ${strays.length} strays taken off the site first; pens in the event: ${sent}`,
     );
     // What a later add-on works out from the building's record (blueprint, where the kit stood, facing): the same pens.
     const fromRecord = JSON.stringify(recordPens(site.bp, event!.kit, "south"));
