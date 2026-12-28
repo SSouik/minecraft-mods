@@ -40,3 +40,9 @@ test("never ran: says so with the server lines", () => {
   assert.match(md, /did not run/);
   assert.match(md, /ERROR script failed/);
 });
+
+test("says how long the tests took, under the headline", () => {
+  const results = new Map([["a:ok", { pass: true, message: "" }]]);
+  const md = reportMarkdown(["a:ok"], results, [], [], 241);
+  assert.match(md, /^### GameTests: 1\/1 passed ✅\n\nThe tests took 241 s\.\n\n<details>/);
+});
