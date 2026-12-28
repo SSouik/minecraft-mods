@@ -1791,6 +1791,12 @@ export const KIT_PICTURES = {
     rect(g, 5, 7, 4, 1, "#8fd0ff"); // its windows
     rect(g, 11, 8, 1, 2, "#8fd0ff"); rect(g, 11, 11, 1, 2, "#d23a2a"); // a window and the side door
   },
+  mail_office: (g) => {
+    rect(g, 3, 4, 10, 2, "#2f5fb3"); rect(g, 6, 4, 4, 2, "#f4f4f0"); px(g, 7, 4, "#b59a6c"); px(g, 8, 4, "#b59a6c"); // the blue sign with an envelope
+    rect(g, 3, 6, 10, 1, "#dcd9d0"); rect(g, 3, 7, 10, 6, "#ecebe6"); // white masonry
+    rect(g, 4, 8, 2, 3, "#8fd0ff"); rect(g, 7, 8, 2, 5, "#7d9a72"); px(g, 8, 10, "#c9c4ba"); // a window and the sage door
+    rect(g, 10, 9, 2, 3, "#2f5fb3"); px(g, 10, 8, "#2f5fb3"); px(g, 11, 8, "#1f3f7a"); px(g, 10, 12, "#33373d"); px(g, 11, 12, "#33373d"); // the mailbox out front
+  },
 };
 function kitSide(draw) {
   const g = image(16, 16, K.wood);
