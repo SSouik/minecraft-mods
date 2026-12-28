@@ -17,7 +17,7 @@ import { repoRoot } from "../addons.mjs";
 
 const compiled = join(repoRoot, "Cooper-City-Core", "build", "blueprints", "index.js");
 assert.ok(existsSync(compiled), "Cooper-City-Core/build/blueprints/index.js is missing: run npm run build first");
-const { BLUEPRINTS, HOUSE_VARIANTS, SELFTEST, UNSUPPORTED_STATES, FRONT, CELL_KINDS, sizeOf, charAt, cellOffset, offsetCell, rotateStates, rotateCardinal, kindOf, layoutOf, layoutMap, facingFor } = await import(pathToFileURL(compiled).href);
+const { BLUEPRINTS, HOUSE_VARIANTS, SELFTEST, UNSUPPORTED_STATES, FRONT, CELL_KINDS, sizeOf, charAt, cellOffset, offsetCell, rotateStates, rotateCardinal, kindOf, layoutOf, layoutMap, facingFor, inLayout } = await import(pathToFileURL(compiled).href);
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
 const MAX = { cols: 17, rows: 17, layers: 10 };
@@ -242,7 +242,10 @@ test("placement map: one tile per column, exactly on the column the builder buil
     const kinds = layoutOf(bp, "south").map((c) => c.kind);
     for (const to of FACINGS) {
       const cells = layoutOf(bp, to);
-      assert.equal(cells.length, cols * rows, `${bp.id} facing ${to}: one tile per column`);
+      // Columns left alone in every layer (" " all the way up, like the corners beside the Bank's porch) are not on the map.
+      let built = 0;
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (inLayout(bp, c, r)) built++;
+      assert.equal(cells.length, built, `${bp.id} facing ${to}: one tile per column`);
       assert.equal(new Set(cells.map((c) => `${c.x},${c.z}`)).size, cells.length, `${bp.id} facing ${to}: two tiles on the same block`);
       assert.deepEqual(cells.map((c) => c.kind), kinds, `${bp.id}: turning the building must not change what a tile is`);
       for (const c of cells) {
@@ -265,7 +268,12 @@ test("placement map: one tile per column, exactly on the column the builder buil
         assert.equal(Math.abs(e.x) + Math.abs(e.z), 1);
         assert.ok(!inside.has(`${c.x + e.x},${c.z + e.z}`), `${bp.id} facing ${to}: the outline bar of [${c.col},${c.row}] points inside`);
       }
-      assert.ok(cells.every((c) => c.edges.length === (c.col === 0 || c.col === cols - 1 ? 1 : 0) + (c.row === 0 || c.row === rows - 1 ? 1 : 0)));
+      // An outline bar on every side whose neighbour is off the map (outside the footprint, or a column left alone).
+      const onMap = (col, row) => col >= 0 && col < cols && row >= 0 && row < rows && inLayout(bp, col, row);
+      for (const c of cells) {
+        const open = [[-1, 0], [1, 0], [0, -1], [0, 1]].filter(([dc, dr]) => !onMap(c.col + dc, c.row + dr)).length;
+        assert.equal(c.edges.length, open, `${bp.id} facing ${to}: outline bars of [${c.col},${c.row}]`);
+      }
     }
   }
 });
