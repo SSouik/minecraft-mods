@@ -19,6 +19,7 @@ export interface Blueprint {
   animals?: { pen: string; type: string; count: number; from: [number, number, number]; to: [number, number, number] }[];
   /** The delivery crate of a shop: the container, and where the one delivering stands. */
   crate?: { at: [number, number, number]; from: [number, number, number] };
+  vehicles?: { type: string; at: [number, number, number]; facing: Cardinal }[];
   palette: Record<string, Entry>;
   layers: string[][];
   /** The House with its options (house-options.ts): the kit it belongs to, and where the car parks ([column, row], halves allowed). */
