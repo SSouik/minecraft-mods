@@ -6,10 +6,11 @@ import { AIR, CLOCKWISE, KEEP, cellOffset, charAt, sizeOf, type Blueprint, type 
 /**
  * What a column of the footprint is, seen from above:
  * door (the front door or gate: where the kit goes), window, wall (walls and fences), floor (inside a building),
- * path, field (farmland), water, yard (everything else: grass, or ground the building leaves alone).
+ * path, field (farmland), water, pen (the open floor of an animal pen: Blueprint.animals), yard (everything else:
+ * grass, or ground the building leaves alone).
  */
-export type CellKind = "door" | "window" | "wall" | "floor" | "path" | "field" | "water" | "yard";
-export const CELL_KINDS: CellKind[] = ["door", "window", "wall", "floor", "path", "field", "water", "yard"];
+export type CellKind = "door" | "window" | "wall" | "floor" | "path" | "field" | "water" | "pen" | "yard";
+export const CELL_KINDS: CellKind[] = ["door", "window", "wall", "floor", "path", "field", "water", "pen", "yard"];
 
 /** Layers (above the ground layer) looked at for doors and walls / for windows, which often sit one block higher. */
 const BODY_LAYERS = [1, 2];
@@ -36,6 +37,7 @@ export function kindOf(bp: Blueprint, col: number, row: number): CellKind {
   if (body.some((id) => id && DOOR.test(id))) return "door";
   if (WINDOW_LAYERS.some((layer) => WINDOW.test(idAt(bp, col, row, layer) ?? ""))) return "window";
   if (body[0] && WALL.test(body[0])) return "wall";
+  if (bp.animals?.some((a) => col >= a.from[0] && col <= a.to[0] && row >= a.from[1] && row <= a.to[1])) return "pen";
   const ground = idAt(bp, col, row, 0);
   if (!ground) return "yard";
   if (WATER.test(ground)) return "water";
@@ -78,7 +80,7 @@ export function layoutOf(bp: Blueprint, to: Cardinal): LayoutCell[] {
 }
 
 /** The layout as text, one character per column (a map with the player standing below it), for tests and previews. */
-export const KIND_LETTERS: Record<CellKind, string> = { door: "D", window: "o", wall: "#", floor: "_", path: ":", field: "f", water: "~", yard: "." };
+export const KIND_LETTERS: Record<CellKind, string> = { door: "D", window: "o", wall: "#", floor: "_", path: ":", field: "f", water: "~", pen: "p", yard: "." };
 export function layoutMap(bp: Blueprint): string[] {
   const [cols, rows] = sizeOf(bp);
   return Array.from({ length: rows }, (_, row) => Array.from({ length: cols }, (_, col) => KIND_LETTERS[kindOf(bp, col, row)]).join(""));

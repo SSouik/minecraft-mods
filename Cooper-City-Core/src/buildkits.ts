@@ -3,7 +3,7 @@
 // buildings are data: ./blueprints/. main.ts calls registerBuildKits() and registerKitPlacer().
 //
 // A build is a "job" that a ticker works on a little every tick, so nothing lags:
-//   clear (natural blocks in the way, top down; a tree whose trunk is in the way goes whole) -> foundation (fill gaps under the floor) -> build (a layer, a pause, the next).
+//   clear (natural blocks in the way, top down; a tree whose trunk is in the way goes whole) -> foundation (fill gaps under the floor) -> build (a layer, a pause, the next) -> finish (a farm's animals move into their pens).
 // Jobs are saved in a world dynamic property after every layer, so a build that was cut short (the world closed,
 // the chunk unloaded) carries on when the place is loaded again. Every step can be repeated safely.
 //
@@ -12,8 +12,8 @@
 // (finished builds only: ./blueprints/records.ts); a building that isn't in it is never touched.
 import { system, world, BlockPermutation, ItemStack, Player, type Block, type Dimension, type Vector3 } from "@minecraft/server";
 import {
-  AIR, BLUEPRINTS, KEEP, SELFTEST, addRecord, cellOffset, charAt, findRecord, inFootprint, offsetCell, parseRecords, recordAt, recordsAt, removeRecord, rotateStates, serializeRecords, sizeOf,
-  type Blueprint, type BuildingRecord, type Cardinal, type Cell, type Spec,
+  AIR, BLUEPRINTS, KEEP, SELFTEST, addRecord, cellOffset, charAt, findRecord, inFootprint, offsetCell, parseRecords, pensOf, recordAt, recordsAt, removeRecord, rotateStates, serializeRecords, sizeOf,
+  type Blueprint, type BuildingRecord, type Cardinal, type Cell, type PenBox, type Spec,
 } from "./blueprints/index.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
@@ -62,6 +62,10 @@ const STANDING_SHARE = 0.25;
 const STANDING_TICKS = 40;
 /** What the ground is again once a building is gone. */
 const DEMOLISHED_GROUND = "minecraft:grass_block";
+/** The animals a kit brings carry this tag (nothing reads it yet: it tells them from animals a player led in). */
+const ANIMAL_TAG = "furn:farm_animal";
+/** Grows a baby up: every farm animal of the game has this event. Kits bring adults. */
+const GROW_UP_EVENT = "minecraft:ageable_grow_up";
 const MESSAGES = {
   start: (name: string) => `§aBuilding the ${name}! Stand back and watch it grow.`,
   queued: (name: string) => `§eThe builders are busy. They'll start the ${name} as soon as they can.`,
@@ -122,7 +126,8 @@ const LEAVES = /^minecraft:\w+_leaves(_flowered)?$/;
 const LEAVES_PLACED_STATE = "persistent_bit";
 /** Script events (namespace furn). Build: `/scriptevent furn:build_kit <x> <y> <z>` taps the kit block there;
  *  `/scriptevent furn:build_kit <blueprint> <x> <y> <z> <north|east|south|west>` builds without a kit block.
- *  Built: sent when a building is finished, for other add-ons (Cooper City Life's workers): see BuiltMessage. */
+ *  Built: sent when a building is finished (a farm's animals have moved in by then), for other add-ons (Cooper City
+ *  Life's workers): see BuiltMessage. */
 const BUILD_EVENT = "furn:build_kit";
 const BUILT_EVENT = "furn:kit_built";
 /** Removed: sent when the Wrecking Ball has taken a building down (see RemovedMessage), so its worker can leave. */
@@ -144,7 +149,16 @@ export interface BuiltMessage {
   /** The worker's job ("none" for a house) and the block they stand in. */
   job: string;
   worker: Vector3;
+  /**
+   * Only for a building with animals (the Animal Farm): its pens, for the farmer of Cooper City Life, who will look
+   * after the animals there (eggs, milk, shearing, breeding, never more than 5 of a kind in a pen). Each is a PenBox
+   * (./blueprints/records.ts): `{ id, type, count, min, max }`, world block coordinates, both inclusive. The same
+   * list comes from the building's record at any later time: pensOf(blueprint, kit, facing).
+   */
+  pens?: PenBox[];
 }
+/** A pen as the furn:kit_built event sends it. */
+export type BuiltPen = PenBox;
 
 /** The message (JSON) of the furn:kit_removed script event: the building of that furn:kit_built message is gone. */
 export interface RemovedMessage {
@@ -469,6 +483,36 @@ function layerEffects(job: Job, dimension: Dimension): void {
   });
 }
 
+/**
+ * The animals move in: each pen (pensOf) is topped up to its count with grown animals, on free floor (air to stand
+ * in, ground under it), spread over the pen. Animals of the pen's kind that are already in it count, so a farm that
+ * is built again on the same spot (after the Wrecking Ball took it down: its animals stay), or finished twice, never
+ * doubles them.
+ */
+function moveIn(dimension: Dimension, pen: PenBox): void {
+  const { min, max } = pen;
+  // The query box is a block wider than the pen on every side; what counts is whose feet are in the pen.
+  const near = dimension.getEntities({ type: pen.type, location: { x: min.x - 1, y: min.y - 1, z: min.z - 1 }, volume: { x: max.x - min.x + 3, y: max.y - min.y + 3, z: max.z - min.z + 3 } });
+  const here = near.filter((e) => {
+    const at = e.location;
+    return Math.floor(at.x) >= min.x && Math.floor(at.x) <= max.x && Math.floor(at.z) >= min.z && Math.floor(at.z) <= max.z && Math.floor(at.y) >= min.y && Math.floor(at.y) <= max.y;
+  }).length;
+  const missing = pen.count - here;
+  if (missing <= 0) return;
+  const free: Vector3[] = [];
+  for (let x = min.x; x <= max.x; x++)
+    for (let z = min.z; z <= max.z; z++) {
+      const ground = blockAt(dimension, { x, y: min.y - 1, z });
+      const room = Array.from({ length: max.y - min.y + 1 }, (_, dy) => blockAt(dimension, { x, y: min.y + dy, z }));
+      if (ground && !ground.isAir && !ground.isLiquid && room.every((b) => b?.isAir)) free.push({ x: x + 0.5, y: min.y, z: z + 0.5 });
+    }
+  for (let i = 0; i < missing && free.length > 0; i++) {
+    const animal = dimension.spawnEntity(pen.type, free[Math.floor(((i + 0.5) * free.length) / missing)]);
+    animal.addTag(ANIMAL_TAG);
+    if (animal.getComponent("minecraft:is_baby")) animal.triggerEvent(GROW_UP_EVENT);
+  }
+}
+
 function finish(job: Job, dimension: Dimension): void {
   drop(job);
   const { bp, origin, facing } = job;
@@ -477,8 +521,11 @@ function finish(job: Job, dimension: Dimension): void {
   standing.delete(`${dimension.id}|${keyOf(origin)}`);
   safe("kit done effects", () => dimension.playSound(DONE_SOUND, origin));
   if (job.player?.isValid) job.player.sendMessage(MESSAGES.done(bp.name));
-  // The hook for the townspeople (Cooper City Life): where the building is and where its worker stands.
+  const pens = pensOf(bp, origin, facing);
+  for (const pen of pens) safe("kit animals", () => moveIn(dimension, pen));
+  // The hook for the townspeople (Cooper City Life): where the building is, where its worker stands, and a farm's pens.
   const message: BuiltMessage = { blueprint: bp.id, dimension: dimension.id, kit: origin, facing, job: bp.worker.job, worker: worldPos(bp, origin, facing, bp.worker.spot) };
+  if (bp.animals) message.pens = pens;
   safe("kit built event", () => system.sendScriptEvent(BUILT_EVENT, JSON.stringify(message)));
 }
 

@@ -1,4 +1,4 @@
-// The Farm kit: a fenced farm, 17 wide x 15 deep. A gate and a path up the middle, two fields with a water
+// The Crop Farm kit (id "farm": it was the only farm until the Animal Farm came, 2026-12-26): a fenced farm, 17 wide x 15 deep. A gate and a path up the middle, two fields with a water
 // channel each (wheat and carrots, potatoes and beetroot, all grown). Behind the fields, the farmer's house on the
 // left (white walls, log corners, red door, a room of 5 x 5: bed, nightstand, chest, wood stove with a stove pipe
 // through the roof, table and chair, a rug) and a small barn with hay and a barrel on the right, with pumpkins,
@@ -9,7 +9,7 @@ const GLASS = block("minecraft:glass_pane");
 
 export const FARM: Blueprint = {
   id: "farm",
-  name: "Farm",
+  name: "Crop Farm",
   kit: [8, 14, 1],
   foundation: block("minecraft:dirt"),
   // On the path between the fields.
