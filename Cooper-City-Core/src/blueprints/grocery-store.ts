@@ -15,6 +15,13 @@ export const GROCERY_STORE: Blueprint = {
   worker: { job: "grocer", spot: [12, 9, 1] },
   // The barrel in the corner behind the checkout; the farmer stands next to the grocer to fill it.
   crate: { at: [13, 10, 1], from: [13, 9, 1] },
+  // Shoppers: at the checkout, in the back aisle (two) and between the islands.
+  visits: [
+    [6, 5, 1],
+    [3, 2, 1],
+    [8, 2, 1],
+    [5, 4, 1],
+  ],
   palette: {
     // shell
     "#": or(block("furn:stone_masonry"), block("minecraft:stone_bricks")),

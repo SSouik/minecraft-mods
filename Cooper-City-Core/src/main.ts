@@ -11,6 +11,7 @@ import { registerHouseOptions } from "./houseoptions.js";
 import { registerWrecker } from "./wrecker.js";
 import { registerFarmers } from "./farmer.js";
 import { registerOutdoorLights } from "./outdoorlights.js";
+import { registerDaily } from "./daily.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 const SEAT_ENTITY = "furn:seat";
@@ -1059,3 +1060,5 @@ registerWrecker();
 registerFarmers();
 // Cooper City Building: outdoor lights that come on at dusk and go off at dawn by themselves (src/outdoorlights.ts).
 registerOutdoorLights({ fits: bigTvFits, place: placeBigTv, remove: breakBigTv, positions: bigTvPositions, blocks: bigTvBlocks, noRoom: NO_ROOM_MESSAGE, safe });
+// A day in Cooper City Life: townspeople go out to the shops by day and home at night (daily.ts).
+registerDaily();

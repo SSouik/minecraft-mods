@@ -231,7 +231,7 @@ export function setJob(person: Entity, job: Job): boolean {
 /** A townsperson's name the way it is written in chat. */
 export const nameOf = (person: Entity): string => `${NAME_COLOUR}${person.nameTag || NO_NAME}§r`;
 /**
- * Workers that are away from their work on purpose (a farmer taking crops to the store, farmer.ts): keepWorkersAtWork
+ * Workers that are away from their work on purpose (a farmer taking crops to the store, farmer.ts; an outing of daily.ts): keepWorkersAtWork
  * leaves them alone. By entity id; in memory only, so nobody stays "away" after the world was closed.
  */
 export const workersOnErrand = new Set<string>();

@@ -11,6 +11,14 @@ export const HOUSE: Blueprint = {
   kit: [5, 7, 1],
   foundation: block("minecraft:cobblestone"),
   worker: { job: "none", spot: [5, 6, 1] },
+  // More places to be at home (the residents of one house don't all stand on one block): by the bed, by the
+  // dining table, in the middle of the room and by the door.
+  visits: [
+    [3, 2, 1],
+    [7, 2, 1],
+    [6, 4, 1],
+    [3, 6, 1],
+  ],
   palette: {
     // shell
     "#": or(block("furn:brick_masonry"), block("minecraft:brick_block")),
