@@ -1726,6 +1726,31 @@ for (const style of ["classic", "glass", "modern"]) {
   models[`front_door_${style}_top`] = geo(`front_door_${style}_top`, top);
 }
 
+// ===== Garage door (2026-12-28): 3 x 2, rolls up under the top =====
+// Panel in the middle of the block (z -1..1), global X 0..48, Y 0..32, four 8 px sections:
+// three of raised panels (front and back), the top one a row of windows. door_open = the
+// panel rolled up into a strip at the very top (Y 29..32, above a player's head and a car's
+// roof), so the doorway is clear. Materials: * panel, glass, metal (handle), seal (bottom edge).
+function garageDoorParts() {
+  const door = [[[0, 0.75, -1], [48, 32, 1], "*"], [[0, 0, -1.25], [48, 0.75, 1.25], "seal"]];
+  for (let s = 0; s < 4; s++) for (let c = 0; c < 4; c++) {
+    const x0 = c * 12 + 1.5, x1 = c * 12 + 10.5, y0 = s * 8 + 1.5, y1 = s * 8 + 6.5;
+    if (s === 3) door.push([[x0, y0, -1.25], [x1, y1, 1.25], "glass"]);
+    else door.push([[x0, y0, -1.5], [x1, y1, -1], "*"], [[x0, y0, 1], [x1, y1, 1.5], "*"]);
+  }
+  door.push([[20, 2, -2], [28, 3, -1], "metal"]);
+  const door_open = [
+    [[0, 29.75, -2], [48, 32, 2], "*"],
+    [[0, 29, -2.25], [48, 29.75, 2.25], "seal"],
+    [[20, 30.25, -2.75], [28, 31.25, -2], "metal"],
+  ];
+  return { door, door_open };
+}
+{
+  const cells = cutCells(garageDoorParts(), 3, 2);
+  for (const [i, name] of ["bottom_left", "bottom_middle", "bottom_right", "top_left", "top_middle", "top_right"].entries()) models[`garage_door_${name}`] = geo(`garage_door_${name}`, cells[i]);
+}
+
 // ===== Kitchen cabinets (2026-12-21): base cabinet + countertop =====
 // Full block: countertop (material "top") 14..16 with a half-pixel overhang at the
 // front, a drawer front, two doors that swing out (door / door_open), a toe kick.

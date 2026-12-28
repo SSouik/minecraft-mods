@@ -112,6 +112,12 @@
     },
     "furn_flood_light_black": {
       "textures": "textures/items/flood_light_black"
+    },
+    "furn_garage_door_white": {
+      "textures": "textures/items/garage_door_white"
+    },
+    "furn_garage_door_oak": {
+      "textures": "textures/items/garage_door_oak"
     }
   }
 }

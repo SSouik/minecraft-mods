@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:garage_door_oak",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:garage_doors"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_garage_door_oak"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:garage_door_oak.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:garage_door_oak",
+        "replace_block_item": true
+      }
+    }
+  }
+}

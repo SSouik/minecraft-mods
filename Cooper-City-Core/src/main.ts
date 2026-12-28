@@ -77,6 +77,8 @@ const OPEN_SOUNDS: Record<string, [open: string, close: string]> = {
   "furn:wide_window_": ["open.wooden_trapdoor", "close.wooden_trapdoor"],
   "furn:front_door_black": ["open.iron_door", "close.iron_door"],
   "furn:front_door_": ["open.wooden_door", "close.wooden_door"],
+  // Garage doors roll up and down: a rattle of metal (2026-12-28).
+  "furn:garage_door_": ["open.iron_trapdoor", "close.iron_trapdoor"],
 };
 /** Beds: tapping one at night skips to morning (and sets your spawn there); in the day you sit on it. */
 const NIGHT_START = 12542;
@@ -322,6 +324,8 @@ const MULTI_BLOCKS: [prefix: string, w: number, h: number, d: number][] = [
   ["furn:front_door_", 1, 2, 1],
   // Outdoor lights (Cooper City Building): the lamp post, lantern in the top cell. The rest is in outdoorlights.ts.
   ["furn:lamp_post_", 1, 3, 1],
+  // Garage door (2026-12-28): 3 wide, 2 high; the player places the bottom middle.
+  ["furn:garage_door_", 3, 2, 1],
 ];
 function bigTvShape(typeId: string): Shape | undefined {
   const mb = MULTI_BLOCKS.find(([p]) => typeId.startsWith(p));
