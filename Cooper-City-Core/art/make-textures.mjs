@@ -1780,6 +1780,12 @@ export const KIT_PICTURES = {
     rect(g, 4, 8, 2, 3, "#8fd0ff"); rect(g, 7, 8, 2, 5, "#7d9a72"); px(g, 8, 10, "#c9c4ba"); // a window and the sage door
     rect(g, 10, 9, 2, 3, "#2f5fb3"); px(g, 10, 8, "#2f5fb3"); px(g, 11, 8, "#1f3f7a"); px(g, 10, 12, "#33373d"); px(g, 11, 12, "#33373d"); // the mailbox out front
   },
+  gas_station: (g) => {
+    rect(g, 3, 4, 10, 1, "#d62828"); rect(g, 3, 5, 10, 1, "#f4f4f0"); // the canopy: red edge, white underneath
+    rect(g, 3, 6, 1, 7, "#f4f4f0"); rect(g, 12, 6, 1, 7, "#f4f4f0"); // its pillars
+    for (const x of [5, 9]) { rect(g, x, 8, 2, 5, "#d62828"); rect(g, x, 8, 2, 1, "#f4f4f0"); rect(g, x, 9, 2, 1, "#1d2b24"); px(g, x, 9, "#5cff8a"); px(g, x + 2, 10, "#2b2b31"); } // two pumps
+    rect(g, 3, 13, 10, 1, "#9c9c94"); px(g, 8, 6, "#fff3c2"); px(g, 7, 6, "#fff3c2"); // the island, the lights
+  },
 };
 function kitSide(draw) {
   const g = image(16, 16, K.wood);
@@ -1847,6 +1853,23 @@ vi("mailbox", icon((g) => {
   rect(g, 3, 3, 10, 10, S.mailBlue); rect(g, 4, 2, 8, 1, S.mailBlue); rect(g, 6, 1, 4, 1, S.mailBlue); rect(g, 12, 3, 1, 10, S.mailDark);
   rect(g, 5, 5, 6, 1, "#646b74"); rect(g, 5, 8, 6, 3, S.label); px(g, 6, 9, S.envelopeLine); px(g, 9, 9, S.envelopeLine);
   for (const x of [4, 11]) rect(g, x, 13, 1, 2, "#33373d");
+}));
+// The fuel pump (fuel_pump.geo.json): red body furn_fuel_pump_red, its display furn_fuel_pump_screen (green digits).
+blocks.fuel_pump_red = pattern(STREET.pumpRed, (x, y) => (x === 0 || x === 15 ? STREET.pumpDark : null));
+{
+  const g = image(16, 16, STREET.screen);
+  rect(g, 0, 0, 16, 1, "#9aa0a6"); rect(g, 0, 15, 16, 1, "#9aa0a6"); rect(g, 0, 0, 1, 16, "#9aa0a6"); rect(g, 15, 0, 1, 16, "#9aa0a6");
+  // two rows of digits: "88.8" and "1.5"
+  for (const [x0, y0] of [[2, 3], [6, 3], [12, 3], [6, 9], [11, 9]]) { rect(g, x0, y0, 3, 1, STREET.digits); rect(g, x0, y0 + 2, 3, 1, STREET.digits); rect(g, x0, y0 + 4, 3, 1, STREET.digits); rect(g, x0, y0, 1, 5, STREET.digits); rect(g, x0 + 2, y0, 1, 5, STREET.digits); }
+  px(g, 10, 7, STREET.digits); px(g, 9, 13, STREET.digits);
+  blocks.fuel_pump_screen = g;
+}
+vi("fuel_pump", icon((g) => {
+  const S = STREET;
+  rect(g, 4, 1, 8, 2, S.label); rect(g, 5, 3, 6, 11, S.pumpRed); rect(g, 10, 3, 1, 11, S.pumpDark); rect(g, 5, 8, 6, 1, S.label);
+  rect(g, 6, 4, 4, 3, S.screen); rect(g, 7, 5, 2, 1, S.digits);
+  rect(g, 4, 14, 8, 2, "#33373d");
+  rect(g, 11, 5, 2, 2, "#2b2b31"); rect(g, 12, 7, 1, 6, "#2b2b31"); px(g, 11, 12, "#2b2b31");
 }));
 
 function writePng(path, img) {

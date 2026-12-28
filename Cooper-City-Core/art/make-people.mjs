@@ -111,6 +111,11 @@ export const JOB_LOOKS = {
     { skin: SKIN.tan, hair: ["short", HAIR.dark], eyes: "#4a2f1a", top: ["suit", "#3b3f47", "#2e8b57", "long", WHITE], bottom: ["pants", "#3b3f47"], shoes: "#17181b", extras: ["glasses"] },
     { skin: SKIN.deep, hair: ["bun", HAIR.black], eyes: "#3a2616", top: ["suit", "#2f3e66", null, "long", "#f3c9d8"], bottom: ["skirt", "#2f3e66"], shoes: "#17181b", extras: ["blush"] },
   ],
+  // 2026-12-28, the Gas Station Kit: a red cap and a red polo with a name tag, and red-capped blue overalls over a red shirt
+  attendant: [
+    { skin: SKIN.olive, hair: ["cap", HAIR.brown, "#d62828", WHITE], eyes: "#4a2f1a", top: ["polo", "#d62828", WHITE, "short"], bottom: ["pants", "#2b3350"], shoes: "#2d2f33", extras: ["nametag"], tag: "#f2c14e" },
+    { skin: SKIN.light, hair: ["cap", HAIR.blonde, "#d62828", WHITE], eyes: "#3d6fb3", top: ["overalls", "#3d5a8a", "#d62828", "long"], bottom: ["pants", "#3d5a8a"], shoes: "#17181b", extras: ["freckles"] },
+  ],
 };
 export const JOB_KEYS = Object.keys(JOB_LOOKS);
 /** Every skin in render-controller order: everyday adults, kids, then each job's looks. */
