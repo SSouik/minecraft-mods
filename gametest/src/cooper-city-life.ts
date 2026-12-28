@@ -256,10 +256,16 @@ gametest(
     // Walk up to the door only (the block in front of it): going through is the townsperson's own doing.
     test.walkTo(person, { x: 6, y, z: 5 }, 1);
     const z0 = test.worldLocation({ x: 0, y, z: 0 }).z;
-    let opened = -1, both = false, through = -1, closed = -1, far = 0;
+    let opened = -1, both = false, through = -1, closed = -1, far = 0, asked = 1;
     for (let tick = 2; tick <= 400 && closed < 0; tick += 2) {
       await test.idle(2);
       const z = person.location.z - z0;
+      // Its own random stroll now and then takes over from walkTo before it gets going (it then strolls off and stands
+      // still: seen about 1 in 10 runs). Asked again while it isn't on its way, still short of the door.
+      if (opened < 0 && tick % 20 === 0 && z < 4.5 && person.getVelocity().z < 0.02) {
+        test.walkTo(person, { x: 6, y, z: 5 }, 1);
+        asked++;
+      }
       far = Math.max(far, z);
       if (opened < 0 && open(0) === 1) {
         opened = tick;
@@ -270,7 +276,7 @@ gametest(
     }
     person.remove();
     const s = (t: number): string => (t < 0 ? "never" : `after ${(t / 20).toFixed(1)} s`);
-    note(test, `${CLS}:townsperson_walks_through_a_front_door`, `walking at a closed front door: it opened ${s(opened)} (both halves: ${both}), the townsperson was through ${s(through)} (got ${(far - 6.5).toFixed(1)} blocks past the door), the door closed again ${s(closed)}`);
+    note(test, `${CLS}:townsperson_walks_through_a_front_door`, `walking at a closed front door (sent there ${asked} time${asked === 1 ? "" : "s"}): it opened ${s(opened)} (both halves: ${both}), the townsperson was through ${s(through)} (got ${(far - 6.5).toFixed(1)} blocks past the door), the door closed again ${s(closed)}`);
     expect(opened >= 0, "the townsperson never opened the front door it walked up to");
     expect(both, "only the bottom half of the door opened");
     expect(through >= 0, `the door opened but the townsperson never walked through (it got to ${(far - 6.5).toFixed(1)} blocks past the door)`);
@@ -299,16 +305,21 @@ gametest(
     await test.idle(5);
     test.walkTo(person, { x: 8, y, z: 9 }, 1);
     const z0 = test.worldLocation({ x: 0, y, z: 0 }).z;
-    let through = -1, far = 0;
+    let through = -1, far = 0, asked = 1;
     for (let tick = 2; tick <= 200 && through < 0; tick += 2) {
       await test.idle(2);
-      if (tick % 40 === 0) test.walkTo(person, { x: 8, y, z: 9 }, 1); // asked again: once in a while the first walkTo is ignored (seen once in about 10 runs)
+      // Its own random stroll now and then takes over from walkTo (it strolls off and stands still): asked again
+      // whenever it isn't heading for the door.
+      if (tick % 10 === 0 && person.getVelocity().z < 0.02) {
+        test.walkTo(person, { x: 8, y, z: 9 }, 1);
+        asked++;
+      }
       far = Math.max(far, person.location.z - z0);
       if (far > 7.3) through = tick;
     }
     const stillOpen = test.getBlock({ x: 6, y, z: 6 }).permutation.getState("furn:open" as never) === (1 as never);
     person.remove();
-    note(test, `${CLS}:townsperson_finds_its_way_through_an_open_front_door`, `sent to the far side of a wall with an open front door: ${through < 0 ? `never got through (reached z ${far.toFixed(1)}, the door is at 6)` : `through after ${(through / 20).toFixed(1)} s`}; the door a player left open stayed open: ${stillOpen}`);
+    note(test, `${CLS}:townsperson_finds_its_way_through_an_open_front_door`, `sent to the far side of a wall with an open front door: ${through < 0 ? `never got through (reached z ${far.toFixed(1)}, the door is at 6)` : `through after ${(through / 20).toFixed(1)} s`} (sent there ${asked} time${asked === 1 ? "" : "s"}); the door a player left open stayed open: ${stillOpen}`);
     expect(through >= 0, `the townsperson found no way through the open front door (it reached z ${far.toFixed(1)}, the door is at 6)`);
     expect(stillOpen, "a townsperson closed a door it didn't open");
   },

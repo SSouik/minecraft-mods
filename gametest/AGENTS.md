@@ -81,7 +81,7 @@ One bullet per test or check, grouped by element. A change to a power updates it
 - **Void**
   - Rift Katana warps a pig away (a jump of several blocks in one tick; an iron-sword control just slides)
   - **Void's rift beam** hits a turtle for 3 a hit (`void_stream_hits_for_three`)
-  - **Holding Void calms endermen** (`void_calms_endermen`, own batch: an enderman hit by an empty-handed player stays angry 19 of 20 ticks, walk speed 0.45; 12 ticks after the player takes out Void Power it is calm, 0.30)
+  - **Holding Void calms endermen** (`void_calms_endermen`, own batch: an enderman hit by an empty-handed player stays angry 19 of 20 ticks, walk speed 0.45; it teleports away, now and then past the 32-block calm radius (up to 42), so it is put back beside the player, still angry; 12 ticks after the player takes out Void Power it is calm, 0.30)
 - **Soul**
   - Soul Staff drains 2 more health from a turtle about half a second after the hit and heals its hurt holder that much
   - **Soul's wolves** keep biting (66 to three turtles in 9 s; the old 3-bite limit allowed at most 27), a husk attacks them, a player's hit doesn't hurt them, and a killed body takes its wolf away

@@ -1350,12 +1350,19 @@ gametest(
       await test.idle(1);
       if (endermanSpeed(enderman) > 0.4) angryTicks++;
     }
+    // A hit enderman teleports away, now and then more than 32 blocks (measured up to 42), past the calm radius: brought
+    // back beside the player (still angry), so the test is about calming one nearby.
+    if (enderman.isValid) enderman.teleport(test.worldLocation({ x: 6.5, y, z: 6.5 }));
+    const angryBack = endermanSpeed(enderman);
     player.setItem(new ItemStack("elem:void_power"), 0, true);
     await test.idle(12);
     const holding = endermanSpeed(enderman);
-    note(test, "souls-rng:void_calms_endermen", `hit by an empty-handed player the enderman was angry ${angryTicks} of 20 ticks; 12 ticks after the player takes out Void Power it walks at ${holding.toFixed(2)}`);
+    const where = enderman.isValid ? enderman.location : player.location;
+    const away = Math.hypot(where.x - player.location.x, where.y - player.location.y, where.z - player.location.z);
+    note(test, "souls-rng:void_calms_endermen", `hit by an empty-handed player the enderman was angry ${angryTicks} of 20 ticks (${angryBack.toFixed(2)} when put back beside the player); 12 ticks after the player takes out Void Power it walks at ${holding.toFixed(2)}, ${away.toFixed(0)} blocks away`);
+    expect(angryBack > 0.4, `the enderman was calm (${angryBack.toFixed(2)}) before the player took out Void Power; the test can't tell anything`);
     expect(angryTicks >= 15, `the hit enderman was angry only ${angryTicks} of 20 ticks; the test can't tell anything`);
-    expect(holding < 0.35, `the enderman still walks at ${holding.toFixed(2)} (angry) next to a player holding Void Power; expected calm (0.3)`);
+    expect(holding < 0.35, `the enderman still walks at ${holding.toFixed(2)} (angry) ${away.toFixed(0)} blocks from a player holding Void Power; expected calm (0.3)`);
   },
   { maxTicks: 150, batch: "void_ender_calm" },
 );
