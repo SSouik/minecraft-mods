@@ -459,6 +459,32 @@ const KEY_BLOCKS: Record<string, { at: [number, number, number]; id: string; dir
     { at: [12, 7, 0], id: "minecraft:white_concrete" },
     { at: [4, 7, 5], id: "minecraft:blue_concrete" },
   ],
+  fire_station: [
+    { at: [9, 9, 1], id: "furn:front_door_red", dir: "south" }, // where the kit stood
+    { at: [9, 9, 2], id: "furn:front_door_red", cell: true },
+    { at: [12, 4, 2], id: "furn:window_vinyl", dir: "east" },
+    { at: [10, 9, 5], id: "furn:wide_window_vinyl", cell: true },
+    // the bay: its floor, the apron, the lintel over the door 3 high and the red sign board
+    { at: [3, 5, 0], id: "minecraft:light_gray_concrete" },
+    { at: [3, 10, 0], id: "minecraft:gray_concrete" },
+    { at: [3, 9, 3], id: "minecraft:air" },
+    { at: [3, 9, 4], id: "minecraft:white_concrete" },
+    { at: [3, 9, 5], id: "minecraft:red_concrete" },
+    // downstairs: the lockers, the ladder and the pole up to the rest room
+    { at: [8, 1, 1], id: "furn:wardrobe_grey", dir: "south" },
+    { at: [8, 1, 2], id: "furn:wardrobe_grey", cell: true },
+    { at: [11, 3, 1], id: "minecraft:ladder" },
+    { at: [11, 3, 4], id: "minecraft:ladder" },
+    { at: [9, 6, 1], id: "minecraft:iron_chain" },
+    { at: [9, 6, 6], id: "minecraft:iron_chain" },
+    { at: [10, 4, 4], id: "minecraft:spruce_planks" },
+    // upstairs: the bunk bed (2 long, 2 high), the TV, the couch
+    { at: [8, 2, 5], id: "furn:bunk_bed_oak", dir: "south" },
+    { at: [8, 1, 5], id: "furn:bunk_bed_oak", cell: true },
+    { at: [8, 2, 6], id: "furn:bunk_bed_oak", cell: true },
+    { at: [8, 5, 5], id: "furn:flat_tv", dir: "east" },
+    { at: [11, 5, 5], id: "furn:couch_red", dir: "west" },
+  ],
 };
 
 for (const bp of Object.values(BLUEPRINTS))
