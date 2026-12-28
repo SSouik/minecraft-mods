@@ -1,0 +1,418 @@
+// Cooper City Town, the House Kit's options (2026-12-28): a garage, someone who lives there, a family car. Core's
+// src/houseoptions.ts asks in a form and builds with buildHouse(); a form can't be clicked here, so the tests build
+// with `/scriptevent furn:build_kit house <x> <y> <z> <facing> [garage] [resident] [car=<colour>]` (the same
+// buildHouse()) or answer a simulated player's next form with `/scriptevent furn:house_answer <name> cancel|build ...`.
+// The blueprints of the garage and driveway houses come from Core's compiled src/blueprints (house-options.ts).
+import { Direction, type Entity, GameMode, ItemStack, system, type Vector3 } from "@minecraft/server";
+import { LookDuration, type SimulatedPlayer, type Test } from "@minecraft/server-gametest";
+import { BLUEPRINTS, HOUSE_VARIANTS, type Blueprint, type Cardinal, type Entry } from "./blueprints.js";
+import { BIG_FLOOR, BIG_FLOOR_SIDE, expect, gametest, note } from "./harness.js";
+
+const CLS = "cooper-city";
+/** Apart from the other kit tests; the garage house is 15 x 11, so every test here is on the big floor. */
+const BATCH = "cooper-city-house";
+const FACINGS: Cardinal[] = ["south", "west", "north", "east"];
+const FLOOR_Y = 1;
+const TOWNSPERSON = "furn:townsperson";
+const FAMILY_CAR = "furn:family_car";
+const COLOURS = ["red", "blue", "green", "yellow", "white", "black", "pink", "purple"];
+const GARAGE: Blueprint = HOUSE_VARIANTS.house_garage;
+const DRIVEWAY: Blueprint = HOUSE_VARIANTS.house_driveway;
+const HOUSE: Blueprint = BLUEPRINTS.house;
+
+/** Where a cell [columns right of the kit, rows in front of it] ends up for a building facing each way: [x, z] (the tests' own table). */
+const TURN: Record<Cardinal, (dc: number, dr: number) => [number, number]> = {
+  south: (dc, dr) => [dc, dr],
+  west: (dc, dr) => [-dr, dc],
+  north: (dc, dr) => [-dc, -dr],
+  east: (dc, dr) => [dr, -dc],
+};
+const DIR_AFTER: Record<Cardinal, Record<Cardinal, Cardinal>> = {
+  south: { north: "north", east: "east", south: "south", west: "west" },
+  west: { north: "east", east: "south", south: "west", west: "north" },
+  north: { north: "south", east: "west", south: "north", west: "east" },
+  east: { north: "west", east: "north", south: "east", west: "south" },
+};
+/** Yaw of something facing each way (0 = south). */
+const YAW: Record<Cardinal, number> = { south: 0, west: 90, north: 180, east: -90 };
+
+// ===== Core's events =====
+interface Built {
+  blueprint: string;
+  kit: Vector3;
+  facing: string;
+  options?: { garage: boolean; resident: boolean; car: string | null };
+}
+const keyOf = (p: Vector3): string => `${p.x},${p.y},${p.z}`;
+const built = new Map<string, Built>();
+const removed = new Set<string>();
+system.afterEvents.scriptEventReceive.subscribe(
+  (e) => {
+    if (e.id === "furn:kit_built") {
+      const m = JSON.parse(e.message) as Built;
+      built.set(keyOf(m.kit), m);
+    } else if (e.id === "furn:kit_removed") removed.add(keyOf((JSON.parse(e.message) as Built).kit));
+  },
+  { namespaces: ["furn"] },
+);
+
+// ===== a site on the big floor =====
+type Site = { bp: Blueprint; facing: Cardinal; kit: Vector3; cols: number; rows: number; layers: number };
+
+function cellPos(site: Site, col: number, row: number, layer: number): Vector3 {
+  const [dx, dz] = TURN[site.facing](col - site.bp.kit[0], row - site.bp.kit[1]);
+  return { x: site.kit.x + dx, y: site.kit.y + layer - site.bp.kit[2], z: site.kit.z + dz };
+}
+
+/** The kit placed so the building's whole box fits on the big floor, as near the middle as it goes. */
+function siteFor(bp: Blueprint, facing: Cardinal): Site {
+  const site: Site = { bp, facing, kit: { x: 0, y: FLOOR_Y + 1, z: 0 }, cols: bp.layers[0][0].length, rows: bp.layers[0].length, layers: bp.layers.length };
+  const xs: number[] = [];
+  const zs: number[] = [];
+  for (const c of [0, site.cols - 1])
+    for (const r of [0, site.rows - 1]) {
+      const p = cellPos(site, c, r, 0);
+      xs.push(p.x);
+      zs.push(p.z);
+    }
+  const fit = (v: number[]): number => -Math.min(...v) + Math.floor((BIG_FLOOR_SIDE - (Math.max(...v) - Math.min(...v) + 1)) / 2);
+  site.kit = { x: fit(xs), y: FLOOR_Y + 1, z: fit(zs) };
+  return site;
+}
+
+function eachCell(site: Site, fn: (ch: string, at: Vector3, cell: [number, number, number]) => void): void {
+  for (let layer = 0; layer < site.layers; layer++)
+    for (let row = 0; row < site.rows; row++) for (let col = 0; col < site.cols; col++) fn(site.bp.layers[layer][row][col], cellPos(site, col, row, layer), [col, row, layer]);
+}
+
+/** Every cell of the blueprint against the world (block, facing, empty rooms). Returns what's wrong. */
+function compare(test: Test, site: Site): { wrong: string[]; blocks: number } {
+  const wrong: string[] = [];
+  let blocks = 0;
+  eachCell(site, (ch, at, cell) => {
+    if (ch === " ") return;
+    const b = test.getBlock(at);
+    const where = `[${cell.join(",")}]`;
+    if (ch === ".") {
+      if (!b.isAir) wrong.push(`${where} should be empty, is ${b.typeId}`);
+      return;
+    }
+    const entry: Entry = site.bp.palette[ch];
+    blocks++;
+    if (b.typeId !== entry.id) return void wrong.push(`${where} '${ch}' should be ${entry.id}, is ${b.typeId}`);
+    if (entry.part) return;
+    for (const [name, value] of Object.entries(entry.states ?? {})) {
+      const want = name === "minecraft:cardinal_direction" ? DIR_AFTER[site.facing][value as Cardinal] : value;
+      const got = b.permutation.getState(name as never);
+      if (got !== want) wrong.push(`${where} ${entry.id} ${name} should be ${String(want)}, is ${String(got)}`);
+    }
+  });
+  return { wrong, blocks };
+}
+
+/** The site's box in world coordinates, from below the foundation to the top. */
+function boxOf(test: Test, site: Site): { min: Vector3; max: Vector3 } {
+  const p = test.worldBlockLocation(cellPos(site, 0, 0, 0));
+  const q = test.worldBlockLocation(cellPos(site, site.cols - 1, site.rows - 1, site.layers));
+  return { min: { x: Math.min(p.x, q.x), y: p.y - 3, z: Math.min(p.z, q.z) }, max: { x: Math.max(p.x, q.x), y: q.y, z: Math.max(p.z, q.z) } };
+}
+
+/** Entities of a type standing in the site's box. */
+function entitiesOnSite(test: Test, site: Site, type: string): Entity[] {
+  const { min, max } = boxOf(test, site);
+  return test.getDimension().getEntities({ type }).filter((e) => {
+    const at = e.location;
+    return e.isValid && at.x >= min.x && at.x < max.x + 1 && at.z >= min.z && at.z < max.z + 1 && at.y >= min.y && at.y < max.y + 1;
+  });
+}
+
+/** Puts the floor back: no townspeople or cars on it, air where the building and its foundation were, stone at floor level. */
+function cleanUp(test: Test, site: Site): void {
+  for (const type of [TOWNSPERSON, FAMILY_CAR]) for (const e of entitiesOnSite(test, site, type)) e.remove();
+  const { min, max } = boxOf(test, site);
+  for (let x = min.x; x <= max.x; x++)
+    for (let z = min.z; z <= max.z; z++)
+      for (let y = max.y; y >= min.y - 3; y--) {
+        const at = test.relativeBlockLocation({ x, y, z });
+        const want = at.y === FLOOR_Y ? "minecraft:stone" : "minecraft:air";
+        if (at.y < FLOOR_Y && test.getBlock(at).typeId !== "minecraft:cobblestone") continue;
+        if (test.getBlock(at).typeId !== want) test.setBlockType(want, at);
+      }
+  for (const item of test.getDimension().getEntities({ type: "minecraft:item", location: test.worldLocation({ x: 8, y: 2, z: 8 }), maxDistance: 20 })) item.remove();
+}
+
+/** `/scriptevent furn:build_kit house ... <words>`: the House Kit's buildHouse() with these options. */
+function buildHouse(test: Test, site: Site, words: string): void {
+  const w = test.worldBlockLocation(site.kit);
+  built.delete(keyOf(w));
+  removed.delete(keyOf(w));
+  system.sendScriptEvent("furn:build_kit", `house ${w.x} ${w.y} ${w.z} ${site.facing} ${words}`.trim());
+}
+
+async function waitFor(test: Test, ready: () => boolean, maxTicks: number): Promise<number> {
+  let ticks = 0;
+  while (!ready() && ticks < maxTicks) {
+    await test.idle(5);
+    ticks += 5;
+  }
+  return ticks;
+}
+const builtAt = (test: Test, site: Site): Built | undefined => built.get(keyOf(test.worldBlockLocation(site.kit)));
+
+/** Two Wrecking Ball taps on a wall of the house (no player: the kit is dropped where it stood), then waits until it is down. */
+async function demolish(test: Test, site: Site): Promise<number> {
+  const w = test.worldBlockLocation(cellPos(site, 0, 0, 1));
+  system.sendScriptEvent("furn:demolish", `${w.x} ${w.y} ${w.z}`);
+  await test.idle(10);
+  system.sendScriptEvent("furn:demolish", `${w.x} ${w.y} ${w.z}`);
+  const key = keyOf(test.worldBlockLocation(site.kit));
+  return waitFor(test, () => removed.has(key), 1200);
+}
+
+/** Where the blueprint's parking spot is, in the world (the middle of the car). */
+function parkingOf(test: Test, site: Site): Vector3 {
+  const [col, row] = site.bp.parking!;
+  const [dx, dz] = TURN[site.facing](col - site.bp.kit[0], row - site.bp.kit[1]);
+  return test.worldLocation({ x: site.kit.x + dx + 0.5, y: site.kit.y, z: site.kit.z + dz + 0.5 });
+}
+
+// ===== the house with a garage, facing every way =====
+for (const facing of FACINGS)
+  gametest(
+    CLS,
+    `house_with_garage_faces_${facing}`,
+    async (test) => {
+      const site = siteFor(GARAGE, facing);
+      buildHouse(test, site, "garage");
+      const ticks = await waitFor(test, () => builtAt(test, site) !== undefined, 2400);
+      const event = builtAt(test, site);
+      expect(event !== undefined, `the house with a garage wasn't finished after ${ticks} ticks`);
+      await test.idle(10);
+      const { wrong, blocks } = compare(test, site);
+      if (event!.blueprint !== "house_garage" || event!.facing !== facing) wrong.push(`the built event says ${event!.blueprint} facing ${event!.facing}`);
+      if (JSON.stringify(event!.options) !== JSON.stringify({ garage: true, resident: false, car: null })) wrong.push(`the built event's options are ${JSON.stringify(event!.options)}`);
+      // The garage door: open 3 wide and 2 high, the driveway in front of it.
+      for (let c = 11; c <= 13; c++)
+        for (const l of [1, 2]) if (!test.getBlock(cellPos(site, c, 7, l)).isAir) wrong.push(`the garage door at [${c},7,${l}] is blocked`);
+      const people = entitiesOnSite(test, site, TOWNSPERSON).length;
+      const cars = entitiesOnSite(test, site, FAMILY_CAR).length;
+      if (people !== 0) wrong.push(`${people} townspeople moved in, nobody was chosen`);
+      if (cars !== 0) wrong.push(`${cars} cars came, none was chosen`);
+      note(test, `${CLS}:house_with_garage_faces_${facing}`, `${blocks} blocks right in ${ticks} ticks${wrong.length > 0 ? `; ${wrong.length} wrong` : ""}; ${people} townspeople, ${cars} cars`);
+      cleanUp(test, site);
+      expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
+    },
+    { maxTicks: 2800, batch: BATCH, structure: BIG_FLOOR },
+  );
+
+// ===== the room check covers the garage =====
+gametest(
+  CLS,
+  "house_room_check_covers_the_garage",
+  async (test) => {
+    const site = siteFor(GARAGE, "south");
+    // Planks where the garage goes, nothing where the house goes.
+    const inGarage = cellPos(site, 12, 4, 1);
+    test.setBlockType("minecraft:oak_planks", inGarage);
+    buildHouse(test, site, "garage");
+    await test.idle(60);
+    const kitCell = test.getBlock(cellPos(site, 5, 7, 1)).typeId;
+    const garageRefused = builtAt(test, site) === undefined && kitCell === "minecraft:air" && test.getBlock(cellPos(site, 0, 0, 1)).isAir;
+    // The same spot without a garage: the house fits, and the planks stay.
+    buildHouse(test, siteFor(GARAGE, "south"), "");
+    const houseSite: Site = { ...site, bp: HOUSE, cols: HOUSE.layers[0][0].length, rows: HOUSE.layers[0].length };
+    const ticks = await waitFor(test, () => builtAt(test, site) !== undefined, 1500);
+    const event = builtAt(test, site);
+    await test.idle(5);
+    const { wrong } = compare(test, houseSite);
+    const planks = test.getBlock(inGarage).typeId;
+    note(test, `${CLS}:house_room_check_covers_the_garage`, `planks where the garage goes: with a garage ${garageRefused ? "refused, nothing built" : "BUILT"}; without: ${event?.blueprint ?? "nothing"} after ${ticks} ticks (${wrong.length} wrong), the planks are ${planks}`);
+    cleanUp(test, site);
+    expect(garageRefused, "a house with a garage was built over planks in the garage's spot");
+    expect(event?.blueprint === "house" && wrong.length === 0, `without the garage the house should be built: ${event?.blueprint ?? "nothing"}, ${wrong.slice(0, 4).join("; ")}`);
+    expect(planks === "minecraft:oak_planks", `the planks next to the house became ${planks}`);
+  },
+  { maxTicks: 2200, batch: BATCH, structure: BIG_FLOOR },
+);
+
+// ===== someone lives here: only when chosen, and they move out when the house comes down =====
+gametest(
+  CLS,
+  "house_resident_only_when_chosen",
+  async (test) => {
+    const site = siteFor(HOUSE, "west");
+    buildHouse(test, site, "");
+    await waitFor(test, () => builtAt(test, site) !== undefined, 1500);
+    expect(builtAt(test, site) !== undefined, "the house without a resident wasn't built");
+    await test.idle(20);
+    const nobody = entitiesOnSite(test, site, TOWNSPERSON).length;
+    const down1 = await demolish(test, site);
+    expect(removed.has(keyOf(test.worldBlockLocation(site.kit))), `the empty house wasn't down after ${down1} ticks`);
+    cleanUp(test, site);
+    await test.idle(5);
+
+    buildHouse(test, site, "resident");
+    const ticks = await waitFor(test, () => builtAt(test, site) !== undefined, 1500);
+    const event = builtAt(test, site);
+    expect(event !== undefined, `the house with a resident wasn't built after ${ticks} ticks`);
+    await test.idle(20);
+    const residents = entitiesOnSite(test, site, TOWNSPERSON);
+    const kid = residents.some((p) => p.getProperty("furn:kid") === true);
+    const job = residents.map((p) => String(p.getProperty("furn:job"))).join(",");
+    const down2 = await demolish(test, site);
+    // The resident says goodbye, waves and is gone in a puff.
+    const gone = await waitFor(test, () => residents.every((p) => !p.isValid), 200);
+    note(test, `${CLS}:house_resident_only_when_chosen`, `nobody chosen: ${nobody} townspeople; resident chosen: ${residents.length} (job ${job}, ${kid ? "a kid" : "a grown-up"}), options ${JSON.stringify(event!.options)}; house down after ${down2} ticks, the resident gone ${gone} ticks later`);
+    cleanUp(test, site);
+    expect(nobody === 0, `${nobody} townspeople moved into a house where nobody was chosen`);
+    expect(residents.length === 1 && !kid && job === "none", `one grown-up without a job should move in, found ${residents.length} (${job}, ${kid ? "kid" : "grown-up"})`);
+    expect(event!.options?.resident === true, `the built event's options say ${JSON.stringify(event!.options)}`);
+    expect(residents.every((p) => !p.isValid), "the resident didn't move out when the house came down");
+  },
+  { maxTicks: 4000, batch: BATCH, structure: BIG_FLOOR },
+);
+
+// ===== a car: in the driveway, or in the garage =====
+async function carTest(test: Test, bp: Blueprint, facing: Cardinal, words: string, colour: string): Promise<void> {
+  const id = `${CLS}:house_car_in_the_${bp === GARAGE ? "garage" : "driveway"}`;
+  const site = siteFor(bp, facing);
+  buildHouse(test, site, words);
+  const ticks = await waitFor(test, () => builtAt(test, site) !== undefined, 2400);
+  const event = builtAt(test, site);
+  expect(event !== undefined, `the house wasn't built after ${ticks} ticks`);
+  await test.idle(20);
+  const { wrong } = compare(test, site);
+  const cars = entitiesOnSite(test, site, FAMILY_CAR);
+  const car = cars[0];
+  const spot = parkingOf(test, site);
+  const off = car ? Math.hypot(car.location.x - spot.x, car.location.z - spot.z) : -1;
+  const variant = car?.getComponent("minecraft:variant")?.value ?? -1;
+  const yaw = car ? car.getRotation().y : NaN;
+  const turned = Math.abs((((yaw - YAW[facing]) % 360) + 540) % 360 - 180);
+  // Building it again on the same spot (taken down first: the car stays) brings no second car.
+  const down = await demolish(test, site);
+  await test.idle(5);
+  const stayed = car?.isValid === true;
+  buildHouse(test, site, words);
+  await waitFor(test, () => builtAt(test, site) !== undefined, 2400);
+  await test.idle(20);
+  const again = entitiesOnSite(test, site, FAMILY_CAR).length;
+  note(test, id, `${event!.blueprint} facing ${facing}: ${cars.length} car, ${COLOURS[variant] ?? "no colour"}, ${off.toFixed(2)} blocks from the parking spot, nose ${turned.toFixed(0)} degrees off the front; options ${JSON.stringify(event!.options)}; taken down in ${down} ticks: the car ${stayed ? "stayed" : "WENT"}; built again: ${again} car`);
+  cleanUp(test, site);
+  expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
+  expect(event!.blueprint === bp.id && event!.options?.car === colour, `built ${event!.blueprint} with ${JSON.stringify(event!.options)}`);
+  expect(cars.length === 1, `${cars.length} family cars on the site, should be 1`);
+  expect(off >= 0 && off < 0.6, `the car is ${off.toFixed(2)} blocks from its parking spot`);
+  expect(COLOURS[variant] === colour, `the car is ${COLOURS[variant]}, should be ${colour}`);
+  expect(turned < 5, `the car's nose is ${turned.toFixed(0)} degrees off the front (yaw ${yaw})`);
+  expect(stayed, "the car went with the house");
+  expect(again === 1, `building the house again brought a second car (${again} on the site)`);
+}
+
+gametest(CLS, "house_car_in_the_driveway", (test) => carTest(test, DRIVEWAY, "west", "car=red", "red"), { maxTicks: 6000, batch: BATCH, structure: BIG_FLOOR });
+gametest(CLS, "house_car_in_the_garage", (test) => carTest(test, GARAGE, "north", "garage car=blue", "blue"), { maxTicks: 6000, batch: BATCH, structure: BIG_FLOOR });
+
+gametest(
+  CLS,
+  "house_without_a_car_has_none",
+  async (test) => {
+    const site = siteFor(GARAGE, "east");
+    buildHouse(test, site, "garage car=none");
+    await waitFor(test, () => builtAt(test, site) !== undefined, 2400);
+    const event = builtAt(test, site);
+    await test.idle(20);
+    const cars = entitiesOnSite(test, site, FAMILY_CAR).length;
+    note(test, `${CLS}:house_without_a_car_has_none`, `${event?.blueprint ?? "nothing"} with ${JSON.stringify(event?.options)}: ${cars} cars`);
+    cleanUp(test, site);
+    expect(event?.blueprint === "house_garage" && cars === 0, `${event?.blueprint ?? "nothing"} built, ${cars} cars`);
+  },
+  { maxTicks: 2800, batch: BATCH, structure: BIG_FLOOR },
+);
+
+// ===== the form: cancel builds nothing; Build builds the choice, and the map remembers it =====
+interface Preview {
+  player: string;
+  blueprint: string | null;
+  problem?: string;
+  cells?: number;
+}
+const previews = new Map<string, Preview>();
+system.afterEvents.scriptEventReceive.subscribe(
+  (e) => {
+    if (e.id === "furn:kit_preview_state") {
+      const m = JSON.parse(e.message) as Preview;
+      previews.set(m.player, m);
+    }
+  },
+  { namespaces: ["furn"] },
+);
+async function previewOf(test: Test, player: SimulatedPlayer): Promise<Preview> {
+  previews.delete(player.name);
+  system.sendScriptEvent("furn:kit_preview", player.name);
+  await test.idle(2);
+  return previews.get(player.name) ?? { player: player.name, blueprint: null };
+}
+const heldId = (player: SimulatedPlayer): string => player.getComponent("minecraft:inventory")?.container.getItem(0)?.typeId ?? "nothing";
+
+gametest(
+  CLS,
+  "house_form_cancel_builds_nothing_and_build_builds_the_choice",
+  async (test) => {
+    const site = siteFor(GARAGE, "south");
+    // A new name every run: the last choices are remembered per player.
+    const player = test.spawnSimulatedPlayer({ x: site.kit.x, y: site.kit.y, z: site.kit.z + 2 }, `house_chooser_${system.currentTick % 100000}`, GameMode.Survival);
+    await test.idle(10);
+    player.setItem(new ItemStack("furn:kit_house", 2), 0, true);
+    const floor = { x: site.kit.x, y: FLOOR_Y, z: site.kit.z };
+    player.lookAtLocation({ x: floor.x + 0.5, y: floor.y + 1, z: floor.z + 0.5 }, LookDuration.Continuous);
+    await test.idle(30);
+    // A tap on a spot with a block in the house's way: no form, nothing built (startBuild says why in chat).
+    const blocker = cellPos(site, 5, 4, 1);
+    test.setBlockType("minecraft:oak_planks", blocker);
+    await test.idle(30);
+    player.useItemInSlotOnBlock(0, floor, Direction.Up);
+    await test.idle(30);
+    const refusedFirst = builtAt(test, site) === undefined && heldId(player) === "furn:kit_house";
+    test.setBlockType("minecraft:air", blocker);
+    await test.idle(30);
+    const before = await previewOf(test, player);
+
+    // Cancel: nothing is built, the kit stays.
+    system.sendScriptEvent("furn:house_answer", `${player.name} cancel`);
+    await test.idle(2); // the answer arrives a tick later
+    player.useItemInSlotOnBlock(0, floor, Direction.Up);
+    await test.idle(60);
+    const kitCell = test.getBlock(cellPos(site, 5, 7, 1)).typeId;
+    const cancelled = builtAt(test, site) === undefined && kitCell === "minecraft:air" && test.getBlock(cellPos(site, 0, 0, 1)).isAir;
+    const kits = player.getComponent("minecraft:inventory")?.container.getItem(0)?.amount ?? 0;
+
+    // Build with a garage and a resident: the house with its garage rises, one kit is used.
+    await test.idle(25);
+    system.sendScriptEvent("furn:house_answer", `${player.name} build garage resident`);
+    await test.idle(2);
+    player.useItemInSlotOnBlock(0, floor, Direction.Up);
+    const ticks = await waitFor(test, () => builtAt(test, site) !== undefined, 2400);
+    const event = builtAt(test, site);
+    await test.idle(20);
+    const left = player.getComponent("minecraft:inventory")?.container.getItem(0)?.amount ?? 0;
+    const residents = entitiesOnSite(test, site, TOWNSPERSON).length;
+    // The map now shows the last choice: the house with a garage.
+    player.lookAtLocation({ x: floor.x + 0.5, y: floor.y + 1, z: floor.z + 3.5 }, LookDuration.Continuous);
+    await test.idle(30);
+    const after = await previewOf(test, player);
+    note(
+      test,
+      `${CLS}:house_form_cancel_builds_nothing_and_build_builds_the_choice`,
+      `blocked spot: ${refusedFirst ? "no form, nothing built" : "BUILT"}; map before: ${before.blueprint} (${String(before.cells)} tiles); cancel: ${cancelled ? "nothing built" : "BUILT"}, ${kits} kits kept; build garage + resident: ${event?.blueprint ?? "nothing"} in ${ticks} ticks, ${residents} resident, ${left} kit left; map afterwards: ${after.blueprint} (${String(after.cells)} tiles)`,
+    );
+    cleanUp(test, site);
+    expect(refusedFirst, "a tap on a blocked spot built something or used the kit");
+    expect(before.blueprint === "house", `with no choices the map should show the house, shows ${before.blueprint}`);
+    expect(cancelled && kits === 2, `cancelling the form should build nothing and keep both kits (${cancelled ? "nothing built" : "built"}, ${kits} kits)`);
+    expect(event?.blueprint === "house_garage" && event.options?.garage === true && event.options.resident === true, `the form's choice built ${event?.blueprint} with ${JSON.stringify(event?.options)}`);
+    expect(left === 1, `building should use up one kit, ${left} left`);
+    expect(residents === 1, `${residents} townspeople moved in, 1 was chosen`);
+    expect(after.blueprint === "house_garage", `the map should show the last choice (house_garage), shows ${after.blueprint}`);
+  },
+  { maxTicks: 3600, batch: BATCH, structure: BIG_FLOOR },
+);

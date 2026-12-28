@@ -21,8 +21,13 @@ export interface Blueprint {
   crate?: { at: [number, number, number]; from: [number, number, number] };
   palette: Record<string, Entry>;
   layers: string[][];
+  /** The House with its options (house-options.ts): the kit it belongs to, and where the car parks ([column, row], halves allowed). */
+  variantOf?: string;
+  parking?: [number, number];
 }
 export declare const BLUEPRINTS: Record<string, Blueprint>;
+/** The House with a garage (house_garage) or a driveway (house_driveway): the House Kit's options. */
+export declare const HOUSE_VARIANTS: Record<string, Blueprint>;
 export declare const SELFTEST: Blueprint;
 /** The placement map (Core's src/blueprints/layout.ts): one cell per column of the footprint, x / z in blocks from the kit. */
 export interface LayoutCell {

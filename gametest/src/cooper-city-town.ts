@@ -520,6 +520,9 @@ gametest(
 
     // A tap on the ground: no kit block, the house rises where the map was, and the kit is used up (survival).
     built.delete(keyOf(want));
+    // The House Kit asks for its options in a form first; a simulated player can't click one, so it is answered ahead.
+    system.sendScriptEvent("furn:house_answer", `${player.name} build`);
+    await test.idle(2); // script events arrive a tick later: the answer must be there before the tap
     player.useItemInSlotOnBlock(0, floor, Direction.Up);
     await test.idle(3);
     const placed = test.getBlock(site.kit).typeId;
@@ -600,6 +603,8 @@ gametest(
     // Standing up, a tap builds it the way the map shows.
     player.isSneaking = false;
     await test.idle(BETWEEN_TAPS);
+    system.sendScriptEvent("furn:house_answer", `${player.name} build`); // the House Kit's form, answered ahead
+    await test.idle(2);
     player.useItemInSlotOnBlock(0, floor, Direction.Up);
     const { event, ticks } = await waitBuilt(test, site, 400);
     expect(event !== undefined, `the house wasn't finished ${ticks} ticks after the tap`);

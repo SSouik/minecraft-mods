@@ -20,7 +20,7 @@ const DOOR = /door|fence_gate/;
 const WINDOW = /window|glass/;
 const WALL = /masonry$|planks$|_log$|fence$|_wall$|bricks$|brick_block$|concrete$|quartz_block$/;
 /** Ground layer ids. */
-const PATH = /grass_path|gravel|cobblestone$/;
+const PATH = /grass_path|gravel|cobblestone$|gray_concrete$/;
 const FIELD = /farmland/;
 const WATER = /water/;
 const NOT_FLOOR = /grass_block|dirt|sand$/;
@@ -58,6 +58,12 @@ export interface LayoutCell {
   edges: { x: number; z: number }[];
 }
 
+/** Is the column part of the building at all: not " " (left alone) in every layer? The House with a garage leaves the
+ *  ground in front of the house alone (the driveway is only in front of the garage): those columns are not on the map. */
+export function inLayout(bp: Blueprint, col: number, row: number): boolean {
+  return bp.layers.some((layer) => (layer[row]?.[col] ?? KEEP) !== KEEP);
+}
+
 /**
  * Every column of the footprint (rows from the back to the front, columns from the left) for a building whose front
  * faces `to`. The offsets are the builder's own (cellOffset), so the preview is where the blocks will go.
@@ -67,10 +73,11 @@ export function layoutOf(bp: Blueprint, to: Cardinal): LayoutCell[] {
   const cells: LayoutCell[] = [];
   for (let row = 0; row < rows; row++)
     for (let col = 0; col < cols; col++) {
+      if (!inLayout(bp, col, row)) continue;
       const at = cellOffset(bp, [col, row, bp.kit[2]], to);
       const edges: { x: number; z: number }[] = [];
       for (const [dc, dr] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
-        if (col + dc >= 0 && col + dc < cols && row + dr >= 0 && row + dr < rows) continue;
+        if (col + dc >= 0 && col + dc < cols && row + dr >= 0 && row + dr < rows && inLayout(bp, col + dc, row + dr)) continue;
         const out = cellOffset(bp, [col + dc, row + dr, bp.kit[2]], to);
         edges.push({ x: out.x - at.x, z: out.z - at.z });
       }
@@ -83,7 +90,7 @@ export function layoutOf(bp: Blueprint, to: Cardinal): LayoutCell[] {
 export const KIND_LETTERS: Record<CellKind, string> = { door: "D", window: "o", wall: "#", floor: "_", path: ":", field: "f", water: "~", pen: "p", yard: "." };
 export function layoutMap(bp: Blueprint): string[] {
   const [cols, rows] = sizeOf(bp);
-  return Array.from({ length: rows }, (_, row) => Array.from({ length: cols }, (_, col) => KIND_LETTERS[kindOf(bp, col, row)]).join(""));
+  return Array.from({ length: rows }, (_, row) => Array.from({ length: cols }, (_, col) => (inLayout(bp, col, row) ? KIND_LETTERS[kindOf(bp, col, row)] : " ")).join(""));
 }
 
 /**
