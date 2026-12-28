@@ -94,6 +94,8 @@ const CHIMNEY_MAX_RISE = 32;
 /** Roof chimneys (furn:chimney_*): smoke comes out of one placed on top of the column above the fireplace, or one block behind it. */
 const CHIMNEY_PREFIX = "furn:chimney_";
 const UNDER_STATE = "furn:under";
+/** A roof chimney standing on a sloped roof, stairs or a bottom slab: its base reaches down into it. */
+const ROOF_STATE = "furn:roof";
 /** How high above the chimney block the smoke starts (the stove pipe's rain cap is taller). */
 const CHIMNEY_SMOKE_UP: Record<string, number> = { "furn:chimney_pipe": 1.3 };
 const COOK_TICKS = 60;
@@ -516,11 +518,27 @@ function roofChimney(dimension: Dimension, topCells: Vector3[], back: Vector3, t
     }
   return undefined;
 }
-/** Stacked chimneys: only the top one shows its crown (furn:under 0). */
+/** Does the block under a chimney have a low top it should reach down into? A sloped roof, stairs, a bottom slab. */
+function sinksChimney(below: Block | undefined): boolean {
+  if (!below) return false;
+  const id = below.typeId;
+  if (id.startsWith("furn:") && id.endsWith("_roof")) return true;
+  if (id.endsWith("_stairs")) return below.permutation.getState("upside_down_bit" as never) !== (true as never);
+  if (id.endsWith("_slab")) return below.permutation.getState("minecraft:vertical_half" as never) === ("bottom" as never);
+  return false;
+}
+/**
+ * Stacked chimneys: only the top one shows its crown (furn:under 0). A chimney on a sloped roof (or stairs, a bottom
+ * slab) reaches down into it (furn:roof 1, bone "base"), so it comes up out of the roof instead of floating over it.
+ */
 function capChimney(block: Block | undefined): void {
   if (!block?.typeId.startsWith(CHIMNEY_PREFIX)) return;
   const under = block.above()?.typeId.startsWith(CHIMNEY_PREFIX) ? 1 : 0;
-  if (getNum(block.permutation, UNDER_STATE) !== under) block.setPermutation(withNum(block.permutation, UNDER_STATE, under));
+  const roof = sinksChimney(block.below()) ? 1 : 0;
+  let perm = block.permutation;
+  if (getNum(perm, UNDER_STATE) !== under) perm = withNum(perm, UNDER_STATE, under);
+  if (getNum(perm, ROOF_STATE) !== roof) perm = withNum(perm, ROOF_STATE, roof);
+  if (perm !== block.permutation) block.setPermutation(perm);
 }
 /** The anchor of a lit fire: flames in the firebox, smoke out of the chimney (above the roof indoors), crackling. */
 function fireplaceTick(block: Block): void {
