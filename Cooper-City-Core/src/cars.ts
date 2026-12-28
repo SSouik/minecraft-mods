@@ -49,6 +49,12 @@ const VEHICLES: Record<string, Vehicle> = {
 const STEER_SIGN = 1;
 /** Input smaller than this counts as "not pressed" (touch joysticks rarely rest at exactly 0). */
 const DEAD_ZONE = 0.15;
+/**
+ * The downward speed (blocks per tick) a car on the ground is given every tick; gravity adds about this much a tick.
+ * Its speed is cleared every tick, so without it a car driven off an edge never starts to fall: it drove on through
+ * the air at the height of the edge, still "on the ground" for the game (measured, see setVelocity()).
+ */
+const GROUND_PUSH_DOWN = 0.08;
 /** In water a car floats and only paddles along at this share of its top speed. */
 const WATER_SPEED = 0.25;
 /** The bumper rays run this high above the wheels (above a one-block step, so steps aren't walls) and this far past the bumper. */
@@ -201,12 +207,15 @@ function clearance(car: Entity, at: Vector3, yaw: number, spec: Vehicle, dir: 1 
  * Makes the car's horizontal velocity exactly this (blocks per tick).
  * Measured: getVelocity() is what the car moved last tick, not what friction left of it (the ground keeps about
  * half), so "add the difference" settles at 69% of the wanted speed. On the ground the script clears the velocity
- * and sets it whole instead. In the air or afloat it only nudges, so falling and floating stay the game's own.
+ * and sets it whole instead, with GROUND_PUSH_DOWN downwards: clearing also takes the bit of falling speed gravity
+ * gives each tick, and a car with none never leaves the ground. Driven off a 2 or 3 block edge it drove on in the
+ * air, isOnGround still true, to the end of the test. In the air or afloat it only corrects the flat speed, so
+ * falling and floating stay the game's own.
  */
 function setVelocity(car: Entity, x: number, z: number): void {
   if (car.isOnGround) {
     car.clearVelocity();
-    car.applyImpulse({ x, y: 0, z });
+    car.applyImpulse({ x, y: -GROUND_PUSH_DOWN, z });
   } else {
     const v = car.getVelocity();
     car.applyImpulse({ x: x - v.x, y: 0, z: z - v.z });
