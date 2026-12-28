@@ -414,6 +414,9 @@ for (const bp of Object.values(BLUEPRINTS))
             const sides = ["furn:rug_n", "furn:rug_e", "furn:rug_s", "furn:rug_w"].reduce((n, s) => n + numberOf(test, cellPos(site, c, r, 0), s), 0);
             if (sides !== 2) wrong.push(`rug floor [${c},${r}] joined on ${sides} sides, not 2`);
           }
+          // The chimney stands on the sloped roof: both its cells reach down into it.
+          const sunk = [4, 5].map((c) => numberOf(test, cellPos(site, c, 1, 6), "furn:roof"));
+          if (sunk.join() !== "1,1") wrong.push(`the chimney doesn't reach down into the roof (furn:roof ${sunk.join()})`);
         }
         // the hook for the townspeople: the job and where the worker stands
         const spot = test.worldBlockLocation(cellPos(site, ...bp.worker.spot));

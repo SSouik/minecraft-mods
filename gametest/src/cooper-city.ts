@@ -502,6 +502,45 @@ gametest(
 
 gametest(
   "cooper-city",
+  "chimney_sinks_into_roof",
+  async (test) => {
+    ground(test);
+    // One row per thing to stand on: a 2-wide brick chimney over x 1..3, a stove pipe at x 9.
+    const rows: { what: string; under?: string; dir?: Facing; want: number }[] = [
+      { what: "roof facing north", under: "furn:brick_roof", dir: "north", want: 1 },
+      { what: "roof facing south", under: "furn:brick_roof", dir: "south", want: 1 },
+      { what: "roof facing east", under: "furn:brick_roof", dir: "east", want: 1 },
+      { what: "roof facing west", under: "furn:brick_roof", dir: "west", want: 1 },
+      { what: "stairs", under: "minecraft:brick_stairs", want: 1 },
+      { what: "roof block", under: "furn:brick_roof_block", want: 0 },
+      { what: "the floor", want: 0 },
+    ];
+    const seen: string[] = [];
+    for (const [i, row] of rows.entries()) {
+      const z = i * 2;
+      if (row.under) for (const x of [1, 2, 3, 9]) await put(test, row.under, at(x, z), row.dir);
+      const up = row.under ? 1 : 0;
+      await put(test, "furn:chimney_brick", at(2, z, up));
+      await put(test, "furn:chimney_pipe", at(9, z, up));
+      const cells = [1, 2, 3].filter((x) => test.getBlock(at(x, z, up)).typeId === "furn:chimney_brick");
+      const wide = cells.map((x) => num(test, at(x, z, up), "furn:roof"));
+      const pipe = num(test, at(9, z, up), "furn:roof");
+      seen.push(`${row.what}: ${wide.join("/")} pipe ${pipe}`);
+      expect(cells.length === 2, `the brick chimney on ${row.what} should fill 2 cells (got ${cells.length})`);
+      expect(wide.every((v) => v === row.want) && pipe === row.want, `chimneys on ${row.what} should have furn:roof ${row.want} (brick ${wide.join("/")}, pipe ${pipe})`);
+    }
+    // A chimney stacked on a sunk one stands on chimney, not roof; the one below keeps its base.
+    await put(test, "furn:chimney_pipe", at(9, 0, 2));
+    const low = num(test, at(9, 0, 1), "furn:roof"), high = num(test, at(9, 0, 2), "furn:roof");
+    seen.push(`stack: bottom ${low}, top ${high}`);
+    note(test, "cooper-city:chimney_sinks_into_roof", `furn:roof per cell: ${seen.join("; ")}`);
+    expect(low === 1 && high === 0, `stacked pipes: bottom should reach into the roof, top not (bottom ${low}, top ${high})`);
+  },
+  { maxTicks: 300 },
+);
+
+gametest(
+  "cooper-city",
   "pillow_rests_on_couch",
   async (test) => {
     const player = await helper(test, "pillows");
