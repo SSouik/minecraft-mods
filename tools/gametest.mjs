@@ -1,5 +1,5 @@
 // Runs the GameTests in gametest/ on a Bedrock Dedicated Server (BDS), headless.
-// Usage: npm run gametest [-- --keep] [-- --timeout <seconds>] [-- --report <file.md>]
+// Usage: npm run gametest [-- --keep] [-- --timeout <seconds>] [-- --stall <seconds>] [-- --report <file.md>]
 //
 // 1. Downloads BDS (BDS_VERSION, same as the game) once into a cache folder
 //    (%LOCALAPPDATA%\minecraft-bds or ~/.cache/minecraft-bds; MCMODS_BDS_CACHE overrides).
@@ -27,7 +27,14 @@ const LEVEL = "gametest";
 const args = process.argv.slice(2);
 const keep = args.includes("--keep");
 const timeoutArg = args.indexOf("--timeout");
-const TIMEOUT_S = timeoutArg >= 0 ? Number(args[timeoutArg + 1]) : 300; // the whole run, server start to last test (raised from 180 on 2026-12-24: Emberwood brought it to about 160 s)
+// The whole run, server start to last test: only a backstop. The suite took 154 s on CI on 2026-12-26 and 234 s on
+// 2026-12-28 and keeps growing with the tests, and a busy PC runs it slower, so a fixed limit near that (300 s until
+// 2026-12-28) cut good runs short. What catches a hanging test is STALL_S.
+const TIMEOUT_S = timeoutArg >= 0 ? Number(args[timeoutArg + 1]) : 900;
+// --stall: stop when no test has finished for this long. The longest test is allowed 2200 ticks (110 s at 20 ticks a
+// second); a busy server ticks slower.
+const stallArg = args.indexOf("--stall");
+const STALL_S = stallArg >= 0 ? Number(args[stallArg + 1]) : 180;
 // --report <file>: also write the results as markdown (CI puts it in a PR comment and the run summary).
 const reportArg = args.indexOf("--report");
 const REPORT = reportArg >= 0 ? args[reportArg + 1] : undefined;
@@ -285,6 +292,8 @@ async function main() {
 
   // ---------- 4. run ----------
   let expected = null;
+  let startedAt = 0;
+  let stallTimer;
   const results = new Map();
   const info = [];
   const problems = [];
@@ -293,6 +302,14 @@ async function main() {
     timeoutMs: TIMEOUT_S * 1000,
     commandsAfterStart: ["tickingarea add circle 0 0 0 4 gametest true"],
     onLine: (line, { send, stop }) => {
+      // Restarted by every result: a test that hangs stops the run after STALL_S, a long suite doesn't.
+      const armStall = () => {
+        clearTimeout(stallTimer);
+        stallTimer = setTimeout(() => {
+          log(`No test finished in the last ${STALL_S}s (${results.size}/${expected?.length ?? "?"} done): stopping.`);
+          stop();
+        }, STALL_S * 1000);
+      };
       const gt = /\[GT\] (READY|PASS|FAIL|INFO) (\S+)(?: (.*))?$/.exec(line);
       if (gt) {
         const [, kind, a, rest] = gt;
@@ -300,14 +317,19 @@ async function main() {
           expected = (rest ?? "").split(",").filter(Boolean);
           log(`${a} tests registered. Running...`);
           send("gametest runset mcmods");
+          startedAt = Date.now();
+          armStall();
         } else if (kind === "INFO") info.push(`${a}  ${rest?.replace(/^:: /, "") ?? ""}`);
         else results.set(a, { pass: kind === "PASS", message: rest?.replace(/^:: /, "") ?? "" });
-        if (expected && expected.every((n) => results.has(n))) stop();
+        if (expected && expected.every((n) => results.has(n))) return void (clearTimeout(stallTimer), stop());
+        if (kind !== "INFO") armStall();
         return;
       }
       if (/\b(ERROR|WARN)\b/.test(line) && !/allowlist|telemetry/i.test(line)) problems.push(line);
     },
   });
+
+  clearTimeout(stallTimer);
 
   // ---------- results ----------
   log("");
@@ -331,8 +353,9 @@ async function main() {
     }
   }
   if (info.length) log(`\nMeasurements:\n${info.map((l) => `  ${l}`).join("\n")}`);
-  log(`\n${expected.length - failed}/${expected.length} GameTests passed.`);
-  if (REPORT) writeFileSync(REPORT, reportMarkdown(expected, results, info, problems));
+  const took = startedAt ? Math.round((Date.now() - startedAt) / 1000) : 0;
+  log(`\n${expected.length - failed}/${expected.length} GameTests passed in ${took} s.`);
+  if (REPORT) writeFileSync(REPORT, reportMarkdown(expected, results, info, problems, took));
   if (keep) log(`Server folder kept until the next run: ${dir}`);
   process.exit(failed ? 1 : 0);
 }
@@ -341,7 +364,7 @@ async function main() {
  * Results as markdown for the run summary and the PR comment: the headline, then a table of the
  * failed tests (why, and the numbers each noted), then every passing test's numbers folded away.
  */
-export function reportMarkdown(expected, results, info, problems = []) {
+export function reportMarkdown(expected, results, info, problems = [], seconds = 0) {
   const esc = (s) => String(s).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
   if (!expected.length) {
     return [
@@ -364,6 +387,7 @@ export function reportMarkdown(expected, results, info, problems = []) {
   const bad = expected.filter((n) => !results.get(n)?.pass);
   const good = expected.filter((n) => results.get(n)?.pass);
   const lines = [`### GameTests: ${good.length}/${expected.length} passed ${bad.length ? "❌" : "✅"}`, ""];
+  if (seconds) lines.push(`The tests took ${seconds} s.`, "");
   if (bad.length) {
     lines.push("| Failed test | Why | Measured |", "|---|---|---|");
     for (const n of bad) {
