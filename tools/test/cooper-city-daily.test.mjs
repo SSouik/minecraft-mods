@@ -14,7 +14,7 @@ import { repoRoot } from "../addons.mjs";
 
 const compiled = join(repoRoot, "Cooper-City-Core", "build", "blueprints", "index.js");
 assert.ok(existsSync(compiled), "Cooper-City-Core/build/blueprints/index.js is missing: run npm run build first");
-const { BLUEPRINTS, BUSINESSES, charAt, cellOffset, sizeOf, placeKindOf, placeOf, placeKey, parseKey, dayPartOf, pickPlace, visitSpot } = await import(pathToFileURL(compiled).href);
+const { BLUEPRINTS, BUSINESSES, charAt, cellOffset, sizeOf, placeKindOf, townPlaceOf, placeKey, parseKey, dayPartOf, pickPlace, visitSpot } = await import(pathToFileURL(compiled).href);
 
 const FACINGS = ["south", "west", "north", "east"];
 const OVERWORLD = "minecraft:overworld";
@@ -63,7 +63,7 @@ test("a recorded building as a place, facing all four ways", () => {
   for (const bp of Object.values(BLUEPRINTS))
     for (const f of FACINGS) {
       const r = { b: bp.id, d: OVERWORLD, x: 100, y: 64, z: -50, f };
-      const p = placeOf(bp, r);
+      const p = townPlaceOf(bp, r);
       const turn = (cell) => {
         const [dx, dz] = TURN[f](cell[0] - bp.kit[0], cell[1] - bp.kit[1]);
         return { x: r.x + dx, y: r.y + cell[2] - bp.kit[2], z: r.z + dz };
@@ -91,7 +91,7 @@ test("the day parts", () => {
 });
 
 test("picking a place: never a house, never too far, never where they are; businesses more often", () => {
-  const at = (b, x, z, f = "south") => placeOf(BLUEPRINTS[b], { b, d: OVERWORLD, x, y: 64, z, f });
+  const at = (b, x, z, f = "south") => townPlaceOf(BLUEPRINTS[b], { b, d: OVERWORLD, x, y: 64, z, f });
   const house = at("house", 0, 0), shop = at("coffee_shop", 20, 0), store = at("grocery_store", 0, 30), farm = at("farm", -30, 0), far = at("coffee_shop", 200, 0);
   const all = [house, shop, store, farm, far];
   const from = { x: 0, y: 64, z: 0 };
@@ -112,7 +112,7 @@ test("picking a place: never a house, never too far, never where they are; busin
 });
 
 test("visit spots: a free one first, any when all are taken", () => {
-  const shop = placeOf(BLUEPRINTS.coffee_shop, { b: "coffee_shop", d: OVERWORLD, x: 0, y: 64, z: 0, f: "south" });
+  const shop = townPlaceOf(BLUEPRINTS.coffee_shop, { b: "coffee_shop", d: OVERWORLD, x: 0, y: 64, z: 0, f: "south" });
   const [a, b, c] = shop.visits;
   const takenAB = (v) => (v.x === a.x && v.z === a.z) || (v.x === b.x && v.z === b.z);
   for (let i = 0; i < 10; i++) assert.deepEqual(visitSpot(shop, i / 10, takenAB), c);

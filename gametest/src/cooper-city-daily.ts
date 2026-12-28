@@ -88,12 +88,12 @@ function reset(): void {
   system.sendScriptEvent("furn:daily", "on");
 }
 
-/** Builds a kit building at a block of the test (its kit's place, facing south) and waits for it. Returns its place key and its worker's block. */
-async function build(test: Test, blueprint: string, kit: Vector3, maxTicks = 400): Promise<{ key: string; worker: Vector3 }> {
+/** Builds a kit building at a block of the test (its kit's place, facing south; `words`: the House Kit's options, "resident") and waits for it. Returns its place key and its worker's block. */
+async function build(test: Test, blueprint: string, kit: Vector3, words = "", maxTicks = 400): Promise<{ key: string; worker: Vector3 }> {
   const w = test.worldBlockLocation(kit);
   const k = `${w.x} ${w.y} ${w.z}`;
   built.delete(k);
-  system.sendScriptEvent("furn:build_kit", `${blueprint} ${k} south`);
+  system.sendScriptEvent("furn:build_kit", `${blueprint} ${k} south ${words}`.trim());
   for (let t = 0; t < maxTicks && !built.has(k); t += 5) await test.idle(5);
   expect(built.has(k), `the ${blueprint} wasn't built within ${maxTicks} ticks`);
   system.sendScriptEvent("furn:daily_places", "");
@@ -177,7 +177,7 @@ gametest(
       test.spawnSimulatedPlayer({ x: 0, y, z: 0 }, "daily_commute");
       setTune({ outingEverySeconds: 100000, retrySeconds: 2 });
       setTime(MORNING);
-      const house = await build(test, "house", { x: 8, y, z: 10 });
+      const house = await build(test, "house", { x: 8, y, z: 10 }, "resident");
       // The house's own neighbour moved in: a housemate, home for the night too (otherwise it wanders the room and bumps into the barista).
       const neighbour = near(test, house.worker).find((p) => p.getProperty("furn:job") === "none");
       expect(neighbour !== undefined, "the house got no neighbour");
@@ -243,7 +243,7 @@ gametest(
       test.spawnSimulatedPlayer({ x: 0, y, z: 0 }, "daily_night");
       setTune({ outingEverySeconds: 100000, retrySeconds: 2 });
       setTime(NOON);
-      const house = await build(test, "house", { x: 6, y, z: 10 });
+      const house = await build(test, "house", { x: 6, y, z: 10 }, "resident");
       const resident = near(test, house.worker).find((p) => p.getProperty("furn:job") === "none");
       expect(resident !== undefined, "the house got no neighbour");
       resident!.addTag(TAG);

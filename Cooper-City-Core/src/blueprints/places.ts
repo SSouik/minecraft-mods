@@ -59,7 +59,7 @@ export const placeKey = (dimension: string, at: Position): string => `${dimensio
 const add = (a: Position, b: Position): Position => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
 
 /** The place of a recorded building whose blueprint is `bp`. */
-export function placeOf(bp: Blueprint, r: BuildingRecord): Place {
+export function townPlaceOf(bp: Blueprint, r: BuildingRecord): Place {
   const origin = { x: r.x, y: r.y, z: r.z };
   const f: Cardinal = r.f;
   const front = { x: FRONT[f].x, y: 0, z: FRONT[f].z };

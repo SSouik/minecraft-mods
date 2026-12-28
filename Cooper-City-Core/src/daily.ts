@@ -11,7 +11,7 @@
 // MAX_WALKERS of them walk at once, and the planning is one system.runJob pass every PLAN_TICKS.
 import { system, world, type Entity, type Vector3 } from "@minecraft/server";
 import { blueprintOf } from "./buildkits.js";
-import { dayPartOf, parseKey, parseRecords, pickPlace, placeOf, visitSpot, type DayPart, type Place, type PlaceKind } from "./blueprints/index.js";
+import { dayPartOf, parseKey, parseRecords, pickPlace, townPlaceOf, visitSpot, type DayPart, type Place, type PlaceKind } from "./blueprints/index.js";
 import { isKid, isLeaving, jobOf, say, TOWNSPERSON, workersOnErrand } from "./townspeople.js";
 import { isWalking, stopWalking, walkTo } from "./walking.js";
 
@@ -188,7 +188,7 @@ function loadPlaces(): void {
     const records = parseRecords(world.getDynamicProperty(RECORDS_PROPERTY), blueprintOf);
     places = records.flatMap((r) => {
       const bp = blueprintOf(r.b);
-      return bp ? [placeOf(bp, r)] : [];
+      return bp ? [townPlaceOf(bp, r)] : [];
     });
   });
   placesTick = system.currentTick;
