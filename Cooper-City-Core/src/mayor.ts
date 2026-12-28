@@ -69,6 +69,8 @@ const MAYOR_ROUND_PROPERTY = "furn:mayor_round";
 const MAYOR_COINS_PROPERTY = "furn:mayor_coins";
 /** World dynamic property: Cooper Coins spent in the town's shops since the last collection, JSON [round, coins] (shops.ts tells). */
 const SHOP_SPENT_PROPERTY = "furn:shop_spent";
+/** Player dynamic property: the Cooper Coins this player keeps in the bank (bank.ts moves them; the report shows them). */
+export const BANK_BALANCE_PROPERTY = "furn:bank_balance";
 /**
  * Test servers only: while this scoreboard objective exists, only players with the tag MAYOR_TEST_TAG are paid
  * (gametest/src/main.ts adds it, so simulated players in other tests keep their empty hands).
@@ -130,7 +132,7 @@ export function coinsText(coins: number): string {
 }
 
 /** The text of the Mayor's Report. */
-export function reportText(mayor: string, town: TownCount, paidSoFar: number, spentToday = 0): string {
+export function reportText(mayor: string, town: TownCount, paidSoFar: number, spentToday = 0, inTheBank = 0): string {
   const lines = [`Good day, Mayor ${mayor}!`, ""];
   if (town.townspeople === 0) lines.push(REPORT_NOBODY, "");
   lines.push(
@@ -143,6 +145,7 @@ export function reportText(mayor: string, town: TownCount, paidSoFar: number, sp
     `Paid to you so far: §l${coinsText(paidSoFar)}§r`,
   );
   if (spentToday > 0) lines.push(`Spent in the shops today: §l${coinsText(spentToday)}§r`);
+  if (inTheBank > 0) lines.push(`Your coins in the bank: §l${coinsText(inTheBank)}§r`);
   if (town.banks) lines.push("", town.banks === 1 ? REPORT_BANK : REPORT_BANKS(town.banks));
   return lines.join("\n");
 }
@@ -313,6 +316,8 @@ export interface ReportState extends TownCount {
   opened: number;
   /** Coins spent in the shops since this morning (everybody's). */
   spent: number;
+  /** This player's coins in the bank. */
+  banked: number;
   text: string;
 }
 
@@ -321,7 +326,8 @@ function reportOf(player: Player): ReportState {
   const town = townCount();
   const paid = numberProperty(player, MAYOR_COINS_PROPERTY) ?? 0;
   const spent = spentToday();
-  return { ...town, player: player.name, paid, round: numberProperty(player, MAYOR_ROUND_PROPERTY) ?? 0, opened: reportsOpened.get(player.id) ?? 0, spent, text: reportText(player.name, town, paid, spent) };
+  const banked = numberProperty(player, BANK_BALANCE_PROPERTY) ?? 0;
+  return { ...town, player: player.name, paid, round: numberProperty(player, MAYOR_ROUND_PROPERTY) ?? 0, opened: reportsOpened.get(player.id) ?? 0, spent, banked, text: reportText(player.name, town, paid, spent, banked) };
 }
 
 /**

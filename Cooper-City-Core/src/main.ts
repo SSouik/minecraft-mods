@@ -3,6 +3,7 @@ import { registerTownspeople } from "./townspeople.js";
 import { registerCars } from "./cars.js";
 import { registerMayor } from "./mayor.js";
 import { registerShops } from "./shops.js";
+import { registerBank } from "./bank.js";
 import { registerBuildKits } from "./buildkits.js";
 import { registerKitPlacer } from "./kitplacer.js";
 import { registerHouseOptions } from "./houseoptions.js";
@@ -1035,6 +1036,7 @@ registerTownspeople({ toggleDoor: toggleFridge });
 // The mayor (Cooper City Life): taxes every morning, paid to the players, and the Mayor's Report (src/mayor.ts).
 registerMayor();
 registerShops();
+registerBank();
 // Cooper City Cars: driving, horns, headlights and the car key (src/cars.ts).
 registerCars();
 // Build kits (Cooper City Town): hold a kit, see its layout on the ground, tap and the building rises. All of it is
