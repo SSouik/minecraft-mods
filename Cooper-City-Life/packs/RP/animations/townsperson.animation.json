@@ -65,6 +65,19 @@
         }
       }
     },
+    "animation.furn_townsperson.swing": {
+      "animation_length": 0.5,
+      "bones": {
+        "right_arm": {
+          "rotation": {
+            "0.0": [0.0, 0.0, 0.0],
+            "0.15": [-110.0, 0.0, 0.0],
+            "0.35": [-30.0, 0.0, 0.0],
+            "0.5": [0.0, 0.0, 0.0]
+          }
+        }
+      }
+    },
     "animation.furn_townsperson.kid": {
       "loop": true,
       "bones": {
