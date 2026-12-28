@@ -337,7 +337,10 @@ async function main() {
   process.exit(failed ? 1 : 0);
 }
 
-/** Results as markdown: a headline, failures first, the measurements, and the passes folded away. */
+/**
+ * Results as markdown for the run summary and the PR comment: the headline, then a table of the
+ * failed tests (why, and the numbers each noted), then every passing test's numbers folded away.
+ */
 export function reportMarkdown(expected, results, info, problems = []) {
   const esc = (s) => String(s).replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
   if (!expected.length) {
@@ -349,22 +352,37 @@ export function reportMarkdown(expected, results, info, problems = []) {
       "",
     ].join("\n");
   }
+  // Each info line is "<test id>  <message>": group the messages by test.
+  const notes = new Map();
+  for (const line of info) {
+    const at = line.search(/\s{2,}/);
+    const id = at < 0 ? line : line.slice(0, at);
+    const msg = at < 0 ? "" : line.slice(at).trim();
+    if (!notes.has(id)) notes.set(id, []);
+    notes.get(id).push(msg);
+  }
   const bad = expected.filter((n) => !results.get(n)?.pass);
   const good = expected.filter((n) => results.get(n)?.pass);
   const lines = [`### GameTests: ${good.length}/${expected.length} passed ${bad.length ? "❌" : "✅"}`, ""];
   if (bad.length) {
-    lines.push("| Failed | Why |", "|---|---|");
-    for (const n of bad) lines.push(`| \`${n}\` | ${esc(results.get(n)?.message || "no result (timed out)")} |`);
+    lines.push("| Failed test | Why | Measured |", "|---|---|---|");
+    for (const n of bad) {
+      const why = esc(results.get(n)?.message || "no result (timed out)");
+      const measured = (notes.get(n) ?? []).map(esc).join("<br>") || "-";
+      lines.push(`| \`${n}\` | ${why} | ${measured} |`);
+    }
     lines.push("");
   }
-  // Behaviour numbers up front; the "N/N items loaded" counts folded away.
-  const measured = info.map((l) => `- ${esc(l.replace(/\s{2,}/, ": "))}`);
-  const counts = measured.filter((l) => /_load:|entities_spawn:/.test(l));
-  const behaviour = measured.filter((l) => !counts.includes(l));
-  if (behaviour.length) lines.push("**Measured:**", "", ...behaviour, "");
-  if (counts.length) lines.push(`<details><summary>Content loaded</summary>`, "", ...counts, "", "</details>", "");
   if (good.length) {
-    lines.push(`<details><summary>${good.length} passed</summary>`, "", ...good.map((n) => `- \`${n}\``), "", "</details>", "");
+    const measured = good.flatMap((n) => (notes.get(n) ?? []).map((m) => `- \`${n}\`: ${esc(m)}`));
+    lines.push(
+      `<details><summary>Measured numbers (${good.length} passing test${good.length === 1 ? "" : "s"})</summary>`,
+      "",
+      ...(measured.length ? measured : ["No numbers noted."]),
+      "",
+      "</details>",
+      "",
+    );
   }
   return lines.join("\n");
 }
