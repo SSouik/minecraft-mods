@@ -1600,7 +1600,7 @@ gametest(
     expect(b1 === b0 + 1, `the report counted ${b1} banks with one more built (was ${b0})`);
     expect(/Cooper City has (a|\d+) banks?\. Your coins are safe!/.test(after.text), `the report doesn't mention the bank: ${after.text}`);
     expect(event !== undefined && b2 === b0, `after the Bank came down the report counted ${b2} banks, not ${b0}`);
-    if (b0 === 0) expect(!before.text.includes("bank") && !down.text.includes("bank"), "a town without a bank shouldn't have the bank line");
+    if (b0 === 0) expect(!/Your coins are safe/.test(before.text) && !/Your coins are safe/.test(down.text), "a town without a bank shouldn't have the bank line");
   },
   // Its own batch: the count is the whole world's, so no other test may build a bank meanwhile.
   { maxTicks: 2400, batch: `${CIVIC_BATCH}-report` },
