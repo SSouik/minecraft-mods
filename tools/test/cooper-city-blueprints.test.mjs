@@ -6,6 +6,7 @@
 //     Core's script will put them
 //   - every kit block has a blueprint and every blueprint a kit block; the kit items can't be placed as blocks
 //   - the placement map (layout.ts): one tile per column, on the column the builder builds, for all four facings
+//   - animal pens (the Animal Farm): inside the footprint, enough free floor, a gate, and no way out for an animal
 // The in-game side (the building really rises, in all four directions) is gametest/src/cooper-city-town.ts.
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
@@ -82,9 +83,27 @@ const eachCell = (bp, fn) => {
   for (let l = 0; l < layers; l++) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) fn(charAt(bp, c, r, l), [c, r, l]);
 };
 
-test("there are blueprints for the four kits", () => {
-  assert.deepEqual(Object.keys(BLUEPRINTS).sort(), ["coffee_shop", "farm", "grocery_store", "house"]);
+test("there are blueprints for the five kits", () => {
+  assert.deepEqual(Object.keys(BLUEPRINTS).sort(), ["animal_farm", "coffee_shop", "farm", "grocery_store", "house"]);
   for (const [id, bp] of Object.entries(BLUEPRINTS)) assert.equal(bp.id, id);
+});
+
+test("the Farm Kit became the Crop Farm Kit in name only: its ids stay, so placed kits and saved builds keep working", () => {
+  assert.equal(BLUEPRINTS.farm.name, "Crop Farm");
+  assert.equal(BLUEPRINTS.animal_farm.name, "Animal Farm");
+  const town = join(repoRoot, "Cooper-City-Town", "packs");
+  for (const kind of ["blocks", "items", "recipes"]) assert.ok(existsSync(join(town, "BP", kind, "kit_farm.json")), `Cooper-City-Town lost ${kind}/kit_farm.json`);
+  assert.equal(readJson(join(town, "BP", "blocks", "kit_farm.json"))["minecraft:block"].description.identifier, "furn:kit_farm");
+  assert.equal(readJson(join(town, "BP", "items", "kit_farm.json"))["minecraft:item"].description.identifier, "furn:kit_farm");
+  const names = Object.fromEntries(readFileSync(join(town, "RP", "texts", "en_US.lang"), "utf8").split(/\r?\n/).filter((l) => l.includes("=")).map((l) => l.split("=")));
+  assert.equal(names["tile.furn:kit_farm.name"], "Crop Farm Kit");
+  assert.equal(names["tile.furn:kit_animal_farm.name"], "Animal Farm Kit");
+  // Two kits must not share a recipe.
+  const recipes = Object.keys(BLUEPRINTS).map((id) => {
+    const r = readJson(join(town, "BP", "recipes", `kit_${id}.json`))["minecraft:recipe_shaped"];
+    return r.pattern.map((row) => [...row].map((ch) => JSON.stringify(r.key[ch] ?? null)).join()).join("/");
+  });
+  assert.equal(new Set(recipes).size, recipes.length, "two kits have the same recipe");
 });
 
 test("layer maps are rectangles, use only their palette and fit the size limit", () => {
@@ -272,10 +291,17 @@ test("placement map: what a tile is comes from the blueprint (doors, windows, wa
         const edge = col === 0 || row === 0 || col === cols - 1 || row === rows - 1;
         if (edge && /masonry|fence$|brick_block|planks$/.test(body) && !["wall", "door", "window"].includes(kind)) problems.push(`${where} a ${body} on the edge should be a wall`);
       }
-    for (const kind of bp.id === "farm" ? ["door", "window", "wall", "floor", "path", "field", "water", "yard"] : ["door", "window", "wall", "floor"]) if (!seen.has(kind)) problems.push(`${bp.id}: no ${kind} tile at all`);
+    const expected = { farm: ["door", "window", "wall", "floor", "path", "field", "water", "yard"], animal_farm: ["door", "window", "wall", "floor", "path", "water", "pen", "yard"] }[bp.id] ?? ["door", "window", "wall", "floor"];
+    for (const kind of expected) if (!seen.has(kind)) problems.push(`${bp.id}: no ${kind} tile at all`);
+    // Pen tiles are the pens' floor boxes, and nothing else is a pen.
+    for (let row = 0; row < rows; row++)
+      for (let col = 0; col < cols; col++) {
+        const inPen = (bp.animals ?? []).some((a) => col >= a.from[0] && col <= a.to[0] && row >= a.from[1] && row <= a.to[1]);
+        if ((kindOf(bp, col, row) === "pen") !== inPen) problems.push(`${bp.id} [${col},${row}] is ${kindOf(bp, col, row)}, ${inPen ? "but it is in a pen" : "but no pen is there"}`);
+      }
   }
   assert.deepEqual(problems, []);
-  // The Farm, as the map shows it (D door or gate, o window, # wall or fence, _ floor, : path, f field, ~ water, . yard).
+  // The Crop Farm, as the map shows it (D door or gate, o window, # wall or fence, _ floor, : path, f field, ~ water, . yard).
   assert.deepEqual(layoutMap(BLUEPRINTS.farm), [
     "#################",
     "####o###..#####.#",
@@ -292,6 +318,27 @@ test("placement map: what a tile is comes from the blueprint (doors, windows, wa
     "#fff~fff:fff~fff#",
     "#fff~fff:fff~fff#",
     "########D########",
+  ]);
+  // The Animal Farm (p = a pen's floor): farmhouse and barn at the back, the cows' and the sheep's pens on the left,
+  // the pond, then the pigs' and the chickens' pens on the right. Every pen has a gate (D).
+  assert.deepEqual(layoutMap(BLUEPRINTS.animal_farm), [
+    "###o########o####",
+    "#_____#.#_______#",
+    "#_____#.###___###",
+    "o_____o.o_______o",
+    "#_____#.###___###",
+    "#_____#.#_______#",
+    "#ooDoo#.###___###",
+    "#..::::::::::::.#",
+    "#######:.~~~~.:.#",
+    "#ppppp#:.~~~~.:.#",
+    "#pppppD:.~~~~.:.#",
+    "#ppppp#:######D##",
+    "#######:#ppp#ppp#",
+    "#ppppp#:Dppp#ppp#",
+    "#pppppD:#ppp#ppp#",
+    "#ppppp#:#ppp#ppp#",
+    "#######D#########",
   ]);
   // Furniture against a wall is floor, not wall (the house's fireplace and kitchen along the back wall).
   assert.equal(layoutMap(BLUEPRINTS.house)[1], "#_________#");
@@ -324,8 +371,101 @@ test("placement map: the particle and its texture are in Core, the script sets e
   const cap = Number(/const MAX_PARTICLES = (\d+);/.exec(script)?.[1]);
   const count = (bp) => layoutOf(bp, "south").reduce((n, c) => n + 1 + c.edges.length, 0);
   assert.equal(count(BLUEPRINTS.farm), 17 * 15 + 2 * (17 + 15)); // 319
+  assert.equal(count(BLUEPRINTS.animal_farm), 17 * 17 + 2 * (17 + 17)); // 357, the biggest map there can be
   for (const bp of Object.values(BLUEPRINTS)) assert.ok(count(bp) <= cap, `${bp.id}: ${count(bp)} particles, the cap is ${cap}`);
   assert.ok(MAX.cols * MAX.rows + 2 * (MAX.cols + MAX.rows) <= cap, "the biggest blueprint allowed doesn't fit the cap");
+});
+
+// ===== animal pens (Blueprint.animals): the animals a finished farm brings must stay in =====
+/**
+ * Walks a pen like an animal would and says what is wrong with it. An animal stands on top of a block with air above
+ * it; it walks to any of the 8 cells around (down any drop) and jumps up at most JUMP blocks. A fence, gate or wall
+ * is 1.5 blocks high, so from the ground it can't be climbed, but from a block next to it (hay, a barrel) it can.
+ * Everything else counts as a full block (flowers too: stricter than the game, never laxer).
+ */
+const JUMP = 1.25;
+function penProblems(bp, pen) {
+  const [cols, rows, layers] = sizeOf(bp);
+  const problems = [];
+  const [c0, r0, l0] = pen.from, [c1, r1, l1] = pen.to;
+  const where = `${bp.id} pen ${pen.pen}`;
+  if (!(c0 <= c1 && r0 <= r1 && l0 === l1 && l0 === bp.kit[2])) return [`${where}: from [${pen.from}] to [${pen.to}] must be a box on the kit's layer, from the back left to the front right`];
+  if (c0 < 1 || r0 < 1 || c1 > cols - 2 || r1 > rows - 2) return [`${where}: the box must be inside the footprint with room for a fence around it`];
+  if (!/^minecraft:\w+$/.test(pen.type) || !(Number.isInteger(pen.count) && pen.count >= 1)) problems.push(`${where}: ${pen.count} x ${pen.type}`);
+  const solid = (c, r, l) => bp.palette[charAt(bp, c, r, l)];
+  const inBox = (c, r) => c >= c0 && c <= c1 && r >= r0 && r <= r1;
+  // Free floor: ground to stand on (not water), and two blocks of air (a cow is taller than one).
+  let free = 0;
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (solid(c, r, l0 - 1) && !/water/.test(solid(c, r, l0 - 1).id) && !solid(c, r, l0) && !solid(c, r, l0 + 1)) free++;
+  if (free < 9 || free < 4 * pen.count) problems.push(`${where}: only ${free} free floor cells (at least 9, and 4 an animal)`);
+  // A gate on its edge, so the farmer gets in.
+  let gates = 0;
+  for (let r = r0 - 1; r <= r1 + 1; r++) for (let c = c0 - 1; c <= c1 + 1; c++) if (!inBox(c, r) && /fence_gate/.test(solid(c, r, l0)?.id ?? "")) gates++;
+  if (gates < 1) problems.push(`${where}: no gate`);
+  /** The heights an animal can stand at in a column (the top of each block with air above it). */
+  const tops = (c, r) => {
+    const out = [];
+    for (let l = 0; l < layers; l++) {
+      const entry = solid(c, r, l);
+      if (entry && !solid(c, r, l + 1)) out.push(l + 1 + (/fence|_wall$/.test(entry.id) ? 0.5 : 0));
+    }
+    return out;
+  };
+  const seen = new Set();
+  const todo = [];
+  const visit = (c, r, h) => {
+    const key = `${c},${r},${h}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    todo.push([c, r, h]);
+  };
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (!solid(c, r, l0)) visit(c, r, l0);
+  const out = new Set();
+  while (todo.length > 0) {
+    const [c, r, h] = todo.pop();
+    if (!inBox(c, r)) out.add(`[${c},${r}]`);
+    for (let dr = -1; dr <= 1; dr++)
+      for (let dc = -1; dc <= 1; dc++) {
+        const nc = c + dc, nr = r + dr;
+        if ((dc === 0 && dr === 0) || nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
+        for (const top of tops(nc, nr)) if (top <= h + JUMP) visit(nc, nr, top);
+      }
+  }
+  if (out.size > 0) problems.push(`${where}: an animal can get out, to ${[...out].slice(0, 6).join(" ")}${out.size > 6 ? ` and ${out.size - 6} more columns` : ""}`);
+  return problems;
+}
+
+test("animal pens: inside the footprint, enough free floor, a gate, fenced so no animal gets out; the worker stands outside", () => {
+  const farm = BLUEPRINTS.animal_farm;
+  assert.deepEqual(farm.animals.map((a) => `${a.pen}: ${a.count} x ${a.type}`).sort(), ["chickens: 2 x minecraft:chicken", "cows: 2 x minecraft:cow", "pigs: 2 x minecraft:pig", "sheep: 2 x minecraft:sheep"]);
+  assert.equal(farm.worker.job, "farmer");
+  for (const bp of all) {
+    const pens = bp.animals ?? [];
+    assert.deepEqual(pens.flatMap((pen) => penProblems(bp, pen)), []);
+    assert.equal(new Set(pens.map((a) => a.pen)).size, pens.length, `${bp.id}: two pens with the same name`);
+    const cells = pens.flatMap((a) => { const list = []; for (let r = a.from[1]; r <= a.to[1]; r++) for (let c = a.from[0]; c <= a.to[0]; c++) list.push(`${c},${r}`); return list; });
+    assert.equal(new Set(cells).size, cells.length, `${bp.id}: two pens overlap`);
+    assert.ok(!cells.includes(`${bp.worker.spot[0]},${bp.worker.spot[1]}`), `${bp.id}: the worker spot is inside a pen`);
+    if (pens.length > 0) assert.equal(charAt(bp, bp.worker.spot[0], bp.worker.spot[1], 0), ":", `${bp.id}: the farmer stands on the path`);
+  }
+  // The check itself: a pen with a hole, with a hay bale by the fence, without a gate, or too small is reported.
+  const broken = (edit) => {
+    const layers = farm.layers.map((layer) => [...layer]);
+    edit((col, row, layer, ch) => { layers[layer][row] = layers[layer][row].slice(0, col) + ch + layers[layer][row].slice(col + 1); });
+    return { ...farm, layers };
+  };
+  const cows = farm.animals.find((a) => a.pen === "cows");
+  const [gc, gr] = [cows.to[0] + 1, cows.from[1] + 1];
+  assert.match(charAt(farm, gc, gr, 1), /E/, "the cows' gate moved: update this test");
+  assert.match(penProblems(broken((set) => set(gc, gr - 1, 1, ".")), cows).join(), /an animal can get out/, "a gap in the fence");
+  assert.match(penProblems(broken((set) => set(cows.to[0], cows.from[1], 1, "H")), cows).join(), /an animal can get out/, "a hay bale next to the fence");
+  assert.match(penProblems(broken((set) => set(gc, gr, 1, "|")), cows).join(), /no gate/);
+  assert.match(penProblems(farm, { ...cows, to: [cows.from[0] + 1, cows.to[1], 1] }).join(), /only 6 free floor cells/);
+  assert.match(penProblems(farm, { ...cows, to: [16, cows.to[1], 1] }).join(), /inside the footprint/);
+  // The chickens' coop is hay with a roof on it: with the roof off, a chicken hops on the hay and over the fence.
+  const chickens = farm.animals.find((a) => a.pen === "chickens");
+  assert.deepEqual(penProblems(farm, chickens), []);
+  assert.match(penProblems(broken((set) => { set(14, 15, 2, "."); set(15, 15, 2, "."); }), chickens).join(), /an animal can get out/, "the coop without its roof");
 });
 
 test("turning: directions, stairs, barrels and logs follow the building; four quarter turns come back", () => {

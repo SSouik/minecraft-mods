@@ -1,6 +1,7 @@
 tile.furn:kit_house.name=House Kit
 tile.furn:kit_coffee_shop.name=Coffee Shop Kit
 tile.furn:kit_grocery_store.name=Grocery Store Kit
-tile.furn:kit_farm.name=Farm Kit
+tile.furn:kit_farm.name=Crop Farm Kit
+tile.furn:kit_animal_farm.name=Animal Farm Kit
 item.furn:wrecking_ball=Wrecking Ball
 furn:build_kits=Build Kits
