@@ -176,6 +176,24 @@ function inPen(e: Entity, pen: BuiltPen): boolean {
   const { x, y, z } = e.location;
   return x >= pen.min.x - 0.5 && x < pen.max.x + 1.5 && z >= pen.min.z - 0.5 && z < pen.max.z + 1.5 && Math.floor(y) >= pen.min.y && Math.floor(y) <= pen.max.y;
 }
+/** The way a vehicle's nose points, as the game's rotation y. */
+const YAW_OF: Record<Cardinal, number> = { south: 0, west: 90, north: 180, east: -90 };
+/** Each vehicle a building parks (Blueprint.vehicles), where it should stand (the tests' own turning) and the
+ *  vehicles of its kind found within 1.5 blocks of there. */
+function vehiclesAt(test: Test, site: Site): { type: string; dir: Cardinal; found: Entity[] }[] {
+  return (site.bp.vehicles ?? []).map((v) => {
+    const spot = cellPos(site, v.at[0], v.at[1], v.at[2]);
+    const location = test.worldLocation({ x: spot.x + 0.5, y: spot.y, z: spot.z + 0.5 });
+    let found: Entity[] = [];
+    try {
+      found = test.getDimension().getEntities({ type: v.type, location, maxDistance: 1.5 });
+    } catch {
+      // an entity type the game doesn't know (the selftest hut's car): nothing can be there
+    }
+    return { type: v.type, dir: DIR_AFTER[site.facing][v.facing], found };
+  });
+}
+const yawOff = (e: Entity, dir: Cardinal): number => Math.abs((((e.getRotation().y - YAW_OF[dir]) % 360) + 540) % 360 - 180);
 
 /** "cows 2, sheep 2, ...": how many animals of its kind each pen holds right now. */
 function penCounts(test: Test, pens: BuiltPen[]): { text: string; counts: Record<string, number> } {
@@ -187,6 +205,7 @@ function penCounts(test: Test, pens: BuiltPen[]): { text: string; counts: Record
 /** Puts the area back: the animals gone, air where the building and its foundation were, the stone floor at its level. */
 function cleanUp(test: Test, site: Site): void {
   if (site.bp.animals) for (const animal of animalsOnSite(test, site)) animal.remove();
+  for (const v of vehiclesAt(test, site)) for (const e of v.found) e.remove();
   const corners = [cellPos(site, 0, 0, 0), cellPos(site, site.cols - 1, site.rows - 1, 0)];
   for (let x = Math.min(corners[0].x, corners[1].x); x <= Math.max(corners[0].x, corners[1].x); x++)
     for (let z = Math.min(corners[0].z, corners[1].z); z <= Math.max(corners[0].z, corners[1].z); z++)
@@ -222,7 +241,7 @@ function compareLayout(test: Test, site: Site): string[] {
       : c.kind === "wall" ? ids[1] !== "minecraft:air"
       : c.kind === "water" ? ids[0] === "minecraft:water"
       : c.kind === "field" ? ids[0] === "minecraft:farmland"
-      : c.kind === "path" ? ids[0] === "minecraft:grass_path"
+      : c.kind === "path" ? /grass_path$|_concrete$/.test(ids[0])
       : c.kind === "pen" ? /grass_block|dirt/.test(ids[0]) && !/fence|planks|masonry|concrete/.test(ids[1])
       : c.kind === "floor" ? !["minecraft:air", "minecraft:grass_block", "minecraft:dirt"].includes(ids[0])
       : true;
@@ -414,6 +433,32 @@ const KEY_BLOCKS: Record<string, { at: [number, number, number]; id: string; dir
     { at: [7, 12, 4], id: "furn:stone_roof_block" },
     { at: [7, 11, 5], id: "minecraft:yellow_concrete" },
   ],
+  police_station: [
+    { at: [4, 7, 1], id: "furn:front_door_white", dir: "south" }, // where the kit stood
+    { at: [4, 7, 2], id: "furn:front_door_white", cell: true },
+    { at: [2, 7, 2], id: "furn:wide_window_vinyl", cell: true },
+    { at: [8, 5, 2], id: "furn:window_vinyl", dir: "east" },
+    // the front desk with its phone
+    { at: [2, 5, 1], id: "furn:kitchen_cabinet_grey_white", dir: "north" },
+    { at: [1, 5, 2], id: "furn:phone", dir: "south" },
+    // the office
+    { at: [2, 1, 1], id: "furn:gaming_desk_black", dir: "south" },
+    { at: [2, 1, 2], id: "furn:gaming_laptop_silver", dir: "south" },
+    { at: [2, 2, 1], id: "furn:gaming_chair_black", dir: "north" },
+    // the holding cell: bars, its door, the bed and the toilet
+    { at: [5, 3, 1], id: "minecraft:iron_bars" },
+    { at: [7, 3, 3], id: "minecraft:iron_bars" },
+    { at: [6, 3, 1], id: "furn:front_door_black", dir: "south" },
+    { at: [6, 3, 2], id: "furn:front_door_black", cell: true },
+    { at: [7, 2, 1], id: "furn:single_bed_grey", dir: "south" },
+    { at: [7, 1, 1], id: "furn:single_bed_grey", cell: true },
+    { at: [5, 1, 1], id: "furn:toilet", dir: "south" },
+    // the parking spot's lines, the sign board
+    { at: [9, 4, 0], id: "minecraft:white_concrete" },
+    { at: [10, 4, 0], id: "minecraft:gray_concrete" },
+    { at: [12, 7, 0], id: "minecraft:white_concrete" },
+    { at: [4, 7, 5], id: "minecraft:blue_concrete" },
+  ],
 };
 
 for (const bp of Object.values(BLUEPRINTS))
@@ -474,6 +519,12 @@ for (const bp of Object.values(BLUEPRINTS))
           const all = animalsOnSite(test, site).length;
           if (all !== pens.reduce((n, pen) => n + pen.count, 0)) wrong.push(`${all} farm animals on the farm, some outside their pen`);
         } else if (event!.pens !== undefined) wrong.push("a building without animals should send no pens");
+        // Its vehicles (the police car, the fire truck): one each on its spot, nose the right way (Cooper City Cars is on here).
+        for (const v of vehiclesAt(test, site)) {
+          animals += `; ${v.found.length} ${v.type} parked${v.found[0] ? `, nose ${v.dir} (${yawOff(v.found[0], v.dir).toFixed(0)} degrees off)` : ""}`;
+          if (v.found.length !== 1) wrong.push(`${v.found.length} ${v.type} on its spot, should be 1`);
+          else if (yawOff(v.found[0], v.dir) > 5) wrong.push(`the ${v.type} faces ${v.found[0].getRotation().y}, should face ${v.dir}`);
+        }
 
         note(test, `cooper-city:${name}`, `${blocks} blocks right in ${ticks} ticks after the tap (waiting its turn included)${animals}${wrong.length > 0 ? `; ${wrong.length} wrong` : ""}`);
         cleanUp(test, site);
@@ -1558,11 +1609,16 @@ for (const [i, bp] of Object.values(BLUEPRINTS).entries()) {
       const alive = herd.filter((e) => e.isValid && e.hasTag(ANIMAL_TAG)).length;
       const brought = (bp.animals ?? []).reduce((n, a) => n + a.count, 0);
       for (const animal of herd) animal.remove();
+      // Its vehicles stay too, where they were parked.
+      const parked = vehiclesAt(test, site);
+      const cars = parked.reduce((n, v) => n + v.found.filter((e) => e.isValid).length, 0);
+      for (const v of parked) for (const e of v.found) e.remove();
       await test.idle(10);
       const { wrong, cells } = leftOf(test, site);
       const changed = changedAround(before, around(test, site));
       const items = itemsAt(test, site);
-      note(test, `cooper-city:${name}`, `facing ${facing}: up in ${up} ticks, down in ${ticks} ticks (waiting its turn included); ${cells} cells clean (${wrong.length} wrong); ${changed.length} blocks around it changed; items lying there: ${listOf(items)}${bp.animals ? `; ${alive} of its ${brought} animals still there` : ""}`);
+      note(test, `cooper-city:${name}`, `facing ${facing}: up in ${up} ticks, down in ${ticks} ticks (waiting its turn included); ${cells} cells clean (${wrong.length} wrong); ${changed.length} blocks around it changed; items lying there: ${listOf(items)}${bp.animals ? `; ${alive} of its ${brought} animals still there` : ""}${parked.length ? `; ${cars} of its ${parked.length} vehicles still parked` : ""}`);
+      expect(cars === parked.length, `${cars} of the ${bp.name}'s ${parked.length} vehicles were still there after it came down`);
       cleanUpWreck(test, site, markers);
       expect(alive === brought, `${alive} of the ${bp.name}'s ${brought} animals were still there after it came down`);
       expect(wrong.length === 0, `${wrong.length} of ${cells} cells weren't cleared: ${wrong.slice(0, 6).join("; ")}`);
