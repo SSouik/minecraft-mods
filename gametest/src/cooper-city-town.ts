@@ -4,7 +4,7 @@
 // The tests work out where every block should be with their own turning tables (TURN, DIR_AFTER), not Core's maths.
 import { BlockPermutation, Direction, type Entity, GameMode, ItemStack, system, Vector3 } from "@minecraft/server";
 import { LookDuration, type SimulatedPlayer, type Test } from "@minecraft/server-gametest";
-import { BLUEPRINTS, SELFTEST, layoutOf, pensOf as recordPens, type Blueprint, type Cardinal, type Entry } from "./blueprints.js";
+import { BLUEPRINTS, SELFTEST, inLayout, layoutOf, pensOf as recordPens, type Blueprint, type Cardinal, type Entry } from "./blueprints.js";
 import { BIG_FLOOR, BIG_FLOOR_SIDE, expect, gametest, note } from "./harness.js";
 
 /** Kit builds run apart from the other tests (they place hundreds of blocks), and at most 8 buildings at a time (two
@@ -192,7 +192,10 @@ function cleanUp(test: Test, site: Site): void {
 function compareLayout(test: Test, site: Site): string[] {
   const wrong: string[] = [];
   const cells = layoutOf(site.bp, site.facing);
-  if (cells.length !== site.cols * site.rows) wrong.push(`the map has ${cells.length} tiles for ${site.cols} x ${site.rows} columns`);
+  // Columns the building leaves alone in every layer (" " all the way up) are not on the map.
+  let touched = 0;
+  for (let row = 0; row < site.rows; row++) for (let col = 0; col < site.cols; col++) if (inLayout(site.bp, col, row)) touched++;
+  if (cells.length !== touched) wrong.push(`the map has ${cells.length} tiles for ${touched} columns the building touches`);
   for (const c of cells) {
     const at = cellPos(site, c.col, c.row, 0);
     const where = `map tile [${c.col},${c.row}] (${c.kind})`;
