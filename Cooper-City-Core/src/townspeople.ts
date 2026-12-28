@@ -267,6 +267,8 @@ export function say(person: Entity, line: string): void {
 
 /** A tap: the townsperson says a line (in chat, to everybody near), turns to the player, and a heart pops up. */
 function talk(person: Entity, player: Player): void {
+  // Somebody else answers this tap instead (a shopkeeper at work opens the shop: shops.ts).
+  if (tapAnswers.some((answer) => answer(person, player))) return;
   const last = lastTalk.get(player.id);
   if (last && system.currentTick - last.tick < TALK_COOLDOWN_TICKS) return;
   say(person, nextLine(player, person));
@@ -392,6 +394,29 @@ function doorTick(toggleDoor: (door: Block) => void): void {
     });
   }
   closeDoorsBehind(toggleDoor);
+}
+
+/**
+ * Other parts of Core that answer a tap on a townsperson instead of the hello (shops.ts: a shopkeeper at work opens
+ * the shop). An answer returns true when it took the tap; the first one that does wins, and then nothing is said.
+ */
+type TapAnswer = (person: Entity, player: Player) => boolean;
+const tapAnswers: TapAnswer[] = [];
+export function answerTaps(answer: TapAnswer): void {
+  tapAnswers.push(answer);
+}
+
+/**
+ * Is this townsperson a worker of a build kit, at work right now: it has a work spot (it came with a kit building)
+ * and stands within WORK_RANGE of it, in that dimension, and isn't on its way out.
+ */
+export function isAtWork(person: Entity): boolean {
+  if (!person.isValid || leaving.has(person.id)) return false;
+  const spot = person.getDynamicProperty(WORK_SPOT_PROPERTY);
+  if (!isVector(spot)) return false;
+  if (String(person.getDynamicProperty(WORK_DIMENSION_PROPERTY) ?? person.dimension.id) !== person.dimension.id) return false;
+  const at = person.location;
+  return Math.hypot(at.x - spot.x, at.y - spot.y, at.z - spot.z) <= WORK_RANGE;
 }
 
 /** Who tapped which townsperson, and when (from the tap itself, just before the townsperson's own event). */

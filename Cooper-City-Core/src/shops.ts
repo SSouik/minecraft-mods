@@ -1,0 +1,281 @@
+// The shops of Cooper City (2026-12-28): the barista of a Coffee Shop and the grocer of a Grocery Store (build kit
+// workers, Cooper City Town + Cooper City Life) sell Cooper City Food for Cooper Coins.
+//
+// A tap on a shopkeeper who is at work (isAtWork in townspeople.ts: a kit worker near its work spot) opens the shop
+// menu instead of the hello: an ActionFormData with the shop's name, the coins you have and one button per item
+// with its icon and price. A shopkeeper away from work, or anybody else, says hello as before.
+//
+// Buying is buy() (player, shopkeeper, item), which makes no use of the form, so the GameTests can drive it with
+// the script event SHOP_BUY_EVENT:
+//  - Checks first, nothing changes when one fails: the shopkeeper sells (a barista or grocer at work), the item is
+//    on its list and exists (Cooper City Food is on), the player is near and has the coins.
+//  - Then the coins are taken out of the inventory, and the item is given with `give` (an item added by script can
+//    stay invisible, see cars.ts). With no room for it, it is dropped at the player's feet. Should giving fail
+//    anyway, the coins are given back: coins are never taken without the item.
+// With Cooper City Food off there is nothing to sell, and the shopkeeper says hello like everybody.
+import { ItemStack, ItemTypes, system, world, type Entity, type Player, type Container } from "@minecraft/server";
+import { ActionFormData } from "@minecraft/server-ui";
+import { answerTaps, isAtWork, isKid, jobOf, say, type Job } from "./townspeople.js";
+import { coinsText, noteShopSpending } from "./mayor.js";
+
+// ===== TUNABLES: change these, rebuild, deploy, /reload =====
+const COIN = "furn:cooper_coin";
+/** One item for sale: its id, its name on the button (as in Cooper City Food's en_US.lang) and its price in Cooper Coins. */
+export interface ShopItem {
+  item: string;
+  name: string;
+  price: number;
+}
+export interface Shop {
+  /** Whose shop it is. */
+  job: Job;
+  /** The menu's title. */
+  title: string;
+  /** What they say in chat after a sale; {name} is the shopkeeper, {item} what was bought. */
+  thanks: readonly string[];
+  items: readonly ShopItem[];
+}
+/** The shops and their prices. The daily taxes are 3 a worker and 1 a resident, so a small town buys a few things a day. */
+export const SHOPS: Record<"coffee_shop" | "grocery_store", Shop> = {
+  coffee_shop: {
+    job: "barista",
+    title: "Coffee Shop",
+    thanks: ["{name}: Here's your {item}. Enjoy!", "{name}: One {item}, coming right up!", "{name}: Thank you! Have a lovely day!"],
+    items: [
+      { item: "furn:takeaway_coffee", name: "Coffee", price: 2 },
+      { item: "furn:hot_cocoa", name: "Hot Cocoa", price: 2 },
+      { item: "furn:latte", name: "Latte", price: 3 },
+      { item: "furn:blueberry_muffin", name: "Blueberry Muffin", price: 2 },
+      { item: "furn:chocolate_chip_cookie", name: "Chocolate Chip Cookie", price: 1 },
+      { item: "furn:croissant", name: "Croissant", price: 2 },
+    ],
+  },
+  grocery_store: {
+    job: "grocer",
+    title: "Grocery Store",
+    thanks: ["{name}: Thanks for shopping with us!", "{name}: One {item}. Fresh today!", "{name}: Thank you! Come again soon!"],
+    items: [
+      { item: "furn:bread_loaf", name: "Bread Loaf", price: 2 },
+      { item: "furn:red_apple", name: "Red Apple", price: 1 },
+      { item: "furn:banana", name: "Banana", price: 1 },
+      { item: "furn:cheese_wedge", name: "Cheese Wedge", price: 2 },
+      { item: "furn:milk_carton", name: "Milk Carton", price: 2 },
+    ],
+  },
+};
+export type ShopId = keyof typeof SHOPS;
+/** How near the shopkeeper a player must be when the sale happens (blocks; a tap reaches about 4, the menu may stay open while they step back). */
+const SHOP_REACH = 8;
+/** Ticks before the same player's tap opens a shop again (a tap can arrive as two events). */
+const SHOP_COOLDOWN_TICKS = 10;
+const NAME_COLOUR = "§e";
+/**
+ * Script events (namespace furn), for the GameTests:
+ *  - `furn:shop_buy {"player": name, "keeper": entity id, "item": id}`: buy() as if picked in the menu, answered
+ *    with furn:shop_buy_result (JSON BuyResult plus player and item).
+ *  - `furn:shop_state <player name>` is answered with furn:shop_state_result: how often a tap opened a shop for
+ *    them, and the shop and items of the last one.
+ */
+const SHOP_BUY_EVENT = "furn:shop_buy";
+const SHOP_BUY_RESULT_EVENT = "furn:shop_buy_result";
+const SHOP_STATE_EVENT = "furn:shop_state";
+const SHOP_STATE_RESULT_EVENT = "furn:shop_state_result";
+
+// The game provides console (it writes to the content log); tsconfig has no DOM types.
+declare const console: { warn(message: string): void };
+const warned = new Set<string>();
+function safe(label: string, fn: () => void): void {
+  try {
+    fn();
+  } catch (err) {
+    if (warned.has(label)) return;
+    warned.add(label);
+    console.warn(`[Cooper City] shops ${label}: ${String(err)}`);
+  }
+}
+
+const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!;
+const nameOf = (person: Entity): string => `${NAME_COLOUR}${person.nameTag || "the shopkeeper"}§r`;
+
+// ===== The shop =====
+/** The shop this townsperson keeps right now: a barista or grocer at work. Anybody else keeps none. */
+export function shopOf(keeper: Entity): ShopId | undefined {
+  if (!keeper.isValid || isKid(keeper) || !isAtWork(keeper)) return undefined;
+  const job = jobOf(keeper);
+  return (Object.keys(SHOPS) as ShopId[]).find((id) => SHOPS[id].job === job);
+}
+
+/** What a shop has on its shelves: the items of its list that exist (Cooper City Food is on). */
+export function onSale(shop: ShopId): ShopItem[] {
+  return SHOPS[shop].items.filter((i) => ItemTypes.get(i.item) !== undefined);
+}
+
+// ===== Coins =====
+const inventoryOf = (player: Player): Container | undefined => player.getComponent("minecraft:inventory")?.container;
+
+/** The Cooper Coins in a player's inventory. */
+export function coinsOf(player: Player): number {
+  const inv = inventoryOf(player);
+  if (!inv) return 0;
+  let coins = 0;
+  for (let slot = 0; slot < inv.size; slot++) {
+    const stack = inv.getItem(slot);
+    if (stack?.typeId === COIN) coins += stack.amount;
+  }
+  return coins;
+}
+
+/** Takes exactly this many coins out of the inventory, from the last slot backwards (the hotbar last). False, and nothing taken, without enough. */
+function takeCoins(player: Player, coins: number): boolean {
+  const inv = inventoryOf(player);
+  if (!inv || coinsOf(player) < coins) return false;
+  let left = coins;
+  for (let slot = inv.size - 1; slot >= 0 && left > 0; slot--) {
+    const stack = inv.getItem(slot);
+    if (stack?.typeId !== COIN) continue;
+    if (stack.amount <= left) {
+      left -= stack.amount;
+      inv.setItem(slot, undefined);
+    } else {
+      stack.amount -= left;
+      left = 0;
+      inv.setItem(slot, stack);
+    }
+  }
+  return true;
+}
+
+/** Room for one more of this item: an empty slot, or a stack of it that isn't full. */
+function hasRoomFor(player: Player, item: string): boolean {
+  const inv = inventoryOf(player);
+  if (!inv) return false;
+  if (inv.emptySlotsCount > 0) return true;
+  for (let slot = 0; slot < inv.size; slot++) {
+    const stack = inv.getItem(slot);
+    if (stack?.typeId === item && stack.amount < stack.maxAmount) return true;
+  }
+  return false;
+}
+
+// ===== Buying =====
+/**
+ * What buy() did: "bought" (paid `price`, the item given or `dropped` at the feet), "short" (`need` more coins),
+ * "closed" (not a shopkeeper at work), "unknown" (not sold here, or Cooper City Food is off), "away" (the player
+ * isn't near the shopkeeper), "failed" (the item couldn't be given; the coins were given back).
+ * `coins` is what the player holds afterwards.
+ */
+export interface BuyResult {
+  result: "bought" | "short" | "closed" | "unknown" | "away" | "failed";
+  price: number;
+  need: number;
+  coins: number;
+  dropped: boolean;
+}
+
+/** A player buys one item from a shopkeeper. Everything is checked before anything changes. */
+export function buy(player: Player, keeper: Entity, item: string): BuyResult {
+  const answer = (result: BuyResult["result"], price = 0, need = 0, dropped = false): BuyResult => ({ result, price, need, coins: coinsOf(player), dropped });
+  const shop = shopOf(keeper);
+  if (!shop) return answer("closed");
+  const ware = onSale(shop).find((i) => i.item === item);
+  if (!ware) return answer("unknown");
+  if (player.dimension.id !== keeper.dimension.id) return answer("away");
+  const { x, y, z } = player.location, at = keeper.location;
+  if (Math.hypot(x - at.x, y - at.y, z - at.z) > SHOP_REACH) return answer("away");
+  const have = coinsOf(player);
+  if (have < ware.price) return answer("short", ware.price, ware.price - have);
+  if (!takeCoins(player, ware.price)) return answer("short", ware.price, ware.price - coinsOf(player));
+  // Paid: now the item. Room is looked at after paying (the coins may have freed a slot).
+  let dropped = false;
+  try {
+    if (hasRoomFor(player, ware.item)) {
+      const done = player.runCommand(`give @s ${ware.item} 1`);
+      if (done.successCount === 0) throw new Error("give failed");
+    } else {
+      player.dimension.spawnItem(new ItemStack(ware.item, 1), player.location);
+      dropped = true;
+    }
+  } catch {
+    // Never coins without the item: they go back.
+    player.runCommand(`give @s ${COIN} ${ware.price}`);
+    return answer("failed", ware.price);
+  }
+  safe("spending", () => noteShopSpending(ware.price));
+  safe("thanks", () => say(keeper, pick(SHOPS[shop].thanks).replaceAll("{name}", nameOf(keeper)).replaceAll("{item}", ware.name)));
+  return answer("bought", ware.price, 0, dropped);
+}
+
+// ===== The menu =====
+/** Per player: when a tap last opened a shop, how often it did, and what it showed (for the GameTests). */
+const lastOpened = new Map<string, number>();
+const opened = new Map<string, { count: number; shop: ShopId; items: string[] }>();
+
+/** The shop menu. `note` goes at the top (what just happened). After a choice it opens again, until closed. */
+function showShop(player: Player, keeper: Entity, shop: ShopId, note = ""): void {
+  if (!player.isValid || !keeper.isValid) return;
+  const items = onSale(shop);
+  const coins = coinsOf(player);
+  const lines = [note, note ? "" : undefined, `Hi! I'm ${keeper.nameTag || "the shopkeeper"}. What would you like?`, "", `You have §l${coinsText(coins)}§r.`].filter((l) => l !== undefined);
+  const form = new ActionFormData().title(SHOPS[shop].title).body(lines.join("\n"));
+  for (const ware of items) form.button(`${ware.name}\n${coinsText(ware.price)}`, `textures/items/${ware.item.split(":")[1]}`);
+  // Closed, busy (another screen is open) or not a real player (a GameTest's simulated one): nothing to do.
+  form
+    .show(player)
+    .then((response) => {
+      if (response.canceled || response.selection === undefined) return;
+      const ware = items[response.selection];
+      if (!ware) return;
+      const done = buy(player, keeper, ware.item);
+      if (done.result === "bought") showShop(player, keeper, shop, `§aThank you! Here is your ${ware.name}.${done.dropped ? " Your bag is full, so it's on the floor." : ""}§r`);
+      else if (done.result === "short") showShop(player, keeper, shop, `§cYou need ${done.need} more Cooper Coin${done.need === 1 ? "" : "s"} for the ${ware.name}.§r`);
+    })
+    .catch(() => undefined);
+}
+
+/** A tap on a townsperson: a shopkeeper at work opens the shop (true: no hello). */
+function tapped(keeper: Entity, player: Player): boolean {
+  const shop = shopOf(keeper);
+  if (!shop) return false;
+  const items = onSale(shop);
+  if (items.length === 0) return false;
+  const now = system.currentTick;
+  if (now - (lastOpened.get(player.id) ?? -SHOP_COOLDOWN_TICKS) < SHOP_COOLDOWN_TICKS) return true;
+  lastOpened.set(player.id, now);
+  opened.set(player.id, { count: (opened.get(player.id)?.count ?? 0) + 1, shop, items: items.map((i) => i.item) });
+  safe("turn", () => keeper.teleport(keeper.location, { facingLocation: player.getHeadLocation() }));
+  showShop(player, keeper, shop);
+  return true;
+}
+
+/** Called once by main.ts. */
+export function registerShops(): void {
+  answerTaps((keeper, player) => {
+    let took = false;
+    safe("tap", () => void (took = tapped(keeper, player)));
+    return took;
+  });
+  world.afterEvents.playerLeave.subscribe(({ playerId }) => {
+    lastOpened.delete(playerId);
+    opened.delete(playerId);
+  });
+  system.afterEvents.scriptEventReceive.subscribe(
+    ({ id, message }) => {
+      if (id === SHOP_BUY_EVENT) {
+        safe("buy event", () => {
+          const ask = JSON.parse(message) as { player?: unknown; keeper?: unknown; item?: unknown };
+          const player = world.getAllPlayers().find((p) => p.name === ask.player);
+          const keeper = typeof ask.keeper === "string" ? world.getEntity(ask.keeper) : undefined;
+          if (!player || typeof ask.item !== "string") return;
+          const done: BuyResult = keeper ? buy(player, keeper, ask.item) : { result: "closed", price: 0, need: 0, coins: coinsOf(player), dropped: false };
+          system.sendScriptEvent(SHOP_BUY_RESULT_EVENT, JSON.stringify({ ...done, player: player.name, item: ask.item }));
+        });
+      } else if (id === SHOP_STATE_EVENT) {
+        safe("state event", () => {
+          const player = world.getAllPlayers().find((p) => p.name === message.trim());
+          if (player) system.sendScriptEvent(SHOP_STATE_RESULT_EVENT, JSON.stringify({ player: player.name, opened: 0, shop: "", items: [], ...opened.get(player.id) }));
+        });
+      }
+    },
+    { namespaces: ["furn"] },
+  );
+}
