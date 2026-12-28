@@ -1783,6 +1783,14 @@ export const KIT_PICTURES = {
     rect(g, 3, 7, 10, 6, "#a5523e"); for (const y of [8, 10]) rect(g, 3, y, 10, 1, "#8a4436");
     rect(g, 4, 9, 2, 2, "#8fd0ff"); rect(g, 10, 9, 2, 2, "#8fd0ff"); rect(g, 7, 9, 2, 4, "#f4f4f0"); px(g, 8, 11, "#9a958c");
   },
+  fire_station: (g) => {
+    rect(g, 3, 4, 10, 2, "#f4f4f0"); rect(g, 4, 4, 1, 2, "#d23a2a"); rect(g, 6, 4, 1, 2, "#d23a2a"); rect(g, 9, 4, 1, 2, "#d23a2a"); rect(g, 11, 4, 1, 2, "#d23a2a"); // the sign board, red letters
+    px(g, 12, 3, "#f2c14e"); px(g, 3, 3, "#f2c14e"); // the bell and the light on the roof
+    rect(g, 3, 6, 10, 7, "#b3412f"); for (const y of [8, 10]) rect(g, 3, y, 10, 1, "#943526");
+    rect(g, 4, 7, 6, 6, "#f4f4f0"); for (const y of [8, 10, 12]) rect(g, 4, y, 6, 1, "#c9c4ba"); // the big bay door
+    rect(g, 5, 7, 4, 1, "#8fd0ff"); // its windows
+    rect(g, 11, 8, 1, 2, "#8fd0ff"); rect(g, 11, 11, 1, 2, "#d23a2a"); // a window and the side door
+  },
 };
 function kitSide(draw) {
   const g = image(16, 16, K.wood);
