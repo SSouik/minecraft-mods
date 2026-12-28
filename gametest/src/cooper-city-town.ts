@@ -35,6 +35,10 @@ const DIR_AFTER: Record<Cardinal, Record<Cardinal, Cardinal>> = {
   north: { north: "south", east: "west", south: "north", west: "east" },
   east: { north: "west", east: "north", south: "east", west: "south" },
 };
+/** facing_direction (ladders, barrels): 2 north, 3 south, 4 west, 5 east turn with the building; 0 down and 1 up don't. */
+const FACING_DIRS: Cardinal[] = ["north", "south", "west", "east"];
+const facingDirAfter = (facing: Cardinal, value: number): number =>
+  value >= 2 && value <= 5 ? 2 + FACING_DIRS.indexOf(DIR_AFTER[facing][FACING_DIRS[value - 2]]) : value;
 
 // ===== the "building finished" script event Core sends =====
 interface BuiltPen {
@@ -278,7 +282,10 @@ function compare(test: Test, site: Site): { wrong: string[]; blocks: number } {
     }
     if (entry.part) return; // filled by its multi-block anchor: its states are the anchor's business
     for (const [name, value] of Object.entries(entry.states ?? {})) {
-      const want = name === "minecraft:cardinal_direction" ? DIR_AFTER[site.facing][value as Cardinal] : value;
+      const want =
+        name === "minecraft:cardinal_direction" ? DIR_AFTER[site.facing][value as Cardinal]
+        : name === "facing_direction" ? facingDirAfter(site.facing, value as number)
+        : value;
       const got = stateOf(test, at, name);
       if (got !== want) wrong.push(`${where} ${entry.id} ${name} should be ${String(want)}, is ${String(got)}`);
     }
