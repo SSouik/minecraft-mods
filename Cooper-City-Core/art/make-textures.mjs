@@ -1759,6 +1759,13 @@ export const KIT_PICTURES = {
     rect(g, 7, 8, 2, 3, "#2b2b31");
     rect(g, 3, 11, 10, 1, "#bdb8ab"); rect(g, 2, 12, 12, 1, "#9a958c");
   },
+  // the Police Station: a red brick building with a blue sign and a gold badge on it, a blue light on the roof, a white door
+  police_station: (g) => {
+    rect(g, 7, 3, 2, 1, "#3d8bff"); px(g, 7, 3, "#9cc8ff"); // the light
+    rect(g, 3, 4, 10, 3, "#2f4aa0"); rect(g, 7, 4, 2, 3, "#f2c14e"); px(g, 7, 6, "#c9962a"); px(g, 8, 4, "#ffe08a"); // sign and badge
+    rect(g, 3, 7, 10, 6, "#a5523e"); for (const y of [8, 10]) rect(g, 3, y, 10, 1, "#8a4436");
+    rect(g, 4, 9, 2, 2, "#8fd0ff"); rect(g, 10, 9, 2, 2, "#8fd0ff"); rect(g, 7, 9, 2, 4, "#f4f4f0"); px(g, 8, 11, "#9a958c");
+  },
 };
 function kitSide(draw) {
   const g = image(16, 16, K.wood);
