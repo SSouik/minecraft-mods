@@ -87,7 +87,7 @@ const eachCell = (bp, fn) => {
 };
 
 test("there is a blueprint for every kit", () => {
-  assert.deepEqual(Object.keys(BLUEPRINTS).sort(), ["animal_farm", "bank", "coffee_shop", "farm", "grocery_store", "house", "police_station"]);
+  assert.deepEqual(Object.keys(BLUEPRINTS).sort(), ["animal_farm", "bank", "coffee_shop", "farm", "fire_station", "grocery_store", "house", "police_station"]);
   for (const [id, bp] of Object.entries(BLUEPRINTS)) assert.equal(bp.id, id);
 });
 

@@ -23,6 +23,9 @@
     "furn_kit_police_station": {
       "textures": "textures/items/kit_police_station"
     },
+    "furn_kit_fire_station": {
+      "textures": "textures/items/kit_fire_station"
+    },
     "furn_wrecking_ball": {
       "textures": "textures/items/wrecking_ball"
     }

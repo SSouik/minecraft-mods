@@ -41,6 +41,8 @@ const LOOKS = [
   [/black_concrete/, "#1b1c20", "full"],
   [/fuel_pump/, "#d62828", "small"],
   [/ladder/, "#b8935a", "low"],
+  [/iron_chain/, "#55595f", "post"],
+  [/bunk_bed_oak/, "#a0784a", "full"],
   [/bookshelf|dresser|wardrobe/, "#7a5a34", "full"],
   [/kitchen_cabinet_walnut/, "#6b4a2f", "full"],
   [/armchair_green/, "#4f8a3c", "small"],

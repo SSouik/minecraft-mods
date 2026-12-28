@@ -17,6 +17,9 @@
     "furn_kit_farm": {
       "textures": "textures/blocks/kit_farm"
     },
+    "furn_kit_fire_station": {
+      "textures": "textures/blocks/kit_fire_station"
+    },
     "furn_kit_grocery_store": {
       "textures": "textures/blocks/kit_grocery_store"
     },
