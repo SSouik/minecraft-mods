@@ -751,8 +751,13 @@ gametest(
     const list = (from: number, to: number): string => up.slice(from, to).map((n) => (n / 4).toFixed(1)).join(" ");
     note(test, `${CLS}:still_looks_at_players_after_a_hello`, `seconds of ${LOOK_WATCH_TICKS / 20} spent looking up at a player on a pillar (more than ${LOOK_UP} degrees up), starting 6 s after a hello: grown-ups that said hello ${list(0, 4)}, grown-ups that never did ${list(4, 8)}; kids that said hello ${list(8, 10)}, kids that never did ${list(10, 12)}; tapped from the pillar, two looked up at the player for ${stared.map((n) => (n / 4).toFixed(1)).join(" and ")} of the 3 s from half a second after`);
     const hello = [...up.slice(0, 4), ...up.slice(8, 10)], never = [...up.slice(4, 8), ...up.slice(10, 12)];
-    expect(Math.min(...never) >= 4, "a townsperson that never said hello didn't look at the player either, so the test proves nothing");
-    expect(Math.min(...hello) >= 4, `a townsperson that said hello once looked at the player for ${(Math.min(...hello) / 4).toFixed(1)} s of ${LOOK_WATCH_TICKS / 20} afterwards (the others ${(Math.min(...never) / 4).toFixed(1)} s or more): the hello took its look_at_player away`);
+    // Looks are random (look_at_player probability 0.08, kids 0.15), so one townsperson can look up for under a second
+    // by chance (0.8 s seen once). The bug gives every one that said hello exactly 0.0, so the groups are compared:
+    // with the bug all six are 0; without it at most one may be, and together they look up at least a quarter as long.
+    const sum = (list: number[]): number => list.reduce((a, b) => a + b, 0);
+    const zeros = (list: number[]): number => list.filter((n) => n === 0).length;
+    expect(zeros(never) <= 1 && sum(never) >= 24, `the townspeople that never said hello looked at the player for only ${(sum(never) / 4).toFixed(1)} s in all (${zeros(never)} never did), so the test proves nothing`);
+    expect(zeros(hello) <= 1 && sum(hello) * 4 >= sum(never), `the townspeople that said hello looked at the player for ${(sum(hello) / 4).toFixed(1)} s in all afterwards and ${zeros(hello)} of 6 never did (those that never said hello: ${(sum(never) / 4).toFixed(1)} s): the hello took their look_at_player away`);
     expect(Math.min(...stared) >= 11, `after a tap a townsperson looked at the player for only ${(Math.min(...stared) / 4).toFixed(1)} of 3 s`);
   },
   { maxTicks: 1200, batch: "cooper-city-life-looks" },
