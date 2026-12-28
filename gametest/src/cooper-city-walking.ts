@@ -440,9 +440,16 @@ gametest(
       await test.idle(10);
       send(test, grocer!, target);
       send(test, neighbour, neighbourTarget);
-      let back = 0, farthest = 0, was = off(test, grocer!, spot);
+      let back = 0, farthest = 0, was = off(test, grocer!, spot), frozen = false;
       const [w, n] = await watch(test, [grocer!, neighbour], 500, () => {
-        if (!grocer!.isValid || grocer!.hasTag(DONE_TAG) || grocer!.hasTag(FAILED_TAG)) return;
+        if (!grocer!.isValid) return;
+        if (grocer!.hasTag(DONE_TAG) || grocer!.hasTag(FAILED_TAG)) {
+          // Held where the walk ended: otherwise its own home pull can walk it back under WORK_FAR_RANGE before the
+          // next leash check, and with the player in sight the leash then rightly leaves it (seen: 15.5 blocks off).
+          if (!frozen) grocer!.addEffect("slowness", 400, { amplifier: 255, showParticles: false });
+          frozen = true;
+          return;
+        }
         const now = off(test, grocer!, spot);
         back = Math.max(back, was - now);
         farthest = Math.max(farthest, now);
@@ -451,7 +458,7 @@ gametest(
       // (How far it got is measured during the walk: the leash can have it back in the very tick it arrives.)
       // The walk is over: now the leash has it again (further than WORK_FAR_RANGE: put back whoever is looking).
       let home = -1;
-      // Three leash checks (one was missed once in about five full runs after #94; the reason is in the failure message).
+      // Three leash checks.
       for (let tick = 2; tick <= WORK_CHECK_TICKS * 3 + 10 && home < 0; tick += 2) {
         await test.idle(2);
         if (grocer!.isValid && off(test, grocer!, spot) < 0.6) home = tick;
