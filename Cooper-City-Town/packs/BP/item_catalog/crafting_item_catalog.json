@@ -19,7 +19,17 @@
               "furn:kit_bank",
               "furn:kit_police_station",
               "furn:kit_fire_station",
+              "furn:kit_mail_office",
               "furn:wrecking_ball"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:mailbox",
+              "name": "furn:street"
+            },
+            "items": [
+              "furn:mailbox"
             ]
           }
         ]

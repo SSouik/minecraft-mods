@@ -26,11 +26,20 @@
     "furn_kit_house": {
       "textures": "textures/blocks/kit_house"
     },
+    "furn_kit_mail_office": {
+      "textures": "textures/blocks/kit_mail_office"
+    },
     "furn_kit_police_station": {
       "textures": "textures/blocks/kit_police_station"
     },
     "furn_kit_top": {
       "textures": "textures/blocks/kit_top"
+    },
+    "furn_mailbox_blue": {
+      "textures": "textures/blocks/mailbox_blue"
+    },
+    "furn_mailbox_label": {
+      "textures": "textures/blocks/mailbox_label"
     },
     "furn_plastic_black": {
       "textures": "textures/blocks/plastic_black"

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:mailbox",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:street"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_mailbox"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:mailbox.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:mailbox",
+        "replace_block_item": true
+      }
+    }
+  }
+}

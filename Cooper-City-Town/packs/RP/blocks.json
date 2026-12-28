@@ -23,5 +23,11 @@
   },
   "furn:kit_fire_station": {
     "sound": "wood"
+  },
+  "furn:mailbox": {
+    "sound": "metal"
+  },
+  "furn:kit_mail_office": {
+    "sound": "wood"
   }
 }
