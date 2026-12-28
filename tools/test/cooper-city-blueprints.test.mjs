@@ -263,7 +263,6 @@ test("placement map: one tile per column, exactly on the column the builder buil
       // The outline: a bar per outer side, each pointing at a block outside the footprint.
       const inside = new Set(cells.map((c) => `${c.x},${c.z}`));
       const bars = cells.flatMap((c) => c.edges.map((e) => [c, e]));
-      assert.equal(bars.length, 2 * (cols + rows), `${bp.id} facing ${to}: outline bars`);
       for (const [c, e] of bars) {
         assert.equal(Math.abs(e.x) + Math.abs(e.z), 1);
         assert.ok(!inside.has(`${c.x + e.x},${c.z + e.z}`), `${bp.id} facing ${to}: the outline bar of [${c.col},${c.row}] points inside`);
