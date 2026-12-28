@@ -82,7 +82,9 @@ async function walkStats(test: Test): Promise<WalkStats> {
 const tripOf = (s: DailyState, person: Entity): Trip | undefined => s.trips.find((t) => t.id === person.id);
 const setTime = (t: number | "off"): void => system.sendScriptEvent("furn:daily_time", String(t));
 const setTune = (tune: Record<string, unknown> | "reset"): void => system.sendScriptEvent("furn:daily_tune", tune === "reset" ? "reset" : JSON.stringify(tune));
-function reset(): void {
+/** After a test: its townspeople go (they would go on taking trips during the next tests), and Core's day is back to normal. */
+function reset(test?: Test): void {
+  if (test) for (const p of test.getDimension().getEntities({ type: PERSON, tags: [TAG] })) if (p.isValid) p.remove();
   setTime("off");
   setTune("reset");
   system.sendScriptEvent("furn:daily", "on");
@@ -160,7 +162,7 @@ gametest(
       expect(!person.hasTag("furn_out"), "still tagged furn_out after the trip");
       note(test, id, `went out after ${(out / 20).toFixed(1)} s, at the coffee shop ${((out + there) / 20).toFixed(1)} s after spawning, held still (${held.toFixed(2)} blocks in 1 s), back ${(back / 20).toFixed(1)} s later, ${off.toFixed(2)} blocks from its start`);
     } finally {
-      reset();
+      reset(test);
     }
   },
   { maxTicks: 2400, batch: "cooper-city-daily-visit" },
@@ -226,7 +228,7 @@ gametest(
       expect(again >= 0, "the barista didn't go to work the next morning");
       note(test, id, `home to work (${fromWork.toFixed(1)} blocks, out of the front door) in ${(toWork / 20).toFixed(1)} s, ${atWork.toFixed(2)} from the work spot; home in the evening in ${(home / 20).toFixed(1)} s; inside at night, ${moved.toFixed(2)} blocks in 5 s, ${apart.toFixed(1)} from its housemate; at work again ${(again / 20).toFixed(1)} s after the next morning`);
     } finally {
-      reset();
+      reset(test);
     }
   },
   { maxTicks: 3000, batch: "cooper-city-daily-commute", structure: BIG_FLOOR },
@@ -271,7 +273,7 @@ gametest(
       expect(moved < 0.5, `the neighbour moved ${moved.toFixed(2)} blocks in 5 s of night`);
       note(test, id, `both home ${(ok / 20).toFixed(1)} s after nightfall: the neighbour inside ${residentOff.toFixed(2)} from its spot (moved ${moved.toFixed(2)} in 5 s), the other ${offWorld(b, test.worldBlockLocation(startB)).toFixed(2)} from where it was first seen`);
     } finally {
-      reset();
+      reset(test);
     }
   },
   { maxTicks: 2000, batch: "cooper-city-daily-night" },
@@ -315,7 +317,7 @@ gametest(
       expect(home >= 0, `switched on again, never got home (${offWorld(person, spawn).toFixed(1)} blocks away)`);
       note(test, id, `with the day on a trip home started after ${(started / 20).toFixed(1)} s; off: 0 trips at once and for 6 s, still ${stayed.toFixed(1)} blocks from home; on again: home in ${(home / 20).toFixed(1)} s`);
     } finally {
-      reset();
+      reset(test);
     }
   },
   { maxTicks: 1600, batch: "cooper-city-daily-off" },
@@ -358,7 +360,7 @@ gametest(
       expect(outings >= 10, `only ${outings} outings in ${SECONDS} s`);
       note(test, id, `20 townspeople, ${SECONDS} s: ${outings} outings, ${legs} legs (${after.failed - before.failed} failed), at most ${most} walking at once (cap ${CAP}); script ${((dailyMs + walkMs) / ticks).toFixed(3)} ms a tick (daily ${(dailyMs / ticks).toFixed(3)}, walking ${(walkMs / ticks).toFixed(3)}) over ${ticks} ticks`);
     } finally {
-      reset();
+      reset(test);
     }
   },
   { maxTicks: 2400, batch: "cooper-city-daily-crowd", structure: BIG_FLOOR },

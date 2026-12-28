@@ -35,8 +35,9 @@ const MAX_TRIP_DISTANCE = 48;
 /** How much more likely a business (coffee shop, grocery, bank, mail) is picked than any other place. */
 const BUSINESS_WEIGHT = 4;
 const OTHER_WEIGHT = 1;
-/** Within this many blocks of home (or of work) counts as there. */
+/** Within this many blocks of home (or of work) counts as there; in a house, this close to one of its home spots (its walls are near). */
 const HOME_NEAR = 3;
+const HOUSE_SPOT_NEAR = 1.2;
 /** A failed leg waits this long (seconds) and is tried again, at most MAX_LEG_TRIES times (the leg home: always). */
 const RETRY_SECONDS = 10;
 const MAX_LEG_TRIES = 3;
@@ -77,6 +78,8 @@ const FROM_WORK_LINES = ["Work's done for today. Home I go!", "See you tomorrow,
 /** Entity events of Cooper City Life's townsperson (walking.ts uses them while it walks): stand still, and wander again. */
 const HOLD_EVENT = "furn:start_walking";
 const RELEASE_EVENT = "furn:stop_walking";
+/** How long a hold's slowness lasts at most (ticks; a whole night is 11500): it is taken away when they go on. */
+const HOLD_TICKS = 24000;
 /** On somebody who is out (on a trip, or held at home at night). One that still has it after a reload is walked home. */
 const OUT_TAG = "furn_out";
 /** Entity dynamic properties: a house (a building key, written by the House Kit: "<dimension> x y z"), the work spot (townspeople.ts). */
@@ -274,10 +277,15 @@ function speak(person: Entity, lines: readonly string[], place?: Place): void {
 function hold(person: Entity, on: boolean): void {
   safe("hold", () => {
     if (!person.isValid) return;
+    // The walking group stops their own wandering; slowness (no particles) keeps them on the spot against any push from it.
     if (on) {
       person.clearVelocity();
       person.triggerEvent(HOLD_EVENT);
-    } else person.triggerEvent(RELEASE_EVENT);
+      person.addEffect("slowness", HOLD_TICKS, { amplifier: 255, showParticles: false });
+    } else {
+      person.triggerEvent(RELEASE_EVENT);
+      person.removeEffect("slowness");
+    }
   });
 }
 
@@ -439,8 +447,9 @@ function planFor(person: Entity, part: DayPart, outingChance: number): void {
     const t = newTrip(person, "home", homeTarget(person, home), home.dimension);
     return startLeg(t);
   }
-  const awayFrom = (at: Vector3): boolean => flat(person.location, centre(at)) > HOME_NEAR || Math.abs(person.location.y - at.y) > 2;
-  const away = (spot: { at: Vector3; dimension: string; spots?: Vector3[] }): boolean => spot.dimension !== person.dimension.id || (spot.spots ?? [spot.at]).every(awayFrom);
+  const awayFrom = (near: number) => (at: Vector3): boolean => flat(person.location, centre(at)) > near || Math.abs(person.location.y - at.y) > 2;
+  const away = (spot: { at: Vector3; dimension: string; spots?: Vector3[]; house?: boolean }): boolean =>
+    spot.dimension !== person.dimension.id || (spot.spots ?? [spot.at]).every(awayFrom(spot.house ? HOUSE_SPOT_NEAR : HOME_NEAR));
   if (work) {
     // Workers: to work in the morning and by day, home in the evening and at night (when they have a home that isn't work).
     if (!home || same(home.at, work.at)) return;
