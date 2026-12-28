@@ -1803,6 +1803,13 @@ export const KIT_PICTURES = {
     for (const x of [5, 9]) { rect(g, x, 8, 2, 5, "#d62828"); rect(g, x, 8, 2, 1, "#f4f4f0"); rect(g, x, 9, 2, 1, "#1d2b24"); px(g, x, 9, "#5cff8a"); px(g, x + 2, 10, "#2b2b31"); } // two pumps
     rect(g, 3, 13, 10, 1, "#9c9c94"); px(g, 8, 6, "#fff3c2"); px(g, 7, 6, "#fff3c2"); // the island, the lights
   },
+  hotel: (g) => {
+    rect(g, 4, 3, 8, 2, "#6a3a8c"); rect(g, 5, 3, 1, 2, "#f2c14e"); rect(g, 7, 3, 1, 2, "#f2c14e"); rect(g, 9, 3, 2, 1, "#f2c14e"); // the purple sign
+    rect(g, 3, 5, 10, 8, "#a5523e"); rect(g, 3, 8, 10, 1, "#ecebe6"); // red brick, the white band between the floors
+    for (const x of [4, 7, 10]) rect(g, x, 6, 2, 2, "#8fd0ff"); // windows upstairs, lit
+    for (const x of [4, 10]) rect(g, x, 9, 2, 2, "#8fd0ff"); rect(g, 7, 9, 2, 4, "#8a5a34"); px(g, 8, 11, "#f2c14e"); // windows and the oak door
+    px(g, 6, 10, "#ffe08a"); px(g, 9, 10, "#ffe08a"); // lamps by the door
+  },
 };
 function kitSide(draw) {
   const g = image(16, 16, K.wood);

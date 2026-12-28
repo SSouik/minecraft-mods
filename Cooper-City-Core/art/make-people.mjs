@@ -116,6 +116,11 @@ export const JOB_LOOKS = {
     { skin: SKIN.olive, hair: ["cap", HAIR.brown, "#d62828", WHITE], eyes: "#4a2f1a", top: ["polo", "#d62828", WHITE, "short"], bottom: ["pants", "#2b3350"], shoes: "#2d2f33", extras: ["nametag"], tag: "#f2c14e" },
     { skin: SKIN.light, hair: ["cap", HAIR.blonde, "#d62828", WHITE], eyes: "#3d6fb3", top: ["overalls", "#3d5a8a", "#d62828", "long"], bottom: ["pants", "#3d5a8a"], shoes: "#17181b", extras: ["freckles"] },
   ],
+  // 2026-12-28, the Hotel Kit: a burgundy blazer over a white shirt with a gold name badge, and a teal blazer over a cream blouse
+  receptionist: [
+    { skin: SKIN.brown, hair: ["curly", HAIR.black], eyes: "#3a2616", top: ["suit", "#7a2335", "#c9962a", "long", WHITE], bottom: ["pants", "#2b2d33"], shoes: "#17181b", extras: ["nametag"], tag: "#f2c14e" },
+    { skin: SKIN.pale, hair: ["ponytail", HAIR.ginger], eyes: "#3f8f4f", top: ["suit", "#1f6f6b", null, "long", "#f3ead3"], bottom: ["skirt", "#2b2d33"], shoes: "#5a2a2a", extras: ["nametag", "blush"], tag: "#f2c14e" },
+  ],
 };
 export const JOB_KEYS = Object.keys(JOB_LOOKS);
 /** Every skin in render-controller order: everyday adults, kids, then each job's looks. */
