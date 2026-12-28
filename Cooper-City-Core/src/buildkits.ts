@@ -12,8 +12,8 @@
 // (finished builds only: ./blueprints/records.ts); a building that isn't in it is never touched.
 import { system, world, BlockPermutation, EntityTypes, ItemStack, Player, type Block, type Dimension, type Vector3 } from "@minecraft/server";
 import {
-  AIR, BLUEPRINTS, CAR_COLOURS, HOUSE_VARIANTS, KEEP, SELFTEST, addRecord, shortOptions, cellOffset, charAt, findRecord, inFootprint, offsetCell, parseRecords, pensOf, recordAt, recordsAt, placeOf, removeRecord, residents, rotateStates, houseColours, paintedBlueprint, parsePaintedId, serializeRecords, sizeOf,
-  type Blueprint, type BuildingRecord, type BuiltOptions, type Cardinal, type Cell, type PenBox, type Spec,
+  AIR, BLUEPRINTS, CAR_COLOURS, HOUSE_VARIANTS, KEEP, SELFTEST, addRecord, shortOptions, cellOffset, charAt, findRecord, inFootprint, offsetCell, parseRecords, pensOf, recordAt, recordsAt, placeOf, removeRecord, residents, rotateStates, houseColours, vehiclesOf, paintedBlueprint, parsePaintedId, serializeRecords, sizeOf,
+  type Blueprint, type BuildingRecord, type BuiltOptions, type Cardinal, type Cell, type ParkedVehicle, type PenBox, type Spec,
 } from "./blueprints/index.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
@@ -64,6 +64,10 @@ const STANDING_TICKS = 40;
 const DEMOLISHED_GROUND = "minecraft:grass_block";
 /** The animals a kit brings carry this tag (nothing reads it yet: it tells them from animals a player led in). */
 const ANIMAL_TAG = "furn:farm_animal";
+/** A vehicle a kit parks (Blueprint.vehicles: the police car, the fire truck) carries this tag. One of its kind this
+ *  close to its spot counts as already parked, so building again on the same spot never parks a second one. */
+const VEHICLE_TAG = "furn:kit_vehicle";
+const VEHICLE_REACH = 3;
 /** Grows a baby up: every farm animal of the game has this event. Kits bring adults. */
 const GROW_UP_EVENT = "minecraft:ageable_grow_up";
 const MESSAGES = {
@@ -542,6 +546,19 @@ function parkCar(dimension: Dimension, bp: Blueprint, origin: Vector3, facing: C
   return true;
 }
 
+/**
+ * A vehicle is parked: only when its add-on is on (Cooper City Cars: without it the type is unknown and nothing
+ * happens, no error), and only when none of its kind stands near its spot already.
+ */
+function park(dimension: Dimension, vehicle: ParkedVehicle): void {
+  if (!EntityTypes.get(vehicle.type)) return;
+  const near = dimension.getEntities({ type: vehicle.type, location: vehicle.location, maxDistance: VEHICLE_REACH });
+  if (near.length > 0) return;
+  const car = dimension.spawnEntity(vehicle.type, vehicle.location);
+  car.setRotation({ x: 0, y: vehicle.yaw });
+  car.addTag(VEHICLE_TAG);
+}
+
 function finish(job: Job, dimension: Dimension): void {
   drop(job);
   const { bp, origin, facing, options } = job;
@@ -554,6 +571,7 @@ function finish(job: Job, dimension: Dimension): void {
   for (const pen of pens) safe("kit animals", () => moveIn(dimension, pen));
   const car = options?.car;
   if (car) safe("kit car", () => void parkCar(dimension, bp, origin, facing, car));
+  for (const vehicle of vehiclesOf(bp, origin, facing)) safe("kit vehicles", () => park(dimension, vehicle));
   // The hook for the townspeople (Cooper City Life): where the building is, where its worker stands, and a farm's pens.
   const message: BuiltMessage = { blueprint: bp.id, dimension: dimension.id, kit: origin, facing, job: bp.worker.job, worker: worldPos(bp, origin, facing, bp.worker.spot) };
   if (bp.animals) message.pens = pens;

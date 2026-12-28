@@ -20,7 +20,7 @@ const DOOR = /door|fence_gate/;
 const WINDOW = /window|glass/;
 const WALL = /masonry$|planks$|_log$|fence$|_wall$|bricks$|brick_block$|concrete$|quartz_block$|iron_block$/;
 /** Ground layer ids. */
-const PATH = /grass_path|gravel|cobblestone$|gray_concrete$/;
+const PATH = /grass_path|gravel|cobblestone$|_concrete$/;
 const FIELD = /farmland/;
 const WATER = /water/;
 const NOT_FLOOR = /grass_block|dirt|sand$/;
