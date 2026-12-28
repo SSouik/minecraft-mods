@@ -1749,6 +1749,16 @@ export const KIT_PICTURES = {
     px(g, 6, 9, "#2b2b31"); px(g, 9, 9, "#2b2b31"); rect(g, 7, 10, 2, 2, "#e07f98"); px(g, 7, 11, "#a84a66"); px(g, 8, 11, "#a84a66"); // eyes, snout
     for (const x of [3, 12]) { rect(g, x, 10, 1, 3, "#8f6a3c"); px(g, x, 9, "#b8935a"); }
   },
+  // the Bank: a white temple front (a pointed roof with a gold coin in it, four pillars, steps), a dark door
+  bank: (g) => {
+    for (let i = 0; i < 3; i++) rect(g, 7 - 2 * i, 3 + i, 2 + 4 * i, 1, "#d9d6cc");
+    rect(g, 7, 4, 2, 1, "#f2c14e"); px(g, 7, 3, "#c9962a"); px(g, 8, 3, "#f2c14e"); // the coin
+    rect(g, 3, 6, 10, 1, "#bdb8ab");
+    rect(g, 4, 7, 8, 4, "#ecebe6");
+    for (const x of [4, 6, 9, 11]) rect(g, x, 7, 1, 4, "#ffffff");
+    rect(g, 7, 8, 2, 3, "#2b2b31");
+    rect(g, 3, 11, 10, 1, "#bdb8ab"); rect(g, 2, 12, 12, 1, "#9a958c");
+  },
 };
 function kitSide(draw) {
   const g = image(16, 16, K.wood);

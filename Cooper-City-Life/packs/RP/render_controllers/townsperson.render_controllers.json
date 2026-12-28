@@ -38,7 +38,9 @@
             "Texture.barista_0",
             "Texture.barista_1",
             "Texture.grocer_0",
-            "Texture.grocer_1"
+            "Texture.grocer_1",
+            "Texture.banker_0",
+            "Texture.banker_1"
           ]
         }
       },
@@ -49,7 +51,7 @@
         }
       ],
       "textures": [
-        "Array.looks[query.property('furn:job') == 'mail_carrier' ? 18 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'doctor' ? 20 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'teacher' ? 22 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'police' ? 24 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'firefighter' ? 26 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'farmer' ? 28 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'barista' ? 30 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'grocer' ? 32 + math.mod(query.mark_variant, 2) : (query.variant))))))))]"
+        "Array.looks[query.property('furn:job') == 'mail_carrier' ? 18 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'doctor' ? 20 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'teacher' ? 22 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'police' ? 24 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'firefighter' ? 26 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'farmer' ? 28 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'barista' ? 30 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'grocer' ? 32 + math.mod(query.mark_variant, 2) : (query.property('furn:job') == 'banker' ? 34 + math.mod(query.mark_variant, 2) : (query.variant)))))))))]"
       ]
     }
   }

@@ -1,6 +1,7 @@
 // Every build kit blueprint. A kit block furn:kit_<id> builds BLUEPRINTS[<id>] (see ../buildkits.ts).
 // Adding a building: ../../../Cooper-City-Town/AGENTS.md ("New build kit").
 import { ANIMAL_FARM } from "./animal-farm.js";
+import { BANK } from "./bank.js";
 import { COFFEE_SHOP } from "./coffee-shop.js";
 import { FARM } from "./farm.js";
 import { GROCERY_STORE } from "./grocery-store.js";
@@ -19,6 +20,7 @@ export const BLUEPRINTS: Record<string, Blueprint> = {
   grocery_store: GROCERY_STORE,
   farm: FARM,
   animal_farm: ANIMAL_FARM,
+  bank: BANK,
 };
 
 /**

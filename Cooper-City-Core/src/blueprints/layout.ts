@@ -18,7 +18,7 @@ const WINDOW_LAYERS = [1, 2, 3];
 /** Block ids, tested in this order. */
 const DOOR = /door|fence_gate/;
 const WINDOW = /window|glass/;
-const WALL = /masonry$|planks$|_log$|fence$|_wall$|bricks$|brick_block$|concrete$|quartz_block$/;
+const WALL = /masonry$|planks$|_log$|fence$|_wall$|bricks$|brick_block$|concrete$|quartz_block$|iron_block$/;
 /** Ground layer ids. */
 const PATH = /grass_path|gravel|cobblestone$|gray_concrete$/;
 const FIELD = /farmland/;

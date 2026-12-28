@@ -18,7 +18,8 @@
             "doctor",
             "teacher",
             "police",
-            "firefighter"
+            "firefighter",
+            "banker"
           ],
           "default": "none",
           "client_sync": true

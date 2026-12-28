@@ -23,8 +23,8 @@ export interface Entry extends Spec {
   part?: boolean;
 }
 
-/** Who will work in the building (Cooper City Life's townspeople; not used yet). */
-export type WorkerJob = "none" | "farmer" | "barista" | "grocer";
+/** Who works in the building: a job of Cooper City Life's townspeople (JOBS in ../townspeople.ts). */
+export type WorkerJob = "none" | "farmer" | "barista" | "grocer" | "banker";
 
 /** [column, row, layer] in the layer maps: column 0 = the left as you look at the front, row 0 = the back, layer 0 = the ground. */
 export type Cell = [col: number, row: number, layer: number];

@@ -39,6 +39,7 @@ export interface LayoutCell {
   edges: { x: number; z: number }[];
 }
 export declare function layoutOf(bp: Blueprint, to: Cardinal): LayoutCell[];
+export declare function inLayout(bp: Blueprint, col: number, row: number): boolean;
 /** A building's animal pens in world blocks (Core's src/blueprints/records.ts): from its record, or from the built event's kit and facing. */
 export interface PenBox {
   id: string;

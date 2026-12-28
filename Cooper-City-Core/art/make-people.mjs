@@ -64,7 +64,7 @@ export const KID_LOOKS = [
 /**
  * The work outfits, a couple of people per job so they aren't clones. The key is the furn:job value; which of a
  * job's looks a townsperson wears is its minecraft:mark_variant.
- * Extra top kinds: uniform, coat, tie, turnout, dungarees [kind, denim, shirt, sleeves, plaid colour or nothing],
+ * Extra top kinds: uniform, coat, tie, turnout, suit [kind, jacket, tie colour or nothing (a blouse), sleeves, shirt or blouse], dungarees [kind, denim, shirt, sleeves, plaid colour or nothing],
  * apron [kind, apron, shirt, sleeves, stripe colour or nothing] (the apron itself is drawn with the extras, over the clothes).
  * Extra hair styles: helmet, bun, strawhat, visor. Cap and helmet: [style, hair, hat, badge]. Straw hat and visor:
  * [style, hair, hat, band, the hair under it (short, long, ponytail, bob, curly, bun)].
@@ -105,6 +105,11 @@ export const JOB_LOOKS = {
   grocer: [
     { skin: SKIN.brown, hair: ["visor", HAIR.black, "#2e9b6a", WHITE, "curly"], eyes: "#3a2616", top: ["apron", "#2e9b6a", WHITE, "short", WHITE], bottom: ["pants", "#b59a6c"], shoes: "#5a4630", extras: ["nametag"], tag: "#d9382c" },
     { skin: SKIN.light, hair: ["bob", HAIR.grey], eyes: "#3d6fb3", top: ["apron", "#c8382f", "#a9c7e8", "long", WHITE], bottom: ["pants", "#4a5568"], shoes: "#2d2f33", extras: ["nametag", "glasses"], tag: "#2f66c4" },
+  ],
+  // 2026-12-28, the Bank Kit: a charcoal suit with a money-green tie, and a navy suit jacket over a smart pink blouse
+  banker: [
+    { skin: SKIN.tan, hair: ["short", HAIR.dark], eyes: "#4a2f1a", top: ["suit", "#3b3f47", "#2e8b57", "long", WHITE], bottom: ["pants", "#3b3f47"], shoes: "#17181b", extras: ["glasses"] },
+    { skin: SKIN.deep, hair: ["bun", HAIR.black], eyes: "#3a2616", top: ["suit", "#2f3e66", null, "long", "#f3c9d8"], bottom: ["skirt", "#2f3e66"], shoes: "#17181b", extras: ["blush"] },
   ],
 };
 export const JOB_KEYS = Object.keys(JOB_LOOKS);
@@ -323,6 +328,17 @@ function drawTop(s, look) {
     paint(s, "body", "front", 3, 0, 2, 1, look.skin); paint(s, "body", "front", 2, 0, 1, 2, light); paint(s, "body", "front", 5, 0, 1, 2, light); paint(s, "body", "back", 2, 0, 4, 1, dark);
     paint(s, "body", "front", 3, 1, 2, 1, shade(col2, -0.2)); paint(s, "body", "front", 3, 2, 2, 5, col2); paint(s, "body", "front", 4, 7, 1, 1, col2); paint(s, "body", "front", 3, 4, 1, 1, shade(col2, 0.25));
     for (const y of [8, 10]) paint(s, "body", "front", 4, y, 1, 1, dark);
+  }
+  if (kind === "suit") { // a suit jacket with lapels over a shirt and tie, or over a blouse with a gold necklace
+    const blouse = look.top[4] ?? WHITE, lapel = shade(col, -0.3);
+    paint(s, "body", "front", 2, 0, 4, 2, blouse); paint(s, "body", "front", 3, 2, 2, 3, blouse); paint(s, "body", "back", 2, 0, 4, 1, blouse);
+    if (col2) { paint(s, "body", "front", 3, 1, 2, 1, shade(col2, -0.2)); paint(s, "body", "front", 3, 2, 2, 4, col2); paint(s, "body", "front", 3, 3, 1, 1, shade(col2, 0.25)); }
+    else { paint(s, "body", "front", 3, 0, 2, 1, look.skin); for (const [x, y] of [[2, 1], [3, 2], [4, 2], [5, 1]]) paint(s, "body", "front", x, y, 1, 1, GOLD); }
+    paint(s, "body", "front", 2, 2, 1, 4, lapel); paint(s, "body", "front", 5, 2, 1, 4, lapel);
+    for (const y of [7, 9]) paint(s, "body", "front", 4, y, 1, 1, shade(col, -0.45)); // buttons
+    paint(s, "body", "front", 6, 3, 1, 1, col2 ? WHITE : blouse); // a pocket square
+    ring(s, "body", 11, 1, shade(col, -0.15));
+    for (const a of ARMS) ring(s, a, sleeveRows - 1, 1, blouse); // shirt cuffs
   }
   if (kind === "turnout") { // a firefighter's coat: dark collar and closure, reflective bands round the chest, hem and sleeves
     const silver = "#d8dde2", trim = shade(col, -0.45);

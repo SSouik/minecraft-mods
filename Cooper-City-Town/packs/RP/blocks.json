@@ -14,5 +14,8 @@
   },
   "furn:kit_animal_farm": {
     "sound": "wood"
+  },
+  "furn:kit_bank": {
+    "sound": "wood"
   }
 }
