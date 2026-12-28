@@ -4,6 +4,7 @@ import { registerCars } from "./cars.js";
 import { registerMayor } from "./mayor.js";
 import { registerBuildKits } from "./buildkits.js";
 import { registerKitPlacer } from "./kitplacer.js";
+import { registerHouseOptions } from "./houseoptions.js";
 import { registerWrecker } from "./wrecker.js";
 import { registerFarmers } from "./farmer.js";
 
@@ -1020,6 +1021,7 @@ registerCars();
 // in kitplacer.ts (the map and the tap), buildkits.ts (the builder) and blueprints/ (the buildings).
 registerBuildKits();
 registerKitPlacer();
+registerHouseOptions();
 // The Wrecking Ball takes a kit's building down again: wrecker.ts (the red map and the two taps); buildkits.ts does the work.
 registerWrecker();
 // Cooper City Life: the farmers tend their farm and bring the crops to the grocery store. All of it is in farmer.ts.

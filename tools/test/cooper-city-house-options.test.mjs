@@ -1,0 +1,158 @@
+// Cooper City Town, the House Kit's options (Cooper-City-Core/src/blueprints/house-options.ts), without the game.
+// Needs `npm run build` first.
+//   - the garage and driveway houses: the House itself unchanged and in the same place, the garage on its right with
+//     a door the car fits through, the driveway in front of it; a parking spot with room for the car
+//   - the placement map of each (golden maps), with no tiles for the ground the building leaves alone
+//   - options: saved text and words back to options, which blueprint they build
+//   - the record keeps the options, and nothing else changes for records without them
+// Block ids, states and multi-block cells of the two houses are checked with the kits' (cooper-city-blueprints.test.mjs).
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { pathToFileURL } from "node:url";
+import { repoRoot } from "../addons.mjs";
+
+const compiled = join(repoRoot, "Cooper-City-Core", "build", "blueprints", "index.js");
+assert.ok(existsSync(compiled), "Cooper-City-Core/build/blueprints/index.js is missing: run npm run build first");
+const m = await import(pathToFileURL(compiled).href);
+const { BLUEPRINTS, HOUSE_VARIANTS, HOUSE_GARAGE, HOUSE_DRIVEWAY, CAR_COLOURS, DEFAULT_HOUSE_OPTIONS, sizeOf, charAt, layoutMap, layoutOf, footprintCells } = m;
+const HOUSE = BLUEPRINTS.house;
+const FACINGS = ["south", "west", "north", "east"];
+
+test("the garage and driveway houses are the House Kit's, not kits of their own", () => {
+  assert.deepEqual(Object.keys(HOUSE_VARIANTS).sort(), ["house_driveway", "house_garage"]);
+  for (const [id, bp] of Object.entries(HOUSE_VARIANTS)) {
+    assert.equal(bp.id, id);
+    assert.equal(bp.variantOf, "house");
+    assert.equal(bp.name, "House");
+    assert.ok(!Object.hasOwn(BLUEPRINTS, id), `${id} must not be a kit`);
+    assert.deepEqual(bp.kit, HOUSE.kit);
+    assert.deepEqual(bp.worker, HOUSE.worker);
+  }
+});
+
+test("the house itself is the same block for block, in the same place, except the window that would look into the garage", () => {
+  const [cols, rows, layers] = sizeOf(HOUSE);
+  for (const bp of [HOUSE_GARAGE, HOUSE_DRIVEWAY]) {
+    const changed = [];
+    for (let l = 0; l < layers; l++)
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) {
+          const ch = charAt(HOUSE, c, r, l);
+          if (charAt(bp, c, r, l) !== ch) changed.push(`[${c},${r},${l}] ${ch} -> ${charAt(bp, c, r, l)}`);
+          else if (ch !== "." && ch !== " ") assert.deepEqual(bp.palette[ch], HOUSE.palette[ch], `${bp.id}: '${ch}' isn't the House's`);
+        }
+    assert.deepEqual(changed, bp === HOUSE_GARAGE ? ["[10,3,2] > -> #"] : []);
+  }
+});
+
+test("the garage: 3 wide inside, its door open 3 wide and 2 high to the driveway, a roof, a car fits", () => {
+  const [cols, rows, layers] = sizeOf(HOUSE_GARAGE);
+  assert.deepEqual([cols, rows, layers], [15, 11, 8]);
+  // Inside (columns 11 to 13, rows 1 to 6) and the door (row 7): air two high on a floor.
+  for (let c = 11; c <= 13; c++) {
+    for (let r = 1; r <= 7; r++) {
+      assert.equal(HOUSE_GARAGE.palette[charAt(HOUSE_GARAGE, c, r, 0)]?.id, "minecraft:polished_andesite", `garage floor [${c},${r}]`);
+      for (const l of [1, 2]) assert.equal(charAt(HOUSE_GARAGE, c, r, l), ".", `garage [${c},${r},${l}] should be open`);
+    }
+    // the driveway: three rows in front, cleared for the car
+    for (let r = 8; r <= 10; r++) {
+      assert.equal(HOUSE_GARAGE.palette[charAt(HOUSE_GARAGE, c, r, 0)]?.id, "minecraft:gray_concrete", `driveway [${c},${r}]`);
+      for (const l of [1, 2]) assert.equal(charAt(HOUSE_GARAGE, c, r, l), ".");
+    }
+    assert.equal(HOUSE_GARAGE.palette[charAt(HOUSE_GARAGE, c, 7, 3)]?.id, "minecraft:white_concrete", "the frame over the door");
+    for (let r = 0; r <= 7; r++) assert.equal(HOUSE_GARAGE.palette[charAt(HOUSE_GARAGE, c, r, 4)]?.id, "furn:brick_roof_block", `roof [${c},${r}]`);
+  }
+  // Walls: the house's right wall on the left, its own on the right and at the back.
+  for (const l of [1, 2, 3]) {
+    for (let r = 0; r <= 7; r++) assert.ok(HOUSE_GARAGE.palette[charAt(HOUSE_GARAGE, 14, r, l)], `garage right wall [14,${r},${l}]`);
+    for (let c = 10; c <= 14; c++) assert.ok(HOUSE_GARAGE.palette[charAt(HOUSE_GARAGE, c, 0, l)], `garage back wall [${c},0,${l}]`);
+  }
+  // The house's own columns are left alone in front of the house.
+  for (let r = 8; r <= 10; r++) for (let c = 0; c <= 10; c++) for (let l = 0; l < layers; l++) assert.equal(charAt(HOUSE_GARAGE, c, r, l), " ");
+});
+
+test("the car's parking spot has room for a family car (2 x 4 blocks) on a floor, nose to the front", () => {
+  for (const bp of [HOUSE_GARAGE, HOUSE_DRIVEWAY]) {
+    const [col, row] = bp.parking;
+    // The car's middle is at the middle of cell [col, row]; it is 4 rows long and 2 columns wide at most.
+    for (let r = Math.floor(row + 0.5 - 2); r < row + 0.5 + 2; r++)
+      for (let c = col - 1; c <= col + 1; c++) {
+        assert.ok(bp.palette[charAt(bp, c, r, 0)], `${bp.id}: no floor under the car at [${c},${r}]`);
+        for (const l of [1, 2]) assert.equal(charAt(bp, c, r, l), ".", `${bp.id}: the car at [${c},${r},${l}] would be in a block`);
+      }
+  }
+});
+
+test("placement maps: the garage and the driveway, and no tile where the building leaves the ground alone", () => {
+  assert.deepEqual(layoutMap(HOUSE_GARAGE), [
+    "###############",
+    "#_________#___#",
+    "#_________#___#",
+    "#_________#___o",
+    "#_________#___#",
+    "o_________#___#",
+    "#_________#___#",
+    "##oo#D#oo##___#",
+    "           ::: ",
+    "           ::: ",
+    "           ::: ",
+  ]);
+  assert.deepEqual(layoutMap(HOUSE_DRIVEWAY), [
+    "###########   ",
+    "#_________#:::",
+    "#_________#:::",
+    "#_________o:::",
+    "#_________#:::",
+    "o_________#:::",
+    "#_________#:::",
+    "##oo#D#oo##:::",
+  ]);
+  // The map's tiles are the building's columns, and its outline runs around them, not around the whole box.
+  for (const bp of [HOUSE_GARAGE, HOUSE_DRIVEWAY])
+    for (const to of FACINGS) {
+      const cells = layoutOf(bp, to);
+      const columns = new Set(footprintCells(bp, { x: 0, y: 0, z: 0 }, to).map((c) => `${c.x},${c.z}`));
+      assert.equal(cells.length, columns.size, `${bp.id} facing ${to}: ${cells.length} tiles for ${columns.size} columns`);
+      const tiles = new Set(cells.map((c) => `${c.x},${c.z}`));
+      for (const c of cells) {
+        assert.ok(columns.has(`${c.x},${c.z}`));
+        for (const e of c.edges) assert.ok(!tiles.has(`${c.x + e.x},${c.z + e.z}`), `${bp.id} facing ${to}: an outline bar between two tiles at ${c.x},${c.z}`);
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]])
+          if (!tiles.has(`${c.x + dx},${c.z + dz}`)) assert.ok(c.edges.some((e) => e.x === dx && e.z === dz), `${bp.id} facing ${to}: no outline bar on the open side of ${c.x},${c.z}`);
+      }
+    }
+});
+
+test("options: from saved text, from words, and the blueprint they build", () => {
+  assert.deepEqual(DEFAULT_HOUSE_OPTIONS, { garage: false, resident: false, car: "none" });
+  assert.deepEqual(m.parseHouseOptions(undefined), DEFAULT_HOUSE_OPTIONS);
+  assert.deepEqual(m.parseHouseOptions("not json"), DEFAULT_HOUSE_OPTIONS);
+  assert.deepEqual(m.parseHouseOptions('{"garage":true,"resident":"yes","car":"teal"}'), { garage: true, resident: false, car: "none" });
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ garage: false, resident: true, car: "random" })), { garage: false, resident: true, car: "random" });
+  assert.deepEqual(m.houseOptionsFromWords([]), DEFAULT_HOUSE_OPTIONS);
+  assert.deepEqual(m.houseOptionsFromWords(["garage", "RESIDENT", "car=pink", "jetpack"]), { garage: true, resident: true, car: "pink" });
+  assert.deepEqual(m.houseOptionsFromWords(["car=teal"]), DEFAULT_HOUSE_OPTIONS);
+  assert.deepEqual(CAR_COLOURS, ["red", "blue", "green", "yellow", "white", "black", "pink", "purple"]);
+  assert.equal(m.houseVariantId({ garage: false, car: "none" }), "house");
+  assert.equal(m.houseVariantId({ garage: true, car: "none" }), "house_garage");
+  assert.equal(m.houseVariantId({ garage: true, car: "red" }), "house_garage");
+  assert.equal(m.houseVariantId({ garage: false, car: "random" }), "house_driveway");
+});
+
+test("the record keeps a house's options; other records stay as they were", () => {
+  const lookup = (id) => BLUEPRINTS[id] ?? HOUSE_VARIANTS[id];
+  const house = { b: "house_garage", d: "minecraft:overworld", x: 1, y: 64, z: 2, f: "west", o: m.shortOptions({ garage: true, resident: false, car: "blue" }) };
+  const shop = { b: "coffee_shop", d: "minecraft:overworld", x: 40, y: 64, z: 2, f: "south" };
+  const text = m.serializeRecords([house, shop]);
+  assert.ok(!text.includes('"o":{}') && text.includes('"o":{"g":1,"c":"blue"}'), text);
+  const back = m.parseRecords(text, lookup);
+  assert.deepEqual(back, [house, shop]);
+  assert.deepEqual(m.recordOptions(back[0]), { garage: true, resident: false, car: "blue" });
+  assert.equal(m.recordOptions(back[1]), undefined);
+  // Nonsense in the options is left out, the record stays.
+  const odd = m.parseRecords(JSON.stringify([{ ...shop, o: { g: 2, r: 1, c: "teal" } }]), lookup);
+  assert.deepEqual(odd[0].o, { r: 1 });
+  assert.deepEqual(m.recordOptions({ ...shop, o: m.shortOptions({ garage: false, resident: false, car: null }) }), { garage: false, resident: false, car: null });
+});

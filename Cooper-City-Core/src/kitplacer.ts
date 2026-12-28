@@ -8,7 +8,8 @@
 // what gets built. Only players holding a kit cost anything, and only they see the particles.
 import { system, world, Direction, EquipmentSlot, GameMode, MolangVariableMap, Player, type Block, type Dimension, type RawMessage, type RGBA, type Vector3 } from "@minecraft/server";
 import { CARDINALS, KIT_PREFIX, blockAt, blueprintOf, checkSpot, isSoftBlock, safe, startBuild, type Spot } from "./buildkits.js";
-import { BLUEPRINTS, facingFor, layoutOf, offsetCell, sizeOf, type Blueprint, type Cardinal, type CellKind, type LayoutCell } from "./blueprints/index.js";
+import { chooseAndBuildHouse, mapBlueprint } from "./houseoptions.js";
+import { BLUEPRINTS, facingFor, layoutOf, offsetCell, type Blueprint, type Cardinal, type CellKind, type LayoutCell } from "./blueprints/index.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 /** How far away the looked-at block may be. A whole number: the game only finds a block when the whole-number part
@@ -125,9 +126,10 @@ const previews = new Map<string, Preview>();
 
 const kitBlueprint = (typeId: string | undefined): Blueprint | undefined => (typeId?.startsWith(KIT_PREFIX) && Object.hasOwn(BLUEPRINTS, typeId.slice(KIT_PREFIX.length)) ? blueprintOf(typeId.slice(KIT_PREFIX.length)) : undefined);
 
-/** The kit the player holds. */
+/** The kit the player holds: the building its map shows (the House Kit's with the player's last options, see ./houseoptions.ts). */
 function heldKit(player: Player): Blueprint | undefined {
-  return kitBlueprint(player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId);
+  const kit = kitBlueprint(player.getComponent("minecraft:equippable")?.getEquipment(EquipmentSlot.Mainhand)?.typeId);
+  return kit ? mapBlueprint(player, kit) : undefined;
 }
 
 function previewOf(player: Player, bp: Blueprint): Preview {
@@ -202,7 +204,6 @@ function surfaceY(dimension: Dimension, x: number, z: number, level: number): nu
 function look(p: Preview, player: Player): void {
   const { bp, origin, facing, dimension } = p;
   if (!origin || !facing || !dimension) return;
-  const [cols] = sizeOf(bp);
   const spot = checkSpot(bp, dimension, origin, facing);
   p.problem = spot.problem;
   p.red = p.cells.map(() => false);
@@ -214,7 +215,9 @@ function look(p: Preview, player: Player): void {
     for (const b of spot.blockers) {
       const [col, row] = offsetCell(bp, { x: b.location.x - origin.x, y: 0, z: b.location.z - origin.z }, facing);
       // A tree that touches something built: the built block can be just outside the footprint.
-      if (col >= 0 && row >= 0 && col < cols && row * cols + col < p.red.length) p.red[row * cols + col] = true;
+      // (A house with a garage has no tile for the ground it leaves alone: the tile is looked up.)
+      const i = p.cells.findIndex((c) => c.col === col && c.row === row);
+      if (i >= 0) p.red[i] = true;
     }
     const first = spot.blockers[0];
     const more = spot.blockers.length - 1;
@@ -371,7 +374,8 @@ function useUp(player: Player, bp: Blueprint): void {
   if (player.getGameMode() === GameMode.Creative) return;
   const hands = player.getComponent("minecraft:equippable");
   const held = hands?.getEquipment(EquipmentSlot.Mainhand);
-  if (!hands || held?.typeId !== KIT_PREFIX + bp.id) return;
+  if (!hands || held?.typeId !== KIT_PREFIX + (bp.variantOf ?? bp.id)) return;
+  // A House Kit's building may be the house with a garage (blueprint house_garage): the kit is still furn:kit_house.
   if (held.amount > 1) {
     held.amount--;
     hands.setEquipment(EquipmentSlot.Mainhand, held);
@@ -394,6 +398,13 @@ function tap(player: Player): void {
   const target = aim(player, p.turns);
   if (!target) {
     player.onScreenDisplay.setActionBar(MESSAGES.look(bp.name));
+    return;
+  }
+  // The House Kit asks for its options first (./houseoptions.ts), but only on a free spot: otherwise startBuild()
+  // below says what is in the way, as for every kit.
+  if ((bp.variantOf ?? bp.id) === "house" && checkSpot(bp, player.dimension, target.origin, target.facing).problem === "none") {
+    chooseAndBuildHouse(player, target.origin, target.facing, () => useUp(player, bp));
+    p.problem = undefined;
     return;
   }
   // startBuild() checks the spot again and tells the player in chat what is in the way.

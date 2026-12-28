@@ -2,6 +2,7 @@
 // The Wrecking Ball (../wrecker.ts) only takes down a building that is in this record, and only its own cells.
 // Also here: where a recorded building's animal pens are (pensOf). Pure maths and text, no game imports: Node tests it (tools/test/cooper-city-records.test.mjs). ../buildkits.ts
 // keeps the list in the world dynamic property furn:built_buildings.
+import { CAR_COLOURS, type CarColour } from "./house-options.js";
 import { CLOCKWISE, KEEP, cellOffset, charAt, offsetCell, sizeOf, type Blueprint, type Cardinal, type Cell } from "./types.js";
 
 /** One finished building, kept short (it is saved as text): b = blueprint id, d = dimension id, x y z = where the kit
@@ -13,6 +14,29 @@ export interface BuildingRecord {
   y: number;
   z: number;
   f: Cardinal;
+  /** The options it was built with (the House Kit's: see recordOptions()); absent for every other building and a
+   *  house built without choosing. Kept short: g = garage, r = a resident moved in, c = the car's colour. */
+  o?: { g?: 1; r?: 1; c?: CarColour };
+}
+
+/** What a recorded house was built with: a garage, a resident, a car (its colour, or null). Undefined: built without options. */
+export interface BuiltOptions {
+  garage: boolean;
+  resident: boolean;
+  car: CarColour | null;
+}
+export function recordOptions(r: BuildingRecord): BuiltOptions | undefined {
+  return r.o ? { garage: r.o.g === 1, resident: r.o.r === 1, car: r.o.c ?? null } : undefined;
+}
+/** The short form of BuiltOptions, for BuildingRecord.o. */
+export function shortOptions(o: BuiltOptions): NonNullable<BuildingRecord["o"]> {
+  return { ...(o.garage ? { g: 1 as const } : {}), ...(o.resident ? { r: 1 as const } : {}), ...(o.car ? { c: o.car } : {}) };
+}
+/** BuildingRecord.o from saved data: only the parts that make sense. */
+function cleanOptions(raw: unknown): BuildingRecord["o"] {
+  if (typeof raw !== "object" || raw === null) return undefined;
+  const { g, r, c } = raw as Record<string, unknown>;
+  return { ...(g === 1 ? { g: 1 as const } : {}), ...(r === 1 ? { r: 1 as const } : {}), ...(CAR_COLOURS.includes(c as CarColour) ? { c: c as CarColour } : {}) };
 }
 
 /**
@@ -32,7 +56,7 @@ const sameSpot = (r: BuildingRecord, dimension: string, at: Position): boolean =
 
 /** The list as the text that is saved. */
 export function serializeRecords(records: BuildingRecord[]): string {
-  return JSON.stringify(records.map(({ b, d, x, y, z, f }) => ({ b, d, x, y, z, f })));
+  return JSON.stringify(records.map(({ b, d, x, y, z, f, o }) => (o ? { b, d, x, y, z, f, o } : { b, d, x, y, z, f })));
 }
 
 /** The oldest records dropped until the list is within MAX_RECORDS and its text within MAX_RECORD_CHARS. */
@@ -56,18 +80,19 @@ export function parseRecords(raw: unknown, blueprintOf: Lookup): BuildingRecord[
   let out: BuildingRecord[] = [];
   for (const e of Array.isArray(data) ? (data as unknown[]) : []) {
     if (typeof e !== "object" || e === null) continue;
-    const { b, d, x, y, z, f } = e as Record<string, unknown>;
+    const { b, d, x, y, z, f, o } = e as Record<string, unknown>;
     if (typeof b !== "string" || typeof d !== "string" || d.length === 0 || !blueprintOf(b)) continue;
     if (![x, y, z].every((n) => typeof n === "number" && Number.isInteger(n))) continue;
     if (!CLOCKWISE.includes(f as Cardinal)) continue;
-    out = addRecord(out, { b, d, x: x as number, y: y as number, z: z as number, f: f as Cardinal });
+    const options = cleanOptions(o);
+    out = addRecord(out, { b, d, x: x as number, y: y as number, z: z as number, f: f as Cardinal, ...(options ? { o: options } : {}) });
   }
   return out;
 }
 
 /** The list with `record` at its end (the newest); a record for the same place is replaced. The oldest go when it is full. */
 export function addRecord(records: BuildingRecord[], record: BuildingRecord): BuildingRecord[] {
-  return capped([...records.filter((r) => !sameSpot(r, record.d, record)), { b: record.b, d: record.d, x: record.x, y: record.y, z: record.z, f: record.f }]);
+  return capped([...records.filter((r) => !sameSpot(r, record.d, record)), { b: record.b, d: record.d, x: record.x, y: record.y, z: record.z, f: record.f, ...(record.o ? { o: { ...record.o } } : {}) }]);
 }
 
 /** The list without the building whose kit stood at `kit`. */

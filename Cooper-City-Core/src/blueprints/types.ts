@@ -60,6 +60,13 @@ export interface Blueprint {
    * `at` is a container block of the building (a barrel), `from` the free cell next to it where the one delivering stands.
    */
   crate?: { at: Cell; from: Cell };
+  /**
+   * A building with options made from a kit's building (the House with a garage, ./house-options.ts): the id of that
+   * kit's blueprint. Its kit is furn:kit_<variantOf>: the Wrecking Ball gives that one back. Not a kit of its own.
+   */
+  variantOf?: string;
+  /** Where a car parks (the House's options): [column, row] of the middle of the car, halves allowed; it faces the front. */
+  parking?: [col: number, row: number];
   /** One character = one block. "." (air: the cell is cleared) and " " (left alone) are built in. */
   palette: Record<string, Entry>;
   /**

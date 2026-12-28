@@ -155,6 +155,13 @@ const WORKER_NUMBER_PROPERTY = "furn:worker_number";
  *  (what the job does there is the job's own file: farmer.ts reads the farm's fields from it). */
 export const WORKPLACE_PROPERTY = "furn:workplace";
 /**
+ * On a townsperson who lives in a kit's house (entity dynamic property): that house's key (dimension and kit place,
+ * as BUILDING_PROPERTY). Read it with homeOf(). For now only the House Kit's resident has one (2026-12-28); jobs will
+ * give workers a home as well. A house built with the House Kit's options (`options` in the built event) only gets
+ * somebody when `options.resident` is true: otherwise the players live there.
+ */
+const HOME_PROPERTY = "furn:home";
+/**
  * Workers stay at their job. Every WORK_CHECK_TICKS each one's distance from its work spot is looked at:
  * further than WORK_RANGE blocks and no player within WORK_SEEN_RANGE blocks of it or of its work spot: it is put
  * back (nobody sees the jump); further than WORK_FAR_RANGE (or in another dimension): put back whoever is looking.
@@ -422,13 +429,15 @@ function staffedBuildings(): string[] {
 function kitBuilt(message: string): void {
   // Without Cooper City Life there are no townspeople: nothing happens, and nothing is remembered.
   if (!EntityTypes.get(TOWNSPERSON)) return;
-  let built: { blueprint?: unknown; dimension?: unknown; kit?: unknown; facing?: unknown; job?: unknown; worker?: unknown };
+  let built: { blueprint?: unknown; dimension?: unknown; kit?: unknown; facing?: unknown; job?: unknown; worker?: unknown; options?: { resident?: unknown } };
   try {
     built = JSON.parse(message) as typeof built;
   } catch {
     return;
   }
   if (typeof built !== "object" || built === null || typeof built.dimension !== "string" || !isVector(built.kit) || !isVector(built.worker)) return;
+  // A house whose builder chose nobody: it is the players' own.
+  if (typeof built.options === "object" && built.options !== null && built.options.resident !== true) return;
   const key = `${built.dimension} ${Math.floor(built.kit.x)} ${Math.floor(built.kit.y)} ${Math.floor(built.kit.z)}`;
   const staffed = staffedBuildings();
   if (staffed.includes(key)) return;
@@ -450,6 +459,13 @@ function kitBuilt(message: string): void {
   person.setDynamicProperty(WORK_DIMENSION_PROPERTY, dimension.id);
   if (typeof built.blueprint === "string" && typeof built.facing === "string")
     person.setDynamicProperty(WORKPLACE_PROPERTY, JSON.stringify({ blueprint: built.blueprint, dimension: dimension.id, kit: built.kit, facing: built.facing }));
+  if (typeof built.blueprint === "string" && built.blueprint.startsWith("house")) person.setDynamicProperty(HOME_PROPERTY, key);
+}
+
+/** The key (dimension and kit place) of the kit house a townsperson lives in, if any. */
+export function homeOf(person: Entity): string | undefined {
+  const home = person.getDynamicProperty(HOME_PROPERTY);
+  return typeof home === "string" ? home : undefined;
 }
 
 /** Buildings that came down while their worker wasn't loaded: [key, the newest worker number then], oldest first. */

@@ -10,10 +10,10 @@
 // Taking a building down again (the Wrecking Ball, ./wrecker.ts) is a job of the same kind, phase DEMOLISH: top layer
 // first, only the building's own cells. Which buildings there are is remembered in a second world dynamic property
 // (finished builds only: ./blueprints/records.ts); a building that isn't in it is never touched.
-import { system, world, BlockPermutation, ItemStack, Player, type Block, type Dimension, type Vector3 } from "@minecraft/server";
+import { system, world, BlockPermutation, EntityTypes, ItemStack, Player, type Block, type Dimension, type Vector3 } from "@minecraft/server";
 import {
-  AIR, BLUEPRINTS, KEEP, SELFTEST, addRecord, cellOffset, charAt, findRecord, inFootprint, offsetCell, parseRecords, pensOf, recordAt, recordsAt, placeOf, removeRecord, rotateStates, serializeRecords, sizeOf,
-  type Blueprint, type BuildingRecord, type Cardinal, type Cell, type PenBox, type Spec,
+  AIR, BLUEPRINTS, CAR_COLOURS, HOUSE_VARIANTS, KEEP, SELFTEST, addRecord, shortOptions, cellOffset, charAt, findRecord, inFootprint, offsetCell, parseRecords, pensOf, recordAt, recordsAt, placeOf, removeRecord, rotateStates, serializeRecords, sizeOf,
+  type Blueprint, type BuildingRecord, type BuiltOptions, type Cardinal, type Cell, type PenBox, type Spec,
 } from "./blueprints/index.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
@@ -136,6 +136,12 @@ const REMOVED_EVENT = "furn:kit_removed";
 const JOBS_PROPERTY = "furn:build_jobs";
 /** World dynamic property that remembers the finished buildings (./blueprints/records.ts: at most MAX_RECORDS). */
 const RECORDS_PROPERTY = "furn:built_buildings";
+/** The House Kit's car (Cooper City Cars): this entity, in the colour of its spawn event furn:<colour>. Not doubled: no
+ *  new car when a family car already stands within CAR_NEAR blocks of the parking spot. */
+const FAMILY_CAR = "furn:family_car";
+const CAR_NEAR = 3;
+/** Minecraft yaw of something facing each way (0 = south). */
+const YAW: Record<Cardinal, number> = { south: 0, west: 90, north: 180, east: -90 };
 /** Block state of lanterns and the like hanging from the block above: taken off before that block goes. */
 const HANGING_STATE = "hanging";
 
@@ -156,6 +162,12 @@ export interface BuiltMessage {
    * list comes from the building's record at any later time: pensOf(blueprint, kit, facing).
    */
   pens?: PenBox[];
+  /**
+   * Only for a house built with the House Kit's options (2026-12-28): a garage, whether a townsperson moves in
+   * (`resident`; false = nobody, the players live there) and the car's colour (null = no car). The same is in the
+   * building's record: recordOptions(record).
+   */
+  options?: BuiltOptions;
 }
 /** A pen as the furn:kit_built event sends it. */
 export type BuiltPen = PenBox;
@@ -251,6 +263,8 @@ interface Job {
   /** Taking down: other recorded buildings that share blocks with this one (those blocks are theirs and stay).
    *  Undefined: not looked up yet. */
   others?: BuildingRecord[];
+  /** The House Kit's options (finish() parks the car, the record and the built event keep them). */
+  options?: BuiltOptions;
 }
 
 const jobs: Job[] = [];
@@ -258,7 +272,7 @@ let ticker: number | undefined;
 
 function saveJobs(): void {
   safe("kit save", () => {
-    const data = jobs.map((j) => ({ b: j.bp.id, d: j.dimension, x: j.origin.x, y: j.origin.y, z: j.origin.z, f: j.facing, p: j.phase, l: j.layer }));
+    const data = jobs.map((j) => ({ b: j.bp.id, d: j.dimension, x: j.origin.x, y: j.origin.y, z: j.origin.z, f: j.facing, p: j.phase, l: j.layer, ...(j.options ? { o: j.options } : {}) }));
     world.setDynamicProperty(JOBS_PROPERTY, data.length > 0 ? JSON.stringify(data) : undefined);
   });
 }
@@ -279,7 +293,9 @@ function resumeJobs(): void {
     if (!bp || !numbers || !CARDINALS.includes(j.f) || typeof j.d !== "string" || jobs.length >= MAX_JOBS) continue;
     if (![CLEAR, FOUNDATION, BUILD, DEMOLISH].includes(j.p) || j.l < 0 || j.l >= sizeOf(bp)[2]) continue;
     if (jobs.some((o) => o.dimension === j.d && o.origin.x === j.x && o.origin.y === j.y && o.origin.z === j.z)) continue;
-    jobs.push({ bp, dimension: j.d, origin: { x: j.x, y: j.y, z: j.z }, facing: j.f, phase: j.p, layer: j.l, index: 0, wait: 0, asleep: false, perms: new Map(), errors: 0, ...(j.p === DEMOLISH ? { tree: [] } : {}) });
+    const o = j.o;
+    const options: BuiltOptions | undefined = o && typeof o === "object" ? { garage: o.garage === true, resident: o.resident === true, car: CAR_COLOURS.includes(o.car) ? o.car : null } : undefined;
+    jobs.push({ bp, dimension: j.d, origin: { x: j.x, y: j.y, z: j.z }, facing: j.f, phase: j.p, layer: j.l, index: 0, wait: 0, asleep: false, perms: new Map(), errors: 0, ...(j.p === DEMOLISH ? { tree: [] } : {}), ...(options ? { options } : {}) });
   }
   saveJobs();
   startTicker();
@@ -510,19 +526,36 @@ function moveIn(dimension: Dimension, pen: PenBox): void {
   }
 }
 
+/**
+ * The House Kit's car: a family car (Cooper City Cars) in its colour on the blueprint's parking spot, nose to the
+ * front. Nothing without Cooper City Cars, or when a family car already stands there (a house built again on its old
+ * spot: the car stayed when the Wrecking Ball took the house down). Returns whether a car came.
+ */
+function parkCar(dimension: Dimension, bp: Blueprint, origin: Vector3, facing: Cardinal, colour: string): boolean {
+  if (!bp.parking || !EntityTypes.get(FAMILY_CAR)) return false;
+  const o = cellOffset(bp, [bp.parking[0], bp.parking[1], bp.kit[2]], facing);
+  const at = { x: origin.x + o.x + 0.5, y: origin.y + o.y, z: origin.z + o.z + 0.5 };
+  if (dimension.getEntities({ type: FAMILY_CAR, location: at, maxDistance: CAR_NEAR }).length > 0) return false;
+  dimension.spawnEntity(FAMILY_CAR, at, { initialRotation: YAW[facing], spawnEvent: `furn:${colour}` });
+  return true;
+}
+
 function finish(job: Job, dimension: Dimension): void {
   drop(job);
-  const { bp, origin, facing } = job;
+  const { bp, origin, facing, options } = job;
   // Remembered, so the Wrecking Ball can take it down again (and only what was built by a kit).
-  saveRecords(addRecord(loadRecords(), { b: bp.id, d: dimension.id, x: origin.x, y: origin.y, z: origin.z, f: facing }));
+  saveRecords(addRecord(loadRecords(), { b: bp.id, d: dimension.id, x: origin.x, y: origin.y, z: origin.z, f: facing, ...(options ? { o: shortOptions(options) } : {}) }));
   standing.delete(`${dimension.id}|${keyOf(origin)}`);
   safe("kit done effects", () => dimension.playSound(DONE_SOUND, origin));
   if (job.player?.isValid) job.player.sendMessage(MESSAGES.done(bp.name));
   const pens = pensOf(bp, origin, facing);
   for (const pen of pens) safe("kit animals", () => moveIn(dimension, pen));
+  const car = options?.car;
+  if (car) safe("kit car", () => void parkCar(dimension, bp, origin, facing, car));
   // The hook for the townspeople (Cooper City Life): where the building is, where its worker stands, and a farm's pens.
   const message: BuiltMessage = { blueprint: bp.id, dimension: dimension.id, kit: origin, facing, job: bp.worker.job, worker: worldPos(bp, origin, facing, bp.worker.spot) };
   if (bp.animals) message.pens = pens;
+  if (options) message.options = options;
   safe("kit built event", () => system.sendScriptEvent(BUILT_EVENT, JSON.stringify(message)));
 }
 
@@ -739,7 +772,7 @@ function demolishEffects(job: Job, dimension: Dimension): void {
 function giveKitBack(bp: Blueprint, dimension: Dimension, origin: Vector3, player?: Player): "given" | "dropped" | "none" {
   let kit: ItemStack | undefined;
   try {
-    kit = new ItemStack(KIT_PREFIX + bp.id, 1);
+    kit = new ItemStack(KIT_PREFIX + (bp.variantOf ?? bp.id), 1);
   } catch {
     return "none"; // no such kit (the Town add-on is off, or the GameTests' hut)
   }
@@ -824,7 +857,7 @@ export function startDemolition(dimension: Dimension, origin: Vector3, player?: 
 
 // ===== starting a build =====
 export function blueprintOf(id: string): Blueprint | undefined {
-  return Object.hasOwn(BLUEPRINTS, id) ? BLUEPRINTS[id] : id === SELFTEST.id ? SELFTEST : undefined;
+  return Object.hasOwn(BLUEPRINTS, id) ? BLUEPRINTS[id] : Object.hasOwn(HOUSE_VARIANTS, id) ? HOUSE_VARIANTS[id] : id === SELFTEST.id ? SELFTEST : undefined;
 }
 
 type Survey = { problem: "none"; tree: Vector3[] } | { problem: "notLoaded" } | { problem: "outOfWorld" } | { problem: "blocked"; blockers: Block[]; tree?: boolean };
@@ -958,7 +991,7 @@ export function checkSpot(bp: Blueprint, dimension: Dimension, origin: Vector3, 
  * Starts a build if the spot is free. `origin` is where the kit stands (or would stand); the front of the building
  * faces `facing`. Tells `player` what happens. Returns whether the build started.
  */
-export function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3, facing: Cardinal, player?: Player): boolean {
+export function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3, facing: Cardinal, player?: Player, options?: BuiltOptions): boolean {
   const tell = (message: Parameters<Player["sendMessage"]>[0]): void => {
     if (player?.isValid) player.sendMessage(message);
   };
@@ -992,7 +1025,7 @@ export function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3,
   const kit = blockAt(dimension, origin);
   if (kit?.typeId === KIT_PREFIX + bp.id) kit.setType("minecraft:air");
   const queued = jobs.filter((j) => !j.asleep).length >= MAX_ACTIVE;
-  jobs.push({ bp, dimension: dimension.id, origin: { ...origin }, facing, phase: CLEAR, layer: sizeOf(bp)[2] - 1, index: 0, wait: 0, asleep: false, player, perms: new Map(), errors: 0, tree: found.tree });
+  jobs.push({ bp, dimension: dimension.id, origin: { ...origin }, facing, phase: CLEAR, layer: sizeOf(bp)[2] - 1, index: 0, wait: 0, asleep: false, player, perms: new Map(), errors: 0, tree: found.tree, ...(options ? { options } : {}) });
   saveJobs();
   startTicker();
   tell(queued ? MESSAGES.queued(bp.name) : MESSAGES.start(bp.name));
@@ -1000,12 +1033,25 @@ export function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3,
   return true;
 }
 
+/**
+ * Builds a House Kit's house with the options (./houseoptions.ts sets it): `words` as after the facing in
+ * `/scriptevent furn:build_kit house ...` ("garage", "resident", "car=red"), or undefined for the player's last choices.
+ */
+type HouseBuilder = (dimension: Dimension, origin: Vector3, facing: Cardinal, player: Player | undefined, words: string[] | undefined) => boolean;
+let houseBuilder: HouseBuilder | undefined;
+export function setHouseBuilder(builder: HouseBuilder): void {
+  houseBuilder = builder;
+}
+
 /** A kit block was tapped (a kit placed as a block, before kits were placed by looking): its building faces the way the kit faces (towards whoever placed it). */
 function useKit(block: Block, player?: Player): void {
   const bp = block.typeId.startsWith(KIT_PREFIX) ? blueprintOf(block.typeId.slice(KIT_PREFIX.length)) : undefined;
   if (!bp) return;
   const dir = block.permutation.getState("minecraft:cardinal_direction") as unknown;
-  startBuild(bp, block.dimension, block.location, CARDINALS.includes(dir as Cardinal) ? (dir as Cardinal) : "south", player);
+  const facing = CARDINALS.includes(dir as Cardinal) ? (dir as Cardinal) : "south";
+  // A House Kit block of the old kind builds with the player's last choices (no form: it was put down long ago).
+  if (houseBuilder && bp.id === "house") houseBuilder(block.dimension, block.location, facing, player, undefined);
+  else startBuild(bp, block.dimension, block.location, facing, player);
 }
 
 /** `/scriptevent furn:build_kit <x> <y> <z>` (tap the kit there) or `... <blueprint> <x> <y> <z> <facing>` (no kit block needed). */
@@ -1023,7 +1069,9 @@ function onBuildEvent(message: string, source?: { dimension: Dimension }): void 
   }
   const bp = blueprintOf(words[0]);
   const facing = words[4] as Cardinal;
-  if (bp && CARDINALS.includes(facing)) startBuild(bp, dimension, { x, y, z }, facing, player);
+  if (!bp || !CARDINALS.includes(facing)) return;
+  if (houseBuilder && bp.id === "house") houseBuilder(dimension, { x, y, z }, facing, player, words.slice(5));
+  else startBuild(bp, dimension, { x, y, z }, facing, player);
 }
 
 /** Called once by main.ts. */
