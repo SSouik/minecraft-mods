@@ -1,6 +1,7 @@
 import { system, world, Direction, ItemStack, Player, type Block, type BlockPermutation, type Dimension, type Entity, type Vector3 } from "@minecraft/server";
 import { registerTownspeople } from "./townspeople.js";
 import { registerCars } from "./cars.js";
+import { registerMayor } from "./mayor.js";
 import { registerBuildKits } from "./buildkits.js";
 import { registerKitPlacer } from "./kitplacer.js";
 import { registerWrecker } from "./wrecker.js";
@@ -1010,6 +1011,8 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation })
 
 // Cooper City Life: the townspeople (names, saying hello, front doors). All of it is in townspeople.ts.
 registerTownspeople({ toggleDoor: toggleFridge });
+// The mayor (Cooper City Life): taxes every morning, paid to the players, and the Mayor's Report (src/mayor.ts).
+registerMayor();
 // Cooper City Cars: driving, horns, headlights and the car key (src/cars.ts).
 registerCars();
 // Build kits (Cooper City Town): hold a kit, see its layout on the ground, tap and the building rises. All of it is

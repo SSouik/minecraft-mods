@@ -176,6 +176,21 @@ function safe(label: string, fn: () => void): void {
   }
 }
 
+/**
+ * For the rest of Core that keeps track of who lives in town (the mayor's census, mayor.ts):
+ * `seen` when a townsperson spawns, is loaded again with its chunk or gets a job; `gone` (its entity id) when it
+ * leaves for good through this script (the Wave Goodbye item, moving out). A townsperson that dies is not reported
+ * here (world.afterEvents.entityDie says so), and one that is only unloaded is not gone.
+ */
+export interface TownspeopleWatcher {
+  seen?(person: Entity): void;
+  gone?(id: string): void;
+}
+const watchers: TownspeopleWatcher[] = [];
+export function watchTownspeople(watcher: TownspeopleWatcher): void {
+  watchers.push(watcher);
+}
+
 const pick = <T>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)]!;
 
 /** The job of a townsperson ("none": an everyday neighbour, and every kid). */
@@ -194,6 +209,7 @@ export function isKid(person: Entity): boolean {
 export function setJob(person: Entity, job: Job): boolean {
   if (isKid(person)) return false;
   person.setProperty(JOB_PROPERTY, job);
+  for (const watcher of watchers) watcher.seen?.(person);
   return true;
 }
 /** Whose lines a townsperson speaks: "kid", its job, or "none" (LINES). */
@@ -269,6 +285,7 @@ function goodbye(person: Entity, player: Player | undefined, line: string = pick
       if (!person.isValid) return;
       const { x, y, z } = person.location;
       const dimension = person.dimension;
+      for (const watcher of watchers) watcher.gone?.(id);
       person.remove();
       safe("goodbye effects", () => {
         dimension.spawnParticle(GOODBYE_PARTICLE, { x, y: y + 1, z });
@@ -514,7 +531,13 @@ export interface TownspeopleHooks {
 
 /** Called once by main.ts. */
 export function registerTownspeople(hooks: TownspeopleHooks): void {
-  world.afterEvents.entitySpawn.subscribe(({ entity }) => safe("name", () => nameNewcomer(entity)));
+  world.afterEvents.entitySpawn.subscribe(({ entity }) =>
+    safe("name", () => {
+      nameNewcomer(entity);
+      // Also when it is loaded again with its chunk: whoever counts the townspeople hears of it.
+      if (entity.isValid && entity.typeId === TOWNSPERSON) for (const watcher of watchers) watcher.seen?.(entity);
+    }),
+  );
   // A tap runs the entity's own event furn:talk (its minecraft:interact component; not with a name tag in hand),
   // or furn:goodbye with the Wave Goodbye item.
   // That event doesn't say who tapped, so the tap is remembered here first.

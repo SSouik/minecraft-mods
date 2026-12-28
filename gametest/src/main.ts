@@ -3,6 +3,7 @@ import "./content.js";
 import "./souls-rng.js";
 import "./cooper-city.js";
 import "./cooper-city-life.js";
+import "./cooper-city-mayor.js";
 import "./cooper-city-cars.js";
 import "./cooper-city-town.js";
 import "./cooper-city-food.js";
@@ -14,4 +15,7 @@ import "./souls-rng-weapons.js";
 import { world } from "@minecraft/server";
 world.afterEvents.worldLoad.subscribe(() => {
   if (!world.scoreboard.getObjective("souls_no_join_roll")) world.scoreboard.addObjective("souls_no_join_roll");
+  // The same for Cooper City's taxes (Cooper-City-Core/src/mayor.ts): every morning, and a second after joining, the
+  // town pays each player Cooper Coins. While this objective exists only players with the tag furn_mayor are paid.
+  if (!world.scoreboard.getObjective("furn_no_taxes")) world.scoreboard.addObjective("furn_no_taxes");
 });
