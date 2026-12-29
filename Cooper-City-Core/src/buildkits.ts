@@ -294,7 +294,7 @@ function resumeJobs(): void {
     if (![CLEAR, FOUNDATION, BUILD, DEMOLISH].includes(j.p) || j.l < 0 || j.l >= sizeOf(bp)[2]) continue;
     if (jobs.some((o) => o.dimension === j.d && o.origin.x === j.x && o.origin.y === j.y && o.origin.z === j.z)) continue;
     const o = j.o;
-    const options: BuiltOptions | undefined = o && typeof o === "object" ? { garage: o.garage === true, ...residents(o.people ?? (o.resident === true ? 1 : 0), o.kids), car: CAR_COLOURS.includes(o.car) ? o.car : null, ...houseColours(o) } : undefined;
+    const options: BuiltOptions | undefined = o && typeof o === "object" ? { floors: o.floors === 2 ? 2 : 1, garage: o.garage === true, ...residents(o.people ?? (o.resident === true ? 1 : 0), o.kids), car: CAR_COLOURS.includes(o.car) ? o.car : null, ...houseColours(o) } : undefined;
     jobs.push({ bp, dimension: j.d, origin: { x: j.x, y: j.y, z: j.z }, facing: j.f, phase: j.p, layer: j.l, index: 0, wait: 0, asleep: false, perms: new Map(), errors: 0, ...(j.p === DEMOLISH ? { tree: [] } : {}), ...(options ? { options } : {}) });
   }
   saveJobs();

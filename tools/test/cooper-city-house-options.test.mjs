@@ -21,7 +21,7 @@ const HOUSE = BLUEPRINTS.house;
 const FACINGS = ["south", "west", "north", "east"];
 
 test("the garage and driveway houses are the House Kit's, not kits of their own", () => {
-  assert.deepEqual(Object.keys(HOUSE_VARIANTS).sort(), ["house_driveway", "house_garage"]);
+  assert.deepEqual(Object.keys(HOUSE_VARIANTS).sort(), ["house_2", "house_2_driveway", "house_2_garage", "house_driveway", "house_garage"]);
   for (const [id, bp] of Object.entries(HOUSE_VARIANTS)) {
     assert.equal(bp.id, id);
     assert.equal(bp.variantOf, "house");
@@ -126,7 +126,7 @@ test("placement maps: the garage and the driveway, and no tile where the buildin
 });
 
 test("options: from saved text, from words, and the blueprint they build", () => {
-  const none = { garage: false, people: 0, kids: 0, car: "none", walls: "red_brick", roof: "slate", door: "red" };
+  const none = { floors: 1, garage: false, people: 0, kids: 0, car: "none", walls: "red_brick", roof: "slate", door: "red" };
   assert.deepEqual(DEFAULT_HOUSE_OPTIONS, none);
   assert.equal(m.MAX_PEOPLE, 4);
   assert.deepEqual(m.parseHouseOptions(undefined), DEFAULT_HOUSE_OPTIONS);
@@ -151,6 +151,12 @@ test("options: from saved text, from words, and the blueprint they build", () =>
   assert.equal(m.houseVariantId({ garage: true, car: "none" }), "house_garage");
   assert.equal(m.houseVariantId({ garage: true, car: "red" }), "house_garage");
   assert.equal(m.houseVariantId({ garage: false, car: "random" }), "house_driveway");
+  assert.equal(m.houseVariantId({ floors: 2, garage: false, car: "none" }), "house_2");
+  assert.equal(m.houseVariantId({ floors: 2, garage: true, car: "red" }), "house_2_garage");
+  assert.equal(m.houseVariantId({ floors: 2, garage: false, car: "red" }), "house_2_driveway");
+  assert.equal(m.houseOptionsFromWords(["floors=2"]).floors, 2);
+  assert.equal(m.parseHouseOptions('{"floors":3}').floors, 1);
+  assert.equal(m.parseHouseOptions('{"floors":2}').floors, 2);
 });
 
 test("the record keeps a house's options; other records stay as they were", () => {
@@ -161,7 +167,7 @@ test("the record keeps a house's options; other records stay as they were", () =
   assert.ok(!text.includes('"o":{}') && text.includes('"o":{"g":1,"p":3,"k":1,"c":"blue"}'), text);
   const back = m.parseRecords(text, lookup);
   assert.deepEqual(back, [house, shop]);
-  assert.deepEqual(m.recordOptions(back[0]), { garage: true, people: 3, kids: 1, car: "blue", walls: "red_brick", roof: "slate", door: "red" });
+  assert.deepEqual(m.recordOptions(back[0]), { floors: 1, garage: true, people: 3, kids: 1, car: "blue", walls: "red_brick", roof: "slate", door: "red" });
   assert.equal(m.recordOptions(back[1]), undefined);
   // Nonsense in the options is left out, the record stays.
   const odd = m.parseRecords(JSON.stringify([{ ...shop, o: { g: 2, p: 7, k: 9, c: "teal" } }]), lookup);
@@ -169,9 +175,9 @@ test("the record keeps a house's options; other records stay as they were", () =
   // A record from before the people count: r = 1 was one person.
   const old = m.parseRecords(JSON.stringify([{ ...shop, o: { g: 1, r: 1 } }]), lookup);
   assert.deepEqual(old[0].o, { g: 1, p: 1 });
-  assert.deepEqual(m.recordOptions(old[0]), { garage: true, people: 1, kids: 0, car: null, walls: "red_brick", roof: "slate", door: "red" });
+  assert.deepEqual(m.recordOptions(old[0]), { floors: 1, garage: true, people: 1, kids: 0, car: null, walls: "red_brick", roof: "slate", door: "red" });
   assert.deepEqual(m.shortOptions({ garage: false, people: 0, kids: 0, car: null }), {});
-  assert.deepEqual(m.recordOptions({ ...shop, o: m.shortOptions({ garage: false, people: 0, kids: 0, car: null }) }), { garage: false, people: 0, kids: 0, car: null, walls: "red_brick", roof: "slate", door: "red" });
+  assert.deepEqual(m.recordOptions({ ...shop, o: m.shortOptions({ garage: false, people: 0, kids: 0, car: null }) }), { floors: 1, garage: false, people: 0, kids: 0, car: null, walls: "red_brick", roof: "slate", door: "red" });
 });
 
 test("colours: painted ids, and a painted house swaps only walls, roof and door", () => {
@@ -235,4 +241,54 @@ test("colours: every Cooper City block a painted house uses is a real block", as
         for (const door of Object.keys(m.DOOR_COLOURS))
           for (const entry of Object.values(m.paintedBlueprint(base, { walls, roof, door }).palette))
             if (entry.id.startsWith("furn:")) assert.ok(known.has(entry.id), `${entry.id} (${walls}, ${roof}, ${door})`);
+});
+
+test("the 2-story house: the House's footprint, map and ground, four layers taller, a staircase you can walk up", () => {
+  const two = HOUSE_VARIANTS.house_2;
+  const [cols, rows, layers] = sizeOf(two);
+  assert.deepEqual([cols, rows, layers], [11, 8, 12]);
+  assert.deepEqual(layoutMap(two), layoutMap(HOUSE));
+  assert.deepEqual(two.layers[0], HOUSE.layers[0]);
+  assert.deepEqual(two.layers.slice(8), HOUSE.layers.slice(4), "the roof is the House's, 4 layers up");
+  // Its garage and driveway houses are the 1-story ones with the house taller: same map, same new cells.
+  for (const [a, b] of [["house_2_garage", "house_garage"], ["house_2_driveway", "house_driveway"]]) {
+    assert.deepEqual(layoutMap(HOUSE_VARIANTS[a]), layoutMap(HOUSE_VARIANTS[b]), a);
+    assert.deepEqual(HOUSE_VARIANTS[a].parking, HOUSE_VARIANTS[b].parking);
+    for (let l = 0; l < 5; l++)
+      for (let r = 0; r < sizeOf(HOUSE_VARIANTS[b])[1]; r++)
+        assert.equal(HOUSE_VARIANTS[a].layers[l][r].slice(11), HOUSE_VARIANTS[b].layers[l][r].slice(11), `${a} layer ${l} row ${r}`);
+  }
+  // Walk up the stairs: from the floor by the table (feet in layer 1) to the landing upstairs (feet in layer 5),
+  // one block up per step, with 2 blocks of air for the player all the way.
+  const solid = (c, r, l) => !". ".includes(charAt(two, c, r, l));
+  const air = (c, r, l) => charAt(two, c, r, l) === ".";
+  // Each step (and the landing) has 2 blocks of air above it for the player.
+  for (const [c, r, l] of [[9, 3, 1], [9, 4, 2], [9, 5, 3]]) {
+    assert.match(two.palette[charAt(two, c, r, l)].id, /oak_stairs/, `the step at ${c},${r},${l}`);
+    assert.ok(air(c, r, l + 1) && air(c, r, l + 2), `head room over the step at ${c},${r},${l}`);
+  }
+  assert.ok(air(9, 6, 5) && air(9, 6, 6), "head room on the landing");
+  assert.ok(solid(9, 6, 4), "the landing upstairs");
+  assert.ok(air(9, 2, 1) && air(9, 2, 2) && solid(9, 2, 0), "the foot of the stairs is free floor");
+  // Every room upstairs is reached from the landing (feet layer 5, walking on layer 4).
+  const seen = new Set();
+  const todo = [[9, 6]];
+  while (todo.length) {
+    const [c, r] = todo.pop();
+    const key = `${c},${r}`;
+    if (seen.has(key) || c < 1 || r < 1 || c > 9 || r > 6) continue;
+    if (!air(c, r, 5) && !two.palette[charAt(two, c, r, 5)]?.id.startsWith("furn:")) continue; // walls, the railing
+    if (charAt(two, c, r, 4) === ".") continue; // the stairwell
+    seen.add(key);
+    if (!air(c, r, 5)) continue; // furniture: reached, not walked through
+    todo.push([c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]);
+  }
+  for (const id of ["furn:toilet", "furn:bathtub", "furn:sink", "furn:double_bed_blue", "furn:bunk_bed_oak", "furn:single_bed_light_blue"]) {
+    const cells = [];
+    for (let r = 1; r <= 6; r++) for (let c = 1; c <= 9; c++) if (two.palette[charAt(two, c, r, 5)]?.id === id) cells.push(`${c},${r}`);
+    assert.ok(cells.length > 0, `${id} upstairs`);
+    assert.ok(cells.some((k) => seen.has(k)), `${id} can't be reached from the landing`);
+  }
+  // No bed downstairs any more.
+  for (let l = 1; l <= 3; l++) for (const row of two.layers[l]) for (const ch of row) assert.ok(!/bed/.test(two.palette[ch]?.id ?? ""), "a bed downstairs");
 });

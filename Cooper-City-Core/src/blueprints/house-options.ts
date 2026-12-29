@@ -8,6 +8,7 @@
 // (the placement map, the room check, the builder, the record, the Wrecking Ball) then covers them by itself. Both have
 // the House's kit cell, so the house itself is where it would be without them. Their kit is the House Kit (variantOf).
 import { HOUSE } from "./house.js";
+import { HOUSE_TWO_STORY } from "./house-two-story.js";
 import { block, facing, part, stairs, type Blueprint, type Entry } from "./types.js";
 
 /** The family car's colours, in the order of Cooper City Cars' spawn events (furn:<colour>, minecraft:variant 0 to 7). */
@@ -21,6 +22,8 @@ export const CAR_CHOICES: CarChoice[] = ["none", "random", ...CAR_COLOURS];
 export const MAX_PEOPLE = 4;
 
 export interface HouseOptions extends HouseColours {
+  /** 1: the House (one room); 2: the 2-story house (./house-two-story.ts: bedrooms and the bathroom upstairs). */
+  floors: 1 | 2;
   /** A 1-car garage on the right of the house, with a short driveway. */
   garage: boolean;
   /** How many townspeople (no job, any look) move in, 0 to MAX_PEOPLE. 0: the house is the players' own. */
@@ -30,7 +33,7 @@ export interface HouseOptions extends HouseColours {
   car: CarChoice;
 }
 /** The form starts with these the first time; later with the player's last choices. */
-export const DEFAULT_HOUSE_OPTIONS: HouseOptions = { garage: false, people: 0, kids: 0, car: "none", walls: "red_brick", roof: "slate", door: "red" };
+export const DEFAULT_HOUSE_OPTIONS: HouseOptions = { floors: 1, garage: false, people: 0, kids: 0, car: "none", walls: "red_brick", roof: "slate", door: "red" };
 
 /** A whole number from 0 to `max`; anything else is 0. */
 const count = (n: unknown, max: number): number => (typeof n === "number" && Number.isFinite(n) ? Math.min(max, Math.max(0, Math.round(n))) : 0);
@@ -54,6 +57,7 @@ export function parseHouseOptions(raw: unknown): HouseOptions {
   // Saved before the people count (2026-12-28): `resident: true` was one person.
   const people = o.people === undefined && o.resident === true ? 1 : o.people;
   return {
+    floors: o.floors === 2 ? 2 : 1,
     garage: o.garage === true,
     ...residents(people, o.kids),
     car: CAR_CHOICES.includes(o.car as CarChoice) ? (o.car as CarChoice) : DEFAULT_HOUSE_OPTIONS.car,
@@ -63,7 +67,7 @@ export function parseHouseOptions(raw: unknown): HouseOptions {
 
 /**
  * Options from words, as `/scriptevent furn:build_kit house <x> <y> <z> <facing> garage people=3 kids=1 car=red`
- * and the GameTests write them: "garage", "people=<0-4>", "kids=<0-people>", "resident" (the same as people=1),
+ * and the GameTests write them: "garage", "floors=<1|2>", "people=<0-4>", "kids=<0-people>", "resident" (the same as people=1),
  * "car=<none|random|colour>", "walls=<WALL_COLOURS key>", "roof=<ROOF_COLOURS key>", "door=<DOOR_COLOURS key>". Words it doesn't know are left out.
  */
 export function houseOptionsFromWords(words: string[]): HouseOptions {
@@ -73,6 +77,8 @@ export function houseOptionsFromWords(words: string[]): HouseOptions {
   const colours: { walls?: string; roof?: string; door?: string } = {};
   for (const word of words.map((w) => w.toLowerCase())) {
     if (word === "garage") options.garage = true;
+    else if (word === "floors=2") options.floors = 2;
+    else if (word === "floors=1") options.floors = 1;
     else if (word === "resident") people = 1;
     else if (word.startsWith("people=")) people = Number(word.slice(7));
     else if (word.startsWith("kids=")) kids = Number(word.slice(5));
@@ -84,9 +90,13 @@ export function houseOptionsFromWords(words: string[]): HouseOptions {
   return { ...options, ...residents(people, kids), ...houseColours(colours) };
 }
 
-/** The blueprint id the options build: "house", "house_garage" (the car, if any, in the garage) or "house_driveway" (a car, no garage). */
-export function houseVariantId(options: Pick<HouseOptions, "garage" | "car">): "house" | "house_garage" | "house_driveway" {
-  return options.garage ? "house_garage" : options.car !== "none" ? "house_driveway" : "house";
+/**
+ * The blueprint id the options build: "house", "house_garage" (the car, if any, in the garage) or "house_driveway"
+ * (a car, no garage); with 2 floors "house_2", "house_2_garage", "house_2_driveway".
+ */
+export function houseVariantId(options: Pick<HouseOptions, "garage" | "car"> & { floors?: 1 | 2 }): string {
+  const base = options.floors === 2 ? "house_2" : "house";
+  return options.garage ? `${base}_garage` : options.car !== "none" ? `${base}_driveway` : base;
 }
 
 // ===== the blueprints =====
@@ -109,23 +119,25 @@ const GARAGE_PALETTE: Record<string, Entry> = {
  * what goes after each of the house's rows, `front[layer]` the rows in front of the house (the house's own columns
  * left alone there). `changes` are single cells of the house that change ([col, row, layer] -> character).
  */
-function houseWith(id: string, right: string[][], front: string[][], changes: [number, number, number, string][], parking: [number, number]): Blueprint {
-  const cols = HOUSE.layers[0][0].length;
-  const layers = HOUSE.layers.map((layer, l) => {
+function houseWith(base: Blueprint, id: string, right: string[][], front: string[][], changes: [number, number, number, string][], parking: [number, number]): Blueprint {
+  const cols = base.layers[0][0].length;
+  // A taller house than the parts are written for (the 2-story one): its upper layers get nothing on the right.
+  const wide = right[0][0].length;
+  const layers = base.layers.map((layer, l) => {
     const rows = layer.map((row, r) => {
       let house = row;
       for (const [c, rr, ll, ch] of changes) if (rr === r && ll === l) house = house.slice(0, c) + ch + house.slice(c + 1);
-      return house + right[l][r];
+      return house + (right[l]?.[r] ?? " ".repeat(wide));
     });
     // Every layer has as many rows in front as the longest: the missing ones are left alone (" ").
     const depth = Math.max(...front.map((f) => f.length));
-    for (let i = 0; i < depth; i++) rows.push(" ".repeat(cols) + (front[l][i] ?? " ".repeat(right[l][0].length)));
+    for (let i = 0; i < depth; i++) rows.push(" ".repeat(cols) + (front[l]?.[i] ?? " ".repeat(wide)));
     return rows;
   });
   const used = new Set(layers.flat().join(""));
   const palette: Record<string, Entry> = {};
-  for (const [ch, entry] of Object.entries({ ...HOUSE.palette, ...GARAGE_PALETTE })) if (used.has(ch)) palette[ch] = entry;
-  return { ...HOUSE, id, variantOf: HOUSE.id, palette, layers, parking };
+  for (const [ch, entry] of Object.entries({ ...base.palette, ...GARAGE_PALETTE })) if (used.has(ch)) palette[ch] = entry;
+  return { ...base, id, variantOf: HOUSE.id, palette, layers, parking };
 }
 
 /**
@@ -146,8 +158,9 @@ const times = (n: number, s: string): string[] => Array.from({ length: n }, () =
  * the walls; a lantern inside. The house's window on that side would look into the garage: it becomes wall.
  * The car parks in the middle of the garage, nose to the door.
  */
-export const HOUSE_GARAGE: Blueprint = houseWith(
-  "house_garage",
+const garageOf = (base: Blueprint, id: string): Blueprint => houseWith(
+  base,
+  id,
   [
     // 0: ground. The garage floor runs out under the door; the right wall stands on the house's foundation.
     ["####", ...times(7, "GGG#")],
@@ -178,8 +191,9 @@ export const HOUSE_GARAGE: Blueprint = houseWith(
 );
 
 /** The House with a driveway on its right, from the front of the house back along its side, for the car: 3 wide, 7 long. */
-export const HOUSE_DRIVEWAY: Blueprint = houseWith(
-  "house_driveway",
+const drivewayOf = (base: Blueprint, id: string): Blueprint => houseWith(
+  base,
+  id,
   [
     ["   ", ...times(7, "VVV")],
     ["   ", ...times(7, "...")],
@@ -192,7 +206,19 @@ export const HOUSE_DRIVEWAY: Blueprint = houseWith(
 );
 
 /** Blueprints that are a kit's building with options (their kit is `variantOf`), by id. Not kits of their own. */
-export const HOUSE_VARIANTS: Record<string, Blueprint> = { house_garage: HOUSE_GARAGE, house_driveway: HOUSE_DRIVEWAY };
+export const HOUSE_GARAGE: Blueprint = garageOf(HOUSE, "house_garage");
+export const HOUSE_DRIVEWAY: Blueprint = drivewayOf(HOUSE, "house_driveway");
+/** The 2-story house (./house-two-story.ts) with the same garage or driveway: the garage stays one story, beside it. */
+export const HOUSE_2_GARAGE: Blueprint = garageOf(HOUSE_TWO_STORY, "house_2_garage");
+export const HOUSE_2_DRIVEWAY: Blueprint = drivewayOf(HOUSE_TWO_STORY, "house_2_driveway");
+export { HOUSE_TWO_STORY };
+export const HOUSE_VARIANTS: Record<string, Blueprint> = {
+  house_garage: HOUSE_GARAGE,
+  house_driveway: HOUSE_DRIVEWAY,
+  house_2: HOUSE_TWO_STORY,
+  house_2_garage: HOUSE_2_GARAGE,
+  house_2_driveway: HOUSE_2_DRIVEWAY,
+};
 
 // ===== colours (2026-12-28): the walls, the roof and the front door =====
 // A house's colours swap palette entries of its blueprint (never its layers, so the footprint, the map, the room
