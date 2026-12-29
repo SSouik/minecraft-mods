@@ -6,6 +6,7 @@
 // can't be read from this pack: `/scriptevent furn:farmer_work <id>` makes a farmer do its next thing now and Core
 // answers with furn:farmer_report (what it did, the basket); furn:farmer_basket fills the basket.
 // No players in these tests (a farmer stands still while a player is within 4 blocks), and their own batches.
+// Every test farmer gets Core's furn_farmer_paused tag, so it only takes the turns a test asks for.
 import { BlockPermutation, ItemStack, system, type Container, type Entity, type Vector3 } from "@minecraft/server";
 import type { Test } from "@minecraft/server-gametest";
 import { BLUEPRINTS } from "./blueprints.js";
@@ -13,6 +14,8 @@ import { BIG_FLOOR, expect, gametest, note } from "./harness.js";
 
 const CLS = "cooper-city-life";
 const PERSON = "furn:townsperson";
+/** Core's PAUSED_TAG: the farmer takes no turns of its own, only the ones a test asks for. */
+const PAUSED = "furn_farmer_paused";
 /** Tests with a store run together; the test without one runs apart, after their crates are gone. */
 const BATCH = "cooper-city-farmers";
 const BATCH_NO_STORE = "cooper-city-farmers-no-store";
@@ -73,6 +76,8 @@ async function worker(test: Test, blueprint: string, job: string, kit: Vector3, 
   const who = test.getDimension().getEntities({ type: PERSON, location: { x: w.x + 0.5, y: w.y, z: w.z + 0.5 }, maxDistance: 2, closest: 1 })[0];
   expect(who !== undefined && who.getProperty("furn:job") === job, `the finished ${blueprint} brought no ${job}`);
   who!.addEffect("slowness", 20000, { amplifier: 255, showParticles: false });
+  // Its turns only when the test says so (Core's PAUSED_TAG): a turn of its own between the test's would plant or pick one more.
+  who!.addTag(PAUSED);
   return who!;
 }
 const farmerOf = (test: Test): Promise<Entity> => worker(test, "farm", "farmer", FARM_KIT, { x: FARM.worker.spot[0], y: FLOOR_Y + 1, z: FARM.worker.spot[1] });
@@ -343,6 +348,7 @@ gametest(
       for (; waited < 900 && !farmer; waited += 10) {
         await test.idle(10);
         farmer = test.getDimension().getEntities({ type: PERSON, location: { x: spot.x + 0.5, y: spot.y, z: spot.z + 0.5 }, maxDistance: 3, closest: 1 })[0];
+        farmer?.addTag(PAUSED);
       }
       expect(farmer !== undefined && farmer.getProperty("furn:job") === "farmer", `no farmer ${waited} ticks after the Farm kit was started`);
       const cells: [number, number][] = [];
@@ -396,6 +402,7 @@ gametest(
       for (; waited < 900 && !farmer; waited += 10) {
         await test.idle(10);
         farmer = test.getDimension().getEntities({ type: PERSON, location: { x: spot.x + 0.5, y: spot.y, z: spot.z + 0.5 }, maxDistance: 3, closest: 1 })[0];
+        farmer?.addTag(PAUSED);
       }
       expect(farmer !== undefined, `no farmer ${waited} ticks after the Farm kit was started`);
       const cells: [number, number][] = [];
