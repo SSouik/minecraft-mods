@@ -165,10 +165,22 @@ function animalsOnSite(test: Test, site: Site): Entity[] {
   return FARM_ANIMALS.flatMap((type) => animalsIn(test, type, min, max));
 }
 
+/**
+ * In the pen: its open floor (min..max, whole blocks) plus the half of each fence block on the pen's side. A fence
+ * only fills the middle quarter of its block, so an animal pressed against it stands partly in the fence's block:
+ * a chicken (0.4 wide) gets its middle 0.8 into it and read as outside by whole blocks (seen on CI 2026-12-28,
+ * "1 chicken outside" at the fence between the pig and chicken pens). Past the fence's middle it is out.
+ */
+function inPen(e: Entity, pen: BuiltPen): boolean {
+  if (!e.isValid || e.typeId !== pen.type) return false;
+  const { x, y, z } = e.location;
+  return x >= pen.min.x - 0.5 && x < pen.max.x + 1.5 && z >= pen.min.z - 0.5 && z < pen.max.z + 1.5 && Math.floor(y) >= pen.min.y && Math.floor(y) <= pen.max.y;
+}
+
 /** "cows 2, sheep 2, ...": how many animals of its kind each pen holds right now. */
 function penCounts(test: Test, pens: BuiltPen[]): { text: string; counts: Record<string, number> } {
   const counts: Record<string, number> = {};
-  for (const pen of pens) counts[pen.id] = animalsIn(test, pen.type, pen.min, pen.max).length;
+  for (const pen of pens) counts[pen.id] = test.getDimension().getEntities({ type: pen.type }).filter((e) => inPen(e, pen)).length;
   return { text: pens.map((pen) => `${pen.id} ${counts[pen.id]}`).join(", "), counts };
 }
 
@@ -715,14 +727,13 @@ gametest(
     const tagged = herd.filter((e) => e.hasTag(ANIMAL_TAG)).length;
     // Half a minute of wandering: nobody gets over a fence, through a gate or onto the coop.
     await test.idle(600);
-    const inPen = (e: Entity, pen: BuiltPen): boolean => e.isValid && animalsIn(test, pen.type, pen.min, pen.max).some((a) => a.id === e.id);
     const later = { counts: {} as Record<string, number>, text: "" };
     for (const pen of pens) later.counts[pen.id] = herd.filter((e) => inPen(e, pen)).length;
     later.text = pens.map((pen) => `${pen.id} ${later.counts[pen.id]}`).join(", ");
     // Every animal of the herd that isn't in its own pen any more, wherever it went (also off the site).
-    const out = herd.filter((e) => !pens.some((pen) => pen.type === e.typeId && inPen(e, pen)));
+    const out = herd.filter((e) => !pens.some((pen) => inPen(e, pen)));
     const outside = out.length;
-    const where = out.map((e) => (e.isValid ? `${e.typeId.replace("minecraft:", "")} at ${Math.floor(e.location.x)} ${Math.floor(e.location.y)} ${Math.floor(e.location.z)}` : "one gone")).join(", ");
+    const where = out.map((e) => (e.isValid ? `${e.typeId.replace("minecraft:", "")} at ${e.location.x.toFixed(2)} ${e.location.y.toFixed(2)} ${e.location.z.toFixed(2)}` : "one gone")).join(", ");
     note(
       test,
       "cooper-city:animal_farm_animals_move_in_and_stay",
