@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:lamp_post_black"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "L",
+      "B",
+      "B"
+    ],
+    "key": {
+      "L": {
+        "item": "minecraft:lantern"
+      },
+      "B": {
+        "item": "minecraft:iron_bars"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:lamp_post_black",
+      "count": 1
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:porch_lantern_black",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:outdoor_lights"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_porch_lantern_black"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:porch_lantern_black.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:porch_lantern_black",
+        "replace_block_item": true
+      }
+    }
+  }
+}

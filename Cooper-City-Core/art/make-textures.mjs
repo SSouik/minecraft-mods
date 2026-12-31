@@ -1810,6 +1810,56 @@ vi("wrecking_ball", icon((g) => {
   rect(g, 10, 9, 2, 1, W.ballLight); rect(g, 9, 10, 1, 2, W.ballLight); px(g, 10, 10, W.shine);
 }));
 
+// ===== Outdoor lights (Cooper City Building, 2026-12-28): no rand() here. =====
+// Block textures: lantern glass lit (warm, brightest in the middle) and dark (smoky glass with a dim bulb).
+// The lens of the flood light and the path light's glow use furn_bulb_on / furn_bulb_off.
+export const OUTDOOR = { glowEdge: "#ffc65a", glow: "#ffe08a", glowCore: "#fff6d2", glassOff: "#4b535c", glassOffLight: "#65707b", bulbOff: "#8d8a80" };
+{
+  const O = OUTDOOR;
+  const lit = image(16, 16, O.glowEdge), dark = image(16, 16, O.glassOff);
+  for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+    // Faces show small windows of this texture (world-aligned UVs), so keep it even: bands that repeat every 4 px.
+    const d = Math.abs((x % 4) - 1.5) + Math.abs((y % 4) - 1.5);
+    px(lit, x, y, d < 1.5 ? O.glowCore : d < 2.5 ? O.glow : O.glowEdge);
+    if ((x + y) % 5 === 0) px(dark, x, y, O.glassOffLight);
+    else if (d < 1.5) px(dark, x, y, shade(O.glassOff, 0.05));
+  }
+  blocks.lantern_on = lit;
+  blocks.lantern_off = dark;
+}
+const OUT_METALS = { black: VARIANTS.metals.black, brass: C.brass };
+function outdoorIcon2(kind, m) {
+  return icon((g) => {
+    const d = shade(m, -0.25), l = shade(m, 0.2), O = OUTDOOR;
+    const glass = (x, y, w, h) => { rect(g, x, y, w, h, O.glow); rect(g, x + 1, y + 1, w - 2, h - 2, O.glowCore); };
+    if (kind === "porch_lantern") {
+      rect(g, 12, 2, 3, 12, d); rect(g, 10, 4, 2, 1, m); rect(g, 10, 12, 2, 1, m); // wall plate and arms
+      rect(g, 2, 2, 10, 2, m); rect(g, 4, 1, 6, 1, m); rect(g, 6, 0, 2, 1, l); // roof
+      rect(g, 3, 4, 8, 8, m); glass(4, 4, 6, 8); rect(g, 6, 4, 2, 8, shade(O.glow, -0.05)); // glass with a bar
+      rect(g, 2, 12, 10, 2, m); rect(g, 5, 14, 4, 1, d);
+    } else if (kind === "lamp_post") {
+      rect(g, 5, 0, 6, 1, m); rect(g, 4, 1, 8, 1, m); glass(5, 2, 6, 4); rect(g, 4, 6, 8, 1, m); // lantern
+      rect(g, 7, 7, 2, 7, m); rect(g, 6, 7, 4, 1, d); rect(g, 7, 7, 1, 7, l); // pole
+      rect(g, 5, 14, 6, 2, m); rect(g, 5, 14, 6, 1, l);
+    } else if (kind === "path_light") {
+      rect(g, 3, 2, 10, 2, m); rect(g, 4, 1, 8, 1, l); glass(4, 4, 8, 4); // cap and glow
+      rect(g, 5, 8, 6, 6, m); rect(g, 5, 8, 1, 6, l); rect(g, 4, 14, 8, 2, d);
+    } else if (kind === "porch_ceiling_light") {
+      rect(g, 1, 2, 14, 2, m); rect(g, 1, 2, 14, 1, l); glass(2, 4, 12, 7); rect(g, 2, 7, 12, 1, m); rect(g, 6, 11, 4, 2, m);
+    } else {
+      rect(g, 6, 2, 4, 5, d); rect(g, 7, 7, 2, 2, m); rect(g, 1, 9, 14, 1, m); // wall plate, arm, bar
+      for (const x of [0, 9]) { rect(g, x, 10, 7, 5, m); rect(g, x + 1, 11, 5, 3, O.glowCore); rect(g, x, 10, 7, 1, l); }
+    }
+  });
+}
+for (const [m, col] of Object.entries(OUT_METALS)) {
+  vi(`porch_lantern_${m}`, outdoorIcon2("porch_lantern", col));
+  vi(`path_light_${m}`, outdoorIcon2("path_light", col));
+  vi(`porch_ceiling_light_${m}`, outdoorIcon2("porch_ceiling_light", col));
+}
+vi("lamp_post_black", outdoorIcon2("lamp_post", OUT_METALS.black));
+vi("flood_light_black", outdoorIcon2("flood_light", OUT_METALS.black));
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));

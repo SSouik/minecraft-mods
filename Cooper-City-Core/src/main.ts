@@ -8,6 +8,7 @@ import { registerKitPlacer } from "./kitplacer.js";
 import { registerHouseOptions } from "./houseoptions.js";
 import { registerWrecker } from "./wrecker.js";
 import { registerFarmers } from "./farmer.js";
+import { registerOutdoorLights } from "./outdoorlights.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 const SEAT_ENTITY = "furn:seat";
@@ -318,6 +319,8 @@ const MULTI_BLOCKS: [prefix: string, w: number, h: number, d: number][] = [
   ["furn:wide_window_", 2, 1, 1],
   ["furn:picture_window_", 2, 2, 1],
   ["furn:front_door_", 1, 2, 1],
+  // Outdoor lights (Cooper City Building): the lamp post, lantern in the top cell. The rest is in outdoorlights.ts.
+  ["furn:lamp_post_", 1, 3, 1],
 ];
 function bigTvShape(typeId: string): Shape | undefined {
   const mb = MULTI_BLOCKS.find(([p]) => typeId.startsWith(p));
@@ -1046,3 +1049,5 @@ registerHouseOptions();
 registerWrecker();
 // Cooper City Life: the farmers tend their farm and bring the crops to the grocery store. All of it is in farmer.ts.
 registerFarmers();
+// Cooper City Building: outdoor lights that come on at dusk and go off at dawn by themselves (src/outdoorlights.ts).
+registerOutdoorLights({ fits: bigTvFits, place: placeBigTv, remove: breakBigTv, positions: bigTvPositions, blocks: bigTvBlocks, noRoom: NO_ROOM_MESSAGE, safe });

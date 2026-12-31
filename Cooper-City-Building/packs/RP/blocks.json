@@ -86,5 +86,29 @@
   },
   "furn:white_roof_block": {
     "sound": "stone"
+  },
+  "furn:porch_lantern_black": {
+    "sound": "lantern"
+  },
+  "furn:porch_lantern_brass": {
+    "sound": "lantern"
+  },
+  "furn:lamp_post_black": {
+    "sound": "metal"
+  },
+  "furn:path_light_black": {
+    "sound": "lantern"
+  },
+  "furn:path_light_brass": {
+    "sound": "lantern"
+  },
+  "furn:porch_ceiling_light_black": {
+    "sound": "lantern"
+  },
+  "furn:porch_ceiling_light_brass": {
+    "sound": "lantern"
+  },
+  "furn:flood_light_black": {
+    "sound": "metal"
   }
 }
