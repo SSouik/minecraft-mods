@@ -520,7 +520,9 @@ function moveIn(dimension: Dimension, pen: PenBox): void {
       if (ground && !ground.isAir && !ground.isLiquid && room.every((b) => b?.isAir)) free.push({ x: x + 0.5, y: min.y, z: z + 0.5 });
     }
   for (let i = 0; i < missing && free.length > 0; i++) {
-    const animal = dimension.spawnEntity(pen.type, free[Math.floor(((i + 0.5) * free.length) / missing)]);
+    // initialPersistence: a vanilla farm animal a script spawns is not persistent, and despawns (minecraft:despawn,
+    // despawn_from_distance) once the player goes far enough away: every pen empty when they come back.
+    const animal = dimension.spawnEntity(pen.type, free[Math.floor(((i + 0.5) * free.length) / missing)], { initialPersistence: true });
     animal.addTag(ANIMAL_TAG);
     if (animal.getComponent("minecraft:is_baby")) animal.triggerEvent(GROW_UP_EVENT);
   }
