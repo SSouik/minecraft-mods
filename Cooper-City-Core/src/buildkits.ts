@@ -554,7 +554,9 @@ function park(dimension: Dimension, vehicle: ParkedVehicle): void {
   if (!EntityTypes.get(vehicle.type)) return;
   const near = dimension.getEntities({ type: vehicle.type, location: vehicle.location, maxDistance: VEHICLE_REACH });
   if (near.length > 0) return;
-  const car = dimension.spawnEntity(vehicle.type, vehicle.location);
+  // initialPersistence: the vehicle type comes from the blueprint, so the spawns test (tools/test/cooper-city-spawns.test.mjs) can't know it is one of
+  // Cooper City's own persistent cars; asking for it here is harmless and keeps any vehicle a blueprint names.
+  const car = dimension.spawnEntity(vehicle.type, vehicle.location, { initialPersistence: true });
   car.setRotation({ x: 0, y: vehicle.yaw });
   car.addTag(VEHICLE_TAG);
 }
