@@ -142,6 +142,12 @@ const MULTI: { id: string; room: string; cells: number; toggle?: string }[] = [
   { id: "furn:wide_window_wood", room: "Building", cells: 2, toggle: "furn:open" },
   { id: "furn:picture_window_metal", room: "Building", cells: 4 },
   { id: "furn:front_door_red", room: "Building", cells: 2, toggle: "furn:open" },
+  // Streets (Town, 2027-01-01): the tap on a street-name sign goes to the next name (0 -> 1).
+  { id: "furn:street_lamp", room: "Town", cells: 3, toggle: "furn:on" },
+  { id: "furn:traffic_light", room: "Town", cells: 3 },
+  { id: "furn:stop_sign", room: "Town", cells: 2 },
+  { id: "furn:speed_limit_sign", room: "Town", cells: 2 },
+  { id: "furn:street_name_sign", room: "Town", cells: 2, toggle: "furn:name" },
 ];
 
 for (const m of MULTI) {

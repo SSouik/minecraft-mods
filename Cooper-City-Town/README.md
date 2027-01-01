@@ -65,9 +65,25 @@ Every kit has **planks, a chest, planks** in the bottom row. Above that:
 - **Crop Farm Kit:** fence, fence gate, fence on top; wheat seeds, a hay bale, a carrot in the middle.
 - **Animal Farm Kit:** fence, fence gate, fence on top; wheat, a hay bale, an egg in the middle.
 
+## Streets
+
+Build the roads between your buildings. In the creative inventory they're in the group **Street**.
+
+- **Road**: lay it down and the white lines appear by themselves along the edges. A street 5 blocks wide fits two cars side by side.
+- **Road Centre Line**: put it in the middle of the road. The yellow dashes join up by themselves, bend round corners and meet at T-junctions.
+- **Crosswalk**: the white stripes run the way you're looking when you place it. Look across the road!
+- **Sidewalk**: light grey slabs beside the road, with a kerb where they meet it.
+- **Asphalt**: road with no lines at all, for car parks.
+- **Street Lamp**: 3 blocks tall. Stand on the sidewalk, look at the road and place it: the lamp reaches out over the road. Tap it to switch it on or off.
+- **Stop Sign** and **Speed Limit Sign**: they face you when you place them.
+- **Street Name Sign**: tap it to change the name (Main St, Oak Ave, Elm St, Park Rd, Maple Ln, Pine St, Lake Dr, Cooper St).
+- **Traffic Light**: changes green, yellow, red by itself. On a crossroads the lights take turns: when one road is green, the other is red. It shows its lights on both sides.
+
+Recipes (crafting table): Asphalt is gravel round a coal; Road is asphalt round white dye, Road Centre Line asphalt round yellow dye; Crosswalk is asphalt, white dye, asphalt three times; Sidewalk is smooth stone round white concrete; the signs are a dye, an oak sign and an iron ingot in a column; the traffic light is red, yellow and lime dye between iron ingots; the street lamp is iron ingots and glowstone.
+
 ## Coming later
 
-People who work in the shops and on the farms (a farmer who collects the eggs, milks the cows and shears the sheep), roads, street lamps and signs.
+People who work in the shops and on the farms (a farmer who collects the eggs, milks the cows and shears the sheep), and street lamps that switch on by themselves at night.
 
 ## For grown-ups
 

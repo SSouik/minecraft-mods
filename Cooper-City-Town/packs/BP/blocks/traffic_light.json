@@ -1,0 +1,238 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:traffic_light",
+      "states": {
+        "furn:cell": {
+          "values": {
+            "min": 0,
+            "max": 2
+          }
+        },
+        "furn:signal": {
+          "values": {
+            "min": 0,
+            "max": 2
+          }
+        }
+      },
+      "traits": {
+        "minecraft:placement_direction": {
+          "enabled_states": [
+            "minecraft:cardinal_direction"
+          ],
+          "y_rotation_offset": 180
+        }
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:traffic_light.name",
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.5
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:light_dampening": 0,
+      "minecraft:map_color": "#e8b923",
+      "minecraft:collision_box": [
+        {
+          "origin": [
+            -2,
+            0,
+            -2
+          ],
+          "size": [
+            4,
+            16,
+            4
+          ]
+        }
+      ],
+      "minecraft:selection_box": {
+        "origin": [
+          -2,
+          0,
+          -2
+        ],
+        "size": [
+          4,
+          16,
+          4
+        ]
+      },
+      "minecraft:geometry": "geometry.furn_traffic_light_c0",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_street_pole"
+        },
+        "body": {
+          "texture": "furn_signal_body"
+        },
+        "visor": {
+          "texture": "furn_signal_visor"
+        },
+        "red": {
+          "texture": "furn_signal_red_off"
+        },
+        "yellow": {
+          "texture": "furn_signal_yellow_off"
+        },
+        "green": {
+          "texture": "furn_signal_green_on"
+        }
+      },
+      "furn:traffic_light": {}
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('furn:cell') == 0",
+        "components": {
+          "minecraft:geometry": "geometry.furn_traffic_light_c0"
+        }
+      },
+      {
+        "condition": "query.block_state('furn:cell') == 1",
+        "components": {
+          "minecraft:geometry": "geometry.furn_traffic_light_c1"
+        }
+      },
+      {
+        "condition": "query.block_state('furn:cell') == 2",
+        "components": {
+          "minecraft:geometry": "geometry.furn_traffic_light_c2"
+        }
+      },
+      {
+        "condition": "query.block_state('furn:signal') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_street_pole"
+            },
+            "body": {
+              "texture": "furn_signal_body"
+            },
+            "visor": {
+              "texture": "furn_signal_visor"
+            },
+            "red": {
+              "texture": "furn_signal_red_off"
+            },
+            "yellow": {
+              "texture": "furn_signal_yellow_off"
+            },
+            "green": {
+              "texture": "furn_signal_green_on"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:signal') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_street_pole"
+            },
+            "body": {
+              "texture": "furn_signal_body"
+            },
+            "visor": {
+              "texture": "furn_signal_visor"
+            },
+            "red": {
+              "texture": "furn_signal_red_off"
+            },
+            "yellow": {
+              "texture": "furn_signal_yellow_on"
+            },
+            "green": {
+              "texture": "furn_signal_green_off"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:signal') == 2",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_street_pole"
+            },
+            "body": {
+              "texture": "furn_signal_body"
+            },
+            "visor": {
+              "texture": "furn_signal_visor"
+            },
+            "red": {
+              "texture": "furn_signal_red_on"
+            },
+            "yellow": {
+              "texture": "furn_signal_yellow_off"
+            },
+            "green": {
+              "texture": "furn_signal_green_off"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:cell') == 2",
+        "components": {
+          "minecraft:light_emission": 7
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'north'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'south'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              180,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'west'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              90,
+              0
+            ]
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('minecraft:cardinal_direction') == 'east'",
+        "components": {
+          "minecraft:transformation": {
+            "rotation": [
+              0,
+              270,
+              0
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

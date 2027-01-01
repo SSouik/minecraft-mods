@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:sidewalk",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:street"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_sidewalk"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:sidewalk.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:sidewalk",
+        "replace_block_item": true
+      }
+    }
+  }
+}

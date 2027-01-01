@@ -1945,6 +1945,218 @@ vi("fuel_pump", icon((g) => {
   rect(g, 11, 5, 2, 2, "#2b2b31"); rect(g, 12, 7, 1, 6, "#2b2b31"); px(g, 11, 12, "#2b2b31");
 }));
 
+// ===== Streets (Cooper City Town, 2027-01-01): roads, sidewalks, the street lamp, signs and the traffic light =====
+// Own random numbers (seeded per texture), so the textures above never change when these do.
+// Top textures are drawn as seen from above with NORTH UP and EAST RIGHT. If the markings are on the wrong sides in
+// game, the up face lies another way round: change STREET_TOP (0 as drawn, 1 mirror east-west, 2 mirror north-south,
+// 3 turn a half turn). The script's states (furn:road_n/e/s/w, src/streets.ts) stay the same.
+export const ROADS = {
+  asphalt: "#55585d", asphaltDark: "#4a4d52", asphaltLight: "#63666b", asphaltFleck: "#72757a",
+  line: "#ecebe4", lineWorn: "#d6d5cf", yellow: "#f2c230", yellowWorn: "#d9ad2a",
+  walk: "#cdcac2", walkDark: "#c1beb6", walkLight: "#d9d6cf", joint: "#aaa79f", kerbTop: "#e9e7e1", kerbEdge: "#9a978f",
+  pole: "#8f969c", poleDark: "#6d747a", poleLight: "#b3b9be",
+  lampPole: "#5f676f", lampHead: "#4b5259", lensOn: "#fff1b0", lensCore: "#ffffff", lensOff: "#bdbdb5",
+  stop: "#d42a2a", stopDark: "#b11f1f", white: "#ffffff", black: "#1d1d21", signBack: "#a7adb2",
+  green: "#2f7d4b", greenDark: "#25653c",
+  signal: "#e8b923", signalDark: "#c99d17", visor: "#26282c",
+  redOn: "#ff4a3d", redOff: "#5a2522", yellowOn: "#ffd23a", yellowOff: "#5a4a1c", greenOn: "#3fe07a", greenOff: "#1f4a2c",
+};
+// The street-name sign's names, one per furn:name state (tap to go to the next). Keep equal to STREET_NAMES in src/streets.ts.
+export const STREET_NAMES = ["MAIN ST", "OAK AVE", "ELM ST", "PARK RD", "MAPLE LN", "PINE ST", "LAKE DR", "COOPER ST"];
+const STREET_TOP = 0;
+// Which sides of a top texture are which: n e s w, 1 = joined. Order of the bits in the names (road_1010 = n and s).
+const STREET_SIDES = ["n", "e", "s", "w"];
+const streetCombos = () => Array.from({ length: 16 }, (_, i) => Object.fromEntries(STREET_SIDES.map((s, k) => [s, (i >> (3 - k)) & 1])));
+const comboBits = (c) => STREET_SIDES.map((s) => c[s]).join("");
+{
+  const S = ROADS;
+  let sd = 1;
+  const rnd = () => ((sd = (sd * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const speckled = (base, specks, s, w = 16, h = 16) => {
+    sd = s;
+    const img = image(w, h, base);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const r = rnd();
+      let acc = 0;
+      for (const [col, p] of specks) if (r < (acc += p)) { px(img, x, y, col); break; }
+    }
+    return img;
+  };
+  const asphalt = () => speckled(S.asphalt, [[S.asphaltDark, 0.22], [S.asphaltLight, 0.14], [S.asphaltFleck, 0.03]], 101);
+  const walk = (s) => speckled(S.walk, [[S.walkDark, 0.16], [S.walkLight, 0.12]], s);
+  const wear = (img, x, y, c, worn) => px(img, x, y, rnd() < 0.12 ? worn : c);
+  // Lay a top texture the way the game shows it (STREET_TOP).
+  const top = (img) => {
+    if (STREET_TOP === 0) return img;
+    const out = image(16, 16);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+      const [sx, sy] = STREET_TOP === 1 ? [15 - x, y] : STREET_TOP === 2 ? [x, 15 - y] : [15 - x, 15 - y];
+      px(out, x, y, get(img, sx, sy));
+    }
+    return out;
+  };
+  // Road: a white edge line on every side WITHOUT road next to it.
+  const road = (c) => {
+    const img = asphalt();
+    sd = 5;
+    for (let i = 0; i < 16; i++) for (const d of [1, 2]) {
+      if (!c.n) wear(img, i, d, S.line, S.lineWorn);
+      if (!c.s) wear(img, i, 15 - d, S.line, S.lineWorn);
+      if (!c.w) wear(img, d, i, S.line, S.lineWorn);
+      if (!c.e) wear(img, 15 - d, i, S.line, S.lineWorn);
+    }
+    return img;
+  };
+  // Centre line: yellow dashes that follow the centre line blocks beside it. Alone: a short dash; an end: a dash up to
+  // the middle; straight: a dash; a corner: a curve; a T: the through line runs on; a crossroads: the box stays clear.
+  const centre = (c) => {
+    const img = asphalt();
+    sd = 9;
+    const k = STREET_SIDES.filter((s) => c[s]).length;
+    const Y = (x, y) => wear(img, x, y, S.yellow, S.yellowWorn);
+    const vert = (y0, y1) => { for (let y = y0; y <= y1; y++) { Y(7, y); Y(8, y); } };
+    const horz = (x0, x1) => { for (let x = x0; x <= x1; x++) { Y(x, 7); Y(x, 8); } };
+    if (k === 0) vert(5, 10);
+    else if (k === 3) { if (c.n && c.s) vert(3, 12); else horz(3, 12); }
+    else if (k === 1) { if (c.n) vert(3, 9); if (c.s) vert(6, 12); if (c.w) horz(3, 9); if (c.e) horz(6, 12); }
+    else if (k === 2 && c.n && c.s) vert(3, 12);
+    else if (k === 2 && c.e && c.w) horz(3, 12);
+    else if (k === 2) {
+      const cx = c.e ? 16 : 0, cy = c.s ? 16 : 0;
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+        const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
+        const along = Math.atan2(Math.abs(y + 0.5 - cy), Math.abs(x + 0.5 - cx)) * 8;
+        if (d >= 7 && d <= 9 && along >= 1.5 && along <= Math.PI * 4 - 1.5) Y(x, y);
+      }
+    }
+    return img;
+  };
+  // Crosswalk: white bars in the walking direction.
+  const crosswalk = (ns) => {
+    const img = asphalt();
+    sd = 13;
+    for (let a = 0; a < 16; a++) for (const b of [2, 3, 4, 5, 10, 11, 12, 13]) if (ns) wear(img, b, a, S.line, S.lineWorn); else wear(img, a, b, S.line, S.lineWorn);
+    return img;
+  };
+  // Sidewalk: a concrete slab (joints on its north and west edges, so a sidewalk shows a grid) and a kerb on every side
+  // WITH road next to it.
+  const sidewalk = (c) => {
+    const img = walk(202);
+    for (let i = 0; i < 16; i++) { px(img, i, 0, S.joint); px(img, 0, i, S.joint); }
+    for (const s of STREET_SIDES) if (c[s]) for (let i = 0; i < 16; i++) for (const [d, col] of [[0, S.kerbEdge], [1, S.kerbTop], [2, S.kerbTop], [3, S.joint]]) {
+      const [x, y] = s === "n" ? [i, d] : s === "s" ? [i, 15 - d] : s === "w" ? [d, i] : [15 - d, i];
+      px(img, x, y, col);
+    }
+    return img;
+  };
+  blocks.asphalt = asphalt();
+  blocks.sidewalk_side = walk(203);
+  for (const c of streetCombos()) {
+    const bits = comboBits(c);
+    blocks[`road_${bits}`] = top(road(c));
+    blocks[`road_centre_${bits}`] = top(centre(c));
+    blocks[`sidewalk_${bits}`] = top(sidewalk(c));
+  }
+  blocks.crosswalk_ns = top(crosswalk(true));
+  blocks.crosswalk_ew = top(crosswalk(false));
+
+  // Sign faces: two texels per block pixel so the letters read (the models keep 16-unit UVs, the game scales).
+  const FONT = {
+    A: "010101111101101", C: "011100100100011", D: "110101101101110", E: "111100110100111", I: "111010010010111",
+    K: "101101110101101", L: "100100100100111", M: "101111111101101", N: "110101101101101", O: "010101101101010",
+    P: "110101110100100", R: "110101110101101", S: "011100010001110", T: "111010010010010", V: "101101101101010",
+    0: "111101101101111", 2: "110001010100111", " ": "000000000000000",
+  };
+  const width = (s, k = 1) => s.length * 4 * k - k;
+  const text = (img, s, x, y, c, k = 1) => {
+    for (const ch of s) {
+      const g = FONT[ch];
+      for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (g[j * 3 + i] === "1") rect(img, x + i * k, y + j * k, k, k, c);
+      x += 4 * k;
+    }
+  };
+  const oct = (dx, dy) => Math.max(Math.abs(dx), Math.abs(dy), (Math.abs(dx) + Math.abs(dy)) * 0.7071);
+  const GLYPHS = { S: ["0111", "1000", "1000", "0110", "0001", "0001", "1110"], T: ["1111", "0110", "0110", "0110", "0110", "0110", "0110"], O: ["0110", "1001", "1001", "1001", "1001", "1001", "0110"], P: ["1110", "1001", "1001", "1110", "1000", "1000", "1000"] };
+  const stop = image(32, 32, S.stopDark);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    const o = oct(x + 0.5 - 16, y + 0.5 - 16);
+    px(stop, x, y, o <= 11.6 ? S.stop : o <= 13.4 ? S.white : S.stopDark);
+  }
+  let gx = 7;
+  for (const ch of "STOP") { GLYPHS[ch].forEach((row, j) => [...row].forEach((b, i) => b === "1" && px(stop, gx + i, 13 + j, S.white))); gx += 5; }
+  blocks.stop_sign = stop;
+  // Speed limit: the plate is 12 x 15 px = texels 4..28 x 2..32 (uv [2, 1] size [12, 15]).
+  const speed = image(32, 32, S.white);
+  for (let i = 4; i < 28; i++) { px(speed, i, 3, S.black); px(speed, i, 30, S.black); }
+  for (let j = 3; j <= 30; j++) { px(speed, 5, j, S.black); px(speed, 26, j, S.black); }
+  text(speed, "SPEED", 16 - (width("SPEED") >> 1), 6, S.black);
+  text(speed, "LIMIT", 16 - (width("LIMIT") >> 1), 13, S.black);
+  text(speed, "20", 16 - (width("20", 2) >> 1), 19, S.black, 2);
+  blocks.speed_limit_sign = speed;
+  // Street name blades: 40 x 8 texels (a 20 x 4 px blade) in a 64 x 16 texture (uv [0, 0] size [10, 8]).
+  STREET_NAMES.forEach((name, i) => {
+    const img = image(64, 16, S.greenDark);
+    rect(img, 0, 0, 40, 8, S.white);
+    rect(img, 1, 1, 38, 6, S.green);
+    text(img, name, 20 - (width(name) >> 1), 2, S.white);
+    // rows 2..6 hold the 5-tall letters; keep them inside the border
+    blocks[`street_name_${i}`] = img;
+  });
+  const solidish = (base) => { const img = image(16, 16, base); for (let x = 0; x < 16; x++) if (x % 4 === 0) rect(img, x, 0, 1, 16, shade(base, 0.08)); return img; };
+  blocks.street_pole = solidish(S.pole);
+  blocks.street_lamp_metal = solidish(S.lampPole);
+  blocks.street_lamp_head = solidish(S.lampHead);
+  blocks.sign_back = solidish(S.signBack);
+  blocks.stop_sign_edge = image(16, 16, S.stopDark);
+  blocks.street_name_edge = image(16, 16, S.greenDark);
+  blocks.signal_body = solidish(S.signal);
+  blocks.signal_visor = image(16, 16, S.visor);
+  const lens = (on) => { const img = image(16, 16, on ? S.lensOn : S.lensOff); if (on) rect(img, 4, 4, 8, 8, S.lensCore); return img; };
+  blocks.street_lamp_on = lens(true);
+  blocks.street_lamp_off = lens(false);
+  // Signal lamps: a round light in a dark face, 16 x 16 on a 4 x 4 px face.
+  for (const [name, on, off] of [["red", S.redOn, S.redOff], ["yellow", S.yellowOn, S.yellowOff], ["green", S.greenOn, S.greenOff]])
+    for (const lit of [true, false]) {
+      const img = image(16, 16, S.visor);
+      for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) if (Math.hypot(x + 0.5 - 8, y + 0.5 - 8) <= 7.4) px(img, x, y, lit ? on : off);
+      if (lit) { rect(img, 4, 4, 3, 2, shade(on, 0.6)); rect(img, 4, 6, 2, 1, shade(on, 0.4)); }
+      blocks[`signal_${name}_${lit ? "on" : "off"}`] = img;
+    }
+
+  // Icons. Road pieces: like the rug floor icons, the top with a strip of the side under it.
+  const flatIcon = (t, side = t) => icon((g) => {
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 16; x++) px(g, x, y, get(t, x, Math.round((y * 15) / 11)));
+    for (let y = 12; y < 16; y++) for (let x = 0; x < 16; x++) px(g, x, y, shade(get(side, x, y), -0.3));
+  });
+  vi("asphalt", flatIcon(asphalt()));
+  vi("road", flatIcon(road({ n: 1, s: 1, e: 0, w: 0 }), asphalt()));
+  vi("road_centre_line", flatIcon(centre({ n: 1, s: 1 }), asphalt()));
+  vi("crosswalk", flatIcon(crosswalk(true), asphalt()));
+  vi("sidewalk", flatIcon(sidewalk({ s: 1 }), walk(203)));
+  vi("street_lamp", icon((g) => {
+    rect(g, 7, 3, 2, 12, S.lampPole); rect(g, 7, 3, 1, 12, shade(S.lampPole, 0.2)); rect(g, 5, 14, 6, 2, shade(S.lampPole, -0.1));
+    rect(g, 2, 2, 6, 1, S.lampPole); rect(g, 1, 1, 4, 2, S.lampHead); rect(g, 1, 3, 4, 1, S.lensOn); px(g, 2, 3, S.lensCore);
+  }));
+  vi("stop_sign", icon((g) => {
+    rect(g, 7, 10, 2, 6, S.pole);
+    for (let y = 0; y < 11; y++) for (let x = 0; x < 16; x++) { const o = oct(x + 0.5 - 8, y + 0.5 - 5.5); if (o <= 5.6) px(g, x, y, o <= 4.6 ? S.stop : S.white); }
+    rect(g, 4, 5, 8, 1, S.white);
+  }));
+  vi("speed_limit_sign", icon((g) => {
+    rect(g, 7, 12, 2, 4, S.pole); rect(g, 3, 0, 10, 12, S.black); rect(g, 4, 1, 8, 10, S.white);
+    rect(g, 5, 2, 6, 1, S.black); rect(g, 5, 4, 6, 1, S.black); text(g, "20", 5, 6, S.black);
+  }));
+  vi("street_name_sign", icon((g) => {
+    rect(g, 7, 6, 2, 10, S.pole); rect(g, 0, 2, 16, 5, S.white); rect(g, 1, 3, 14, 3, S.green);
+    rect(g, 2, 4, 3, 1, S.white); rect(g, 6, 4, 2, 1, S.white); rect(g, 9, 4, 5, 1, S.white);
+  }));
+  vi("traffic_light", icon((g) => {
+    rect(g, 7, 13, 2, 3, S.pole); rect(g, 4, 0, 8, 13, S.signal); rect(g, 4, 0, 1, 13, shade(S.signal, 0.2)); rect(g, 11, 0, 1, 13, S.signalDark);
+    rect(g, 6, 1, 4, 3, S.redOff); rect(g, 6, 5, 4, 3, S.yellowOff); rect(g, 6, 9, 4, 3, S.greenOn);
+    for (const y of [1, 5, 9]) { px(g, 6, y, S.signal); px(g, 9, y, S.signal); }
+  }));
+}
+
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, encodePng(img));

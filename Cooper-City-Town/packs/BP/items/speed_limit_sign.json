@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:speed_limit_sign",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:street"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_speed_limit_sign"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:speed_limit_sign.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:speed_limit_sign",
+        "replace_block_item": true
+      }
+    }
+  }
+}

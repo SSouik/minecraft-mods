@@ -12,6 +12,7 @@ import { registerWrecker } from "./wrecker.js";
 import { registerFarmers } from "./farmer.js";
 import { registerOutdoorLights } from "./outdoorlights.js";
 import { registerDaily } from "./daily.js";
+import { placedTrafficLight, registerStreets, useStreetName } from "./streets.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
 const SEAT_ENTITY = "furn:seat";
@@ -328,6 +329,12 @@ const MULTI_BLOCKS: [prefix: string, w: number, h: number, d: number][] = [
   ["furn:lamp_post_", 1, 3, 1],
   // Garage door (2026-12-28): 3 wide, 2 high; the player places the bottom middle.
   ["furn:garage_door_", 3, 2, 1],
+  // Streets (Cooper City Town): src/streets.ts.
+  ["furn:street_lamp", 1, 3, 1],
+  ["furn:traffic_light", 1, 3, 1],
+  ["furn:stop_sign", 1, 2, 1],
+  ["furn:speed_limit_sign", 1, 2, 1],
+  ["furn:street_name_sign", 1, 2, 1],
 ];
 function bigTvShape(typeId: string): Shape | undefined {
   const mb = MULTI_BLOCKS.find(([p]) => typeId.startsWith(p));
@@ -937,14 +944,17 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
     onPlayerInteract: ({ block }) => safe("power", () => togglePower(block)),
   });
   // Multi-block TVs and fridges: room check, fill, break together; tap = power / doors.
-  for (const [name, interact, tick] of [
+  for (const [name, interact, tick, placed] of [
     ["furn:big_tv", toggleBigTv],
     ["furn:fridge", toggleFridge],
     ["furn:bed", useBed],
     ["furn:fireplace", useFireplace, fireplaceTick],
     ["furn:chimney_wide", undefined],
-    ["furn:multi", undefined], // multi-block with nothing to tap (picture windows)
-  ] as [string, ((block: Block, player?: Player) => void) | undefined, ((block: Block) => void)?][]) {
+    ["furn:multi", undefined], // multi-block with nothing to tap (picture windows, stop and speed limit signs)
+    // Streets (src/streets.ts): tap a street-name sign for the next name; a traffic light's head joins the clock.
+    ["furn:street_name", useStreetName],
+    ["furn:traffic_light", undefined, undefined, placedTrafficLight],
+  ] as [string, ((block: Block, player?: Player) => void) | undefined, ((block: Block) => void)?, ((block: Block) => void)?][]) {
     blockComponentRegistry.registerCustomComponent(name, {
       beforeOnPlayerPlace: (e) =>
         safe(`${name} check`, () => {
@@ -953,7 +963,11 @@ system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
           const player = e.player;
           if (player) system.run(() => player.sendMessage(NO_ROOM_MESSAGE));
         }),
-      onPlace: ({ block }) => safe(`${name} place`, () => placeBigTv(block)),
+      onPlace: ({ block }) =>
+        safe(`${name} place`, () => {
+          placeBigTv(block);
+          placed?.(block);
+        }),
       onBreak: ({ block, dimension, brokenBlockPermutation }) => safe(`${name} break`, () => breakBigTv(dimension, block.location, brokenBlockPermutation)),
       ...(interact ? { onPlayerInteract: ({ block, player }: { block: Block; player?: Player }) => safe(`${name} use`, () => interact(block, player)) } : {}),
       ...(tick ? { onTick: ({ block }: { block: Block }) => safe(`${name} tick`, () => tick(block)) } : {}),
@@ -1062,3 +1076,5 @@ registerFarmers();
 registerOutdoorLights({ fits: bigTvFits, place: placeBigTv, remove: breakBigTv, positions: bigTvPositions, blocks: bigTvBlocks, noRoom: NO_ROOM_MESSAGE, safe });
 // A day in Cooper City Life: townspeople go out to the shops by day and home at night (daily.ts).
 registerDaily();
+// Cooper City Town's streets: roads and sidewalks join, traffic lights change on one clock (src/streets.ts).
+registerStreets({ cellsOf: (block) => bigTvBlocks(block.dimension, block.location, block.permutation) });

@@ -1,0 +1,201 @@
+{
+  "format_version": "1.21.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.furn_speed_limit_sign_top",
+        "texture_width": 16,
+        "texture_height": 16,
+        "visible_bounds_width": 2,
+        "visible_bounds_height": 2.5,
+        "visible_bounds_offset": [
+          0,
+          0.75,
+          0
+        ]
+      },
+      "bones": [
+        {
+          "name": "pole",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -1,
+                0,
+                0
+              ],
+              "size": [
+                2,
+                4,
+                2
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    7,
+                    12
+                  ],
+                  "uv_size": [
+                    2,
+                    4
+                  ],
+                  "material_instance": "*"
+                },
+                "south": {
+                  "uv": [
+                    7,
+                    12
+                  ],
+                  "uv_size": [
+                    2,
+                    4
+                  ],
+                  "material_instance": "*"
+                },
+                "east": {
+                  "uv": [
+                    8,
+                    12
+                  ],
+                  "uv_size": [
+                    2,
+                    4
+                  ],
+                  "material_instance": "*"
+                },
+                "west": {
+                  "uv": [
+                    8,
+                    12
+                  ],
+                  "uv_size": [
+                    2,
+                    4
+                  ],
+                  "material_instance": "*"
+                },
+                "up": {
+                  "uv": [
+                    7,
+                    8
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "*"
+                },
+                "down": {
+                  "uv": [
+                    7,
+                    8
+                  ],
+                  "uv_size": [
+                    2,
+                    2
+                  ],
+                  "material_instance": "*"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "plate",
+          "pivot": [
+            0,
+            0,
+            0
+          ],
+          "cubes": [
+            {
+              "origin": [
+                -6,
+                0.5,
+                -1
+              ],
+              "size": [
+                12,
+                15,
+                1
+              ],
+              "uv": {
+                "north": {
+                  "uv": [
+                    2,
+                    0.5
+                  ],
+                  "uv_size": [
+                    12,
+                    15
+                  ],
+                  "material_instance": "face"
+                },
+                "south": {
+                  "uv": [
+                    2,
+                    0.5
+                  ],
+                  "uv_size": [
+                    12,
+                    15
+                  ],
+                  "material_instance": "back"
+                },
+                "east": {
+                  "uv": [
+                    7,
+                    0.5
+                  ],
+                  "uv_size": [
+                    1,
+                    15
+                  ],
+                  "material_instance": "back"
+                },
+                "west": {
+                  "uv": [
+                    7,
+                    0.5
+                  ],
+                  "uv_size": [
+                    1,
+                    15
+                  ],
+                  "material_instance": "back"
+                },
+                "up": {
+                  "uv": [
+                    2,
+                    7
+                  ],
+                  "uv_size": [
+                    12,
+                    1
+                  ],
+                  "material_instance": "back"
+                },
+                "down": {
+                  "uv": [
+                    2,
+                    7
+                  ],
+                  "uv_size": [
+                    12,
+                    1
+                  ],
+                  "material_instance": "back"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

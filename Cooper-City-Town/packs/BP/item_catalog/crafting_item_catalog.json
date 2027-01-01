@@ -32,7 +32,17 @@
             },
             "items": [
               "furn:mailbox",
-              "furn:fuel_pump"
+              "furn:fuel_pump",
+              "furn:asphalt",
+              "furn:road",
+              "furn:road_centre_line",
+              "furn:crosswalk",
+              "furn:sidewalk",
+              "furn:street_lamp",
+              "furn:stop_sign",
+              "furn:speed_limit_sign",
+              "furn:street_name_sign",
+              "furn:traffic_light"
             ]
           }
         ]

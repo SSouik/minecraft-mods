@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:asphalt",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:street"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_asphalt"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:asphalt.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:asphalt",
+        "replace_block_item": true
+      }
+    }
+  }
+}

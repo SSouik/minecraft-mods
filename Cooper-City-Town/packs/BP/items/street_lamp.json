@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:street_lamp",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:street"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_street_lamp"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:street_lamp.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:street_lamp",
+        "replace_block_item": true
+      }
+    }
+  }
+}

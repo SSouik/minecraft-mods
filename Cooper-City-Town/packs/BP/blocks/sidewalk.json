@@ -1,0 +1,256 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:sidewalk",
+      "states": {
+        "furn:road_n": [
+          0,
+          1
+        ],
+        "furn:road_e": [
+          0,
+          1
+        ],
+        "furn:road_s": [
+          0,
+          1
+        ],
+        "furn:road_w": [
+          0,
+          1
+        ]
+      }
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:sidewalk.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1.2
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:map_color": "#cdcac2",
+      "furn:road_join": {},
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_sidewalk_side"
+        },
+        "up": {
+          "texture": "furn_sidewalk_0000"
+        }
+      }
+    },
+    "permutations": [
+      {
+        "condition": "query.block_state('furn:road_n') == 0 && query.block_state('furn:road_e') == 0 && query.block_state('furn:road_s') == 0 && query.block_state('furn:road_w') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_0000"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 0 && query.block_state('furn:road_e') == 0 && query.block_state('furn:road_s') == 0 && query.block_state('furn:road_w') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_0001"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 0 && query.block_state('furn:road_e') == 0 && query.block_state('furn:road_s') == 1 && query.block_state('furn:road_w') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_0010"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 0 && query.block_state('furn:road_e') == 0 && query.block_state('furn:road_s') == 1 && query.block_state('furn:road_w') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_0011"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 0 && query.block_state('furn:road_e') == 1 && query.block_state('furn:road_s') == 0 && query.block_state('furn:road_w') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_0100"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 0 && query.block_state('furn:road_e') == 1 && query.block_state('furn:road_s') == 0 && query.block_state('furn:road_w') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_0101"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 0 && query.block_state('furn:road_e') == 1 && query.block_state('furn:road_s') == 1 && query.block_state('furn:road_w') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_0110"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 0 && query.block_state('furn:road_e') == 1 && query.block_state('furn:road_s') == 1 && query.block_state('furn:road_w') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_0111"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 1 && query.block_state('furn:road_e') == 0 && query.block_state('furn:road_s') == 0 && query.block_state('furn:road_w') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_1000"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 1 && query.block_state('furn:road_e') == 0 && query.block_state('furn:road_s') == 0 && query.block_state('furn:road_w') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_1001"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 1 && query.block_state('furn:road_e') == 0 && query.block_state('furn:road_s') == 1 && query.block_state('furn:road_w') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_1010"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 1 && query.block_state('furn:road_e') == 0 && query.block_state('furn:road_s') == 1 && query.block_state('furn:road_w') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_1011"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 1 && query.block_state('furn:road_e') == 1 && query.block_state('furn:road_s') == 0 && query.block_state('furn:road_w') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_1100"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 1 && query.block_state('furn:road_e') == 1 && query.block_state('furn:road_s') == 0 && query.block_state('furn:road_w') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_1101"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 1 && query.block_state('furn:road_e') == 1 && query.block_state('furn:road_s') == 1 && query.block_state('furn:road_w') == 0",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_1110"
+            }
+          }
+        }
+      },
+      {
+        "condition": "query.block_state('furn:road_n') == 1 && query.block_state('furn:road_e') == 1 && query.block_state('furn:road_s') == 1 && query.block_state('furn:road_w') == 1",
+        "components": {
+          "minecraft:material_instances": {
+            "*": {
+              "texture": "furn_sidewalk_side"
+            },
+            "up": {
+              "texture": "furn_sidewalk_1111"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

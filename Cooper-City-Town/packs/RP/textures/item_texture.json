@@ -43,6 +43,36 @@
     },
     "furn_fuel_pump": {
       "textures": "textures/items/fuel_pump"
+    },
+    "furn_asphalt": {
+      "textures": "textures/items/asphalt"
+    },
+    "furn_road": {
+      "textures": "textures/items/road"
+    },
+    "furn_road_centre_line": {
+      "textures": "textures/items/road_centre_line"
+    },
+    "furn_crosswalk": {
+      "textures": "textures/items/crosswalk"
+    },
+    "furn_sidewalk": {
+      "textures": "textures/items/sidewalk"
+    },
+    "furn_street_lamp": {
+      "textures": "textures/items/street_lamp"
+    },
+    "furn_stop_sign": {
+      "textures": "textures/items/stop_sign"
+    },
+    "furn_speed_limit_sign": {
+      "textures": "textures/items/speed_limit_sign"
+    },
+    "furn_street_name_sign": {
+      "textures": "textures/items/street_name_sign"
+    },
+    "furn_traffic_light": {
+      "textures": "textures/items/traffic_light"
     }
   }
 }

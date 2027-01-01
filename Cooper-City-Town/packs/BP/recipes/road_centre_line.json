@@ -1,0 +1,31 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:road_centre_line"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "AAA",
+      "AYA",
+      "AAA"
+    ],
+    "key": {
+      "A": {
+        "item": "furn:asphalt"
+      },
+      "Y": {
+        "item": "minecraft:yellow_dye"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:road_centre_line",
+      "count": 8
+    }
+  }
+}
