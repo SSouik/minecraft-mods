@@ -321,7 +321,7 @@ gametest(
     await waitFor(test, () => builtAt(test, two) !== undefined, 400);
     const refused = builtAt(test, two) === undefined && test.getBlock(cellPos(two, 0, 0, 1)).isAir;
     // The 1-story house on the same spot fits under the planks.
-    const one: Site = { ...two, bp: HOUSE, layers: HOUSE.layers.length };
+    const one: Site = { ...two, bp: HOUSE, cols: HOUSE.layers[0][0].length, rows: HOUSE.layers[0].length, layers: HOUSE.layers.length };
     buildHouse(test, one, "");
     const ticks = await waitFor(test, () => builtAt(test, one) !== undefined, 1500);
     const event = builtAt(test, one);

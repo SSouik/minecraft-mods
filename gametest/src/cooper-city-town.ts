@@ -304,20 +304,21 @@ function compare(test: Test, site: Site): { wrong: string[]; blocks: number } {
  */
 const KEY_BLOCKS: Record<string, { at: [number, number, number]; id: string; dir?: Cardinal; cell?: boolean }[]> = {
   house: [
-    { at: [5, 7, 1], id: "furn:front_door_red", dir: "south" }, // where the kit stood
-    { at: [5, 7, 2], id: "furn:front_door_red", cell: true },
+    { at: [7, 10, 1], id: "furn:front_door_red", dir: "south" }, // where the kit stood
+    { at: [7, 10, 2], id: "furn:front_door_red", cell: true },
     { at: [0, 0, 1], id: "furn:brick_masonry" },
-    { at: [1, 2, 1], id: "furn:double_bed_blue", dir: "south" },
-    { at: [2, 1, 1], id: "furn:double_bed_blue", cell: true },
-    { at: [9, 1, 2], id: "furn:fridge_steel", cell: true },
+    { at: [1, 8, 1], id: "furn:double_bed_blue", dir: "south" },
+    { at: [2, 7, 1], id: "furn:double_bed_blue", cell: true },
+    { at: [13, 1, 2], id: "furn:fridge_steel", cell: true },
     { at: [4, 4, 1], id: "furn:medium_stand_tv", dir: "west" },
     { at: [4, 5, 1], id: "furn:medium_stand_tv", cell: true },
-    { at: [5, 1, 2], id: "furn:fireplace_brick", cell: true },
-    { at: [5, 1, 6], id: "furn:chimney_brick", cell: true },
-    { at: [3, 7, 2], id: "furn:wide_window_vinyl", cell: true },
+    { at: [4, 1, 2], id: "furn:fireplace_brick", cell: true },
+    { at: [4, 1, 6], id: "furn:chimney_brick", cell: true },
+    { at: [3, 10, 2], id: "furn:wide_window_vinyl", cell: true },
+    { at: [13, 7, 1], id: "furn:toilet", dir: "south" },
     { at: [0, 0, 4], id: "furn:brick_roof", dir: "north" },
-    { at: [10, 7, 4], id: "furn:brick_roof", dir: "south" },
-    { at: [5, 3, 6], id: "furn:chandelier_brass" },
+    { at: [14, 10, 4], id: "furn:brick_roof", dir: "south" },
+    { at: [4, 5, 7], id: "furn:chandelier_brass" },
   ],
   coffee_shop: [
     { at: [6, 10, 1], id: "furn:front_door_black", dir: "south" },
