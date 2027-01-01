@@ -32,7 +32,7 @@ test("the Farm's fields are its crops on farmland", () => {
   // Counted the plain way: every character of the kit's layer whose palette entry is a crop.
   let crops = 0;
   for (const row of FARM.layers[1]) for (const ch of row) if (CROPS.has(FARM.palette[ch]?.id)) crops++;
-  assert.equal(crops, 60, "the Farm has 4 fields of 3 x 5");
+  assert.equal(crops, 128, "the Farm has 4 fields of 4 x 8");
   assert.equal(fields.length, crops);
   for (const { cell, crop } of fields) {
     const [col, row, layer] = cell;
@@ -54,8 +54,8 @@ for (const facing of FACINGS)
   test(`the fields of a Farm facing ${facing} are inside its footprint, on the blocks the builder plants`, () => {
     const places = fieldPlacesOf(FARM, KIT, facing);
     const cells = fieldsOf(FARM);
-    assert.equal(places.length, 60);
-    assert.equal(new Set(places.map((p) => `${p.x},${p.y},${p.z}`)).size, 60, "every field cell is its own block");
+    assert.equal(places.length, 128);
+    assert.equal(new Set(places.map((p) => `${p.x},${p.y},${p.z}`)).size, 128, "every field cell is its own block");
     // The footprint, from the blueprint's corners with the tests' own table.
     const [cols, rows] = [FARM.layers[0][0].length, FARM.layers[0].length];
     const corners = [[0, 0], [cols - 1, rows - 1]].map(([c, r]) => TURN[facing](c - FARM.kit[0], r - FARM.kit[1]));

@@ -316,42 +316,56 @@ test("placement map: what a tile is comes from the blueprint (doors, windows, wa
   assert.deepEqual(problems, []);
   // The Crop Farm, as the map shows it (D door or gate, o window, # wall or fence, _ floor, : path, f field, ~ water, . yard).
   assert.deepEqual(layoutMap(BLUEPRINTS.farm), [
-    "#################",
-    "####o###..#####.#",
-    "##_____#..o___o.#",
-    "##_____#..#___#.#",
-    "#o_____o..##_##.#",
-    "##_____#....:...#",
-    "##_____#....:...#",
-    "##ooDoo#....:...#",
-    "#...:::::::::...#",
-    "#fff~fff:fff~fff#",
-    "#fff~fff:fff~fff#",
-    "#fff~fff:fff~fff#",
-    "#fff~fff:fff~fff#",
-    "#fff~fff:fff~fff#",
-    "########D########",
+    "#######################",
+    "#####o####....#######.#",
+    "##_______#....o_____o.#",
+    "##_______#....#_____#.#",
+    "#o_______o....o_____o.#",
+    "##_______#....#_____#.#",
+    "#o_______o....##___##.#",
+    "##_______#......:.....#",
+    "##oo#D#oo#......:.....#",
+    "#....:..........:.....#",
+    "#....::::::::::::.....#",
+    "#..........:..........#",
+    "#ffff~ffff.:.ffff~ffff#",
+    "#ffff~ffff.:.ffff~ffff#",
+    "#ffff~ffff.:.ffff~ffff#",
+    "#ffff~ffff.:.ffff~ffff#",
+    "#ffff~ffff.:.ffff~ffff#",
+    "#ffff~ffff.:.ffff~ffff#",
+    "#ffff~ffff.:.ffff~ffff#",
+    "#ffff~ffff.:.ffff~ffff#",
+    "#..........:..........#",
+    "###########D###########",
   ]);
   // The Animal Farm (p = a pen's floor): farmhouse and barn at the back, the cows' and the sheep's pens on the left,
   // the pond, then the pigs' and the chickens' pens on the right. Every pen has a gate (D).
   assert.deepEqual(layoutMap(BLUEPRINTS.animal_farm), [
-    "###o########o####",
-    "#_____#.#_______#",
-    "#_____#.###___###",
-    "o_____o.o_______o",
-    "#_____#.###___###",
-    "#_____#.#_______#",
-    "#ooDoo#.###___###",
-    "#..::::::::::::.#",
-    "#######:.~~~~.:.#",
-    "#ppppp#:.~~~~.:.#",
-    "#pppppD:.~~~~.:.#",
-    "#ppppp#:######D##",
-    "#######:#ppp#ppp#",
-    "#ppppp#:Dppp#ppp#",
-    "#pppppD:#ppp#ppp#",
-    "#ppppp#:#ppp#ppp#",
-    "#######D#########",
+    "####o############o######",
+    "#_______#..#___________#",
+    "#_______#..####_____####",
+    "o_______o..o___________o",
+    "#_______#..####_____####",
+    "o_______o..o___________o",
+    "#_______#..####_____####",
+    "#oo#D#oo#..#___________#",
+    "....:......#####___#####",
+    "#...::::::::::::::::...#",
+    "#########:..~~~~~..:...#",
+    "#ppppppp#:..~~~~~..:...#",
+    "#ppppppp#:..~~~~~..:...#",
+    "#pppppppD:.........:...#",
+    "#ppppppp#:.........:...#",
+    "#ppppppp#:#########D####",
+    "#ppppppp#:#ppppp#pppppp#",
+    "#########:#ppppp#pppppp#",
+    "#ppppppp#:#ppppp#pppppp#",
+    "#ppppppp#:Dppppp#pppppp#",
+    "#pppppppD:#ppppp#pppppp#",
+    "#ppppppp#:#ppppp#pppppp#",
+    "#ppppppp#:#ppppp#pppppp#",
+    "#########D##############",
   ]);
   // Furniture against a wall is floor, not wall (the house's fireplace and kitchen along the back wall).
   assert.equal(layoutMap(BLUEPRINTS.house)[1], "#_________#");
@@ -383,7 +397,8 @@ test("placement map: the particle and its texture are in Core, the script sets e
   assert.deepEqual([...used].sort(), [...set].sort(), "the particle's variables and the ones kitplacer.ts sets");
   const cap = Number(/const MAX_PARTICLES = (\d+);/.exec(script)?.[1]);
   const count = (bp) => layoutOf(bp, "south").reduce((n, c) => n + 1 + c.edges.length, 0);
-  assert.equal(count(BLUEPRINTS.farm), 17 * 15 + 2 * (17 + 15)); // 319
+  assert.equal(count(BLUEPRINTS.farm), 23 * 22 + 2 * (23 + 22)); // 596
+  assert.equal(count(BLUEPRINTS.animal_farm), 24 * 24 + 2 * (24 + 24)); // 672: the Animal Farm is as big as a kit may be
   assert.deepEqual(sizeOf(SELFTEST_BIG), [MAX.cols, MAX.rows, MAX.layers], "the GameTests' big test hall is exactly the biggest size allowed");
   assert.equal(count(SELFTEST_BIG), 24 * 24 + 2 * (24 + 24)); // 672, the biggest map there can be
   for (const bp of Object.values(BLUEPRINTS)) assert.ok(count(bp) <= cap, `${bp.id}: ${count(bp)} particles, the cap is ${cap}`);
@@ -469,17 +484,19 @@ test("animal pens: inside the footprint, enough free floor, a gate, fenced so no
     return { ...farm, layers };
   };
   const cows = farm.animals.find((a) => a.pen === "cows");
-  const [gc, gr] = [cows.to[0] + 1, cows.from[1] + 1];
+  // The cows' gate: in the fence on the right of their pen.
+  const gc = cows.to[0] + 1;
+  const gr = [...Array(cows.to[1] - cows.from[1] + 1).keys()].map((i) => cows.from[1] + i).find((r) => charAt(farm, gc, r, 1) === "E") ?? -1;
   assert.match(charAt(farm, gc, gr, 1), /E/, "the cows' gate moved: update this test");
   assert.match(penProblems(broken((set) => set(gc, gr - 1, 1, ".")), cows).join(), /an animal can get out/, "a gap in the fence");
   assert.match(penProblems(broken((set) => set(cows.to[0], cows.from[1], 1, "H")), cows).join(), /an animal can get out/, "a hay bale next to the fence");
   assert.match(penProblems(broken((set) => set(gc, gr, 1, "|")), cows).join(), /no gate/);
-  assert.match(penProblems(farm, { ...cows, to: [cows.from[0] + 1, cows.to[1], 1] }).join(), /only 6 free floor cells/);
-  assert.match(penProblems(farm, { ...cows, to: [16, cows.to[1], 1] }).join(), /inside the footprint/);
+  assert.match(penProblems(farm, { ...cows, to: [cows.from[0] + 1, cows.from[1] + 2, 1] }).join(), /only 6 free floor cells/);
+  assert.match(penProblems(farm, { ...cows, to: [sizeOf(farm)[0], cows.to[1], 1] }).join(), /inside the footprint/);
   // The chickens' coop is hay with a roof on it: with the roof off, a chicken hops on the hay and over the fence.
   const chickens = farm.animals.find((a) => a.pen === "chickens");
   assert.deepEqual(penProblems(farm, chickens), []);
-  assert.match(penProblems(broken((set) => { set(14, 15, 2, "."); set(15, 15, 2, "."); }), chickens).join(), /an animal can get out/, "the coop without its roof");
+  assert.match(penProblems(broken((set) => { set(21, 22, 2, "."); set(22, 22, 2, "."); }), chickens).join(), /an animal can get out/, "the coop without its roof");
 });
 
 test("turning: directions, stairs, barrels and logs follow the building; four quarter turns come back", () => {

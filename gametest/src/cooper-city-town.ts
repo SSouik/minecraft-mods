@@ -290,128 +290,129 @@ const KEY_BLOCKS: Record<string, { at: [number, number, number]; id: string; dir
     { at: [5, 3, 6], id: "furn:chandelier_brass" },
   ],
   coffee_shop: [
-    { at: [4, 7, 1], id: "furn:front_door_black", dir: "south" },
-    { at: [4, 7, 2], id: "furn:front_door_black", cell: true },
-    { at: [2, 7, 2], id: "furn:picture_window_metal", cell: true },
-    { at: [0, 5, 2], id: "furn:tall_window_metal", cell: true },
+    { at: [6, 10, 1], id: "furn:front_door_black", dir: "south" },
+    { at: [6, 10, 2], id: "furn:front_door_black", cell: true },
+    { at: [2, 10, 2], id: "furn:picture_window_metal", cell: true },
+    { at: [0, 6, 2], id: "furn:tall_window_metal", cell: true },
     { at: [2, 3, 2], id: "furn:coffee_machine_steel", dir: "south" },
     { at: [3, 3, 1], id: "furn:kitchen_cabinet_charcoal_bamboo", dir: "north" },
-    { at: [1, 5, 1], id: "furn:dining_chair_walnut", dir: "east" },
-    { at: [4, 8, 3], id: "furn:brick_roof", dir: "south" }, // the awning
+    { at: [2, 6, 1], id: "furn:dining_chair_walnut", dir: "east" },
+    { at: [6, 11, 3], id: "furn:brick_roof", dir: "south" }, // the awning
     { at: [0, 0, 4], id: "furn:white_roof_block" },
   ],
   grocery_store: [
-    { at: [5, 7, 1], id: "furn:front_door_sage", dir: "south" },
-    { at: [6, 1, 2], id: "furn:fridge_white", cell: true },
-    { at: [7, 1, 2], id: "furn:fridge_white", cell: true },
-    { at: [9, 7, 2], id: "furn:picture_window_vinyl", cell: true },
-    { at: [7, 5, 1], id: "furn:kitchen_cabinet_oak_white", dir: "east" },
-    { at: [7, 5, 2], id: "furn:tablet", dir: "west" },
+    { at: [7, 11, 1], id: "furn:front_door_sage", dir: "south" },
+    { at: [9, 1, 2], id: "furn:fridge_white", cell: true },
+    { at: [11, 1, 2], id: "furn:fridge_white", cell: true },
+    { at: [11, 11, 2], id: "furn:picture_window_vinyl", cell: true },
+    { at: [11, 9, 1], id: "furn:kitchen_cabinet_oak_white", dir: "east" },
+    { at: [11, 9, 2], id: "furn:tablet", dir: "west" },
     { at: [3, 1, 1], id: "minecraft:melon_block" },
     { at: [1, 1, 2], id: "minecraft:barrel" },
-    { at: [5, 8, 3], id: "furn:white_roof", dir: "south" },
+    { at: [13, 10, 1], id: "minecraft:barrel" }, // the delivery crate
+    { at: [7, 12, 3], id: "furn:white_roof", dir: "south" },
   ],
   farm: [
-    { at: [8, 14, 1], id: "minecraft:fence_gate", dir: "south" },
+    { at: [11, 21, 1], id: "minecraft:fence_gate", dir: "south" },
     { at: [0, 0, 1], id: "minecraft:oak_fence" },
-    { at: [4, 11, 0], id: "minecraft:water" },
-    { at: [1, 9, 0], id: "minecraft:farmland" },
-    { at: [1, 9, 1], id: "minecraft:wheat" },
-    { at: [15, 13, 1], id: "minecraft:beetroot" },
-    { at: [8, 11, 0], id: "minecraft:grass_path" },
+    { at: [5, 14, 0], id: "minecraft:water" },
+    { at: [1, 12, 0], id: "minecraft:farmland" },
+    { at: [1, 12, 1], id: "minecraft:wheat" },
+    { at: [21, 19, 1], id: "minecraft:beetroot" },
+    { at: [11, 16, 0], id: "minecraft:grass_path" },
     // the barn
-    { at: [10, 2, 2], id: "furn:window_wood", dir: "west" },
-    { at: [10, 2, 4], id: "furn:stone_roof", dir: "west" },
-    { at: [14, 3, 4], id: "furn:stone_roof", dir: "east" },
-    { at: [12, 2, 5], id: "furn:stone_roof_block" },
+    { at: [14, 2, 2], id: "furn:window_wood", dir: "west" },
+    { at: [14, 2, 4], id: "furn:stone_roof", dir: "west" },
+    { at: [20, 3, 4], id: "furn:stone_roof", dir: "east" },
+    { at: [17, 2, 6], id: "furn:stone_roof_block" },
+    // the farmhouse
+    { at: [5, 8, 1], id: "furn:front_door_red", dir: "south" },
+    { at: [5, 8, 2], id: "furn:front_door_red", cell: true },
+    { at: [1, 2, 1], id: "furn:white_masonry" },
+    { at: [3, 8, 2], id: "furn:wide_window_wood", cell: true },
+    { at: [8, 8, 2], id: "furn:wide_window_wood", cell: true },
+    { at: [5, 1, 2], id: "furn:window_wood", dir: "north" },
+    { at: [2, 3, 1], id: "furn:single_bed_red", dir: "south" },
+    { at: [2, 2, 1], id: "furn:single_bed_red", cell: true },
+    { at: [8, 2, 2], id: "furn:wood_stove", cell: true },
+    { at: [8, 2, 6], id: "furn:chimney_pipe", dir: "south" },
+    { at: [6, 2, 1], id: "minecraft:chest", dir: "south" },
+    { at: [6, 5, 1], id: "furn:dining_table_oak" },
+    { at: [5, 5, 1], id: "furn:dining_chair_oak", dir: "east" },
+    { at: [4, 5, 0], id: "furn:rug_floor_green" },
+    { at: [1, 3, 4], id: "furn:stone_roof", dir: "west" },
+    { at: [5, 4, 7], id: "furn:stone_roof_block" },
+    { at: [5, 4, 6], id: "minecraft:lantern" },
+  ],
+  animal_farm: [
+    { at: [9, 23, 1], id: "minecraft:fence_gate", dir: "south" }, // where the kit stood
+    { at: [9, 14, 0], id: "minecraft:grass_path" },
     // the farmhouse
     { at: [4, 7, 1], id: "furn:front_door_red", dir: "south" },
     { at: [4, 7, 2], id: "furn:front_door_red", cell: true },
-    { at: [1, 2, 1], id: "furn:white_masonry" },
-    { at: [3, 7, 2], id: "furn:wide_window_wood", cell: true },
-    { at: [6, 7, 2], id: "furn:wide_window_wood", cell: true },
-    { at: [4, 1, 2], id: "furn:window_wood", dir: "north" },
-    { at: [2, 3, 1], id: "furn:single_bed_red", dir: "south" },
-    { at: [2, 2, 1], id: "furn:single_bed_red", cell: true },
-    { at: [6, 2, 2], id: "furn:wood_stove", cell: true },
-    { at: [6, 2, 6], id: "furn:chimney_pipe", dir: "south" },
-    { at: [5, 2, 1], id: "minecraft:chest", dir: "south" },
-    { at: [6, 4, 1], id: "furn:dining_table_oak" },
-    { at: [5, 4, 1], id: "furn:dining_chair_oak", dir: "east" },
-    { at: [3, 4, 0], id: "furn:rug_floor_green" },
-    { at: [1, 3, 4], id: "furn:stone_roof", dir: "west" },
-    { at: [4, 4, 6], id: "furn:stone_roof_block" },
-    { at: [4, 4, 5], id: "minecraft:lantern" },
-  ],
-  animal_farm: [
-    { at: [7, 16, 1], id: "minecraft:fence_gate", dir: "south" }, // where the kit stood
-    { at: [7, 12, 0], id: "minecraft:grass_path" },
-    // the farmhouse
-    { at: [3, 6, 1], id: "furn:front_door_red", dir: "south" },
-    { at: [3, 6, 2], id: "furn:front_door_red", cell: true },
     { at: [0, 1, 1], id: "furn:white_masonry" },
     { at: [0, 0, 1], id: "minecraft:oak_log" },
     { at: [1, 2, 1], id: "furn:single_bed_red", dir: "south" },
     { at: [1, 1, 1], id: "furn:single_bed_red", cell: true },
-    { at: [5, 1, 1], id: "furn:wood_stove", dir: "south" },
-    { at: [5, 1, 2], id: "furn:wood_stove", cell: true },
-    { at: [5, 1, 6], id: "furn:chimney_pipe", dir: "south" },
-    { at: [2, 6, 2], id: "furn:wide_window_wood", cell: true },
+    { at: [7, 1, 1], id: "furn:wood_stove", dir: "south" },
+    { at: [7, 1, 2], id: "furn:wood_stove", cell: true },
+    { at: [7, 1, 6], id: "furn:chimney_pipe", dir: "south" },
+    { at: [2, 7, 2], id: "furn:wide_window_wood", cell: true },
     { at: [0, 3, 2], id: "furn:window_wood", dir: "west" },
     { at: [0, 3, 4], id: "furn:stone_roof", dir: "west" },
-    { at: [3, 3, 6], id: "furn:stone_roof_block" },
-    // the barn: red walls, white corners, a doorway three wide and two high, hay, the ridge two layers above the farmhouse's
-    { at: [8, 0, 1], id: "minecraft:white_concrete" },
-    { at: [9, 0, 1], id: "minecraft:mangrove_planks" },
-    { at: [12, 6, 3], id: "minecraft:white_concrete" },
-    { at: [9, 1, 1], id: "minecraft:hay_block" },
-    { at: [10, 3, 1], id: "minecraft:cauldron" },
-    { at: [16, 3, 2], id: "furn:window_wood", dir: "east" },
-    { at: [12, 6, 5], id: "furn:window_wood", dir: "south" },
-    { at: [8, 3, 4], id: "furn:stone_roof", dir: "west" },
-    { at: [16, 3, 4], id: "furn:stone_roof", dir: "east" },
-    { at: [12, 3, 8], id: "furn:stone_roof_block" },
-    { at: [12, 3, 7], id: "minecraft:mangrove_planks" }, // the beam the lantern hangs from
-    { at: [12, 3, 6], id: "minecraft:lantern" },
+    { at: [4, 3, 7], id: "furn:stone_roof_block" },
+    // the barn: red walls, white corners, a doorway three wide and two high, hay, the ridge three layers above the farmhouse's
+    { at: [11, 0, 1], id: "minecraft:white_concrete" },
+    { at: [12, 0, 1], id: "minecraft:mangrove_planks" },
+    { at: [17, 8, 3], id: "minecraft:white_concrete" },
+    { at: [12, 1, 1], id: "minecraft:hay_block" },
+    { at: [13, 3, 1], id: "minecraft:cauldron" },
+    { at: [23, 3, 2], id: "furn:window_wood", dir: "east" },
+    { at: [17, 8, 6], id: "furn:window_wood", dir: "south" },
+    { at: [11, 3, 4], id: "furn:stone_roof", dir: "west" },
+    { at: [23, 3, 4], id: "furn:stone_roof", dir: "east" },
+    { at: [17, 3, 10], id: "furn:stone_roof_block" },
+    { at: [17, 4, 8], id: "minecraft:mangrove_planks" }, // the beam the lantern hangs from
+    { at: [17, 4, 7], id: "minecraft:lantern" },
     // the pond and its lily pads
-    { at: [9, 8, 0], id: "minecraft:water" },
     { at: [12, 10, 0], id: "minecraft:water" },
-    { at: [8, 9, 0], id: "minecraft:sand" },
-    { at: [12, 8, 1], id: "minecraft:waterlily" },
-    { at: [10, 10, 1], id: "minecraft:waterlily" },
+    { at: [16, 12, 0], id: "minecraft:water" },
+    { at: [11, 10, 0], id: "minecraft:sand" },
+    { at: [12, 10, 1], id: "minecraft:waterlily" },
+    { at: [15, 11, 1], id: "minecraft:waterlily" },
     // the pens: a gate each (the cows', the sheep's, the pigs', the chickens'), the coop
-    { at: [6, 10, 1], id: "minecraft:fence_gate", dir: "east" },
-    { at: [6, 14, 1], id: "minecraft:fence_gate", dir: "east" },
     { at: [8, 13, 1], id: "minecraft:fence_gate", dir: "east" },
-    { at: [14, 11, 1], id: "minecraft:fence_gate", dir: "south" },
-    { at: [6, 12, 1], id: "minecraft:oak_fence" },
-    { at: [12, 13, 1], id: "minecraft:oak_fence" },
-    { at: [10, 14, 0], id: "minecraft:coarse_dirt" },
-    { at: [14, 15, 1], id: "minecraft:hay_block" },
-    { at: [14, 15, 2], id: "furn:stone_roof", dir: "west" },
+    { at: [8, 20, 1], id: "minecraft:fence_gate", dir: "east" },
+    { at: [10, 19, 1], id: "minecraft:fence_gate", dir: "east" },
+    { at: [19, 15, 1], id: "minecraft:fence_gate", dir: "south" },
+    { at: [8, 11, 1], id: "minecraft:oak_fence" },
+    { at: [16, 18, 1], id: "minecraft:oak_fence" },
+    { at: [12, 18, 0], id: "minecraft:coarse_dirt" },
+    { at: [21, 22, 1], id: "minecraft:hay_block" },
+    { at: [21, 22, 2], id: "furn:stone_roof", dir: "west" },
   ],
   bank: [
-    { at: [5, 7, 1], id: "furn:front_door_oak", dir: "south" }, // where the kit stood
-    { at: [5, 7, 2], id: "furn:front_door_oak", cell: true },
-    { at: [9, 7, 2], id: "furn:picture_window_wood", cell: true },
+    { at: [7, 11, 1], id: "furn:front_door_oak", dir: "south" }, // where the kit stood
+    { at: [7, 11, 2], id: "furn:front_door_oak", cell: true },
+    { at: [11, 11, 2], id: "furn:picture_window_wood", cell: true },
     // the vault: iron walls, the heavy door (both halves), a chest
-    { at: [4, 1, 1], id: "minecraft:iron_block" },
-    { at: [1, 4, 2], id: "minecraft:iron_block" },
-    { at: [4, 2, 1], id: "furn:front_door_black", dir: "east" },
-    { at: [4, 2, 2], id: "furn:front_door_black", cell: true },
+    { at: [5, 1, 1], id: "minecraft:iron_block" },
+    { at: [1, 5, 2], id: "minecraft:iron_block" },
+    { at: [5, 3, 1], id: "furn:front_door_black", dir: "east" },
+    { at: [5, 3, 2], id: "furn:front_door_black", cell: true },
     { at: [3, 1, 1], id: "minecraft:chest", dir: "south" },
     // the teller counter, its bars and the window with the till
-    { at: [6, 4, 1], id: "furn:kitchen_cabinet_walnut_white_marble", dir: "north" },
-    { at: [9, 4, 1], id: "minecraft:fence_gate", dir: "south" },
-    { at: [5, 4, 2], id: "minecraft:iron_bars" },
-    { at: [7, 4, 2], id: "furn:tablet", dir: "north" },
-    { at: [7, 4, 3], id: "minecraft:iron_bars" },
-    { at: [2, 6, 1], id: "furn:armchair_green", dir: "north" },
-    { at: [5, 5, 3], id: "furn:chandelier_brass" },
+    { at: [6, 5, 1], id: "furn:kitchen_cabinet_walnut_white_marble", dir: "north" },
+    { at: [13, 5, 1], id: "minecraft:fence_gate", dir: "south" },
+    { at: [6, 5, 2], id: "minecraft:iron_bars" },
+    { at: [9, 5, 2], id: "furn:tablet", dir: "north" },
+    { at: [9, 5, 3], id: "minecraft:iron_bars" },
+    { at: [3, 8, 1], id: "furn:armchair_green", dir: "north" },
+    { at: [7, 8, 3], id: "furn:chandelier_brass" },
     // the porch and the gold sign board
-    { at: [2, 8, 2], id: "minecraft:quartz_pillar" },
-    { at: [5, 8, 4], id: "furn:stone_roof_block" },
-    { at: [5, 7, 5], id: "minecraft:yellow_concrete" },
+    { at: [3, 12, 2], id: "minecraft:quartz_pillar" },
+    { at: [7, 12, 4], id: "furn:stone_roof_block" },
+    { at: [7, 11, 5], id: "minecraft:yellow_concrete" },
   ],
 };
 
@@ -689,10 +690,10 @@ gametest(
     expect(tappable, "a furn:kit_farm block of the old kind should still have the furn:build_kit component");
     expect(crop.blueprint === "farm" && crop.name === "Crop Farm", `furn:kit_farm should be the Crop Farm (blueprint farm), is ${String(crop.blueprint)} "${String(crop.name)}"`);
     expect(BLUEPRINTS.farm.name === "Crop Farm" && BLUEPRINTS.farm.id === "farm", `the blueprint farm is named ${BLUEPRINTS.farm.name}`);
-    expect(crop.cells === 17 * 15 && crop.particles === 17 * 15 + 2 * (17 + 15), `the Crop Farm's map should be 255 tiles and 319 particles, is ${String(crop.cells)} and ${String(crop.particles)}`);
+    expect(crop.cells === 23 * 22 && crop.particles === 23 * 22 + 2 * (23 + 22), `the Crop Farm's map should be 506 tiles and 596 particles, is ${String(crop.cells)} and ${String(crop.particles)}`);
     expect(animal.blueprint === "animal_farm" && animal.name === "Animal Farm", `furn:kit_animal_farm should be the Animal Farm, is ${String(animal.blueprint)} "${String(animal.name)}"`);
-    // The biggest map there is: 17 x 17 tiles and 68 outline bars, under Core's cap of 400.
-    expect(animal.cells === 17 * 17 && animal.particles === 17 * 17 + 2 * (17 + 17), `the Animal Farm's map should be 289 tiles and 357 particles, is ${String(animal.cells)} and ${String(animal.particles)}`);
+    // The biggest map there is: 24 x 24 tiles and 96 outline bars, under Core's cap of 700.
+    expect(animal.cells === 24 * 24 && animal.particles === 24 * 24 + 2 * (24 + 24), `the Animal Farm's map should be 576 tiles and 672 particles, is ${String(animal.cells)} and ${String(animal.particles)}`);
   },
   { maxTicks: 300, batch: BATCH },
 );
@@ -1372,7 +1373,7 @@ gametest(
     const { site } = await buildAt(test, bp, "west");
     const kitAt = test.worldBlockLocation(site.kit);
     const chest = cellPos(site, 2, 2, 1);
-    const gold = cellPos(site, 4, 4, 1);
+    const gold = cellPos(site, 4, 3, 1);
     const fridge = cellPos(site, 5, 5, 1);
     const floor = cellPos(site, 3, 2, 0);
     const barrel = cellPos(site, 1, 1, 1);
