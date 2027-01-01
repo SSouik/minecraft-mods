@@ -2202,6 +2202,64 @@ Object.assign(models, {
     lamp_post_top: geo("lamp_post_top", top),
   });
 }
+// ===== Streets (Cooper City Town, 2027-01-01): street lamp, signs, traffic light. Roads and sidewalks are full blocks
+// (minecraft:geometry.full_block) with a top texture per joining state, so they have no model here.
+// Tall pieces are multi-block (furn:cell 0 at the bottom, MULTI_BLOCKS in src/main.ts): one model per cell.
+// A face with its own picture: `mat` with an explicit UV window in 16 units (the sign textures are 32 or 64 texels wide;
+// the game scales them). flip mirrors the window (the back of a street name blade reads the right way round).
+function faced(cube, face, mat, uv, size, flip = false) {
+  cube.uv[face] = { uv: flip ? [uv[0] + size[0], uv[1]] : uv, uv_size: flip ? [-size[0], size[1]] : size, material_instance: mat };
+  return cube;
+}
+const FULL_UV = [[0, 0], [16, 16]];
+// The pole stands in the middle; signs hang their plate on its front (-z).
+const signPole = (top) => box([-1, 0, 0], [1, top, 2], "*");
+// Stop sign plate: an octagon of 5 rows (no overlap, so nothing z-fights): [row from the top, rows, x from the left, width]
+// in plate px; the plate is 14 x 14 px from y 1, its picture is the uv window [1, 1] to [15, 15] of furn_stop_sign.
+const STOP_ROWS = [[0, 2, 4, 6], [2, 2, 2, 10], [4, 6, 0, 14], [10, 2, 2, 10], [12, 2, 4, 6]];
+function lampCell(cell) {
+  if (cell === 0) return [bone("pole", [box([-3, 0, -3], [3, 3, 3], "*"), box([-2, 3, -2], [2, 4, 2], "*"), box([-1.5, 4, -1.5], [1.5, 16, 1.5], "*")])];
+  if (cell === 1) return [bone("pole", [box([-1.5, 0, -1.5], [1.5, 16, 1.5], "*")])];
+  // The arm reaches out over the road in front (-z), the head at its end with the lamp underneath.
+  return [
+    bone("pole", [box([-1.5, 0, -1.5], [1.5, 12, 1.5], "*"), box([-2, 11, -2], [2, 13, 2], "head"), box([-1, 11, -14], [1, 13, -2], "*")]),
+    bone("head", [box([-3, 10, -21], [3, 13, -13], "head")]),
+    bone("lamp", [box([-2.5, 9.5, -20.5], [2.5, 10, -13.5], "glow")]),
+  ];
+}
+function trafficCell(cell) {
+  if (cell === 0) return [bone("pole", [box([-2.5, 0, -2.5], [2.5, 2, 2.5], "*"), box([-1, 2, -1], [1, 16, 1], "*")])];
+  if (cell === 1) return [bone("pole", [box([-1, 0, -1], [1, 16, 1], "*")])];
+  // The head: lights on the front and the back (one head serves both ways along a road), a visor over each.
+  const lights = [];
+  for (const [y, mat] of [[11, "red"], [6.5, "yellow"], [2, "green"]]) {
+    lights.push(faced(box([-2, y, -2.1], [2, y + 4, -2], "visor"), "north", mat, ...FULL_UV));
+    lights.push(faced(box([-2, y, 2], [2, y + 4, 2.1], "visor"), "south", mat, ...FULL_UV));
+    lights.push(box([-2.5, y + 4, -3.6], [2.5, y + 4.5, -2.1], "visor"), box([-2.5, y + 4, 2.1], [2.5, y + 4.5, 3.6], "visor"));
+  }
+  return [bone("pole", [box([-1, 0, -1], [1, 1, 1], "*")]), bone("body", [box([-3, 1, -2], [3, 16, 2], "body")]), bone("lights", lights)];
+}
+Object.assign(models, {
+  street_lamp_c0: geo("street_lamp_c0", lampCell(0)),
+  street_lamp_c1: geo("street_lamp_c1", lampCell(1)),
+  street_lamp_c2: geo("street_lamp_c2", lampCell(2)),
+  traffic_light_c0: geo("traffic_light_c0", trafficCell(0)),
+  traffic_light_c1: geo("traffic_light_c1", trafficCell(1)),
+  traffic_light_c2: geo("traffic_light_c2", trafficCell(2)),
+  sign_pole: geo("sign_pole", [bone("pole", [signPole(16)])]),
+  stop_sign_top: geo("stop_sign_top", [
+    bone("pole", [signPole(4)]),
+    bone("plate", STOP_ROWS.map(([row, h, x, w]) => faced(faced(box([x - 7, 15 - row - h, -1], [x + w - 7, 15 - row, 0], "edge"), "north", "face", [1 + x, 1 + row], [w, h]), "south", "back", [1 + x, 1 + row], [w, h]))),
+  ]),
+  speed_limit_sign_top: geo("speed_limit_sign_top", [
+    bone("pole", [signPole(4)]),
+    bone("plate", [faced(box([-6, 0.5, -1], [6, 15.5, 0], "back"), "north", "face", [2, 0.5], [12, 15])]),
+  ]),
+  street_name_sign_top: geo("street_name_sign_top", [
+    bone("pole", [signPole(11), box([-1.5, 10, -0.5], [1.5, 11, 2.5], "*")]),
+    bone("blade", [faced(faced(box([-10, 11, 0.5], [10, 15, 1.5], "edge"), "north", "face", [0, 0], [10, 8]), "south", "face", [0, 0], [10, 8], true)]),
+  ]),
+});
 
 mkdirSync(join(RP, "models", "blocks"), { recursive: true });
 for (const [name, model] of Object.entries(models)) {

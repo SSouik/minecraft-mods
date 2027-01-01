@@ -38,5 +38,35 @@
   },
   "furn:kit_hotel": {
     "sound": "wood"
+  },
+  "furn:asphalt": {
+    "sound": "stone"
+  },
+  "furn:road": {
+    "sound": "stone"
+  },
+  "furn:road_centre_line": {
+    "sound": "stone"
+  },
+  "furn:crosswalk": {
+    "sound": "stone"
+  },
+  "furn:sidewalk": {
+    "sound": "stone"
+  },
+  "furn:street_lamp": {
+    "sound": "metal"
+  },
+  "furn:stop_sign": {
+    "sound": "metal"
+  },
+  "furn:speed_limit_sign": {
+    "sound": "metal"
+  },
+  "furn:street_name_sign": {
+    "sound": "metal"
+  },
+  "furn:traffic_light": {
+    "sound": "metal"
   }
 }

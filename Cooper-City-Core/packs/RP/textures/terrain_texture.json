@@ -718,6 +718,240 @@
     },
     "furn_lantern_off": {
       "textures": "textures/blocks/lantern_off"
+    },
+    "furn_road_0000": {
+      "textures": "textures/blocks/road_0000"
+    },
+    "furn_road_0001": {
+      "textures": "textures/blocks/road_0001"
+    },
+    "furn_road_0010": {
+      "textures": "textures/blocks/road_0010"
+    },
+    "furn_road_0011": {
+      "textures": "textures/blocks/road_0011"
+    },
+    "furn_road_0100": {
+      "textures": "textures/blocks/road_0100"
+    },
+    "furn_road_0101": {
+      "textures": "textures/blocks/road_0101"
+    },
+    "furn_road_0110": {
+      "textures": "textures/blocks/road_0110"
+    },
+    "furn_road_0111": {
+      "textures": "textures/blocks/road_0111"
+    },
+    "furn_road_1000": {
+      "textures": "textures/blocks/road_1000"
+    },
+    "furn_road_1001": {
+      "textures": "textures/blocks/road_1001"
+    },
+    "furn_road_1010": {
+      "textures": "textures/blocks/road_1010"
+    },
+    "furn_road_1011": {
+      "textures": "textures/blocks/road_1011"
+    },
+    "furn_road_1100": {
+      "textures": "textures/blocks/road_1100"
+    },
+    "furn_road_1101": {
+      "textures": "textures/blocks/road_1101"
+    },
+    "furn_road_1110": {
+      "textures": "textures/blocks/road_1110"
+    },
+    "furn_road_1111": {
+      "textures": "textures/blocks/road_1111"
+    },
+    "furn_road_centre_0000": {
+      "textures": "textures/blocks/road_centre_0000"
+    },
+    "furn_road_centre_0001": {
+      "textures": "textures/blocks/road_centre_0001"
+    },
+    "furn_road_centre_0010": {
+      "textures": "textures/blocks/road_centre_0010"
+    },
+    "furn_road_centre_0011": {
+      "textures": "textures/blocks/road_centre_0011"
+    },
+    "furn_road_centre_0100": {
+      "textures": "textures/blocks/road_centre_0100"
+    },
+    "furn_road_centre_0101": {
+      "textures": "textures/blocks/road_centre_0101"
+    },
+    "furn_road_centre_0110": {
+      "textures": "textures/blocks/road_centre_0110"
+    },
+    "furn_road_centre_0111": {
+      "textures": "textures/blocks/road_centre_0111"
+    },
+    "furn_road_centre_1000": {
+      "textures": "textures/blocks/road_centre_1000"
+    },
+    "furn_road_centre_1001": {
+      "textures": "textures/blocks/road_centre_1001"
+    },
+    "furn_road_centre_1010": {
+      "textures": "textures/blocks/road_centre_1010"
+    },
+    "furn_road_centre_1011": {
+      "textures": "textures/blocks/road_centre_1011"
+    },
+    "furn_road_centre_1100": {
+      "textures": "textures/blocks/road_centre_1100"
+    },
+    "furn_road_centre_1101": {
+      "textures": "textures/blocks/road_centre_1101"
+    },
+    "furn_road_centre_1110": {
+      "textures": "textures/blocks/road_centre_1110"
+    },
+    "furn_road_centre_1111": {
+      "textures": "textures/blocks/road_centre_1111"
+    },
+    "furn_sidewalk_0000": {
+      "textures": "textures/blocks/sidewalk_0000"
+    },
+    "furn_sidewalk_0001": {
+      "textures": "textures/blocks/sidewalk_0001"
+    },
+    "furn_sidewalk_0010": {
+      "textures": "textures/blocks/sidewalk_0010"
+    },
+    "furn_sidewalk_0011": {
+      "textures": "textures/blocks/sidewalk_0011"
+    },
+    "furn_sidewalk_0100": {
+      "textures": "textures/blocks/sidewalk_0100"
+    },
+    "furn_sidewalk_0101": {
+      "textures": "textures/blocks/sidewalk_0101"
+    },
+    "furn_sidewalk_0110": {
+      "textures": "textures/blocks/sidewalk_0110"
+    },
+    "furn_sidewalk_0111": {
+      "textures": "textures/blocks/sidewalk_0111"
+    },
+    "furn_sidewalk_1000": {
+      "textures": "textures/blocks/sidewalk_1000"
+    },
+    "furn_sidewalk_1001": {
+      "textures": "textures/blocks/sidewalk_1001"
+    },
+    "furn_sidewalk_1010": {
+      "textures": "textures/blocks/sidewalk_1010"
+    },
+    "furn_sidewalk_1011": {
+      "textures": "textures/blocks/sidewalk_1011"
+    },
+    "furn_sidewalk_1100": {
+      "textures": "textures/blocks/sidewalk_1100"
+    },
+    "furn_sidewalk_1101": {
+      "textures": "textures/blocks/sidewalk_1101"
+    },
+    "furn_sidewalk_1110": {
+      "textures": "textures/blocks/sidewalk_1110"
+    },
+    "furn_sidewalk_1111": {
+      "textures": "textures/blocks/sidewalk_1111"
+    },
+    "furn_asphalt": {
+      "textures": "textures/blocks/asphalt"
+    },
+    "furn_sidewalk_side": {
+      "textures": "textures/blocks/sidewalk_side"
+    },
+    "furn_crosswalk_ns": {
+      "textures": "textures/blocks/crosswalk_ns"
+    },
+    "furn_crosswalk_ew": {
+      "textures": "textures/blocks/crosswalk_ew"
+    },
+    "furn_street_lamp_metal": {
+      "textures": "textures/blocks/street_lamp_metal"
+    },
+    "furn_street_lamp_head": {
+      "textures": "textures/blocks/street_lamp_head"
+    },
+    "furn_street_lamp_on": {
+      "textures": "textures/blocks/street_lamp_on"
+    },
+    "furn_street_lamp_off": {
+      "textures": "textures/blocks/street_lamp_off"
+    },
+    "furn_street_pole": {
+      "textures": "textures/blocks/street_pole"
+    },
+    "furn_signal_body": {
+      "textures": "textures/blocks/signal_body"
+    },
+    "furn_signal_visor": {
+      "textures": "textures/blocks/signal_visor"
+    },
+    "furn_stop_sign": {
+      "textures": "textures/blocks/stop_sign"
+    },
+    "furn_sign_back": {
+      "textures": "textures/blocks/sign_back"
+    },
+    "furn_stop_sign_edge": {
+      "textures": "textures/blocks/stop_sign_edge"
+    },
+    "furn_speed_limit_sign": {
+      "textures": "textures/blocks/speed_limit_sign"
+    },
+    "furn_street_name_edge": {
+      "textures": "textures/blocks/street_name_edge"
+    },
+    "furn_signal_red_on": {
+      "textures": "textures/blocks/signal_red_on"
+    },
+    "furn_signal_red_off": {
+      "textures": "textures/blocks/signal_red_off"
+    },
+    "furn_signal_yellow_on": {
+      "textures": "textures/blocks/signal_yellow_on"
+    },
+    "furn_signal_yellow_off": {
+      "textures": "textures/blocks/signal_yellow_off"
+    },
+    "furn_signal_green_on": {
+      "textures": "textures/blocks/signal_green_on"
+    },
+    "furn_signal_green_off": {
+      "textures": "textures/blocks/signal_green_off"
+    },
+    "furn_street_name_0": {
+      "textures": "textures/blocks/street_name_0"
+    },
+    "furn_street_name_1": {
+      "textures": "textures/blocks/street_name_1"
+    },
+    "furn_street_name_2": {
+      "textures": "textures/blocks/street_name_2"
+    },
+    "furn_street_name_3": {
+      "textures": "textures/blocks/street_name_3"
+    },
+    "furn_street_name_4": {
+      "textures": "textures/blocks/street_name_4"
+    },
+    "furn_street_name_5": {
+      "textures": "textures/blocks/street_name_5"
+    },
+    "furn_street_name_6": {
+      "textures": "textures/blocks/street_name_6"
+    },
+    "furn_street_name_7": {
+      "textures": "textures/blocks/street_name_7"
     }
   }
 }

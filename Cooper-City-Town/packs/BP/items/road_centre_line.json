@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:road_centre_line",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:street"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_road_centre_line"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:road_centre_line.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:road_centre_line",
+        "replace_block_item": true
+      }
+    }
+  }
+}

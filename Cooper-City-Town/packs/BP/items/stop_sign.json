@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:stop_sign",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:street"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_stop_sign"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:stop_sign.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:stop_sign",
+        "replace_block_item": true
+      }
+    }
+  }
+}

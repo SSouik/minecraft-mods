@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:street_name_sign",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:street"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_street_name_sign"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:street_name_sign.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:street_name_sign",
+        "replace_block_item": true
+      }
+    }
+  }
+}

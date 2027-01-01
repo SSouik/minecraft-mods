@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "furn:asphalt"
+    },
+    "components": {
+      "minecraft:display_name": "tile.furn:asphalt.name",
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:destructible_by_mining": {
+        "seconds_to_destroy": 1
+      },
+      "minecraft:destructible_by_explosion": {
+        "explosion_resistance": 6
+      },
+      "minecraft:map_color": "#55585d",
+      "furn:road_join": {},
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "furn_asphalt"
+        }
+      }
+    }
+  }
+}

@@ -8,6 +8,7 @@ import "./cooper-city-walking.js";
 import "./cooper-city-daily.js";
 import "./cooper-city-cars.js";
 import "./cooper-city-town.js";
+import "./cooper-city-streets.js";
 import "./cooper-city-house.js";
 import "./cooper-city-food.js";
 import "./cooper-city-farmer.js";

@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:crosswalk",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:street"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_crosswalk"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:crosswalk.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:crosswalk",
+        "replace_block_item": true
+      }
+    }
+  }
+}
