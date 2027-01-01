@@ -645,6 +645,42 @@ function slot0Element(player: SimulatedPlayer): string {
   return /^elem:(\w+)_power$/.exec(id)?.[1] ?? id;
 }
 /** How many items of `element` (any elem:<element>_ item, plus its weapon) the player has, inventory and worn. */
+/** The Souls RNG Guide books in `player`'s inventory: slot, title and pages (core/guide.ts). */
+function guidesOf(player: SimulatedPlayer): { slot: number; title: string; pages: string[] }[] {
+  const inv = player.getComponent(EntityComponentTypes.Inventory)!.container;
+  const found: { slot: number; title: string; pages: string[] }[] = [];
+  for (let i = 0; i < inv.size; i++) {
+    const item = inv.getItem(i);
+    const book = item?.getComponent("minecraft:book");
+    if (!item || !book) continue;
+    const pages: string[] = [];
+    for (let p = 0; p < book.pageCount; p++) {
+      const page = book.getPageContent(p);
+      pages.push(typeof page === "string" ? page : JSON.stringify(page ?? ""));
+    }
+    found.push({ slot: i, title: book.title ?? "", pages });
+  }
+  return found;
+}
+
+const ELEMENT_IDS = ["fire", "ice", "wind", "poison", "lightning", "water", "earth", "nature", "light", "shadow", "lava", "crystal", "void", "soul"];
+const ELEMENT_NAMES = ["Fire", "Ice", "Wind", "Poison", "Lightning", "Water", "Earth", "Nature", "Light", "Shadow", "Lava", "Crystal", "Void", "Soul"];
+
+/** What's wrong with a guide (empty = right): a cover, how to use, then one page per element, each with its name and text. */
+function guideProblems(guide: { title: string; pages: string[] }): string[] {
+  const problems: string[] = [];
+  if (guide.title !== "Souls RNG Guide") problems.push(`title "${guide.title}"`);
+  if (guide.pages.length !== 2 + ELEMENT_IDS.length) problems.push(`${guide.pages.length} pages, expected ${2 + ELEMENT_IDS.length}`);
+  ELEMENT_NAMES.forEach((name, i) => {
+    const page = guide.pages[2 + i] ?? "";
+    const firstLine = page.split("\n")[0].replace(/§./g, "");
+    if (firstLine !== name) problems.push(`page ${3 + i} is "${firstLine}", expected ${name}`);
+    if (!page.includes("Stream:") || !page.includes("Special:") || !page.includes("Weapon")) problems.push(`the ${name} page misses its stream, special or weapon`);
+  });
+  for (const [i, page] of guide.pages.entries()) if (page.length > 256) problems.push(`page ${i + 1} has ${page.length} characters (256 at most)`);
+  return problems;
+}
+
 function countOf(player: SimulatedPlayer, element: string, weapon: string): number {
   const mine = (id?: string) => !!id && (id.startsWith(`elem:${element}_`) || id === weapon);
   const inv = player.getComponent(EntityComponentTypes.Inventory)!.container;
@@ -670,11 +706,17 @@ gametest(
     const other = test.spawnSimulatedPlayer({ x: 9, y: standY(test), z: 6 }, "no_roll", GameMode.Survival);
     await test.idle(220); // join delay (60) + the spin (~70)
     const element = slot0Element(player);
-    note(test, "souls-rng:random_power_on_first_join", `slot 0 ${element}, slot 1 ${slot1(player)}, selected ${player.selectedSlotIndex}, full set worn ${wearsSetOf(player, element)}; untagged player's slot 0 ${slot0Element(other)}`);
+    const guides = guidesOf(player);
+    const guide = guides[0];
+    note(test, "souls-rng:random_power_on_first_join", `slot 0 ${element}, slot 1 ${slot1(player)}, selected ${player.selectedSlotIndex}, full set worn ${wearsSetOf(player, element)}; guide in slot ${guide?.slot ?? "none"}: "${guide?.title ?? ""}", ${guide?.pages.length ?? 0} pages, longest ${Math.max(0, ...(guide?.pages ?? []).map((p) => p.length))} characters; untagged player's slot 0 ${slot0Element(other)}, guides ${guidesOf(other).length}`);
     expect(!element.includes(":") && element !== "empty", `no power in slot 0 after joining (${element})`);
     expect(player.selectedSlotIndex === 0, `slot ${player.selectedSlotIndex} is selected, expected 0 (the power)`);
     expect(wearsSetOf(player, element), `not wearing the ${element} cape and armour after the roll`);
     expect(slot0Element(other) === "empty", `a test player without the tag got a roll too (${slot0Element(other)})`);
+    expect(guides.length === 1, `${guides.length} guide books after joining, expected 1`);
+    expect(guide.slot > 1, `the guide is in slot ${guide.slot}, where the power or weapon belongs`);
+    const problems = guideProblems(guide);
+    expect(problems.length === 0, `the guide is wrong: ${problems.join("; ")}`);
   },
   { maxTicks: 300 },
 );
@@ -702,6 +744,25 @@ gametest(
     expect(left === 0, `${left} items of the old ${first} set are still there`);
   },
   { maxTicks: 400 },
+);
+
+// /guide hands out another copy of the Souls RNG Guide (core/guide.ts), with no cheats needed.
+gametest(
+  "souls-rng",
+  "guide_command_gives_the_book",
+  async (test) => {
+    const name = "reader";
+    const player = test.spawnSimulatedPlayer({ x: 6, y: standY(test), z: 6 }, name, GameMode.Survival);
+    await test.idle(5);
+    const result = test.getDimension().runCommand(`execute as "${name}" run guide`);
+    await test.idle(5);
+    const guides = guidesOf(player);
+    note(test, "souls-rng:guide_command_gives_the_book", `command success ${result.successCount}; ${guides.length} guide, "${guides[0]?.title ?? ""}", ${guides[0]?.pages.length ?? 0} pages`);
+    expect(guides.length === 1, `${guides.length} guide books after /guide, expected 1`);
+    const problems = guideProblems(guides[0]);
+    expect(problems.length === 0, `the guide is wrong: ${problems.join("; ")}`);
+  },
+  { maxTicks: 100 },
 );
 
 // Lava's special is a volcano (2026-12-22, was an eruption from the ground): it rises out of the ground, shoots magma
