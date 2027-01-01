@@ -307,8 +307,10 @@ gametest(
     const saved = { cycle: rules.doDayLightCycle, keep: rules.keepInventory, respawn: rules.doImmediateRespawn };
     const DAY = 400;
     const NIGHT = 200;
+    hook(test, "anyworld 1"); // the flat test world isn't a Hushwood
     hook(test, `clock ${DAY} ${NIGHT}`);
     hook(test, "raid 20 60");
+    await test.idle(2); // script events arrive after this tick
     const at = test.worldBlockLocation({ x: 6, y: standY(test), z: 6 });
     try {
       test.getDimension().runCommand(`emberwood start ${at.x} ${at.y} ${at.z}`);
@@ -409,18 +411,22 @@ function chestCount(test: Test, camp: Vector3, id: string): number {
   return n;
 }
 
-/** Build a camp in the middle of the test (small circles: level 1 = 3 blocks), run fn, always clean up. */
-async function withCamp(test: Test, fn: (camp: Vector3) => Promise<void>): Promise<void> {
+/** Build a camp in the middle of the test (small circles: level 1 = 3 blocks), run fn, always clean up.
+ *  `map`: make the world a pretend Hushwood first, "<edge> <autostart> [hideouts]" round the camp (ember:test map). */
+async function withCamp(test: Test, fn: (camp: Vector3) => Promise<void>, map?: string): Promise<void> {
   const rules = world.gameRules;
   const saved = { cycle: rules.doDayLightCycle, keep: rules.keepInventory, respawn: rules.doImmediateRespawn, sleep: rules.playersSleepingPercentage };
   hook(test, `radii ${TEST_RADII.join(" ")}`);
+  hook(test, "anyworld 1"); // the flat test world isn't a Hushwood
   const camp = test.worldBlockLocation({ x: 6, y: standY(test), z: 6 });
+  if (map) hook(test, `map ${camp.x} ${camp.y} ${camp.z} ${map}`);
+  await test.idle(2); // script events arrive after this tick
   try {
     test.getDimension().runCommand(`emberwood start ${camp.x} ${camp.y} ${camp.z}`);
     await test.idle(10);
     await fn(camp);
   } finally {
-    for (const h of ["stop", "clock 0 0", "raid 0 0", "needs 0", "work 0"]) hook(test, h);
+    for (const h of ["stop", "clock 0 0", "raid 0 0", "needs 0", "work 0", "map off"]) hook(test, h);
     for (const job of JOBS) for (const e of hikersOf(test, job)) e.remove();
     Object.assign(rules, {
       doDayLightCycle: saved.cycle,
@@ -578,7 +584,8 @@ gametest(
       const chopped = { logs: chestCount(test, camp, "minecraft:oak_log"), spot: dim.getBlock(spot)?.typeId };
       const harvested = { bread: chestCount(test, camp, "minecraft:bread"), type: dim.getBlock(crop)?.typeId, growth: dim.getBlock(crop)?.permutation.getState("growth" as never) };
       let ticks = 30;
-      while (cow.isValid && ticks < 300) {
+      // Arrows miss now and then: seen taking 250 ticks on a busy server.
+      while (cow.isValid && ticks < 600) {
         await test.idle(10);
         ticks += 10;
       }
@@ -597,7 +604,7 @@ gametest(
       expect(beef === before.beef + 1, `the cooked beef should go to the camp chest (${before.beef} -> ${beef})`);
     });
   },
-  { batch: "emberwood_hikers_jobs", maxTicks: 500 },
+  { batch: "emberwood_hikers_jobs", maxTicks: 800 },
 );
 
 gametest(
@@ -638,4 +645,276 @@ gametest(
     });
   },
   { batch: "emberwood_hikers_guard", maxTicks: 300 },
+);
+
+// ===== The Hushwood: Emberwood worlds only, Adventure mode, the edge, starting by itself, fuel growing back =====
+// The flat test world isn't a Hushwood (no ember_map mark), so these tests pretend with the hook
+// `map <x> <y> <z> <edge> <autostart> [<x> <z> x4]` (round the test's camp spot) and clean up with `map off`.
+// Each runs in its own batch: a map's edge and Adventure mode reach every player in the world.
+
+type Slot = { hasItem(): boolean; typeId: string; getCanDestroy(): string[]; getCanPlaceOn(): string[] };
+function slots(player: Entity): Slot[] {
+  const c = (player.getComponent("minecraft:inventory") as unknown as { container: { size: number; getSlot(i: number): Slot } }).container;
+  const out: Slot[] = [];
+  for (let i = 0; i < c.size; i++) out.push(c.getSlot(i));
+  return out;
+}
+/** Block ids as getCanDestroy / getCanPlaceOn give them: without "minecraft:". */
+const ids = (list: string[]) => list.map((id) => (id.includes(":") ? id : `minecraft:${id}`));
+function findSlot(player: Entity, id: string): Slot | undefined {
+  return slots(player).find((s) => s.hasItem() && s.typeId === id);
+}
+const horizontal = (e: Entity, at: Vector3) => Math.hypot(e.location.x - at.x, e.location.z - at.z);
+
+gametest(
+  CLS,
+  "start_refused_outside_an_emberwood_world",
+  async (test) => {
+    hook(test, "stop");
+    hook(test, "map off");
+    hook(test, "anyworld 0");
+    await test.idle(2); // script events arrive after this tick
+    const at = test.worldBlockLocation({ x: 6, y: standY(test), z: 6 });
+    let answer = "";
+    try {
+      const r = test.getDimension().runCommand(`emberwood start ${at.x} ${at.y} ${at.z}`);
+      answer = `success count ${r.successCount}`;
+    } catch (error) {
+      answer = String((error as { message?: string })?.message ?? error);
+    }
+    await test.idle(10);
+    const block = test.getDimension().getBlock(at)?.typeId;
+    note(test, `${CLS}:start_refused_outside_an_emberwood_world`, `in the flat test world: /emberwood start answered "${answer.slice(0, 160)}"; camp started ${campScore("started")}; block at the spot ${block}`);
+    hook(test, "anyworld 1");
+    expect(campScore("started") === 0, "outside an Emberwood world /emberwood start should not start a game");
+    expect(block !== "ember:ember", "outside an Emberwood world /emberwood start should not build a camp");
+  },
+  { batch: "emberwood_map_refuse" },
+);
+
+gametest(
+  CLS,
+  "adventure_on_join_start_and_respawn_with_kits",
+  async (test) => {
+    const y = standY(test);
+    const camp = test.worldBlockLocation({ x: 6, y, z: 6 });
+    hook(test, `map ${camp.x} ${camp.y} ${camp.z} 200 0`);
+    await test.idle(2);
+    const player = test.spawnSimulatedPlayer({ x: 3, y, z: 9 }, "ember_adventurer", GameMode.Survival);
+    await test.idle(10);
+    const onJoin = player.getGameMode();
+    player.setGameMode(GameMode.Survival);
+    await test.idle(2);
+    await withCamp(
+      test,
+      async () => {
+        const onStart = player.getGameMode();
+        const axe = findSlot(player, "minecraft:wooden_axe");
+        const pick = findSlot(player, "minecraft:wooden_pickaxe");
+        const torch = findSlot(player, "minecraft:torch");
+        const kit = {
+          axe: ids(axe?.getCanDestroy() ?? []),
+          pick: ids(pick?.getCanDestroy() ?? []),
+          torch: ids(torch?.getCanPlaceOn() ?? []),
+        };
+        note(test, `${CLS}:adventure_on_join_start_and_respawn_with_kits`, `game mode on join ${onJoin}, after start ${onStart}; start kit: axe breaks [${kit.axe.join(" ")}], pickaxe breaks [${kit.pick.join(" ")}], torches go on [${kit.torch.join(" ")}]`);
+        expect(onJoin === GameMode.Adventure, `a player joining a Hushwood should be in Adventure (${onJoin})`);
+        expect(onStart === GameMode.Adventure, `the start should put everyone in Adventure (${onStart})`);
+        expect(kit.axe.includes("minecraft:oak_log") && kit.axe.includes("minecraft:oak_leaves"), "the start kit's axe should break logs and leaves");
+        expect(kit.pick.includes("minecraft:coal_ore") && kit.pick.includes("minecraft:stone"), "the start kit's pickaxe should break coal ore and stone");
+        expect(kit.torch.includes("minecraft:grass_block"), "the start kit's torches should go on the ground");
+
+        // The stamper: made or picked-up things get their permissions within a second or so.
+        player.setItem(new ItemStack("minecraft:stone_axe", 1), 20);
+        player.setItem(new ItemStack("minecraft:bed", 1), 21);
+        player.setItem(new ItemStack("minecraft:oak_sapling", 2), 22);
+        player.setItem(new ItemStack("minecraft:cobblestone_wall", 4), 23);
+        await test.idle(30);
+        const s = slots(player);
+        const stamped = {
+          axe: ids(s[20].getCanDestroy()),
+          bed: ids(s[21].getCanPlaceOn()),
+          sapling: ids(s[22].getCanPlaceOn()),
+          wall: [...s[23].getCanPlaceOn(), ...s[23].getCanDestroy()],
+        };
+        note(test, `${CLS}:adventure_on_join_start_and_respawn_with_kits`, `after 1.5 s the stamper had: stone axe breaks ${stamped.axe.length} blocks, bed goes on ${stamped.bed.length}, sapling on [${stamped.sapling.join(" ")}], wall ${stamped.wall.length} (walls stay unplaceable)`);
+        expect(stamped.axe.includes("minecraft:birch_log"), "the stamper should let a crafted axe break logs");
+        expect(stamped.bed.includes("minecraft:grass_block"), "the stamper should let a bed go on the ground");
+        expect(stamped.sapling.includes("minecraft:dirt") && !stamped.sapling.includes("minecraft:stone"), "the stamper should let a sapling go on grass and dirt only");
+        expect(stamped.wall.length === 0, "a wall should stay unplaceable in Adventure");
+
+        // Dying loses everything; the respawn kit and Adventure come back.
+        player.setGameMode(GameMode.Survival);
+        // Die away from the spawn point, so the dropped things aren't picked up again at once.
+        player.teleport(test.worldLocation({ x: 11.5, y, z: 11.5 }));
+        await test.idle(2);
+        player.kill();
+        await test.idle(10);
+        player.respawn();
+        await test.idle(20);
+        const after = {
+          mode: player.getGameMode(),
+          axe: findSlot(player, "minecraft:wooden_axe")?.getCanDestroy().length ?? 0,
+          torches: slots(player).filter((x) => x.hasItem() && x.typeId === "minecraft:torch").length,
+          stoneAxe: findSlot(player, "minecraft:stone_axe") !== undefined,
+        };
+        note(test, `${CLS}:adventure_on_join_start_and_respawn_with_kits`, `after dying and respawning: ${JSON.stringify(after)}`);
+        expect(after.mode === GameMode.Adventure, `respawning should put the player back in Adventure (${after.mode})`);
+        expect(after.axe > 0 && after.torches > 0, "respawning should give the respawn kit (a stamped axe, torches)");
+        expect(!after.stoneAxe, "dying should lose what you carried (the stone axe)");
+      },
+      "200 0",
+    );
+  },
+  { batch: "emberwood_map_adventure", maxTicks: 400 },
+);
+
+gametest(
+  CLS,
+  "edge_pushes_players_and_hikers_back",
+  async (test) => {
+    const y = standY(test);
+    const mid = test.worldBlockLocation({ x: 6, y, z: 6 });
+    const c = { x: mid.x + 0.5, y: mid.y, z: mid.z + 0.5 };
+    const EDGE = 3;
+    hook(test, `map ${mid.x} ${mid.y} ${mid.z} ${EDGE} 0`);
+    try {
+      const player = test.spawnSimulatedPlayer({ x: 11, y, z: 6 }, "ember_wanderer", GameMode.Survival);
+      const hiker = test.getDimension().spawnEntity("ember:hiker_hunter", test.worldLocation({ x: 6.5, y, z: 11.5 }), { spawnEvent: "ember:lost" });
+      await test.idle(2);
+      const before = { player: horizontal(player, c), hiker: horizontal(hiker, c) };
+      await test.idle(30);
+      const after = { player: horizontal(player, c), hiker: horizontal(hiker, c) };
+      // Far out (a fall, a teleport): put straight back inside.
+      player.teleport({ x: c.x + 25, y: c.y + 1, z: c.z });
+      await test.idle(15);
+      const rescued = horizontal(player, c);
+      note(test, `${CLS}:edge_pushes_players_and_hikers_back`, `edge ${EDGE}: player ${before.player.toFixed(2)} -> ${after.player.toFixed(2)} blocks out in 1.5 s, hiker ${before.hiker.toFixed(2)} -> ${after.hiker.toFixed(2)}; teleported 25 out -> ${rescued.toFixed(2)}`);
+      expect(after.player < before.player - 1, `a player past the edge should be pushed back in (${before.player} -> ${after.player})`);
+      expect(after.hiker < before.hiker - 1, `a hiker past the edge should be pushed back in (${before.hiker} -> ${after.hiker})`);
+      expect(rescued < EDGE + 1, `a player far past the edge should be put back inside (${rescued})`);
+      hiker.remove();
+    } finally {
+      hook(test, "map off");
+    }
+  },
+  { batch: "emberwood_map_edge" },
+);
+
+gametest(
+  CLS,
+  "starts_by_itself_and_hides_hikers_at_their_hideouts",
+  async (test) => {
+    const rules = world.gameRules;
+    const saved = { cycle: rules.doDayLightCycle, keep: rules.keepInventory, respawn: rules.doImmediateRespawn, sleep: rules.playersSleepingPercentage };
+    const y = standY(test);
+    const mid = test.worldBlockLocation({ x: 6, y, z: 6 });
+    // Hideouts in the test's corners (world x z), lumberjack, gardener, guard, hunter.
+    const spots = [
+      { x: 1, z: 1 },
+      { x: 11, z: 1 },
+      { x: 1, z: 11 },
+      { x: 11, z: 11 },
+    ].map((s) => test.worldBlockLocation({ x: s.x, y, z: s.z }));
+    hook(test, "stop");
+    hook(test, `radii ${TEST_RADII.join(" ")}`);
+    try {
+      await test.idle(2);
+      const before = campScore("started");
+      hook(test, `map ${mid.x} ${mid.y} ${mid.z} 60 1 ${spots.map((s) => `${s.x} ${s.z}`).join(" ")}`);
+      await test.idle(30);
+      const alone = campScore("started");
+      test.spawnSimulatedPlayer({ x: 3, y, z: 3 }, "ember_first", GameMode.Survival);
+      let ticks = 0;
+      while (campScore("started") !== 1 && ticks < 100) {
+        await test.idle(5);
+        ticks += 5;
+      }
+      await test.idle(20);
+      const ember = test.getDimension().getBlock(mid)?.typeId;
+      const found = JOBS.map((job, i) => {
+        const e = hikersOf(test, job)[0];
+        return e ? Math.hypot(e.location.x - (spots[i].x + 0.5), e.location.z - (spots[i].z + 0.5)) : -1;
+      });
+      note(test, `${CLS}:starts_by_itself_and_hides_hikers_at_their_hideouts`, `started before ${before}, with the map and nobody there ${alone}, ${ticks} ticks after a player came ${campScore("started")}; block in the middle ${ember}; hikers from their hideouts: ${found.map((d) => d.toFixed(2)).join(", ")}`);
+      expect(alone === 0, "a Hushwood with nobody in it should wait");
+      expect(campScore("started") === 1 && ember === "ember:ember", `the game should start by itself with the camp in the middle once a player is there (started ${campScore("started")}, ${ember})`);
+      expect(found.every((d) => d >= 0 && d < 1.5), `each lost hiker should wait at its own hideout (${found.join(", ")})`);
+    } finally {
+      for (const h of ["stop", "map off"]) hook(test, h);
+      for (const job of JOBS) for (const e of hikersOf(test, job)) e.remove();
+      Object.assign(rules, { doDayLightCycle: saved.cycle, keepInventory: saved.keep, doImmediateRespawn: saved.respawn, playersSleepingPercentage: saved.sleep });
+    }
+  },
+  { batch: "emberwood_map_autostart", maxTicks: 300 },
+);
+
+gametest(
+  CLS,
+  "mossmaw_raiders_and_hikers_stay_inside_the_map",
+  async (test) => {
+    const EDGE = 26;
+    await withCamp(
+      test,
+      async (camp) => {
+        const c = { x: camp.x + 0.5, y: camp.y, z: camp.z + 0.5 };
+        await test.idle(10);
+        const dim = test.getDimension();
+        const hikers = JOBS.map((job) => hikersOf(test, job)[0]).filter((e): e is Entity => e !== undefined);
+        const hikerOut = hikers.map((e) => horizontal(e, c));
+        hook(test, "raid 10 30");
+        hook(test, "dusk");
+        await test.idle(80);
+        const mossmaws = dim.getEntities({ type: "ember:mossmaw" }).map((e) => horizontal(e, c));
+        const raiders = dim.getEntities({ tags: ["ember_raider"] }).map((e) => horizontal(e, c));
+        note(
+          test,
+          `${CLS}:mossmaw_raiders_and_hikers_stay_inside_the_map`,
+          `edge ${EDGE}: hikers ${hikerOut.map((d) => d.toFixed(1)).join(", ")}; Mossmaw ${mossmaws.map((d) => d.toFixed(1)).join(", ")}; raiders ${raiders.map((d) => d.toFixed(1)).join(", ")} blocks from the middle`,
+        );
+        expect(hikers.length === 4 && hikerOut.every((d) => d <= EDGE), `the lost hikers should be hidden inside the edge (${hikerOut.join(", ")})`);
+        expect(mossmaws.length === 1 && mossmaws.every((d) => d <= EDGE), `the Mossmaw should come out inside the edge (${mossmaws.join(", ")})`);
+        expect(raiders.length >= 2 && raiders.every((d) => d <= EDGE), `raiders should come out inside the edge (${raiders.join(", ")})`);
+      },
+      `${EDGE} 0`,
+    );
+  },
+  { batch: "emberwood_map_spawns", maxTicks: 300 },
+);
+
+gametest(
+  CLS,
+  "coal_and_stumps_grow_back_at_dawn",
+  async (test) => {
+    await withCamp(test, async () => {
+      const y = standY(test);
+      const coal = { x: 11, y, z: 11 };
+      const stump = { x: 1, y, z: 11 };
+      const onStone = { x: 11, y, z: 1 };
+      test.setBlockType("minecraft:coal_ore", coal);
+      test.setBlockType("minecraft:dirt", { x: stump.x, y: y - 1, z: stump.z });
+      test.setBlockType("minecraft:oak_log", stump);
+      test.setBlockType("minecraft:oak_log", { x: stump.x, y: y + 1, z: stump.z });
+      test.setBlockType("minecraft:birch_log", onStone);
+      const player = test.spawnSimulatedPlayer({ x: 6, y, z: 11 }, "ember_chopper", GameMode.Creative);
+      await test.idle(10);
+      // One block at a time: a new breakBlock stops the one before.
+      const broke: boolean[] = [];
+      for (const at of [coal, stump, onStone]) {
+        player.lookAtBlock(at);
+        broke.push(player.breakBlock(at));
+        await test.idle(8);
+      }
+      const gone = [coal, stump, onStone].map((at) => test.getBlock(at)?.typeId);
+      hook(test, "dawn");
+      await test.idle(5);
+      const back = [coal, stump, onStone].map((at) => test.getBlock(at)?.typeId);
+      note(test, `${CLS}:coal_and_stumps_grow_back_at_dawn`, `broken ${broke.join(",")}: coal ore, oak stump, birch log on stone now ${gone.join(", ")}; after dawn ${back.join(", ")}`);
+      expect(gone.every((t) => t === "minecraft:air"), `the player should have broken all three (${gone.join(", ")})`);
+      expect(back[0] === "minecraft:coal_ore", `mined coal ore should come back at dawn (${back[0]})`);
+      expect(back[1] === "minecraft:oak_sapling", `a cut tree's stump should get a sapling at dawn (${back[1]})`);
+      expect(back[2] === "minecraft:air", `a log that didn't stand on the ground leaves no sapling (${back[2]})`);
+    });
+  },
+  { batch: "emberwood_map_regrow", maxTicks: 300 },
 );

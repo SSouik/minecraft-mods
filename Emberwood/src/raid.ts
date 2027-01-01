@@ -16,6 +16,7 @@ import {
   RAID_SOUND,
   RAIDER_TAG,
 } from "./config.js";
+import { insideMap, spawnBand } from "./map.js";
 import { fogPuff, groundSpot } from "./mossmaw.js";
 import { center, dimensionOf, type Fire } from "./state.js";
 
@@ -40,12 +41,14 @@ export function sendWave(fire: Fire, night: number): number {
   const dim = dimensionOf(fire);
   const from = Math.random() * Math.PI * 2;
   let made = 0;
+  // In the Hushwood they come out of the woods inside the edge.
+  const [min, max] = spawnBand(fire, RAID_MIN_DISTANCE, RAID_MAX_DISTANCE);
   for (let i = 0; i < raidSize(night); i++) {
     for (let t = 0; t < 8; t++) {
       const a = from + (Math.random() - 0.5) * 1.2;
-      const d = RAID_MIN_DISTANCE + Math.random() * (RAID_MAX_DISTANCE - RAID_MIN_DISTANCE);
+      const d = min + Math.random() * (max - min);
       const spot = groundSpot(dim, Math.floor(fire.x + Math.cos(a) * d), Math.floor(fire.z + Math.sin(a) * d), fire.y);
-      if (!spot) continue;
+      if (!spot || !insideMap(spot, 1)) continue;
       try {
         const mob = dim.spawnEntity(pickMob(night), spot);
         mob.addTag(RAIDER_TAG);

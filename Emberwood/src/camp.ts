@@ -15,6 +15,7 @@ import {
   START_FUEL,
 } from "./config.js";
 import { dayTicks, nightTicks, timeNow } from "./clock.js";
+import { giveStartKit, keepAdventure } from "./adventure.js";
 import { blockOf, emberPermutation, registerBlock } from "./ember.js";
 import { buildHikerCamp, hideHikers } from "./hikers.js";
 import { removeMossmaws } from "./mossmaw.js";
@@ -84,12 +85,16 @@ function newGame(dim: Dimension, emberAt: Vector3): void {
   camp.survived = 0;
   camp.phase = "day";
   camp.phaseTicks = 0;
+  camp.game = (camp.game ?? 0) + 1;
   saveCamp();
   setRules();
   world.setTimeOfDay(timeNow());
   world.setDefaultSpawnLocation(add(emberAt, SPAWN_OFFSET));
   for (const p of world.getAllPlayers()) {
     setSpawn(p);
+    // In the Hushwood: Adventure and the start kit.
+    keepAdventure(p);
+    giveStartKit(p);
     p.onScreenDisplay.setTitle("§6Emberwood", { subtitle: "Keep the Ember burning. Survive the nights.", fadeInDuration: 10, stayDuration: 80, fadeOutDuration: 20 });
     p.sendMessage(
       `§6Welcome to the Hushwood.§r Feed the Ember wood, coal or charcoal (use it on the fire, or drop it in). ` +
@@ -125,7 +130,7 @@ export function resetGame(dim: Dimension, at: Vector3): void {
 
 /** /emberwood status */
 export function statusText(): string {
-  if (!camp.started) return "No Emberwood game here yet. Stand where the camp should be and type /emberwood start.";
+  if (!camp.started) return "No Emberwood game here yet. In a world made from the Emberwood template it starts by itself (or type /emberwood start).";
   const fire = campFire();
   const now = camp.phase === "night" ? `night ${camp.survived + 1}` : `day ${camp.survived + 1}`;
   const lines = [`§6Emberwood§r: it is ${now}. Nights survived: ${camp.survived} (best ${camp.best}).`];

@@ -6,6 +6,7 @@ import { CLOCK_EVERY_TICKS, DAWN_SOUND, DAY_TICKS, DUSK_SOUND, FULL_DAY_TIME, MO
 import { hikersAtDawn } from "./hikers.js";
 import { removeMossmaws, spawnMossmaws } from "./mossmaw.js";
 import { endRaid, sendWave } from "./raid.js";
+import { regrowAtDawn } from "./regrow.js";
 import { camp, campFire, dimensionOf, overrides, saveCamp } from "./state.js";
 
 export function dayTicks(): number {
@@ -51,6 +52,7 @@ export function dawn(): void {
     endRaid(dimensionOf(fire));
   }
   hikersAtDawn();
+  regrowAtDawn();
   saveCamp();
 }
 

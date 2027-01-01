@@ -92,6 +92,7 @@ jobs:
           name: release-dry-run-${{ github.sha }}
           path: |
             dist/*.mcaddon
+            dist/*.mctemplate
             dist/versions.json
             dist/release-notes.md
           retention-days: 14
@@ -107,7 +108,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$TAG" dist/*.mcaddon dist/versions.json \
+          # Emberwood's world template: *.mctemplate (none = nothing extra)
+          shopt -s nullglob
+          gh release create "$TAG" dist/*.mcaddon dist/*.mctemplate dist/versions.json \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
             --title "$TAG" \

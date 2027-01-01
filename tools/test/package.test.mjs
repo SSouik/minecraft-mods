@@ -98,6 +98,38 @@ describe("package --beta", { skip: !existsSync(join(repoRoot, ADDON, "build")) &
   });
 });
 
+// An add-on with its own world (Emberwood's Hushwood): the .mctemplate is the world with the packs in it.
+const WORLD = "Emberwood";
+const hasWorld = existsSync(join(repoRoot, WORLD, "build")) && existsSync(join(repoRoot, WORLD, "map", "world", "level.dat"));
+describe("package world template", { skip: !hasWorld && "needs npm run build and Emberwood/map/world (node tools/make-map.mjs)" }, () => {
+  const out = mkdtempSync(join(tmpdir(), "mcmods-tpl-"));
+  outs.push(out);
+  execFileSync(process.execPath, [join(repoRoot, "tools", "package.mjs"), WORLD, "--out", out], { cwd: repoRoot, stdio: "pipe" });
+  const buf = existsSync(join(out, `${WORLD}.mctemplate`)) ? readFileSync(join(out, `${WORLD}.mctemplate`)) : Buffer.alloc(0);
+
+  test("writes <Addon>.mctemplate with the world, its packs and a world_template manifest", () => {
+    assert.ok(buf.length > 0, "no .mctemplate");
+    const names = zipEntries(buf);
+    for (const n of ["manifest.json", "level.dat", "levelname.txt", "world_behavior_packs.json", "world_resource_packs.json", `behavior_packs/${WORLD}-BP/manifest.json`, `behavior_packs/${WORLD}-BP/scripts/main.js`, `resource_packs/${WORLD}-RP/manifest.json`])
+      assert.ok(names.includes(n), `missing ${n}`);
+    assert.ok(names.includes("db/CURRENT") && names.some((n) => /^db\/MANIFEST-/.test(n)), "no world db");
+    assert.deepEqual(names.filter((n) => n.toLowerCase().endsWith(".md")), []);
+    const manifest = JSON.parse(readEntry(buf, "manifest.json"));
+    assert.equal(manifest.modules[0].type, "world_template");
+    assert.equal(manifest.header.lock_template_options, false);
+    const pkg = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
+    assert.equal(manifest.header.version.join("."), pkg.version);
+  });
+
+  test("the world switches on the add-on's own packs", () => {
+    const bp = JSON.parse(readFileSync(join(repoRoot, WORLD, "packs", "BP", "manifest.json"), "utf8"));
+    const rp = JSON.parse(readFileSync(join(repoRoot, WORLD, "packs", "RP", "manifest.json"), "utf8"));
+    assert.deepEqual(JSON.parse(readEntry(buf, "world_behavior_packs.json")), [{ pack_id: bp.header.uuid, version: bp.header.version }]);
+    assert.deepEqual(JSON.parse(readEntry(buf, "world_resource_packs.json")), [{ pack_id: rp.header.uuid, version: rp.header.version }]);
+    assert.match(readFileSync(join(out, "release-notes.md"), "utf8"), /Emberwood\.mctemplate/);
+  });
+});
+
 // One file's content from a zip (stored or deflated), found through the central directory.
 function readEntry(buf, wanted) {
   for (let i = buf.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06])), at = buf.readUInt32LE(i + 16), n = buf.readUInt16LE(i + 10); n > 0; n--) {

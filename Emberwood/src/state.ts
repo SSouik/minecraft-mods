@@ -54,13 +54,34 @@ export interface Camp {
   phaseTicks: number;
   /** The four hikers. */
   hikers: HikerState[];
+  /** Counts games started in this world (the start kit is handed out once a game). */
+  game?: number;
+}
+
+/** A spot that grows back at dawn: mined coal ore, or a sapling on a cut tree's stump. */
+export interface Regrow {
+  x: number;
+  y: number;
+  z: number;
+  id: string;
+}
+
+/** A pretend Hushwood for the GameTests (ember:test map): where its middle is, its edge, and the hideouts. */
+export interface TestMap {
+  center: Vector3;
+  edge: number;
+  autoStart: boolean;
+  hideouts: { x: number; z: number }[];
 }
 
 const FIRES_PROPERTY = "ember:fires";
 const CAMP_PROPERTY = "ember:camp";
+const REGROW_PROPERTY = "ember:regrow";
 
 export const fires = new Map<string, Fire>();
 export let camp: Camp = { started: false, survived: 0, best: 0, phase: "day", phaseTicks: 0, hikers: [] };
+/** What grows back at the next dawn (own property: it can get long). */
+export let regrow: Regrow[] = [];
 
 /** Test-only overrides (set by /scriptevent ember:test, see main.ts); never saved. */
 export const overrides: {
@@ -71,6 +92,10 @@ export const overrides: {
   raidEvery?: number;
   needScale?: number;
   jobSeconds?: number;
+  /** /emberwood start works in any world (the GameTests' flat world). */
+  anyWorld?: boolean;
+  /** This world counts as a Hushwood with this middle, edge and hideouts. */
+  map?: TestMap;
 } = {};
 
 export function fireKey(dim: string, at: Vector3): string {
@@ -118,6 +143,13 @@ export function load(): void {
   } catch {
     // Keep the default.
   }
+  try {
+    const raw = world.getDynamicProperty(REGROW_PROPERTY);
+    // Saved short: [x, y, z, "coal_ore"] (a dynamic property holds about 32 000 characters).
+    if (typeof raw === "string" && raw) regrow = (JSON.parse(raw) as [number, number, number, string][]).map(([x, y, z, id]) => ({ x, y, z, id: `minecraft:${id}` }));
+  } catch {
+    regrow = [];
+  }
   for (const f of fires.values()) mirrorFire(f);
   for (const h of camp.hikers) mirrorHiker(h);
   mirrorCamp();
@@ -129,6 +161,14 @@ export function saveFires(): void {
 export function saveCamp(): void {
   world.setDynamicProperty(CAMP_PROPERTY, JSON.stringify(camp));
   mirrorCamp();
+}
+
+export function saveRegrow(): void {
+  world.setDynamicProperty(REGROW_PROPERTY, JSON.stringify(regrow.map((r) => [r.x, r.y, r.z, r.id.replace("minecraft:", "")])));
+}
+export function setRegrow(list: Regrow[]): void {
+  regrow = list;
+  saveRegrow();
 }
 
 export function addFire(fire: Fire): void {

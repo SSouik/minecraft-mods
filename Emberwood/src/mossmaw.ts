@@ -14,6 +14,7 @@ import {
   NIGHT_TICKS,
 } from "./config.js";
 import { litCircleAt } from "./circle.js";
+import { insideMap, spawnBand } from "./map.js";
 import { center, dimensionOf, type Fire } from "./state.js";
 
 /** How many Mossmaws come out on a night: always MOSSMAW_COUNT (one). */
@@ -70,12 +71,14 @@ export function spawnMossmaws(fire: Fire, night: number): number {
   const want = mossmawCount() - mossmawsNear(fire).length;
   const players = world.getAllPlayers().filter((p) => p.dimension.id === fire.dim);
   let made = 0;
+  // In the Hushwood it comes out of the woods inside the edge.
+  const [min, max] = spawnBand(fire, MOSSMAW_MIN_DISTANCE, MOSSMAW_MAX_DISTANCE);
   for (let i = 0; i < want; i++) {
     for (let t = 0; t < MOSSMAW_SPAWN_TRIES; t++) {
       const a = Math.random() * Math.PI * 2;
-      const d = MOSSMAW_MIN_DISTANCE + Math.random() * (MOSSMAW_MAX_DISTANCE - MOSSMAW_MIN_DISTANCE);
+      const d = min + Math.random() * (max - min);
       const spot = groundSpot(dim, Math.floor(fire.x + Math.cos(a) * d), Math.floor(fire.z + Math.sin(a) * d), fire.y);
-      if (!spot || litCircleAt(fire.dim, spot)) continue;
+      if (!spot || litCircleAt(fire.dim, spot) || !insideMap(spot, 1)) continue;
       if (players.some((p) => Math.hypot(p.location.x - spot.x, p.location.z - spot.z) < MOSSMAW_MIN_PLAYER_DISTANCE)) continue;
       try {
         const m = dim.spawnEntity(MOSSMAW, spot);

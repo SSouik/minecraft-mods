@@ -71,7 +71,17 @@ Rescuing all four turns the camp from "just surviving" into a little working tow
 - **The Ember:** a custom block with `light_emission` and a `fire_level` block state. Fuel goes down on a script timer. The safe circle is worked out by the script, not by the light level: a Mossmaw inside the radius is pushed out (`applyKnockback`); other monsters may come in. A ring of particles shows where the edge is.
 - **The Mossmaw and the hikers:** our own entities (JSON, models, textures from art generators, like the other add-ons). The Guard and Hunter use Minecraft's own mob behaviours (attack nearby monsters, hunt nearby animals, stay near home). The Lumberjack and Gardener try Minecraft's farmer behaviours first, with the script doing the chopping, planting and harvesting in their plot if those don't work for our own mobs.
 - **Hiker needs:** food, water and rest as entity properties the script lowers over time and refills when a hiker eats from the chest, drinks at the well or sleeps in their bed at night; their work speed follows them. A dead hiker is put back at camp by the script at dawn.
-- **Starting a game:** a custom command, `/emberwood start`, in a new world: builds the starting camp (Ember, chest, tree farm and garden plots) where you stand, hides the four hikers around it, sets the game rules (items drop on death, respawn at camp) and resets the counter. A hand-built Hushwood world template can come later.
+- **Starting a game:** in the Hushwood world (below) the game starts by itself when the first player arrives: it builds the starting camp (Ember, chest, tree farm and garden plots) in the middle, hides the four hikers at their hideouts, sets the game rules (items drop on death, respawn at camp) and resets the counter. `/emberwood start` and `reset` still work there, and only there.
+
+## The Hushwood map (Samuel, 2027-01-01)
+
+Emberwood is played in its own world, not dropped somewhere random in a normal one: **one map first**, medium size, in **Adventure mode**.
+
+- **The map:** a round forest about 250 blocks across (`Emberwood/map/`, layout in `Emberwood/src/hushwood.ts`), generated from a fixed seed by `tools/make-map.mjs` on Bedrock Dedicated Server and shipped as a world template, `Emberwood.mctemplate` (the iPad imports it; Create New > Templates). Rolling oak, birch, spruce and dark oak forest; the camp clearing in the middle; a pond next to camp (the Hunter fishes in it) and a stream running north; a rocky cliff with coal to the west; a great old oak, a flower meadow, the cliff top and a rock in the stream for the four hikers' hideouts; a dense dark treeline ring at the edge. Outside it there is nothing (a void world) and fog.
+- **The edge:** past the edge radius players, hikers, the Mossmaw and raiders are pushed back, with fog puffs and "The Hushwood won't let you go further." The Mossmaw and raids always come out inside it.
+- **Adventure mode:** everyone is in Adventure (on joining, respawning and at the start). Players put down **camp things only**: beds, chests, torches, crafting table, furnace, saplings, seeds; **no walls or fences**. The fire stays the real protection. Axes break logs and leaves, pickaxes coal ore and stone. A stamper writes these permissions on known items about once a second (crafted and picked-up items have none). A start kit and a respawn kit (axe, pickaxe, torches): dying still loses everything else.
+- **Fuel grows back:** the map is finite, so mined coal ore comes back at dawn and a wild tree cut to its stump gets a sapling there at dawn; the Lumberjack's tree farm plants by itself.
+- **Emberwood worlds only:** the generator marks the world; anywhere else `/emberwood start` says how to get the Hushwood.
 - **Co-op over LAN:** the host (PC or iPad) opens the world with "Visible to LAN Players" on; others on the same Wi-Fi join from Play -> Friends and the packs download by themselves. The host's script runs everything, so all players share one fire and one night counter.
 - **Tests:** GameTests for what a script can see: fuel burning down, feeding wood and coal, levelling up, the circle pushing mobs out, the fire going out, the night counter, freeing a hiker, each hiker's job, hikers eating, drinking and sleeping, a dead hiker coming back at dawn.
 
@@ -90,7 +100,7 @@ The hikers are the biggest piece; if it gets long, they come in two steps (Guard
 - More monsters, a "big night" every 10 nights.
 - More fire looks per level (stone ring, brazier, great bonfire).
 - Base walls, traps, upgrades for the hikers.
-- A hand-made Hushwood world template.
+- More maps (a set of worlds to pick from); bigger ones.
 - Difficulty settings (easy / normal / hard).
 - Our own music and sounds.
 

@@ -50,7 +50,7 @@ const cacheRoot = process.env.MCMODS_BDS_CACHE ?? (WIN ? join(process.env.LOCALA
 const bdsDir = join(cacheRoot, BDS_VERSION);
 const exe = join(bdsDir, WIN ? "bedrock_server.exe" : "bedrock_server");
 
-async function ensureBds() {
+export async function ensureBds() {
   if (existsSync(exe)) return;
   mkdirSync(bdsDir, { recursive: true });
   log(`Downloading Bedrock Dedicated Server ${BDS_VERSION} (about 90 MB, once)...`);
@@ -72,10 +72,10 @@ function build() {
 }
 
 // ---------- 3. stage ----------
-const readJson = (p) => JSON.parse(readFileSync(p, "utf8").replace(/^\uFEFF/, ""));
+export const readJson = (p) => JSON.parse(readFileSync(p, "utf8").replace(/^\uFEFF/, ""));
 
 /** Copies a folder without .md files. */
-function copyPack(from, to) {
+export function copyPack(from, to) {
   cpSync(from, to, { recursive: true, filter: (src) => !src.toLowerCase().endsWith(".md") });
 }
 
@@ -127,9 +127,9 @@ function floorStructure(side = 13) {
   );
 }
 
-function setProperties(dir, port) {
+export function setProperties(dir, port, level = LEVEL) {
   const file = join(dir, "server.properties");
-  const set = { "level-name": LEVEL, "server-port": port, "server-portv6": port + 1, "enable-lan-visibility": "false", "allow-list": "false", "content-log-console-output-enabled": "true", "online-mode": "true", "allow-cheats": "true" };
+  const set = { "level-name": level, "server-port": port, "server-portv6": port + 1, "enable-lan-visibility": "false", "allow-list": "false", "content-log-console-output-enabled": "true", "online-mode": "true", "allow-cheats": "true" };
   let text = readFileSync(file, "utf8");
   for (const [k, v] of Object.entries(set)) {
     const re = new RegExp(`^${k}=.*$`, "m");
@@ -139,7 +139,7 @@ function setProperties(dir, port) {
 }
 
 /** Runs the server until `until(line)` is true or it exits; sends `commands` once started. */
-function runServer(dir, { onLine, commandsAfterStart = [], timeoutMs }) {
+export function runServer(dir, { onLine, commandsAfterStart = [], timeoutMs }) {
   return new Promise((resolve) => {
     const proc = spawn(join(dir, WIN ? "bedrock_server.exe" : "bedrock_server"), [], { cwd: dir, env: { ...process.env, LD_LIBRARY_PATH: dir } });
     let buf = "";
@@ -189,7 +189,7 @@ function isAlive(pid) {
 }
 
 /** Takes a free run folder, fills it with a fresh copy of BDS and returns its path. */
-function acquireRunDir() {
+export function acquireRunDir() {
   for (let n = 1; n <= SLOTS; n++) {
     const dir = join(cacheRoot, `${BDS_VERSION}-run-${n}`);
     const lock = `${dir}.lock`;
@@ -219,7 +219,7 @@ function resetRunDir(dir) {
 }
 
 /** level.dat with Beta APIs on, a flat world, cheats on, no day cycle, weather or mob spawning. Made once by booting BDS. */
-async function templateLevelDat(dir, port) {
+export async function templateLevelDat(dir, port) {
   const cached = join(cacheRoot, `${BDS_VERSION}-level.dat`);
   if (existsSync(cached)) return readFileSync(cached);
   log("First run: creating the template world...");
