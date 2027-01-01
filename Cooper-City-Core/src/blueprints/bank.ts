@@ -16,9 +16,9 @@ export const BANK: Blueprint = {
   worker: { job: "banker", spot: [9, 4, 1] },
   // Customers: at the teller window (two) and in the middle of the hall.
   visits: [
-    [7, 5, 1],
-    [6, 5, 1],
-    [5, 6, 1],
+    [9, 6, 1],
+    [8, 6, 1],
+    [6, 9, 1],
   ],
   palette: {
     // shell

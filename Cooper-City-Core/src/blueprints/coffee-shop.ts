@@ -13,11 +13,11 @@ export const COFFEE_SHOP: Blueprint = {
   foundation: block("minecraft:cobblestone"),
   // Behind the service counter.
   worker: { job: "barista", spot: [3, 2, 1] },
-  // Customers: at the service counter (two) and by the plant near the door.
+  // Customers: in front of the service counter (two) and between the tables.
   visits: [
-    [4, 4, 1],
-    [5, 4, 1],
-    [6, 6, 1],
+    [3, 5, 1],
+    [5, 5, 1],
+    [6, 7, 1],
   ],
   palette: {
     // shell

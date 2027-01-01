@@ -17,10 +17,10 @@ export const GROCERY_STORE: Blueprint = {
   crate: { at: [13, 10, 1], from: [13, 9, 1] },
   // Shoppers: at the checkout, in the back aisle (two) and between the islands.
   visits: [
-    [6, 5, 1],
-    [3, 2, 1],
-    [8, 2, 1],
-    [5, 4, 1],
+    [10, 9, 1],
+    [4, 2, 1],
+    [10, 2, 1],
+    [7, 5, 1],
   ],
   palette: {
     // shell

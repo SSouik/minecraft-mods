@@ -134,10 +134,11 @@ gametest(
     const y = standY(test);
     try {
       test.spawnSimulatedPlayer({ x: 0, y, z: 0 }, "daily_visit");
-      const shop = await build(test, "coffee_shop", { x: 6, y, z: 10 });
+      // The Coffee Shop kit at (12, 13) facing south is x 6 to 18, z 3 to 14 (the awning): its floor x 7 to 17, z 4 to 12.
+      const shop = await build(test, "coffee_shop", { x: 12, y, z: 13 });
       setTime(NOON);
       setTune({ outingEverySeconds: 0.1, staySeconds: [3, 3], nextPlaceChance: 0, restSeconds: 600, onlyPlaces: [shop.key], retrySeconds: 2 });
-      const start = { x: 11, y, z: 12 };
+      const start = { x: 17, y, z: 18 };
       const person = spawnPerson(test, start);
       const spawn = test.worldBlockLocation(start);
       // Out: a trip to the coffee shop starts within a plan or two.
@@ -150,7 +151,7 @@ gametest(
       expect(there >= 0, `never stayed at the coffee shop (trip: ${JSON.stringify(tripOf(await daily(test), person))})`);
       const at = person.location;
       const inside = test.relativeLocation(at);
-      expect(inside.z < 10 && inside.z > 3 && inside.x > 2 && inside.x < 10, `stays at ${inside.x.toFixed(1)}, ${inside.z.toFixed(1)}: not inside the coffee shop`);
+      expect(inside.z < 13 && inside.z > 4 && inside.x > 7 && inside.x < 18, `stays at ${inside.x.toFixed(1)}, ${inside.z.toFixed(1)}: not inside the coffee shop`);
       await test.idle(20);
       const held = Math.hypot(person.location.x - at.x, person.location.z - at.z);
       expect(held < 0.3, `moved ${held.toFixed(2)} blocks while visiting`);
@@ -165,7 +166,7 @@ gametest(
       reset(test);
     }
   },
-  { maxTicks: 2400, batch: "cooper-city-daily-visit" },
+  { maxTicks: 2400, batch: "cooper-city-daily-visit", structure: BIG_FLOOR },
 );
 
 // ===== morning and evening: a worker walks from home to work and back, and stays in at night =====
