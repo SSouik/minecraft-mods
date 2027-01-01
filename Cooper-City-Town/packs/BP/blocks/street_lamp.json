@@ -13,6 +13,10 @@
         "furn:on": [
           0,
           1
+        ],
+        "furn:manual": [
+          0,
+          1
         ]
       },
       "traits": {
@@ -71,7 +75,7 @@
           "texture": "furn_street_lamp_off"
         }
       },
-      "furn:big_tv": {}
+      "furn:outdoor_light": {}
     },
     "permutations": [
       {

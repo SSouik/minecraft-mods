@@ -74,7 +74,7 @@ Build the roads between your buildings. In the creative inventory they're in the
 - **Crosswalk**: the white stripes run the way you're looking when you place it. Look across the road!
 - **Sidewalk**: light grey slabs beside the road, with a kerb where they meet it.
 - **Asphalt**: road with no lines at all, for car parks.
-- **Street Lamp**: 3 blocks tall. Stand on the sidewalk, look at the road and place it: the lamp reaches out over the road. Tap it to switch it on or off.
+- **Street Lamp**: 3 blocks tall. Stand on the sidewalk, look at the road and place it: the lamp reaches out over the road. It switches on by itself at dusk and off at dawn. Tap it to switch it on or off by hand; sneak and tap to put it back on automatic.
 - **Stop Sign** and **Speed Limit Sign**: they face you when you place them.
 - **Street Name Sign**: tap it to change the name (Main St, Oak Ave, Elm St, Park Rd, Maple Ln, Pine St, Lake Dr, Cooper St).
 - **Traffic Light**: changes green, yellow, red by itself. On a crossroads the lights take turns: when one road is green, the other is red. It shows its lights on both sides.
@@ -83,7 +83,7 @@ Recipes (crafting table): Asphalt is gravel round a coal; Road is asphalt round 
 
 ## Coming later
 
-People who work in the shops and on the farms (a farmer who collects the eggs, milks the cows and shears the sheep), and street lamps that switch on by themselves at night.
+People who work in the shops and on the farms (a farmer who collects the eggs, milks the cows and shears the sheep).
 
 ## For grown-ups
 
