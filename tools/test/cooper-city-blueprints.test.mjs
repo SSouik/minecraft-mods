@@ -20,7 +20,8 @@ assert.ok(existsSync(compiled), "Cooper-City-Core/build/blueprints/index.js is m
 const { BLUEPRINTS, HOUSE_VARIANTS, SELFTEST, UNSUPPORTED_STATES, FRONT, CELL_KINDS, sizeOf, charAt, cellOffset, offsetCell, rotateStates, rotateCardinal, kindOf, layoutOf, layoutMap, facingFor, inLayout } = await import(pathToFileURL(compiled).href);
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
-const MAX = { cols: 17, rows: 17, layers: 10 };
+// 12 layers: the House Kit's 2-story house (2026-12-28).
+const MAX = { cols: 17, rows: 17, layers: 12 };
 /** The townspeople's jobs (JOBS in Core's townspeople.ts): a building's worker has one of them. */
 const JOBS = JSON.parse(`[${/export const JOBS = \[([^\]]+)\]/.exec(readFileSync(join(repoRoot, "Cooper-City-Core", "src", "townspeople.ts"), "utf8"))[1]}]`);
 

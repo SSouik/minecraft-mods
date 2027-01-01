@@ -94,7 +94,11 @@ const LOOKS = [
   [/kitchen_cabinet_oak/, "#b8935a", "full"],
   [/kitchen_cabinet/, "#f2f2ee", "full"],
   [/fireplace/, "#8a4a3a", "full"],
+  [/single_bed_light_blue/, "#7ec3ea", "low"],
+  [/bunk_bed/, "#b8935a", "small"],
   [/double_bed|single_bed/, "#3f6fb0", "low"],
+  [/toilet|sink|bathtub/, "#f4f6f8", "small"],
+  [/dresser/, "#9a6a3c", "full"],
   [/couch_blue/, "#3f6fb0", "small"],
   [/armchair_red/, "#c23a3d", "small"],
   [/tv/, "#1d1d23", "small"],
@@ -218,13 +222,17 @@ function picture(bp) {
   const isoW = (cols + rows) * (TW / 2) + 24, isoH = Math.ceil((cols + rows) * (TH / 2)) + layers * BH + 24;
   const cell = 22, planW = cols * cell + 12, planH = rows * cell + 12;
   const plans = layers + 1; // every layer, then the placement map
-  const perRow = Math.max(1, Math.min(plans, Math.floor((2 * isoW) / planW)));
-  const img = image(Math.max(2 * isoW, perRow * planW) + 12, isoH + Math.ceil(plans / perRow) * planH + 12, "#2b2d33");
+  const perRow = Math.max(1, Math.min(plans, Math.floor(((layers > 10 ? 3 : 2) * isoW) / planW)));
+  // A house with an upstairs: a third picture, the upstairs rooms (cut off above their walls, without the front wall).
+  const upstairs = layers > 10 ? 6 : 0;
+  const views = upstairs ? 3 : 2;
+  const img = image(Math.max(views * isoW, perRow * planW) + 12, isoH + Math.ceil(plans / perRow) * planH + 12, "#2b2d33");
   const oy = layers * BH + 12;
   iso(img, bp, rows * (TW / 2) + 12, oy, layers - 1);
   // the rooms: up to the top of the walls' second layer, without the front wall
   const lastRow = bp.layers[1].findLastIndex((row) => /[^ .]/.test(row));
   iso(img, bp, isoW + rows * (TW / 2) + 12, oy, Math.min(2, layers - 1), bp.kit[1] === lastRow ? lastRow : bp.kit[1]);
+  if (upstairs) iso(img, bp, 2 * isoW + rows * (TW / 2) + 12, oy, upstairs, bp.kit[1] === lastRow ? lastRow : bp.kit[1]);
   for (let l = 0; l < layers; l++) plan(img, bp, 12 + (l % perRow) * planW, isoH + 6 + Math.floor(l / perRow) * planH, l, cell);
   map(img, bp, 12 + (layers % perRow) * planW, isoH + 6 + Math.floor(layers / perRow) * planH, cell);
   return img;

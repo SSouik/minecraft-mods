@@ -11,6 +11,10 @@ import { BIG_FLOOR, BIG_FLOOR_SIDE, expect, gametest, note } from "./harness.js"
 const CLS = "cooper-city";
 /** Apart from the other kit tests; the garage house is 15 x 11, so every test here is on the big floor. */
 const BATCH = "cooper-city-house";
+/** The painted and the 2-story houses run in batches of their own: with the rest at once they would be more builds
+ *  than Core's builders take (MAX_JOBS in buildkits.ts), and some would be told to wait. */
+const PAINT_BATCH = "cooper-city-house-paint";
+const FLOORS_BATCH = "cooper-city-house-floors";
 const FACINGS: Cardinal[] = ["south", "west", "north", "east"];
 const FLOOR_Y = 1;
 const TOWNSPERSON = "furn:townsperson";
@@ -195,7 +199,7 @@ for (const facing of FACINGS)
       await test.idle(10);
       const { wrong, blocks } = compare(test, site);
       if (event!.blueprint !== "house_garage" || event!.facing !== facing) wrong.push(`the built event says ${event!.blueprint} facing ${event!.facing}`);
-      if (JSON.stringify(event!.options) !== JSON.stringify({ garage: true, people: 0, kids: 0, car: null, ...DEFAULT_COLOURS })) wrong.push(`the built event's options are ${JSON.stringify(event!.options)}`);
+      if (JSON.stringify(event!.options) !== JSON.stringify({ floors: 1, garage: true, people: 0, kids: 0, car: null, ...DEFAULT_COLOURS })) wrong.push(`the built event's options are ${JSON.stringify(event!.options)}`);
       // The garage door: open 3 wide and 2 high, the driveway in front of it.
       for (let c = 11; c <= 13; c++)
         for (const l of [1, 2]) if (!test.getBlock(cellPos(site, c, 7, l)).isAir) wrong.push(`the garage door at [${c},7,${l}] is blocked`);
@@ -249,8 +253,87 @@ for (const facing of FACINGS)
       expect(removed.has(keyOf(test.worldBlockLocation(site.kit))) && left === 0, `the Wrecking Ball left ${left} blocks of the painted house (down: ${removed.has(keyOf(test.worldBlockLocation(site.kit)))})`);
       expect(kits === 1, `${kits} House Kits came back, should be 1`);
     },
-    { maxTicks: 4400, batch: BATCH, structure: BIG_FLOOR },
+    { maxTicks: 4400, batch: PAINT_BATCH, structure: BIG_FLOOR },
   );
+
+// ===== 2 floors: every facing, with the other options; the room check covers the upstairs =====
+/** One 2-story house per facing, each with other options: together a garage, a driveway, a car, people and colours. */
+const TWO_STORY: Record<Cardinal, { words: string; bp: string; colours: HouseColours; people: number; kids: number; car: string | null }> = {
+  south: { words: "floors=2", bp: "house_2", colours: DEFAULT_COLOURS, people: 0, kids: 0, car: null },
+  west: { words: "floors=2 garage car=red people=2 kids=1", bp: "house_2_garage", colours: DEFAULT_COLOURS, people: 2, kids: 1, car: "red" },
+  north: { words: "floors=2 car=blue walls=white_painted roof=red_clay door=black", bp: "house_2_driveway", colours: { walls: "white_painted", roof: "red_clay", door: "black" }, people: 0, kids: 0, car: "blue" },
+  east: { words: "floors=2 garage people=4 kids=2 walls=fieldstone door=sage", bp: "house_2_garage", colours: { walls: "fieldstone", roof: "slate", door: "sage" }, people: 4, kids: 2, car: null },
+};
+for (const facing of FACINGS)
+  gametest(
+    CLS,
+    `house_two_story_faces_${facing}`,
+    async (test) => {
+      const want = TWO_STORY[facing];
+      const site = siteFor(paintedBlueprint(HOUSE_VARIANTS[want.bp], want.colours), facing);
+      buildHouse(test, site, want.words);
+      const ticks = await waitFor(test, () => builtAt(test, site) !== undefined, 3000);
+      const event = builtAt(test, site);
+      expect(event !== undefined, `the 2-story house wasn't finished after ${ticks} ticks`);
+      await test.idle(20);
+      const { wrong, blocks } = compare(test, site);
+      if (event!.blueprint !== site.bp.id) wrong.push(`the built event says ${event!.blueprint}, not ${site.bp.id}`);
+      const options = event!.options as unknown as { floors?: number } | undefined;
+      if (options?.floors !== 2) wrong.push(`the built event's options are ${JSON.stringify(event!.options)}`);
+      const people = entitiesOnSite(test, site, TOWNSPERSON);
+      const kids = people.filter((p) => p.getProperty("furn:kid") === true).length;
+      const cars = entitiesOnSite(test, site, FAMILY_CAR);
+      const variant = cars[0]?.getComponent("minecraft:variant")?.value ?? -1;
+      const off = cars[0] && site.bp.parking ? Math.hypot(cars[0].location.x - parkingOf(test, site).x, cars[0].location.z - parkingOf(test, site).z) : -1;
+      // Taken down: every block of both floors and the roof, the House Kit back, everyone moves out.
+      const down = await demolish(test, site);
+      await test.idle(40);
+      let left = 0;
+      eachCell(site, (ch, at, cell) => {
+        if (ch !== " " && ch !== "." && cell[2] > 0 && !test.getBlock(at).isAir) left++;
+      });
+      const kits = test.getDimension().getEntities({ type: "minecraft:item", location: test.worldLocation(site.kit), maxDistance: 4 })
+        .filter((e) => e.getComponent("minecraft:item")?.itemStack.typeId === "furn:kit_house").length;
+      const stayed = people.filter((p) => p.isValid).length;
+      note(test, `${CLS}:house_two_story_faces_${facing}`, `${site.bp.id}: ${blocks} blocks right in ${ticks} ticks${wrong.length > 0 ? `; ${wrong.length} wrong` : ""}; ${people.length} people (${kids} kids), ${cars.length} car ${COLOURS[variant] ?? ""}${off >= 0 ? ` ${off.toFixed(2)} from its spot` : ""}; down after ${down} ticks, ${left} blocks left, ${kits} House Kit back, ${stayed} still there`);
+      cleanUp(test, site);
+      expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
+      expect(people.length === want.people && kids === want.kids, `${people.length} people (${kids} kids) moved in, ${want.people} (${want.kids}) were chosen`);
+      expect(want.car ? cars.length === 1 && COLOURS[variant] === want.car && off < 0.6 : cars.length === 0, `cars: ${cars.length} (${COLOURS[variant]}, ${off.toFixed(2)} off), wanted ${want.car ?? "none"}`);
+      expect(removed.has(keyOf(test.worldBlockLocation(site.kit))) && left === 0, `the Wrecking Ball left ${left} blocks of the 2-story house`);
+      expect(kits === 1, `${kits} House Kits came back, should be 1`);
+      expect(stayed === 0, `${stayed} townspeople didn't move out`);
+    },
+    { maxTicks: 6000, batch: FLOORS_BATCH, structure: BIG_FLOOR },
+  );
+
+gametest(
+  CLS,
+  "house_two_story_room_check_covers_the_upstairs",
+  async (test) => {
+    const two = siteFor(HOUSE_VARIANTS.house_2, "south");
+    // Planks where the 2-story house's roof goes, above the top of the 1-story one.
+    const high = cellPos(two, 3, 1, 9);
+    test.setBlockType("minecraft:oak_planks", high);
+    buildHouse(test, two, "floors=2");
+    await waitFor(test, () => builtAt(test, two) !== undefined, 400);
+    const refused = builtAt(test, two) === undefined && test.getBlock(cellPos(two, 0, 0, 1)).isAir;
+    // The 1-story house on the same spot fits under the planks.
+    const one: Site = { ...two, bp: HOUSE, layers: HOUSE.layers.length };
+    buildHouse(test, one, "");
+    const ticks = await waitFor(test, () => builtAt(test, one) !== undefined, 1500);
+    const event = builtAt(test, one);
+    await test.idle(5);
+    const { wrong } = compare(test, one);
+    const planks = test.getBlock(high).typeId;
+    note(test, `${CLS}:house_two_story_room_check_covers_the_upstairs`, `planks where the upstairs roof goes: 2 floors ${refused ? "refused, nothing built" : "BUILT"}; 1 floor: ${event?.blueprint ?? "nothing"} after ${ticks} ticks (${wrong.length} wrong), the planks are ${planks}`);
+    cleanUp(test, two);
+    expect(refused, "a 2-story house was built through planks where its roof goes");
+    expect(event?.blueprint === "house" && wrong.length === 0, `the 1-story house should fit: ${event?.blueprint ?? "nothing"}, ${wrong.slice(0, 4).join("; ")}`);
+    expect(planks === "minecraft:oak_planks", `the planks above the house became ${planks}`);
+  },
+  { maxTicks: 2200, batch: FLOORS_BATCH, structure: BIG_FLOOR },
+);
 
 // ===== the room check covers the garage =====
 gametest(

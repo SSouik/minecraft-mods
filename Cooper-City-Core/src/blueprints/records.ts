@@ -25,6 +25,8 @@ export interface BuildingRecord {
  * (its colour, or null), and its colours (walls, roof, front door). Undefined: built without options.
  */
 export interface BuiltOptions extends HouseColours {
+  /** 1 or 2 (the 2-story house: its blueprint id starts with house_2). */
+  floors: 1 | 2;
   garage: boolean;
   people: number;
   kids: number;
@@ -33,7 +35,7 @@ export interface BuiltOptions extends HouseColours {
 export function recordOptions(r: BuildingRecord): BuiltOptions | undefined {
   // The colours are in the blueprint id (house-options.ts: paintedId()).
   const colours = parsePaintedId(r.b)?.colours ?? { ...DEFAULT_COLOURS };
-  return r.o ? { garage: r.o.g === 1, ...residents(r.o.p ?? 0, r.o.k ?? 0), car: r.o.c ?? null, ...colours } : undefined;
+  return r.o ? { floors: r.b.startsWith("house_2") ? 2 : 1, garage: r.o.g === 1, ...residents(r.o.p ?? 0, r.o.k ?? 0), car: r.o.c ?? null, ...colours } : undefined;
 }
 /** The short form of BuiltOptions, for BuildingRecord.o. */
 export function shortOptions(o: BuiltOptions): NonNullable<BuildingRecord["o"]> {
