@@ -73,6 +73,16 @@
               "furn:porch_ceiling_light_brass",
               "furn:flood_light_black"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:garage_door_white",
+              "name": "furn:garage_doors"
+            },
+            "items": [
+              "furn:garage_door_white",
+              "furn:garage_door_oak"
+            ]
           }
         ]
       }

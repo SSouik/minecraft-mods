@@ -1389,6 +1389,23 @@ function doorIcon(col, style, handle) {
 export const DOORS = { red: ["classic", "#b5332e"], white: ["classic", "#eeeeea"], sage: ["classic", "#9cae8a"], oak: ["glass", CABINET_FINISHES.oak.base], black: ["modern", VARIANTS.metals.black] };
 for (const [n, [style, col]] of Object.entries(DOORS)) vi(`front_door_${n}`, doorIcon(col, style, style === "modern" ? C.metalSilver : "#c9a24a"));
 
+// Garage doors (2026-12-28): a wide door of four sections, windows in the top one.
+export const GARAGE_DOORS = { white: "#eeeeea", oak: CABINET_FINISHES.oak.base };
+function garageDoorIcon(col) {
+  return icon((g) => {
+    rect(g, 0, 3, 16, 11, col);
+    const d = shade(col, -0.18);
+    for (const x of [1, 5, 9, 13]) {
+      rect(g, x, 4, 2, 2, "#3a4552");
+      for (const y of [7, 10]) rect(g, x, y, 2, 2, d);
+    }
+    for (const y of [6, 9, 12]) rect(g, 0, y, 16, 1, shade(col, -0.08));
+    rect(g, 6, 12, 4, 1, C.metalSilver);
+    rect(g, 0, 13, 16, 1, "#2a2b2e");
+  });
+}
+for (const [n, col] of Object.entries(GARAGE_DOORS)) vi(`garage_door_${n}`, garageDoorIcon(col));
+
 // Kitchen countertops: black marble, bamboo, solid white, solid black (white marble exists).
 {
   const bm = image(16, 16, "#1f2124");

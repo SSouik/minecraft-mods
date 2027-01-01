@@ -39,3 +39,6 @@ tile.furn:porch_ceiling_light_black.name=Black Porch Ceiling Light
 tile.furn:porch_ceiling_light_brass.name=Brass Porch Ceiling Light
 tile.furn:flood_light_black.name=Black Flood Light
 furn:outdoor_lights=Outdoor Lights
+tile.furn:garage_door_white.name=White Garage Door
+tile.furn:garage_door_oak.name=Oak Garage Door
+furn:garage_doors=Garage Doors

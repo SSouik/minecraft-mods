@@ -110,5 +110,11 @@
   },
   "furn:flood_light_black": {
     "sound": "metal"
+  },
+  "furn:garage_door_white": {
+    "sound": "metal"
+  },
+  "furn:garage_door_oak": {
+    "sound": "wood"
   }
 }
