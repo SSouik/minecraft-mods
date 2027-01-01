@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:porch_ceiling_light_black",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:outdoor_lights"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_porch_ceiling_light_black"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:porch_ceiling_light_black.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:porch_ceiling_light_black",
+        "replace_block_item": true
+      }
+    }
+  }
+}

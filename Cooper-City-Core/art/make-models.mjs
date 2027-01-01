@@ -2086,6 +2086,76 @@ Object.assign(models, {
   round_rug_floor: geo("round_rug_floor", [floorBase(), ...roundFloorTop()]),
 });
 
+// ===== Outdoor lights (Cooper City Building, 2026-12-28) =====
+// Materials: * metal (black or brass), glow (the lantern glass or lens: lit or dark by furn:on).
+// Wall pieces (porch lantern, flood light) have their back plate at +z, against the wall, like the sconce.
+// The porch ceiling light hangs from the block above. The lamp post is 1 x 3 (multi-block, furn:cell 0 = bottom),
+// built in global pixels (X 0..16, Y 0..48) and cut into cells.
+const lanternPosts = (x0, x1, z0, z1, y0, y1, t = 0.5) =>
+  [[x0, z0], [x1 - t, z0], [x0, z1 - t], [x1 - t, z1 - t]].map(([x, z]) => box([x, y0, z], [x + t, y1, z + t], "*"));
+Object.assign(models, {
+  porch_lantern: geo("porch_lantern", [
+    bone("bracket", [
+      box([-1.5, 3, 7], [1.5, 13, 8], "*"),
+      box([-0.5, 3, 5], [0.5, 4, 7], "*"),
+      box([-0.5, 10.5, 5.5], [0.5, 11.5, 7], "*"),
+    ]),
+    bone("lantern", [
+      box([-2.5, 3, 0], [2.5, 4, 5], "*"),
+      box([-1, 2, 1.5], [1, 3, 3.5], "*"),
+      ...lanternPosts(-2.5, 2.5, 0, 5, 4, 10),
+      box([-3, 10, -0.5], [3, 11, 5.5], "*"),
+      box([-2, 11, 0.5], [2, 12, 4.5], "*"),
+      box([-0.5, 12, 2], [0.5, 13.5, 3], "*"),
+    ]),
+    bone("glow", [box([-2, 4, 0.5], [2, 10, 4.5], "glow")]),
+  ]),
+  path_light: geo("path_light", [
+    bone("post", [box([-2.5, 0, -2.5], [2.5, 1, 2.5], "*"), box([-1.5, 1, -1.5], [1.5, 7, 1.5], "*")]),
+    bone("cap", [box([-3, 9.5, -3], [3, 10.5, 3], "*"), box([-2, 10.5, -2], [2, 11, 2], "*")]),
+    bone("glow", [box([-2, 7, -2], [2, 9.5, 2], "glow")]),
+  ]),
+  porch_ceiling_light: geo("porch_ceiling_light", [
+    bone("mount", [
+      box([-4, 15, -4], [4, 16, 4], "*"),
+      box([-3.75, 13.25, -3.75], [3.75, 13.75, 3.75], "*"),
+      box([-1, 11, -1], [1, 12, 1], "*"),
+    ]),
+    bone("glow", [box([-3.5, 12, -3.5], [3.5, 15, 3.5], "glow")]),
+  ]),
+  flood_light: geo("flood_light", [
+    bone("bracket", [
+      box([-2, 11, 7], [2, 14, 8], "*"),
+      box([-0.5, 12, 4.5], [0.5, 13, 7], "*"),
+      box([-6, 12, 3.5], [6, 13, 4.5], "*"),
+    ]),
+    bone("heads", [box([-6.5, 9, 0.5], [-1, 12, 3.5], "*"), box([1, 9, 0.5], [6.5, 12, 3.5], "*")]),
+    // The lenses sit in front of the heads with a half-pixel rim of the head around them.
+    bone("glow", [box([-6, 9.5, 0], [-1.5, 11.5, 0.5], "glow", { north: { mat: "glow", win: "full" } }), box([1.5, 9.5, 0], [6, 11.5, 0.5], "glow", { north: { mat: "glow", win: "full" } })]),
+  ]),
+});
+{
+  const P = (f, t, m = "*") => [f, t, m];
+  const posts = [[4, -4], [11.5, -4], [4, 3.5], [11.5, 3.5]].map(([x, z]) => P([x, 36, z], [x + 0.5, 44, z + 0.5]));
+  const LAMP_POST = {
+    post: [
+      P([5, 0, -3], [11, 2, 3]), P([6, 2, -2], [10, 4, 2]),
+      P([7, 4, -1], [9, 33, 1]), P([6, 33, -2], [10, 35, 2]),
+    ],
+    lantern: [
+      P([4, 35, -4], [12, 36, 4]), ...posts,
+      P([3.5, 44, -4.5], [12.5, 45, 4.5]), P([5, 45, -3], [11, 46.5, 3]), P([7, 46.5, -1], [9, 48, 1]),
+    ],
+    glow: [P([4.5, 36, -3.5], [11.5, 44, 3.5], "glow")],
+  };
+  const [bottom, middle, top] = cutCells(LAMP_POST, 1, 3);
+  Object.assign(models, {
+    lamp_post_bottom: geo("lamp_post_bottom", bottom),
+    lamp_post_middle: geo("lamp_post_middle", middle),
+    lamp_post_top: geo("lamp_post_top", top),
+  });
+}
+
 mkdirSync(join(RP, "models", "blocks"), { recursive: true });
 for (const [name, model] of Object.entries(models)) {
   // Into the Cooper City add-on that owns it (art/route.mjs): Core, or a room after the split.

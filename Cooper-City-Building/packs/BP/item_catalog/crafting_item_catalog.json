@@ -57,6 +57,22 @@
               "furn:front_door_oak",
               "furn:front_door_black"
             ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:porch_lantern_black",
+              "name": "furn:outdoor_lights"
+            },
+            "items": [
+              "furn:porch_lantern_black",
+              "furn:porch_lantern_brass",
+              "furn:lamp_post_black",
+              "furn:path_light_black",
+              "furn:path_light_brass",
+              "furn:porch_ceiling_light_black",
+              "furn:porch_ceiling_light_brass",
+              "furn:flood_light_black"
+            ]
           }
         ]
       }

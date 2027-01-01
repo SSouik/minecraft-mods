@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:item": {
+    "description": {
+      "identifier": "furn:path_light_brass",
+      "menu_category": {
+        "category": "items",
+        "group": "furn:outdoor_lights"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "furn_path_light_brass"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "tile.furn:path_light_brass.name"
+      },
+      "minecraft:block_placer": {
+        "block": "furn:path_light_brass",
+        "replace_block_item": true
+      }
+    }
+  }
+}

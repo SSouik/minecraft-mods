@@ -685,6 +685,12 @@
     },
     "furn_round_rug_yellow": {
       "textures": "textures/blocks/round_rug_yellow"
+    },
+    "furn_lantern_on": {
+      "textures": "textures/blocks/lantern_on"
+    },
+    "furn_lantern_off": {
+      "textures": "textures/blocks/lantern_off"
     }
   }
 }

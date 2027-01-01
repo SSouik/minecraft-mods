@@ -88,6 +88,30 @@
     },
     "furn_window_wood": {
       "textures": "textures/items/window_wood"
+    },
+    "furn_porch_lantern_black": {
+      "textures": "textures/items/porch_lantern_black"
+    },
+    "furn_porch_lantern_brass": {
+      "textures": "textures/items/porch_lantern_brass"
+    },
+    "furn_lamp_post_black": {
+      "textures": "textures/items/lamp_post_black"
+    },
+    "furn_path_light_black": {
+      "textures": "textures/items/path_light_black"
+    },
+    "furn_path_light_brass": {
+      "textures": "textures/items/path_light_brass"
+    },
+    "furn_porch_ceiling_light_black": {
+      "textures": "textures/items/porch_ceiling_light_black"
+    },
+    "furn_porch_ceiling_light_brass": {
+      "textures": "textures/items/porch_ceiling_light_brass"
+    },
+    "furn_flood_light_black": {
+      "textures": "textures/items/flood_light_black"
     }
   }
 }
