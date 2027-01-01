@@ -21,7 +21,7 @@ const PIG = "minecraft:pig", COW = "minecraft:cow", CHICKEN = "minecraft:chicken
 const KINDS = [PIG, COW, CHICKEN, SHEEP];
 /** The floor (stone) is at relative y = 1; everything stands at y = 2. */
 const Y = 2;
-/** The pen: 5 x 5 blocks inside a fence, in a corner of the 17 x 17 floor. */
+/** The pen: 5 x 5 blocks inside a fence, in a corner of the big floor. */
 const PEN_MIN = 3, PEN_MAX = 7;
 /** Core's tunable (pens.ts): an animal leaning on the fence has its middle up to this far in the fence's block, and is in the pen. */
 const PEN_EDGE = 0.2;
