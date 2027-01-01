@@ -26,9 +26,10 @@ const STEADY_TICKS = 4;
 const PREVIEW_TICKS = 8;
 /** The spot is checked again this often (what is in the way, how high the ground is): the costly part. */
 const SURVEY_TICKS = 20;
-/** Particles per drawing, at most. The Crop Farm (17 x 15) needs 255 tiles + 64 outline bars = 319; the Animal Farm
- *  is the biggest blueprint allowed (17 x 17): 289 + 68 = 357. Over the cap, the yard dots go first. */
-const MAX_PARTICLES = 400;
+/** Particles per drawing, at most: one tile per column and a bar per outer side. The biggest building allowed
+ *  (MAX_SIZE in ./blueprints/index.ts, 24 x 24 since 2027-01-01) needs 576 tiles + 96 bars = 672. Over the cap,
+ *  the yard dots go first. */
+const MAX_PARTICLES = 700;
 /** How long a particle stays, in seconds: a little longer than the time to the next drawing, so the map doesn't blink. */
 const MAP_LIFE = (PREVIEW_TICKS + 2) / 20;
 const OUTLINE_LIFE = (MOVE_TICKS + 2) / 20;

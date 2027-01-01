@@ -37,6 +37,9 @@ export interface HouseColours {
 }
 export declare const DEFAULT_COLOURS: HouseColours;
 export declare function paintedBlueprint(bp: Blueprint, colours: HouseColours): Blueprint;
+/** The biggest building a kit may build (columns x rows x layers), and a test hall exactly that big. */
+export declare const MAX_SIZE: { readonly cols: number; readonly rows: number; readonly layers: number };
+export declare const SELFTEST_BIG: Blueprint;
 /** The placement map (Core's src/blueprints/layout.ts): one cell per column of the footprint, x / z in blocks from the kit. */
 export interface LayoutCell {
   col: number;

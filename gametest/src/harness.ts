@@ -12,9 +12,10 @@ declare const console: { warn(message: string): void };
 
 /** Every test uses this structure: a stone floor, 13 x 13, with room above. tools/gametest.mjs writes it. */
 export const FLOOR = "mcmods:floor";
-/** The same with a 17 x 17 floor, for tests that need more ground (the Crop Farm and Animal Farm build kits): `structure: BIG_FLOOR`. */
+/** The same with a 24 x 24 floor (17 x 17 until 2027-01-01) and 13 blocks of air above, for tests that need more
+ *  ground: the build kits wider than 13, up to the biggest allowed (Core's MAX_SIZE, 24 x 24 x 12). `structure: BIG_FLOOR`. */
 export const BIG_FLOOR = "mcmods:floor_big";
-export const BIG_FLOOR_SIDE = 17;
+export const BIG_FLOOR_SIDE = 24;
 /** Tag of every test: tools/gametest.mjs runs `/gametest runset mcmods`. */
 export const TAG = "mcmods";
 

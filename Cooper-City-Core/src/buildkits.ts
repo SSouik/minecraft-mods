@@ -12,7 +12,7 @@
 // (finished builds only: ./blueprints/records.ts); a building that isn't in it is never touched.
 import { system, world, BlockPermutation, EntityTypes, ItemStack, Player, type Block, type Dimension, type Vector3 } from "@minecraft/server";
 import {
-  AIR, BLUEPRINTS, CAR_COLOURS, HOUSE_VARIANTS, KEEP, SELFTEST, addRecord, shortOptions, cellOffset, charAt, findRecord, inFootprint, offsetCell, parseRecords, pensOf, recordAt, recordsAt, placeOf, removeRecord, residents, rotateStates, houseColours, paintedBlueprint, parsePaintedId, serializeRecords, sizeOf,
+  AIR, BLUEPRINTS, CAR_COLOURS, HOUSE_VARIANTS, KEEP, SELFTEST, SELFTEST_BIG, addRecord, shortOptions, cellOffset, charAt, findRecord, inFootprint, offsetCell, parseRecords, pensOf, recordAt, recordsAt, placeOf, removeRecord, residents, rotateStates, houseColours, paintedBlueprint, parsePaintedId, serializeRecords, sizeOf,
   type Blueprint, type BuildingRecord, type BuiltOptions, type Cardinal, type Cell, type PenBox, type Spec,
 } from "./blueprints/index.js";
 
@@ -875,7 +875,7 @@ export function blueprintOf(id: string): Blueprint | undefined {
     painted.set(id, bp);
     return bp;
   }
-  return Object.hasOwn(BLUEPRINTS, id) ? BLUEPRINTS[id] : Object.hasOwn(HOUSE_VARIANTS, id) ? HOUSE_VARIANTS[id] : id === SELFTEST.id ? SELFTEST : undefined;
+  return Object.hasOwn(BLUEPRINTS, id) ? BLUEPRINTS[id] : Object.hasOwn(HOUSE_VARIANTS, id) ? HOUSE_VARIANTS[id] : id === SELFTEST.id ? SELFTEST : id === SELFTEST_BIG.id ? SELFTEST_BIG : undefined;
 }
 
 /** blocked: `blockers` are in the way; `building` names the other kit building they belong to (see overlap()). */
