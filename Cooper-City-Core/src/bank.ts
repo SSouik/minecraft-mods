@@ -17,6 +17,7 @@
 //    balance is never below 0.
 import { ItemStack, system, world, type Entity, type Player } from "@minecraft/server";
 import { ActionFormData, ModalFormData } from "@minecraft/server-ui";
+import { showForm } from "./forms.js";
 import { BANK_BALANCE_PROPERTY, coinsText } from "./mayor.js";
 import { COIN, coinRoom, coinsOf, takeCoins } from "./shops.js";
 import { answerTaps, isAtWork, isKid, jobOf, say } from "./townspeople.js";
@@ -156,15 +157,10 @@ function showBank(player: Player, keeper: Entity, note = ""): void {
   if (!player.isValid || !keeper.isValid) return;
   const balance = balanceOf(player), pocket = coinsOf(player);
   const body = [note, note ? "" : undefined, `Hi! I'm ${keeper.nameTag || "the banker"}, the banker.`, "", `In the bank: §l${coinsText(balance)}§r`, `In your pocket: §l${coinsText(pocket)}§r`].filter((l) => l !== undefined);
-  new ActionFormData()
-    .title(BANK_TITLE)
-    .body(body.join("\n"))
-    .button("Deposit")
-    .button("Withdraw")
-    .button("Close")
-    .show(player)
+  // showForm() waits while the tap's own screen closes (phones and iPads).
+  showForm(player, new ActionFormData().title(BANK_TITLE).body(body.join("\n")).button("Deposit").button("Withdraw").button("Close"))
     .then((response) => {
-      if (response.canceled || response.selection === undefined || response.selection > 1) return;
+      if (!response || response.canceled || response.selection === undefined || response.selection > 1) return;
       const depositing = response.selection === 0;
       const most = depositing ? coinsOf(player) : balanceOf(player);
       if (most < 1) return showBank(player, keeper, depositing ? "§cYou have no Cooper Coins with you.§r" : "§cYou have no Cooper Coins in the bank yet.§r");
@@ -181,12 +177,13 @@ function showBank(player: Player, keeper: Entity, note = ""): void {
 /** Asks how many coins (a slider from 1 to `most`, all by default); with only 1 there is nothing to ask. */
 function howMany(player: Player, depositing: boolean, most: number, then: (coins: number) => void): void {
   if (most === 1) return then(1);
-  new ModalFormData()
+  const form = new ModalFormData()
     .title(depositing ? "Deposit" : "Withdraw")
     .slider(depositing ? "Cooper Coins to put in the bank" : "Cooper Coins to take out", 1, most, { valueStep: 1, defaultValue: most })
-    .submitButton(depositing ? "Deposit" : "Withdraw")
-    .show(player)
+    .submitButton(depositing ? "Deposit" : "Withdraw");
+  showForm(player, form)
     .then((response) => {
+      if (!response) return;
       const coins = response.formValues?.[0];
       if (response.canceled || typeof coins !== "number") return;
       then(Math.round(coins));

@@ -4,6 +4,7 @@ import { registerCars } from "./cars.js";
 import { registerMayor } from "./mayor.js";
 import { registerShops } from "./shops.js";
 import { registerBank } from "./bank.js";
+import { registerForms } from "./forms.js";
 import { registerBuildKits } from "./buildkits.js";
 import { registerKitPlacer } from "./kitplacer.js";
 import { registerHouseOptions } from "./houseoptions.js";
@@ -1041,6 +1042,7 @@ world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation })
 // Cooper City Life: the townspeople (names, saying hello, front doors). All of it is in townspeople.ts.
 registerTownspeople({ toggleDoor: toggleFridge });
 // The mayor (Cooper City Life): taxes every morning, paid to the players, and the Mayor's Report (src/mayor.ts).
+registerForms();
 registerMayor();
 registerShops();
 registerBank();
