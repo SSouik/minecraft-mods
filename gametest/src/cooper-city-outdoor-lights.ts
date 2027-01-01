@@ -47,6 +47,8 @@ const LIGHTS: { id: string; place: Vector3; top: Vector3; measure: Vector3; ligh
   { id: "furn:porch_lantern_black", place: at(6, 5, 1), top: at(6, 5, 1), measure: at(6, 6, 1), light: 13 },
   { id: "furn:porch_lantern_brass", place: at(6, 5, 1), top: at(6, 5, 1), measure: at(6, 6, 1), light: 13 },
   { id: "furn:lamp_post_black", place: at(6, 6), top: at(6, 6, 2), measure: at(6, 5, 2), light: 15 },
+  // Cooper City Town's street lamp (2027-01-01): 3 high like the lamp post, the lamp in the top cell.
+  { id: "furn:street_lamp", place: at(6, 6), top: at(6, 6, 2), measure: at(6, 5, 2), light: 15 },
   { id: "furn:path_light_black", place: at(6, 6), top: at(6, 6), measure: at(6, 6, 1), light: 11 },
   { id: "furn:path_light_brass", place: at(6, 6), top: at(6, 6), measure: at(6, 6, 1), light: 11 },
   { id: "furn:porch_ceiling_light_black", place: at(6, 6, 2), top: at(6, 6, 2), measure: at(6, 6, 1), light: 13 },
@@ -165,6 +167,7 @@ gametest(
       ["furn:porch_ceiling_light_black", at(9, 1, 2), at(9, 1, 2)],
       ["furn:porch_ceiling_light_brass", at(11, 1, 2), at(11, 1, 2)],
       ["furn:flood_light_black", at(1, 11), at(1, 11)],
+      ["furn:street_lamp", at(11, 11), at(11, 11, 2)],
     ];
     const player = test.spawnSimulatedPlayer(at(6, 7), "auto_lights", GameMode.Creative);
     await put(test, "furn:porch_lantern_black", lantern);
