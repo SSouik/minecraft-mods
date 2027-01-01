@@ -255,6 +255,19 @@
             "max": 4
           }
         }
+      },
+      "furn:at_work": {
+        "minecraft:home": {
+          "restriction_radius": 3,
+          "restriction_type": "random_movement"
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 6,
+          "speed_multiplier": 0.5,
+          "xz_dist": 2,
+          "y_dist": 1,
+          "interval": 100
+        }
       }
     },
     "components": {
@@ -989,7 +1002,8 @@
             "remove": {
               "component_groups": [
                 "furn:wandering",
-                "furn:kid_wandering"
+                "furn:kid_wandering",
+                "furn:at_work"
               ]
             }
           },
@@ -1007,7 +1021,8 @@
           {
             "remove": {
               "component_groups": [
-                "furn:walking"
+                "furn:walking",
+                "furn:at_work"
               ]
             }
           },
@@ -1027,6 +1042,18 @@
             "add": {
               "component_groups": [
                 "furn:kid_wandering"
+              ]
+            }
+          },
+          {
+            "filters": {
+              "test": "has_tag",
+              "subject": "self",
+              "value": "furn_at_work"
+            },
+            "add": {
+              "component_groups": [
+                "furn:at_work"
               ]
             }
           }
@@ -1174,6 +1201,43 @@
           {
             "set_property": {
               "furn:job": "firefighter"
+            }
+          }
+        ]
+      },
+      "furn:start_work": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:at_work"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:at_work"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:stop_work": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:at_work",
+                "furn:wandering"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:wandering"
+              ]
             }
           }
         ]

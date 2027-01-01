@@ -3,6 +3,8 @@
 //   - every blueprint's visit spots (Blueprint.visits) are somewhere a townsperson stands: air for feet and head,
 //     a solid floor below, inside the walls
 //   - a recorded building as a place: its kind, door, outside / inside the door, visit spots, facing all four ways
+//   - inside a building (shop workers stay in by day): the worker's spot and the visit spots are, the doorway and
+//     the pavement aren't; a farm is its whole footprint
 //   - the day parts, the pick of a place (never a house, never too far, businesses more often), the free visit spot
 // The in-game side (they walk there and back) is gametest/src/cooper-city-daily.ts.
 import assert from "node:assert/strict";
@@ -14,7 +16,7 @@ import { repoRoot } from "../addons.mjs";
 
 const compiled = join(repoRoot, "Cooper-City-Core", "build", "blueprints", "index.js");
 assert.ok(existsSync(compiled), "Cooper-City-Core/build/blueprints/index.js is missing: run npm run build first");
-const { BLUEPRINTS, BUSINESSES, charAt, cellOffset, sizeOf, placeKindOf, townPlaceOf, placeKey, parseKey, dayPartOf, pickPlace, visitSpot } = await import(pathToFileURL(compiled).href);
+const { BLUEPRINTS, BUSINESSES, charAt, cellOffset, sizeOf, placeKindOf, townPlaceOf, placeKey, parseKey, dayPartOf, pickPlace, visitSpot, isInside } = await import(pathToFileURL(compiled).href);
 
 const FACINGS = ["south", "west", "north", "east"];
 const OVERWORLD = "minecraft:overworld";
@@ -127,4 +129,21 @@ test("visit spots: a free one first, any when all are taken", () => {
   const seen = new Set();
   for (let i = 0; i < 30; i++) seen.add(JSON.stringify(visitSpot(shop, i / 30)));
   assert.equal(seen.size, shop.visits.length, "every spot gets used");
+});
+
+test("inside a building: the worker's spot and the visit spots are, the doorway, the pavement and the roof aren't", () => {
+  for (const bp of Object.values(BLUEPRINTS))
+    for (const f of FACINGS) {
+      const r = { b: bp.id, d: OVERWORLD, x: 100, y: 64, z: -50, f };
+      const p = townPlaceOf(bp, r);
+      const feet = (at) => ({ x: at.x + 0.5, y: at.y, z: at.z + 0.5 });
+      assert.ok(isInside(p, bp, feet(p.worker)), `${bp.id} ${f}: the worker's spot`);
+      for (const v of p.visits) assert.ok(isInside(p, bp, feet(v)), `${bp.id} ${f}: visit ${JSON.stringify(v)}`);
+      assert.ok(!isInside(p, bp, feet({ ...p.outside, x: p.outside.x + FRONT[f][0] * 3, z: p.outside.z + FRONT[f][1] * 3 })), `${bp.id} ${f}: 4 blocks out of the door`);
+      assert.ok(!isInside(p, bp, feet({ ...p.worker, y: p.worker.y + 6 })), `${bp.id} ${f}: on the roof`);
+      if (placeKindOf(bp.id) !== "farm") {
+        assert.ok(!isInside(p, bp, feet(p.door)), `${bp.id} ${f}: the doorway`);
+        assert.ok(!isInside(p, bp, feet(p.outside)), `${bp.id} ${f}: the pavement`);
+      }
+    }
 });

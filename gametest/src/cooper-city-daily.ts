@@ -234,6 +234,93 @@ gametest(
   { maxTicks: 3000, batch: "cooper-city-daily-commute", structure: BIG_FLOOR },
 );
 
+// ===== shop workers stay at work: inside the shop all day, walk back in when pushed out, held at their spot at night =====
+// The Grocery Store kit at (12, 14) facing south (on the big floor) is x 5 to 19, z 3 to 15 (the last row is the
+// pavement): its floor is x 6 to 18, z 4 to 13, and the grocer's spot (behind the checkout) is at x 17, z 12.
+const SHOP = { x0: 6, x1: 18, z0: 4, z1: 13 };
+const AT_WORK_TAG = "furn_at_work";
+async function grocer(test: Test, y: number): Promise<{ grocer: Entity; spot: Vector3 }> {
+  const shop = await build(test, "grocery_store", { x: 12, y, z: 14 });
+  const g = near(test, shop.worker).find((p) => p.getProperty("furn:job") === "grocer");
+  expect(g !== undefined, "the grocery store got no grocer");
+  g!.addTag(TAG);
+  return { grocer: g!, spot: shop.worker };
+}
+const inShop = (test: Test, p: Entity): boolean => insideBox(test, p, SHOP.x0, SHOP.x1, SHOP.z0, SHOP.z1);
+
+gametest(
+  CLS,
+  "shop_worker_stays_in_the_shop_by_day",
+  async (test) => {
+    const id = `${CLS}:shop_worker_stays_in_the_shop_by_day`;
+    const y = standY(test);
+    try {
+      test.spawnSimulatedPlayer({ x: 0, y, z: 0 }, "daily_shop_day");
+      setTune({ outingEverySeconds: 0.1, restSeconds: 0, retrySeconds: 2 });
+      setTime(NOON);
+      const { grocer: g, spot } = await grocer(test, y);
+      const tagged = await until(test, 200, () => g.hasTag(AT_WORK_TAG));
+      expect(tagged >= 0, "the grocer never started work (no furn_at_work tag)");
+      // 30 s of the day: never out of the shop.
+      let outside = 0;
+      let far = 0;
+      for (let t = 0; t < 600; t += 10) {
+        if (!inShop(test, g)) outside++;
+        far = Math.max(far, offWorld(g, spot));
+        await test.idle(10);
+      }
+      expect(outside === 0, `the grocer was out of the shop ${outside} times in 30 s of the day`);
+      // Pushed out onto the pavement: walks back in.
+      g.teleport(test.worldLocation({ x: 17.5, y, z: 17.5 }));
+      await test.idle(2);
+      expect(!inShop(test, g), "the teleport didn't put the grocer outside");
+      const back = await until(test, 800, () => inShop(test, g) && offWorld(g, spot) <= HOME_NEAR);
+      expect(back >= 0, `the grocer stayed out: ${offWorld(g, spot).toFixed(1)} blocks from its spot (${JSON.stringify(tripOf(await daily(test), g))})`);
+      note(test, id, `at work ${(tagged / 20).toFixed(1)} s after opening; in the shop all 30 s (at most ${far.toFixed(1)} blocks from its spot); pushed out, back inside in ${(back / 20).toFixed(1)} s`);
+    } finally {
+      reset(test);
+    }
+  },
+  { maxTicks: 2400, batch: "cooper-city-daily-shop-day", structure: BIG_FLOOR },
+);
+
+gametest(
+  CLS,
+  "shop_worker_without_a_home_stays_in_at_night",
+  async (test) => {
+    const id = `${CLS}:shop_worker_without_a_home_stays_in_at_night`;
+    const y = standY(test);
+    try {
+      test.spawnSimulatedPlayer({ x: 0, y, z: 0 }, "daily_shop_night");
+      setTune({ outingEverySeconds: 100000, retrySeconds: 2 });
+      setTime(NOON);
+      const { grocer: g, spot } = await grocer(test, y);
+      // Somewhere else in the shop at closing time.
+      g.teleport(test.worldLocation({ x: 7.5, y, z: 5.5 }));
+      setTime(NIGHT);
+      const held = await until(test, 600, async () => tripOf(await daily(test), g)?.state === "inside");
+      expect(held >= 0, `not in for the night (trip: ${JSON.stringify(tripOf(await daily(test), g))}, ${offWorld(g, spot).toFixed(1)} blocks from its spot)`);
+      const off = offWorld(g, spot);
+      expect(off <= 1, `held ${off.toFixed(2)} blocks from its spot`);
+      expect(inShop(test, g), "held outside the shop");
+      const at = g.location;
+      await test.idle(100);
+      const moved = Math.hypot(g.location.x - at.x, g.location.z - at.z);
+      expect(moved < 0.5, `moved ${moved.toFixed(2)} blocks in 5 s of night`);
+      // Morning: at work again, still in the shop.
+      setTime(MORNING);
+      const open = await until(test, 400, async () => !tripOf(await daily(test), g) && g.hasTag(AT_WORK_TAG));
+      expect(open >= 0, `not at work in the morning (trip: ${JSON.stringify(tripOf(await daily(test), g))})`);
+      await test.idle(100);
+      expect(inShop(test, g), "out of the shop the next morning");
+      note(test, id, `to its spot and in for the night in ${(held / 20).toFixed(1)} s (${off.toFixed(2)} from the spot, moved ${moved.toFixed(2)} in 5 s); at work again ${(open / 20).toFixed(1)} s after the morning`);
+    } finally {
+      reset(test);
+    }
+  },
+  { maxTicks: 2000, batch: "cooper-city-daily-shop-night", structure: BIG_FLOOR },
+);
+
 // ===== night: everybody is home =====
 gametest(
   CLS,

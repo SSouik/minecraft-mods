@@ -1,7 +1,8 @@
 // The places of Cooper City for the townspeople's day (../daily.ts): what kind of place a recorded kit building is,
 // where its front door is and where a visitor stands inside. Also the day parts and the pick of a place to visit.
 // Pure maths, no game imports: Node tests it (tools/test/cooper-city-daily.test.mjs).
-import { FRONT, cellOffset, type Blueprint, type Cardinal } from "./types.js";
+import { FRONT, cellOffset, offsetCell, sizeOf, type Blueprint, type Cardinal } from "./types.js";
+import { kindOf } from "./layout.js";
 import type { BuildingRecord } from "./records.js";
 
 /** What a place is to the townspeople. Businesses are where they like to go; a home is somebody's own. */
@@ -47,6 +48,8 @@ export interface Place {
   visits: Position[];
   /** Where its townsperson works or, for a house, lives (Blueprint.worker.spot). */
   worker: Position;
+  /** The way its front faces (the record's). */
+  facing: Cardinal;
 }
 
 /** The key of a building, as townspeople.ts writes it. */
@@ -71,6 +74,7 @@ export function townPlaceOf(bp: Blueprint, r: BuildingRecord): Place {
     inside,
     visits: bp.visits && bp.visits.length > 0 ? bp.visits.map(at) : [inside],
     worker: at(bp.worker.spot),
+    facing: f,
   };
 }
 
@@ -130,4 +134,20 @@ export function visitSpot(place: Place, roll: number, taken: (at: Position) => b
   const free = place.visits.filter((v) => !taken(v));
   const from = free.length > 0 ? free : place.visits;
   return from[Math.min(from.length - 1, Math.floor(Math.max(roll, 0) * from.length))]!;
+}
+
+/**
+ * Is a block position (where somebody's feet are) inside a place's building: on its floor, within its walls (a column
+ * the layout calls floor, behind the front wall; the doorway and a porch don't count). A farm is its whole footprint (its fields, pens and yard):
+ * farmers work all over it. `bp` is the place's blueprint.
+ */
+export function isInside(place: Place, bp: Blueprint, at: Position): boolean {
+  const [col, row] = offsetCell(bp, { x: Math.floor(at.x) - place.door.x, y: 0, z: Math.floor(at.z) - place.door.z }, place.facing);
+  const [cols, rows] = sizeOf(bp);
+  if (col < 0 || row < 0 || col >= cols || row >= rows) return false;
+  if (Math.abs(Math.floor(at.y) - place.door.y) > 3) return false;
+  if (place.kind === "farm") return true;
+  // In front of the front wall (the door's row) is out: a porch or a pavement, even under a roof.
+  if (row >= bp.kit[1]) return false;
+  return kindOf(bp, col, row) === "floor";
 }

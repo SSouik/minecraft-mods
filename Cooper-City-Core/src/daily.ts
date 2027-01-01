@@ -11,7 +11,7 @@
 // MAX_WALKERS of them walk at once, and the planning is one system.runJob pass every PLAN_TICKS.
 import { system, world, type Entity, type Vector3 } from "@minecraft/server";
 import { blueprintOf } from "./buildkits.js";
-import { dayPartOf, parseKey, parseRecords, pickPlace, townPlaceOf, visitSpot, type DayPart, type Place, type PlaceKind } from "./blueprints/index.js";
+import { dayPartOf, isInside, parseKey, parseRecords, pickPlace, townPlaceOf, visitSpot, type DayPart, type Place, type PlaceKind } from "./blueprints/index.js";
 import { isKid, isLeaving, jobOf, say, TOWNSPERSON, workersOnErrand } from "./townspeople.js";
 import { isWalking, stopWalking, walkTo } from "./walking.js";
 
@@ -80,12 +80,26 @@ const HOLD_EVENT = "furn:start_walking";
 const RELEASE_EVENT = "furn:stop_walking";
 /** How long a hold's slowness lasts at most (ticks; a whole night is 11500): it is taken away when they go on. */
 const HOLD_TICKS = 24000;
+/**
+ * Kit workers stay at work by day (their building's floor; a farmer: the farm) and, without a home, at night too.
+ * While at work a shop worker has the entity's furn:at_work group (its strolls stay within a few blocks of its work
+ * spot; Cooper City Life's townsperson JSON), switched with these events and remembered by AT_WORK_TAG (the entity's
+ * furn:stop_walking puts the group back after a walk when it has the tag). Farmers don't get it: farmer.ts walks them all over the farm.
+ */
+const START_WORK_EVENT = "furn:start_work";
+const STOP_WORK_EVENT = "furn:stop_work";
+const AT_WORK_TAG = "furn_at_work";
+/** What a worker says when they notice they are outside their shop by day. */
+const BACK_TO_WORK_LINES = ["Oops, back to work!", "The shop's open, I'd better get back."];
+const CLOSING_LINES = ["Closing time! See you tomorrow.", "The shop's closed. Home time!"];
 /** On somebody who is out (on a trip, or held at home at night). One that still has it after a reload is walked home. */
 const OUT_TAG = "furn_out";
 /** Entity dynamic properties: a house (a building key, written by the House Kit: "<dimension> x y z"), the work spot (townspeople.ts). */
 const HOME_PROPERTY = "furn:home";
 const WORK_SPOT_PROPERTY = "furn:work_spot";
 const WORK_DIMENSION_PROPERTY = "furn:work_dimension";
+/** The building a kit worker works in (townspeople.ts): its key, "<dimension> x y z" of the kit. */
+const BUILDING_PROPERTY = "furn:building";
 /** Where somebody without a home or a workplace was first seen (their spawn, more or less): where they go back to. */
 const SPAWN_PROPERTY = "furn:daily_spawn";
 const SPAWN_DIMENSION_PROPERTY = "furn:daily_spawn_dim";
@@ -205,6 +219,27 @@ function workSpot(person: Entity): { at: Vector3; dimension: string } | undefine
 }
 /** A worker has a job and a workplace (a kit's barista, grocer, farmer). */
 const isWorker = (person: Entity): boolean => jobOf(person) !== "none" && workSpot(person) !== undefined;
+/** The place a kit worker works at, when its building is on record. */
+function workplaceOf(person: Entity): Place | undefined {
+  const key = person.getDynamicProperty(BUILDING_PROPERTY);
+  return typeof key === "string" ? placeByKey(key) : undefined;
+}
+/** Is somebody inside their workplace (a shop's floor, a farm's footprint)? Unknown building: yes (nothing to keep them in). */
+function insideWork(person: Entity, place: Place | undefined): boolean {
+  if (!place) return true;
+  const bp = blueprintOf(place.blueprint);
+  return !bp || (person.dimension.id === place.dimension && isInside(place, bp, person.location));
+}
+/** The shop worker's small strolls at work on or off (only when it changes; farmers never get it). */
+function atWork(person: Entity, on: boolean, place: Place | undefined): void {
+  if (on && place?.kind === "farm") on = false;
+  if (person.hasTag(AT_WORK_TAG) === on) return;
+  safe("at work", () => {
+    if (on) person.addTag(AT_WORK_TAG);
+    else person.removeTag(AT_WORK_TAG);
+    person.triggerEvent(on ? START_WORK_EVENT : STOP_WORK_EVENT);
+  });
+}
 
 /**
  * Where somebody lives: `house` is true for a house (they are held inside at night).
@@ -361,6 +396,13 @@ function legOver(trip: Trip, leg: number, arrived: boolean): void {
     hold(person, true);
     return;
   }
+  if (trip.purpose === "work" && dayPart() === "night") {
+    // A worker without a home, back at its spot for the night.
+    trip.state = "inside";
+    trip.until = system.currentTick + ticksToMorning();
+    hold(person, true);
+    return;
+  }
   if (trip.purpose === "home" && (dayPart() === "night" || dayPart() === "evening")) {
     const home = homeOf(person);
     if (home?.house) {
@@ -451,17 +493,36 @@ function planFor(person: Entity, part: DayPart, outingChance: number): void {
   const away = (spot: { at: Vector3; dimension: string; spots?: Vector3[]; house?: boolean }): boolean =>
     spot.dimension !== person.dimension.id || (spot.spots ?? [spot.at]).every(awayFrom(spot.house ? HOUSE_SPOT_NEAR : HOME_NEAR));
   if (work) {
-    // Workers: to work in the morning and by day, home in the evening and at night (when they have a home that isn't work).
-    if (!home || same(home.at, work.at)) return;
-    if ((part === "morning" || part === "day") && away(work)) {
-      speak(person, TO_WORK_LINES);
-      return startLeg(newTrip(person, "work", work.at, work.dimension));
+    // Workers: at work by day, inside their building. Closed (evening, night): home if they have one, otherwise they
+    // stay in the shop, and at night they stand at their work spot, out of the way, until the morning.
+    const place = workplaceOf(person);
+    const hasHome = home !== undefined && !same(home.at, work.at);
+    // A farmer taking crops to the store (farmer.ts) is away on purpose.
+    const onErrand = workersOnErrand.has(person.id);
+    // At work: inside the building on record, or (a building that isn't on record) near the work spot.
+    const atWorkNow = place ? insideWork(person, place) : !away(work);
+    if (part === "morning" || part === "day") {
+      if (!atWorkNow && !onErrand) {
+        atWork(person, false, place);
+        speak(person, hasHome && home!.house && !away(home!) ? TO_WORK_LINES : BACK_TO_WORK_LINES);
+        return startLeg(newTrip(person, "work", work.at, work.dimension));
+      }
+      if (atWorkNow) atWork(person, true, place);
+      return;
     }
-    if ((part === "evening" || part === "night") && away(home)) {
-      speak(person, FROM_WORK_LINES);
-      return startLeg(newTrip(person, "home", homeTarget(person, home), home.dimension));
+    if (hasHome) {
+      atWork(person, false, place);
+      if (away(home)) {
+        speak(person, CLOSING_LINES);
+        return startLeg(newTrip(person, "home", homeTarget(person, home!), home!.dimension));
+      }
+      if (part === "night" && home!.house) return holdInside(person);
+      return;
     }
-    if (part === "night" && home.house) return holdInside(person);
+    if (onErrand) return;
+    if (!atWorkNow || (part === "night" && away(work))) return startLeg(newTrip(person, "work", work.at, work.dimension));
+    atWork(person, true, place);
+    if (part === "night") holdAtWork(person, work);
     return;
   }
   if (part === "evening" || part === "night") {
@@ -481,6 +542,14 @@ function planFor(person: Entity, part: DayPart, outingChance: number): void {
   stats.outings++;
   speak(person, outLines(person, next.place), next.place);
   startLeg(newTrip(person, "outing", next.spot, next.place.dimension, next.place));
+}
+
+/** A worker without a home, at its work spot for the night: stays there until the morning. */
+function holdAtWork(person: Entity, work: { at: Vector3; dimension: string }): void {
+  const trip = newTrip(person, "work", work.at, work.dimension);
+  trip.state = "inside";
+  trip.until = system.currentTick + ticksToMorning();
+  hold(person, true);
 }
 
 /** Home for the night already: stay in until the morning. */
