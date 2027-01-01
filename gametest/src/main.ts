@@ -5,6 +5,7 @@ import "./cooper-city.js";
 import "./cooper-city-life.js";
 import "./cooper-city-mayor.js";
 import "./cooper-city-walking.js";
+import "./cooper-city-daily.js";
 import "./cooper-city-cars.js";
 import "./cooper-city-town.js";
 import "./cooper-city-house.js";
@@ -27,4 +28,6 @@ world.afterEvents.worldLoad.subscribe(() => {
   // The same for Cooper City's taxes (Cooper-City-Core/src/mayor.ts): every morning, and a second after joining, the
   // town pays each player Cooper Coins. While this objective exists only players with the tag furn_mayor are paid.
   if (!world.scoreboard.getObjective("furn_no_taxes")) world.scoreboard.addObjective("furn_no_taxes");
+  // Cooper City's day (Core's daily.ts) only moves townspeople tagged furn_daily (gametest/src/cooper-city-daily.ts).
+  if (!world.scoreboard.getObjective("furn_no_daily")) world.scoreboard.addObjective("furn_no_daily");
 });

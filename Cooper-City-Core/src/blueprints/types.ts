@@ -84,6 +84,11 @@ export interface Blueprint {
    * Wrecking Ball leaves them where they are, like a farm's animals.
    */
   vehicles?: Vehicle[];
+  /**
+   * Where visitors stand inside (Cooper City Life's townspeople on an outing, ../daily.ts): cells in the layer the
+   * feet are in, usually layer 1, on air above a floor. Optional: without it a visitor stands just inside the front door.
+   */
+  visits?: Cell[];
   /** One character = one block. "." (air: the cell is cleared) and " " (left alone) are built in. */
   palette: Record<string, Entry>;
   /**
