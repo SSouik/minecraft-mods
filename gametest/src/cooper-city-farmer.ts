@@ -193,7 +193,7 @@ gametest(
       const picked = done.filter((r) => r.did === "harvest").length;
       const basket = done[done.length - 1]!.basket;
       const now = ripe.map(([col, row]) => plantAt(test, cropAt(col, row)));
-      const soil = [...ripe.map(([col, row]) => soilOf(test, col, row)), soilOf(test, 2, 9)];
+      const soil = [...ripe.map(([col, row]) => soilOf(test, col, row)), soilOf(test, 2, 12)];
       const young = plantAt(test, cropAt(2, 12));
       note(test, `${CLS}:farmer_picks_ripe_crops_and_replants`, `4 ripe crops and a half-grown wheat: the farmer did ${done.map((r) => r.did).join(", ")}; the crops are now ${now.join(", ")}, the young wheat ${young}; basket: ${show(basket)}; soil: ${[...new Set(soil)].join(", ")}`);
       expect(picked === 4, `the farmer picked ${picked} of the 4 ripe crops (it did: ${done.map((r) => r.did).join(", ")})`);
