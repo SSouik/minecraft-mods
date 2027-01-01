@@ -24,10 +24,21 @@ export interface Entry extends Spec {
 }
 
 /** Who works in the building: a job of Cooper City Life's townspeople (JOBS in ../townspeople.ts). */
-export type WorkerJob = "none" | "farmer" | "barista" | "grocer" | "banker";
+export type WorkerJob = "none" | "farmer" | "barista" | "grocer" | "banker" | "police" | "firefighter" | "mail_carrier" | "attendant" | "receptionist";
 
 /** [column, row, layer] in the layer maps: column 0 = the left as you look at the front, row 0 = the back, layer 0 = the ground. */
 export type Cell = [col: number, row: number, layer: number];
+
+/**
+ * A vehicle parked at a building when it is finished (see Blueprint.vehicles): a Cooper City Cars entity, `at` = the
+ * cell under its middle ([column, row, layer]; halves are fine: 10.5 is the line between columns 10 and 11), its
+ * nose towards `facing` (for a building facing south, like the palette).
+ */
+export interface Vehicle {
+  type: string;
+  at: [col: number, row: number, layer: number];
+  facing: Cardinal;
+}
 
 /** A pen of a farm and the animals that live in it (see Blueprint.animals). `pen` is its name: "pigs", "cows", ... */
 export interface Pen {
@@ -67,6 +78,12 @@ export interface Blueprint {
   variantOf?: string;
   /** Where a car parks (the House's options): [column, row] of the middle of the car, halves allowed; it faces the front. */
   parking?: [col: number, row: number];
+  /**
+   * Vehicles parked there when the building is finished (the police car at the Police Station). Only when their
+   * add-on (Cooper City Cars) is on; one that is already there (in VEHICLE_REACH blocks) isn't parked again, and the
+   * Wrecking Ball leaves them where they are, like a farm's animals.
+   */
+  vehicles?: Vehicle[];
   /** One character = one block. "." (air: the cell is cleared) and " " (left alone) are built in. */
   palette: Record<string, Entry>;
   /**

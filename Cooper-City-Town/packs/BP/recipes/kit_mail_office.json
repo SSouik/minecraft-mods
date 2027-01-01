@@ -1,0 +1,40 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shaped": {
+    "description": {
+      "identifier": "furn:kit_mail_office"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "pattern": [
+      "PPP",
+      "BDB",
+      "WCW"
+    ],
+    "key": {
+      "P": {
+        "item": "minecraft:paper"
+      },
+      "B": {
+        "item": "minecraft:blue_dye"
+      },
+      "D": {
+        "item": "minecraft:wooden_door"
+      },
+      "W": {
+        "tag": "minecraft:planks"
+      },
+      "C": {
+        "item": "minecraft:chest"
+      }
+    },
+    "unlock": {
+      "context": "AlwaysUnlocked"
+    },
+    "result": {
+      "item": "furn:kit_mail_office",
+      "count": 1
+    }
+  }
+}

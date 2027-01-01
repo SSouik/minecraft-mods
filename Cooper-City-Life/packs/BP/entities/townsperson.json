@@ -19,7 +19,9 @@
             "teacher",
             "police",
             "firefighter",
-            "banker"
+            "banker",
+            "attendant",
+            "receptionist"
           ],
           "default": "none",
           "client_sync": true

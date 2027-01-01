@@ -101,7 +101,7 @@ const lang = readFileSync(join(life, "RP", "texts", "en_US.lang"), "utf8");
 /** Jobs that have a work outfit: a skin <job>_0. */
 const outfitJobs = entity.description.properties["furn:job"].values.filter((job) => skinNames.includes(`${job}_0`));
 /** Jobs without a spawn egg: their people come with Cooper City Town's build kits. */
-const EGGLESS_JOBS = ["farmer", "barista", "grocer", "banker"];
+const EGGLESS_JOBS = ["farmer", "barista", "grocer", "banker", "attendant", "receptionist"];
 
 test("kids are a small, quick kind of townsperson with their own looks", () => {
   const kid = entity.component_groups["furn:kid"];
@@ -126,7 +126,7 @@ test("kids are a small, quick kind of townsperson with their own looks", () => {
 
 test("every job has a work outfit: skins, the render controller, lines and a count the GameTests know", () => {
   assert.deepEqual(outfitJobs, entity.description.properties["furn:job"].values.filter((job) => job !== "none"), "every job but none has a skin <job>_0");
-  assert.deepEqual(outfitJobs, ["farmer", "barista", "grocer", "mail_carrier", "doctor", "teacher", "police", "firefighter", "banker"]);
+  assert.deepEqual(outfitJobs, ["farmer", "barista", "grocer", "mail_carrier", "doctor", "teacher", "police", "firefighter", "banker", "attendant", "receptionist"]);
   const controller = readJson(join(life, "RP", "render_controllers", "townsperson.render_controllers.json")).render_controllers["controller.render.furn_townsperson"];
   const pick = controller.textures[0];
   const outfits = Number(/const OUTFITS = (\d+);/.exec(gametests)?.[1]);

@@ -35,6 +35,13 @@ const DIR_AFTER: Record<Cardinal, Record<Cardinal, Cardinal>> = {
   north: { north: "south", east: "west", south: "north", west: "east" },
   east: { north: "west", east: "north", south: "east", west: "south" },
 };
+/** facing_direction (ladders, barrels): 2 north, 3 south, 4 west, 5 east turn with the building; 0 down and 1 up don't. */
+const FACING_DIRS: Cardinal[] = ["north", "south", "west", "east"];
+const facingDirAfter = (facing: Cardinal, value: number): number =>
+  value >= 2 && value <= 5 ? 2 + FACING_DIRS.indexOf(DIR_AFTER[facing][FACING_DIRS[value - 2]]) : value;
+/** weirdo_direction (vanilla stairs): the index is the state, the name is the stairs' high side (the Hotel's stairs). */
+const WEIRDO_DIRS: Cardinal[] = ["east", "west", "south", "north"];
+const weirdoAfter = (facing: Cardinal, value: number): number => WEIRDO_DIRS.indexOf(DIR_AFTER[facing][WEIRDO_DIRS[value]]);
 
 // ===== the "building finished" script event Core sends =====
 interface BuiltPen {
@@ -176,6 +183,24 @@ function inPen(e: Entity, pen: BuiltPen): boolean {
   const { x, y, z } = e.location;
   return x >= pen.min.x - 0.5 && x < pen.max.x + 1.5 && z >= pen.min.z - 0.5 && z < pen.max.z + 1.5 && Math.floor(y) >= pen.min.y && Math.floor(y) <= pen.max.y;
 }
+/** The way a vehicle's nose points, as the game's rotation y. */
+const YAW_OF: Record<Cardinal, number> = { south: 0, west: 90, north: 180, east: -90 };
+/** Each vehicle a building parks (Blueprint.vehicles), where it should stand (the tests' own turning) and the
+ *  vehicles of its kind found within 1.5 blocks of there. */
+function vehiclesAt(test: Test, site: Site): { type: string; dir: Cardinal; found: Entity[] }[] {
+  return (site.bp.vehicles ?? []).map((v) => {
+    const spot = cellPos(site, v.at[0], v.at[1], v.at[2]);
+    const location = test.worldLocation({ x: spot.x + 0.5, y: spot.y, z: spot.z + 0.5 });
+    let found: Entity[] = [];
+    try {
+      found = test.getDimension().getEntities({ type: v.type, location, maxDistance: 1.5 });
+    } catch {
+      // an entity type the game doesn't know (the selftest hut's car): nothing can be there
+    }
+    return { type: v.type, dir: DIR_AFTER[site.facing][v.facing], found };
+  });
+}
+const yawOff = (e: Entity, dir: Cardinal): number => Math.abs((((e.getRotation().y - YAW_OF[dir]) % 360) + 540) % 360 - 180);
 
 /** "cows 2, sheep 2, ...": how many animals of its kind each pen holds right now. */
 function penCounts(test: Test, pens: BuiltPen[]): { text: string; counts: Record<string, number> } {
@@ -187,6 +212,7 @@ function penCounts(test: Test, pens: BuiltPen[]): { text: string; counts: Record
 /** Puts the area back: the animals gone, air where the building and its foundation were, the stone floor at its level. */
 function cleanUp(test: Test, site: Site): void {
   if (site.bp.animals) for (const animal of animalsOnSite(test, site)) animal.remove();
+  for (const v of vehiclesAt(test, site)) for (const e of v.found) e.remove();
   const corners = [cellPos(site, 0, 0, 0), cellPos(site, site.cols - 1, site.rows - 1, 0)];
   for (let x = Math.min(corners[0].x, corners[1].x); x <= Math.max(corners[0].x, corners[1].x); x++)
     for (let z = Math.min(corners[0].z, corners[1].z); z <= Math.max(corners[0].z, corners[1].z); z++)
@@ -222,7 +248,7 @@ function compareLayout(test: Test, site: Site): string[] {
       : c.kind === "wall" ? ids[1] !== "minecraft:air"
       : c.kind === "water" ? ids[0] === "minecraft:water"
       : c.kind === "field" ? ids[0] === "minecraft:farmland"
-      : c.kind === "path" ? ids[0] === "minecraft:grass_path"
+      : c.kind === "path" ? /grass_path$|_concrete$/.test(ids[0])
       : c.kind === "pen" ? /grass_block|dirt/.test(ids[0]) && !/fence|planks|masonry|concrete/.test(ids[1])
       : c.kind === "floor" ? !["minecraft:air", "minecraft:grass_block", "minecraft:dirt"].includes(ids[0])
       : true;
@@ -259,7 +285,11 @@ function compare(test: Test, site: Site): { wrong: string[]; blocks: number } {
     }
     if (entry.part) return; // filled by its multi-block anchor: its states are the anchor's business
     for (const [name, value] of Object.entries(entry.states ?? {})) {
-      const want = name === "minecraft:cardinal_direction" ? DIR_AFTER[site.facing][value as Cardinal] : value;
+      const want =
+        name === "minecraft:cardinal_direction" ? DIR_AFTER[site.facing][value as Cardinal]
+        : name === "facing_direction" ? facingDirAfter(site.facing, value as number)
+        : name === "weirdo_direction" ? weirdoAfter(site.facing, value as number)
+        : value;
       const got = stateOf(test, at, name);
       if (got !== want) wrong.push(`${where} ${entry.id} ${name} should be ${String(want)}, is ${String(got)}`);
     }
@@ -414,6 +444,129 @@ const KEY_BLOCKS: Record<string, { at: [number, number, number]; id: string; dir
     { at: [7, 12, 4], id: "furn:stone_roof_block" },
     { at: [7, 11, 5], id: "minecraft:yellow_concrete" },
   ],
+  police_station: [
+    { at: [4, 7, 1], id: "furn:front_door_white", dir: "south" }, // where the kit stood
+    { at: [4, 7, 2], id: "furn:front_door_white", cell: true },
+    { at: [2, 7, 2], id: "furn:wide_window_vinyl", cell: true },
+    { at: [8, 5, 2], id: "furn:window_vinyl", dir: "east" },
+    // the front desk with its phone
+    { at: [2, 5, 1], id: "furn:kitchen_cabinet_grey_white", dir: "north" },
+    { at: [1, 5, 2], id: "furn:phone", dir: "south" },
+    // the office
+    { at: [2, 1, 1], id: "furn:gaming_desk_black", dir: "south" },
+    { at: [2, 1, 2], id: "furn:gaming_laptop_silver", dir: "south" },
+    { at: [2, 2, 1], id: "furn:gaming_chair_black", dir: "north" },
+    // the holding cell: bars, its door, the bed and the toilet
+    { at: [5, 3, 1], id: "minecraft:iron_bars" },
+    { at: [7, 3, 3], id: "minecraft:iron_bars" },
+    { at: [6, 3, 1], id: "furn:front_door_black", dir: "south" },
+    { at: [6, 3, 2], id: "furn:front_door_black", cell: true },
+    { at: [7, 2, 1], id: "furn:single_bed_grey", dir: "south" },
+    { at: [7, 1, 1], id: "furn:single_bed_grey", cell: true },
+    { at: [5, 1, 1], id: "furn:toilet", dir: "south" },
+    // the parking spot's lines, the sign board
+    { at: [9, 4, 0], id: "minecraft:white_concrete" },
+    { at: [10, 4, 0], id: "minecraft:gray_concrete" },
+    { at: [12, 7, 0], id: "minecraft:white_concrete" },
+    { at: [4, 7, 5], id: "minecraft:blue_concrete" },
+  ],
+  fire_station: [
+    { at: [9, 9, 1], id: "furn:front_door_red", dir: "south" }, // where the kit stood
+    { at: [9, 9, 2], id: "furn:front_door_red", cell: true },
+    { at: [12, 4, 2], id: "furn:window_vinyl", dir: "east" },
+    { at: [10, 9, 5], id: "furn:wide_window_vinyl", cell: true },
+    // the bay: its floor, the apron, the lintel over the door 3 high and the red sign board
+    { at: [3, 5, 0], id: "minecraft:light_gray_concrete" },
+    { at: [3, 10, 0], id: "minecraft:gray_concrete" },
+    { at: [3, 9, 3], id: "minecraft:air" },
+    { at: [3, 9, 4], id: "minecraft:white_concrete" },
+    { at: [3, 9, 5], id: "minecraft:red_concrete" },
+    // downstairs: the lockers, the ladder and the pole up to the rest room
+    { at: [8, 1, 1], id: "furn:wardrobe_grey", dir: "south" },
+    { at: [8, 1, 2], id: "furn:wardrobe_grey", cell: true },
+    { at: [11, 3, 1], id: "minecraft:ladder" },
+    { at: [11, 3, 4], id: "minecraft:ladder" },
+    { at: [9, 6, 1], id: "minecraft:iron_chain" },
+    { at: [9, 6, 6], id: "minecraft:iron_chain" },
+    { at: [10, 4, 4], id: "minecraft:spruce_planks" },
+    // upstairs: the bunk bed (2 long, 2 high), the TV, the couch
+    { at: [8, 2, 5], id: "furn:bunk_bed_oak", dir: "south" },
+    { at: [8, 1, 5], id: "furn:bunk_bed_oak", cell: true },
+    { at: [8, 2, 6], id: "furn:bunk_bed_oak", cell: true },
+    { at: [8, 5, 5], id: "furn:flat_tv", dir: "east" },
+    { at: [11, 5, 5], id: "furn:couch_red", dir: "west" },
+  ],
+  mail_office: [
+    { at: [5, 7, 1], id: "furn:front_door_sage", dir: "south" }, // where the kit stood
+    { at: [5, 7, 2], id: "furn:front_door_sage", cell: true },
+    { at: [1, 7, 2], id: "furn:picture_window_vinyl", cell: true },
+    // the mailbox out front, the awning and the blue sign board
+    { at: [8, 8, 1], id: "furn:mailbox", dir: "south" },
+    { at: [4, 8, 3], id: "furn:white_roof", dir: "south" },
+    { at: [5, 7, 5], id: "minecraft:blue_concrete" },
+    // the sorting wall (pigeonholes two high) and the table with letters
+    { at: [1, 1, 1], id: "minecraft:barrel" },
+    { at: [1, 1, 2], id: "minecraft:bookshelf" },
+    { at: [3, 2, 1], id: "furn:dining_table_oak" },
+    // the counter with the till, the parcel scale, the gate
+    { at: [1, 4, 1], id: "furn:kitchen_cabinet_blue_white", dir: "north" },
+    { at: [3, 4, 2], id: "furn:tablet", dir: "north" },
+    { at: [5, 4, 2], id: "furn:bathroom_scale", dir: "south" },
+    { at: [9, 4, 1], id: "minecraft:fence_gate", dir: "south" },
+    { at: [3, 6, 1], id: "furn:dining_chair_oak", dir: "north" },
+  ],
+  gas_station: [
+    { at: [3, 10, 1], id: "furn:front_door_white", dir: "south" }, // where the kit stood
+    { at: [3, 10, 2], id: "furn:front_door_white", cell: true },
+    { at: [2, 10, 2], id: "furn:picture_window_metal", cell: true },
+    { at: [4, 10, 2], id: "furn:window_metal", dir: "south" },
+    // the shop: the counter with the till, the fridge (2 high), the snacks, the red sign board
+    { at: [2, 7, 1], id: "furn:kitchen_cabinet_white_black", dir: "west" },
+    { at: [2, 7, 2], id: "furn:tablet", dir: "west" },
+    { at: [4, 6, 1], id: "furn:fridge_steel", dir: "west" },
+    { at: [4, 6, 2], id: "furn:fridge_steel", cell: true },
+    { at: [4, 7, 2], id: "furn:bread_box", dir: "west" },
+    { at: [1, 10, 5], id: "minecraft:red_concrete" },
+    // the pumps either side of the island, the garbage can between them
+    { at: [9, 5, 1], id: "furn:fuel_pump", dir: "west" },
+    { at: [9, 7, 1], id: "furn:fuel_pump", dir: "east" },
+    { at: [9, 6, 1], id: "furn:outdoor_garbage_can_grey", dir: "east" },
+    { at: [9, 6, 0], id: "minecraft:smooth_stone" },
+    // the canopy: its pillars, red edge, lights, and the parking spot's lines
+    { at: [6, 3, 1], id: "minecraft:white_concrete" },
+    { at: [12, 9, 3], id: "minecraft:white_concrete" },
+    { at: [6, 6, 4], id: "minecraft:red_concrete" },
+    { at: [9, 5, 4], id: "minecraft:sea_lantern" },
+    { at: [3, 2, 0], id: "minecraft:white_concrete" },
+  ],
+  hotel: [
+    { at: [7, 12, 1], id: "furn:front_door_oak", dir: "south" }, // where the kit stood
+    { at: [7, 12, 2], id: "furn:front_door_oak", cell: true },
+    { at: [2, 12, 2], id: "furn:picture_window_wood", cell: true },
+    { at: [0, 4, 6], id: "furn:window_wood", dir: "west" },
+    { at: [7, 12, 9], id: "minecraft:purple_concrete" },
+    // the lobby: the reception desk with the till, the chandelier, the stairs up (low side to the front)
+    { at: [3, 8, 1], id: "furn:kitchen_cabinet_walnut_white_marble", dir: "north" },
+    { at: [3, 8, 2], id: "furn:tablet", dir: "north" },
+    { at: [7, 9, 3], id: "furn:chandelier_brass" },
+    { at: [13, 11, 1], id: "minecraft:dark_oak_stairs" },
+    { at: [13, 8, 4], id: "minecraft:dark_oak_stairs" },
+    { at: [13, 10, 4], id: "minecraft:air" },
+    { at: [5, 9, 4], id: "minecraft:dark_oak_planks" },
+    // a back room downstairs: the double bed (2 x 2), the bathroom door, toilet and sink
+    { at: [1, 2, 1], id: "furn:double_bed_white", dir: "south" },
+    { at: [2, 1, 1], id: "furn:double_bed_white", cell: true },
+    { at: [5, 3, 1], id: "furn:front_door_white", dir: "south" },
+    { at: [5, 3, 2], id: "furn:front_door_white", cell: true },
+    { at: [6, 1, 1], id: "furn:toilet", dir: "south" },
+    { at: [9, 1, 1], id: "furn:sink", dir: "south" },
+    // upstairs: a front room's bed, nightstand and lamp, a back room's toilet
+    { at: [10, 10, 5], id: "furn:double_bed_white", dir: "south" },
+    { at: [11, 9, 5], id: "furn:double_bed_white", cell: true },
+    { at: [3, 9, 5], id: "furn:nightstand_walnut", dir: "south" },
+    { at: [3, 9, 6], id: "furn:table_lamp_yellow", dir: "south" },
+    { at: [8, 1, 5], id: "furn:toilet", dir: "south" },
+  ],
 };
 
 for (const bp of Object.values(BLUEPRINTS))
@@ -474,6 +627,12 @@ for (const bp of Object.values(BLUEPRINTS))
           const all = animalsOnSite(test, site).length;
           if (all !== pens.reduce((n, pen) => n + pen.count, 0)) wrong.push(`${all} farm animals on the farm, some outside their pen`);
         } else if (event!.pens !== undefined) wrong.push("a building without animals should send no pens");
+        // Its vehicles (the police car, the fire truck): one each on its spot, nose the right way (Cooper City Cars is on here).
+        for (const v of vehiclesAt(test, site)) {
+          animals += `; ${v.found.length} ${v.type} parked${v.found[0] ? `, nose ${v.dir} (${yawOff(v.found[0], v.dir).toFixed(0)} degrees off)` : ""}`;
+          if (v.found.length !== 1) wrong.push(`${v.found.length} ${v.type} on its spot, should be 1`);
+          else if (yawOff(v.found[0], v.dir) > 5) wrong.push(`the ${v.type} faces ${v.found[0].getRotation().y}, should face ${v.dir}`);
+        }
 
         note(test, `cooper-city:${name}`, `${blocks} blocks right in ${ticks} ticks after the tap (waiting its turn included)${animals}${wrong.length > 0 ? `; ${wrong.length} wrong` : ""}`);
         cleanUp(test, site);
@@ -1558,11 +1717,16 @@ for (const [i, bp] of Object.values(BLUEPRINTS).entries()) {
       const alive = herd.filter((e) => e.isValid && e.hasTag(ANIMAL_TAG)).length;
       const brought = (bp.animals ?? []).reduce((n, a) => n + a.count, 0);
       for (const animal of herd) animal.remove();
+      // Its vehicles stay too, where they were parked.
+      const parked = vehiclesAt(test, site);
+      const cars = parked.reduce((n, v) => n + v.found.filter((e) => e.isValid).length, 0);
+      for (const v of parked) for (const e of v.found) e.remove();
       await test.idle(10);
       const { wrong, cells } = leftOf(test, site);
       const changed = changedAround(before, around(test, site));
       const items = itemsAt(test, site);
-      note(test, `cooper-city:${name}`, `facing ${facing}: up in ${up} ticks, down in ${ticks} ticks (waiting its turn included); ${cells} cells clean (${wrong.length} wrong); ${changed.length} blocks around it changed; items lying there: ${listOf(items)}${bp.animals ? `; ${alive} of its ${brought} animals still there` : ""}`);
+      note(test, `cooper-city:${name}`, `facing ${facing}: up in ${up} ticks, down in ${ticks} ticks (waiting its turn included); ${cells} cells clean (${wrong.length} wrong); ${changed.length} blocks around it changed; items lying there: ${listOf(items)}${bp.animals ? `; ${alive} of its ${brought} animals still there` : ""}${parked.length ? `; ${cars} of its ${parked.length} vehicles still parked` : ""}`);
+      expect(cars === parked.length, `${cars} of the ${bp.name}'s ${parked.length} vehicles were still there after it came down`);
       cleanUpWreck(test, site, markers);
       expect(alive === brought, `${alive} of the ${bp.name}'s ${brought} animals were still there after it came down`);
       expect(wrong.length === 0, `${wrong.length} of ${cells} cells weren't cleared: ${wrong.slice(0, 6).join("; ")}`);

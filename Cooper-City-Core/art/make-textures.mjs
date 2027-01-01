@@ -1776,6 +1776,40 @@ export const KIT_PICTURES = {
     rect(g, 7, 8, 2, 3, "#2b2b31");
     rect(g, 3, 11, 10, 1, "#bdb8ab"); rect(g, 2, 12, 12, 1, "#9a958c");
   },
+  // the Police Station: a red brick building with a blue sign and a gold badge on it, a blue light on the roof, a white door
+  police_station: (g) => {
+    rect(g, 7, 3, 2, 1, "#3d8bff"); px(g, 7, 3, "#9cc8ff"); // the light
+    rect(g, 3, 4, 10, 3, "#2f4aa0"); rect(g, 7, 4, 2, 3, "#f2c14e"); px(g, 7, 6, "#c9962a"); px(g, 8, 4, "#ffe08a"); // sign and badge
+    rect(g, 3, 7, 10, 6, "#a5523e"); for (const y of [8, 10]) rect(g, 3, y, 10, 1, "#8a4436");
+    rect(g, 4, 9, 2, 2, "#8fd0ff"); rect(g, 10, 9, 2, 2, "#8fd0ff"); rect(g, 7, 9, 2, 4, "#f4f4f0"); px(g, 8, 11, "#9a958c");
+  },
+  fire_station: (g) => {
+    rect(g, 3, 4, 10, 2, "#f4f4f0"); rect(g, 4, 4, 1, 2, "#d23a2a"); rect(g, 6, 4, 1, 2, "#d23a2a"); rect(g, 9, 4, 1, 2, "#d23a2a"); rect(g, 11, 4, 1, 2, "#d23a2a"); // the sign board, red letters
+    px(g, 12, 3, "#f2c14e"); px(g, 3, 3, "#f2c14e"); // the bell and the light on the roof
+    rect(g, 3, 6, 10, 7, "#b3412f"); for (const y of [8, 10]) rect(g, 3, y, 10, 1, "#943526");
+    rect(g, 4, 7, 6, 6, "#f4f4f0"); for (const y of [8, 10, 12]) rect(g, 4, y, 6, 1, "#c9c4ba"); // the big bay door
+    rect(g, 5, 7, 4, 1, "#8fd0ff"); // its windows
+    rect(g, 11, 8, 1, 2, "#8fd0ff"); rect(g, 11, 11, 1, 2, "#d23a2a"); // a window and the side door
+  },
+  mail_office: (g) => {
+    rect(g, 3, 4, 10, 2, "#2f5fb3"); rect(g, 6, 4, 4, 2, "#f4f4f0"); px(g, 7, 4, "#b59a6c"); px(g, 8, 4, "#b59a6c"); // the blue sign with an envelope
+    rect(g, 3, 6, 10, 1, "#dcd9d0"); rect(g, 3, 7, 10, 6, "#ecebe6"); // white masonry
+    rect(g, 4, 8, 2, 3, "#8fd0ff"); rect(g, 7, 8, 2, 5, "#7d9a72"); px(g, 8, 10, "#c9c4ba"); // a window and the sage door
+    rect(g, 10, 9, 2, 3, "#2f5fb3"); px(g, 10, 8, "#2f5fb3"); px(g, 11, 8, "#1f3f7a"); px(g, 10, 12, "#33373d"); px(g, 11, 12, "#33373d"); // the mailbox out front
+  },
+  gas_station: (g) => {
+    rect(g, 3, 4, 10, 1, "#d62828"); rect(g, 3, 5, 10, 1, "#f4f4f0"); // the canopy: red edge, white underneath
+    rect(g, 3, 6, 1, 7, "#f4f4f0"); rect(g, 12, 6, 1, 7, "#f4f4f0"); // its pillars
+    for (const x of [5, 9]) { rect(g, x, 8, 2, 5, "#d62828"); rect(g, x, 8, 2, 1, "#f4f4f0"); rect(g, x, 9, 2, 1, "#1d2b24"); px(g, x, 9, "#5cff8a"); px(g, x + 2, 10, "#2b2b31"); } // two pumps
+    rect(g, 3, 13, 10, 1, "#9c9c94"); px(g, 8, 6, "#fff3c2"); px(g, 7, 6, "#fff3c2"); // the island, the lights
+  },
+  hotel: (g) => {
+    rect(g, 4, 3, 8, 2, "#6a3a8c"); rect(g, 5, 3, 1, 2, "#f2c14e"); rect(g, 7, 3, 1, 2, "#f2c14e"); rect(g, 9, 3, 2, 1, "#f2c14e"); // the purple sign
+    rect(g, 3, 5, 10, 8, "#a5523e"); rect(g, 3, 8, 10, 1, "#ecebe6"); // red brick, the white band between the floors
+    for (const x of [4, 7, 10]) rect(g, x, 6, 2, 2, "#8fd0ff"); // windows upstairs, lit
+    for (const x of [4, 10]) rect(g, x, 9, 2, 2, "#8fd0ff"); rect(g, 7, 9, 2, 4, "#8a5a34"); px(g, 8, 11, "#f2c14e"); // windows and the oak door
+    px(g, 6, 10, "#ffe08a"); px(g, 9, 10, "#ffe08a"); // lamps by the door
+  },
 };
 function kitSide(draw) {
   const g = image(16, 16, K.wood);
@@ -1876,6 +1910,40 @@ for (const [m, col] of Object.entries(OUT_METALS)) {
 }
 vi("lamp_post_black", outdoorIcon2("lamp_post", OUT_METALS.black));
 vi("flood_light_black", outdoorIcon2("flood_light", OUT_METALS.black));
+// Street furniture of the civic build kits (Cooper City Town, 2026-12-28). No rand() here.
+// The mailbox (mailbox.geo.json): its blue body is furn_mailbox_blue, the label on its front furn_mailbox_label.
+export const STREET = { mailBlue: "#2f5fb3", mailDark: "#1f3f7a", label: "#f4f4f0", envelope: "#e9d9a8", envelopeLine: "#b59a6c", pumpRed: "#d62828", pumpDark: "#9e1b1b", screen: "#1d2b24", digits: "#5cff8a" };
+blocks.mailbox_blue = pattern(STREET.mailBlue, (x, y) => (y % 8 === 7 ? shade(STREET.mailBlue, -0.08) : null));
+{
+  const g = image(16, 16, STREET.label);
+  rect(g, 0, 0, 16, 1, STREET.mailDark); rect(g, 0, 15, 16, 1, STREET.mailDark);
+  rect(g, 3, 4, 10, 8, STREET.envelope); for (let i = 0; i < 5; i++) { px(g, 3 + i, 4 + i, STREET.envelopeLine); px(g, 12 - i, 4 + i, STREET.envelopeLine); }
+  rect(g, 3, 11, 10, 1, STREET.envelopeLine);
+  blocks.mailbox_label = g;
+}
+vi("mailbox", icon((g) => {
+  const S = STREET;
+  rect(g, 3, 3, 10, 10, S.mailBlue); rect(g, 4, 2, 8, 1, S.mailBlue); rect(g, 6, 1, 4, 1, S.mailBlue); rect(g, 12, 3, 1, 10, S.mailDark);
+  rect(g, 5, 5, 6, 1, "#646b74"); rect(g, 5, 8, 6, 3, S.label); px(g, 6, 9, S.envelopeLine); px(g, 9, 9, S.envelopeLine);
+  for (const x of [4, 11]) rect(g, x, 13, 1, 2, "#33373d");
+}));
+// The fuel pump (fuel_pump.geo.json): red body furn_fuel_pump_red, its display furn_fuel_pump_screen (green digits).
+blocks.fuel_pump_red = pattern(STREET.pumpRed, (x, y) => (x === 0 || x === 15 ? STREET.pumpDark : null));
+{
+  const g = image(16, 16, STREET.screen);
+  rect(g, 0, 0, 16, 1, "#9aa0a6"); rect(g, 0, 15, 16, 1, "#9aa0a6"); rect(g, 0, 0, 1, 16, "#9aa0a6"); rect(g, 15, 0, 1, 16, "#9aa0a6");
+  // two rows of digits: "88.8" and "1.5"
+  for (const [x0, y0] of [[2, 3], [6, 3], [12, 3], [6, 9], [11, 9]]) { rect(g, x0, y0, 3, 1, STREET.digits); rect(g, x0, y0 + 2, 3, 1, STREET.digits); rect(g, x0, y0 + 4, 3, 1, STREET.digits); rect(g, x0, y0, 1, 5, STREET.digits); rect(g, x0 + 2, y0, 1, 5, STREET.digits); }
+  px(g, 10, 7, STREET.digits); px(g, 9, 13, STREET.digits);
+  blocks.fuel_pump_screen = g;
+}
+vi("fuel_pump", icon((g) => {
+  const S = STREET;
+  rect(g, 4, 1, 8, 2, S.label); rect(g, 5, 3, 6, 11, S.pumpRed); rect(g, 10, 3, 1, 11, S.pumpDark); rect(g, 5, 8, 6, 1, S.label);
+  rect(g, 6, 4, 4, 3, S.screen); rect(g, 7, 5, 2, 1, S.digits);
+  rect(g, 4, 14, 8, 2, "#33373d");
+  rect(g, 11, 5, 2, 2, "#2b2b31"); rect(g, 12, 7, 1, 6, "#2b2b31"); px(g, 11, 12, "#2b2b31");
+}));
 
 function writePng(path, img) {
   mkdirSync(dirname(path), { recursive: true });

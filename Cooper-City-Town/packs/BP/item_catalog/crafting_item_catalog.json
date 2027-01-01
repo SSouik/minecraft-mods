@@ -17,7 +17,22 @@
               "furn:kit_farm",
               "furn:kit_animal_farm",
               "furn:kit_bank",
+              "furn:kit_police_station",
+              "furn:kit_fire_station",
+              "furn:kit_mail_office",
+              "furn:kit_gas_station",
+              "furn:kit_hotel",
               "furn:wrecking_ball"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "furn:mailbox",
+              "name": "furn:street"
+            },
+            "items": [
+              "furn:mailbox",
+              "furn:fuel_pump"
             ]
           }
         ]

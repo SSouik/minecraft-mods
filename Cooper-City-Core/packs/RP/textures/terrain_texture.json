@@ -17,14 +17,41 @@
     "furn_kit_farm": {
       "textures": "textures/blocks/kit_farm"
     },
+    "furn_kit_fire_station": {
+      "textures": "textures/blocks/kit_fire_station"
+    },
+    "furn_kit_gas_station": {
+      "textures": "textures/blocks/kit_gas_station"
+    },
     "furn_kit_grocery_store": {
       "textures": "textures/blocks/kit_grocery_store"
+    },
+    "furn_kit_hotel": {
+      "textures": "textures/blocks/kit_hotel"
     },
     "furn_kit_house": {
       "textures": "textures/blocks/kit_house"
     },
+    "furn_kit_mail_office": {
+      "textures": "textures/blocks/kit_mail_office"
+    },
+    "furn_kit_police_station": {
+      "textures": "textures/blocks/kit_police_station"
+    },
     "furn_kit_top": {
       "textures": "textures/blocks/kit_top"
+    },
+    "furn_fuel_pump_red": {
+      "textures": "textures/blocks/fuel_pump_red"
+    },
+    "furn_fuel_pump_screen": {
+      "textures": "textures/blocks/fuel_pump_screen"
+    },
+    "furn_mailbox_blue": {
+      "textures": "textures/blocks/mailbox_blue"
+    },
+    "furn_mailbox_label": {
+      "textures": "textures/blocks/mailbox_label"
     },
     "furn_plastic_black": {
       "textures": "textures/blocks/plastic_black"

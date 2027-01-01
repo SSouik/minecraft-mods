@@ -1,0 +1,133 @@
+// The Gas Station kit, 13 wide x 11 deep. On the left the little shop (white masonry, 6 x 6, a red sign board): the
+// counter with the till where the attendant stands, a fridge, snacks on the shelves; behind the shop a parking spot
+// with white lines. On the right the forecourt: a canopy on four white pillars with lights in it, over an island
+// with two fuel pumps (one each side) and a garbage can. The pumps are Cooper City Town's own decorative blocks
+// (furn:fuel_pump): a later Cooper City Cars PR can make them fill up a car.
+import { block, facing, or, part, type Blueprint } from "./types.js";
+
+const GLASS = block("minecraft:glass_pane");
+
+export const GAS_STATION: Blueprint = {
+  id: "gas_station",
+  name: "Gas Station",
+  kit: [3, 10, 1],
+  foundation: block("minecraft:cobblestone"),
+  // Behind the counter.
+  worker: { job: "attendant", spot: [1, 7, 1] },
+  palette: {
+    // the shop
+    "#": or(block("furn:white_masonry"), block("minecraft:quartz_block")),
+    _: block("minecraft:smooth_stone"),
+    R: or(block("furn:white_roof_block"), block("minecraft:smooth_stone")),
+    "%": or(block("furn:white_masonry"), block("minecraft:quartz_block")),
+    S: block("minecraft:red_concrete"),
+    D: facing("furn:front_door_white", "south"),
+    d: part("furn:front_door_white"),
+    P: or(facing("furn:picture_window_metal", "south"), GLASS),
+    v: part("furn:picture_window_metal", GLASS),
+    w: or(facing("furn:window_metal", "south"), GLASS),
+    "*": or(block("furn:ceiling_light_chrome"), block("minecraft:lantern", { hanging: true })),
+    // the counter (cupboard doors on the attendant's side), the till, the fridge and the snack shelves
+    K: or(facing("furn:kitchen_cabinet_white_black", "west"), block("minecraft:quartz_block")),
+    T: facing("furn:tablet", "west", { "furn:screen": 1 }),
+    F: facing("furn:fridge_steel", "west"),
+    f: part("furn:fridge_steel"),
+    k: or(facing("furn:kitchen_cabinet_white_black", "west"), block("minecraft:quartz_block")),
+    b: facing("furn:bread_box", "west"),
+    B: facing("furn:fruit_bowl", "west"),
+    c: facing("furn:coffee_machine_black", "west"),
+    // the parking spot and the forecourt
+    g: block("minecraft:gray_concrete"),
+    L: block("minecraft:white_concrete"),
+    i: block("minecraft:smooth_stone"),
+    // the canopy: white pillars, a red edge, lights in its white middle
+    X: block("minecraft:white_concrete"),
+    E: block("minecraft:red_concrete"),
+    W: block("minecraft:white_concrete"),
+    O: block("minecraft:sea_lantern"),
+    // the pumps and the garbage can between them
+    U: facing("furn:fuel_pump", "west"),
+    V: facing("furn:fuel_pump", "east"),
+    o: or(facing("furn:outdoor_garbage_can_grey", "east"), block("minecraft:cauldron")),
+  },
+  layers: [
+    [
+      "ggggggggggggg",
+      "LggLggggggggg",
+      "LggLggggggggg",
+      "LggLggggggggg",
+      "LggLgggggiggg",
+      "######gggiggg",
+      "#____#gggiggg",
+      "#____#gggiggg",
+      "#____#gggiggg",
+      "#____#ggggggg",
+      "######ggggggg",
+    ],
+    [
+      ".............",
+      ".............",
+      ".............",
+      "......X.....X",
+      ".............",
+      "######...U...",
+      "#.K.F#...o...",
+      "#.K.k#...V...",
+      "#.K.k#.......",
+      "#....#X.....X",
+      "#PvD##.......",
+    ],
+    [
+      ".............",
+      ".............",
+      ".............",
+      "......X.....X",
+      ".............",
+      "######.......",
+      "#.c.f#.......",
+      "#.T.b#.......",
+      "#...B#.......",
+      "#....#X.....X",
+      "#vvdw#.......",
+    ],
+    [
+      ".............",
+      ".............",
+      ".............",
+      "......X.....X",
+      ".............",
+      "######.......",
+      "#..*.#.......",
+      "#....#.......",
+      "#....#.......",
+      "#....#X.....X",
+      "######.......",
+    ],
+    [
+      "             ",
+      "             ",
+      "             ",
+      "      EEEEEEE",
+      "      EWWWWWE",
+      "RRRRRREWWOWWE",
+      "RRRRRREWWWWWE",
+      "RRRRRREWWOWWE",
+      "RRRRRREWWWWWE",
+      "RRRRRREEEEEEE",
+      "RRRRRR       ",
+    ],
+    [
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "             ",
+      "%%%%%%       ",
+      "%    %       ",
+      "%    %       ",
+      "%    %       ",
+      "%    %       ",
+      "%SSSS%       ",
+    ],
+  ],
+};
