@@ -610,10 +610,17 @@ gametest(
     for (const who of [grocer!, neighbour]) {
       who.addEffect("slowness", 20000, { amplifier: 255, showParticles: false });
       who.addEffect("slow_falling", 20000, { showParticles: false });
-      who.teleport({ x: who.location.x, y: floor + lift, z: who.location.z });
     }
-    await test.idle(2);
+    // Lift both, and wait until they really are up there before timing: a teleport in the tick the new grocer is still
+    // being placed can be undone (CI, 2027-01-01: "lifted 0.0", back after 0.1 s). Teleported again until it holds.
+    const up = (who: Entity): boolean => who.isValid && who.location.y - floor > WORK_FAR_RANGE;
+    let lifting = 0;
+    for (; lifting <= 40 && !(up(grocer!) && up(neighbour)); lifting += 2) {
+      for (const who of [grocer!, neighbour]) if (who.isValid && !up(who)) who.teleport({ x: who.location.x, y: floor + lift, z: who.location.z });
+      await test.idle(2);
+    }
     const lifted = grocer!.location.y - floor;
+    expect(up(grocer!) && up(neighbour), `the grocer (${lifted.toFixed(1)} blocks) or the other (${(neighbour.location.y - floor).toFixed(1)}) didn't stay lifted within ${lifting / 20} s`);
     let back = -1;
     for (let tick = 2; tick <= WORK_CHECK_TICKS * 2 && back < 0; tick += 2) {
       await test.idle(2);

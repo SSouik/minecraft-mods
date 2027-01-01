@@ -235,12 +235,12 @@ gametest(
 );
 
 // ===== shop workers stay at work: inside the shop all day, walk back in when pushed out, held at their spot at night =====
-// The Grocery Store kit at (8, 10) facing south is x 3 to 13, z 3 to 11 (the last row is the pavement): its floor is
-// x 4 to 12, z 4 to 9, and the grocer's spot (behind the checkout) is at x 11, z 8.
-const SHOP = { x0: 4, x1: 12, z0: 4, z1: 9 };
+// The Grocery Store kit at (12, 14) facing south (on the big floor) is x 5 to 19, z 3 to 15 (the last row is the
+// pavement): its floor is x 6 to 18, z 4 to 13, and the grocer's spot (behind the checkout) is at x 17, z 12.
+const SHOP = { x0: 6, x1: 18, z0: 4, z1: 13 };
 const AT_WORK_TAG = "furn_at_work";
 async function grocer(test: Test, y: number): Promise<{ grocer: Entity; spot: Vector3 }> {
-  const shop = await build(test, "grocery_store", { x: 8, y, z: 10 });
+  const shop = await build(test, "grocery_store", { x: 12, y, z: 14 });
   const g = near(test, shop.worker).find((p) => p.getProperty("furn:job") === "grocer");
   expect(g !== undefined, "the grocery store got no grocer");
   g!.addTag(TAG);
@@ -271,7 +271,7 @@ gametest(
       }
       expect(outside === 0, `the grocer was out of the shop ${outside} times in 30 s of the day`);
       // Pushed out onto the pavement: walks back in.
-      g.teleport(test.worldLocation({ x: 11.5, y, z: 12.5 }));
+      g.teleport(test.worldLocation({ x: 17.5, y, z: 17.5 }));
       await test.idle(2);
       expect(!inShop(test, g), "the teleport didn't put the grocer outside");
       const back = await until(test, 800, () => inShop(test, g) && offWorld(g, spot) <= HOME_NEAR);
@@ -281,7 +281,7 @@ gametest(
       reset(test);
     }
   },
-  { maxTicks: 2400, batch: "cooper-city-daily-shop-day" },
+  { maxTicks: 2400, batch: "cooper-city-daily-shop-day", structure: BIG_FLOOR },
 );
 
 gametest(
@@ -296,7 +296,7 @@ gametest(
       setTime(NOON);
       const { grocer: g, spot } = await grocer(test, y);
       // Somewhere else in the shop at closing time.
-      g.teleport(test.worldLocation({ x: 5.5, y, z: 5.5 }));
+      g.teleport(test.worldLocation({ x: 7.5, y, z: 5.5 }));
       setTime(NIGHT);
       const held = await until(test, 600, async () => tripOf(await daily(test), g)?.state === "inside");
       expect(held >= 0, `not in for the night (trip: ${JSON.stringify(tripOf(await daily(test), g))}, ${offWorld(g, spot).toFixed(1)} blocks from its spot)`);
@@ -318,7 +318,7 @@ gametest(
       reset(test);
     }
   },
-  { maxTicks: 2000, batch: "cooper-city-daily-shop-night" },
+  { maxTicks: 2000, batch: "cooper-city-daily-shop-night", structure: BIG_FLOOR },
 );
 
 // ===== night: everybody is home =====
