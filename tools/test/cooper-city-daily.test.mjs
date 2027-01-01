@@ -55,7 +55,14 @@ test("blueprint ids give their kind; unknown ones are 'other'", () => {
   assert.equal(placeKindOf("farm"), "farm");
   assert.equal(placeKindOf("animal_farm"), "farm");
   assert.equal(placeKindOf("bank"), "bank");
+  assert.equal(placeKindOf("police_station"), "police");
+  assert.equal(placeKindOf("fire_station"), "fire");
+  assert.equal(placeKindOf("mail_office"), "mail");
+  assert.equal(placeKindOf("gas_station"), "gas");
+  assert.equal(placeKindOf("hotel"), "other");
   assert.equal(placeKindOf("selftest"), "other");
+  // Every kit but the Hotel has a kind of its own (a new kit gets one here, or is "other" on purpose).
+  for (const id of Object.keys(BLUEPRINTS)) if (id !== "hotel") assert.notEqual(placeKindOf(id), "other", `${id} has no kind`);
   assert.deepEqual(BUSINESSES.sort(), ["bank", "coffee_shop", "grocery", "mail"]);
 });
 

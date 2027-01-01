@@ -9,20 +9,16 @@ export type PlaceKind = "home" | "coffee_shop" | "grocery" | "bank" | "police" |
 /** The places people like to go to (the plan: coffee shop, grocery, bank, mail). */
 export const BUSINESSES: PlaceKind[] = ["coffee_shop", "grocery", "bank", "mail"];
 
-/** Blueprint id -> kind. Ids that don't exist yet (bank, civic kits) are here already, so they work when they land. */
+/** Blueprint id -> kind (the Hotel is "other": a place to stroll to). */
 const KINDS: Record<string, PlaceKind> = {
   house: "home",
   coffee_shop: "coffee_shop",
   grocery_store: "grocery",
   bank: "bank",
   police_station: "police",
-  police: "police",
   fire_station: "fire",
-  fire: "fire",
-  post_office: "mail",
-  mail: "mail",
+  mail_office: "mail",
   gas_station: "gas",
-  gas: "gas",
   farm: "farm",
   animal_farm: "farm",
 };
