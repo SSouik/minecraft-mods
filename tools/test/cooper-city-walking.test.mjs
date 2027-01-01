@@ -222,13 +222,17 @@ test("the townsperson has the walking group and the events walking.ts triggers",
   // Removing a component group takes its components away for good, also the ones the entity has from the start
   // (measured: nobody wandered any more after a walk). So stopping puts the wandering back with groups of its own,
   // and starting takes those off again first.
+  // A shop worker at work (daily.ts, tag furn_at_work) strolls only near its spot: furn:at_work, off while walking,
+  // back on after it.
   const wander = ["furn:wandering", "furn:kid_wandering"];
-  assert.deepEqual(entity.events[start], { sequence: [{ remove: { component_groups: wander } }, { add: { component_groups: [group] } }] });
+  const atWork = "furn:at_work";
+  assert.deepEqual(entity.events[start], { sequence: [{ remove: { component_groups: [...wander, atWork] } }, { add: { component_groups: [group] } }] });
   assert.deepEqual(entity.events[stop], {
     sequence: [
-      { remove: { component_groups: [group] } },
+      { remove: { component_groups: [group, atWork] } },
       { add: { component_groups: [wander[0]] } },
       { filters: { test: "bool_property", domain: "furn:kid", value: true }, add: { component_groups: [wander[1]] } },
+      { filters: { test: "has_tag", subject: "self", value: "furn_at_work" }, add: { component_groups: [atWork] } },
     ],
   });
   const g = entity.component_groups[group];
