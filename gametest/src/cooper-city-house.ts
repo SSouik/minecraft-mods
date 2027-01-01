@@ -201,8 +201,10 @@ for (const facing of FACINGS)
       if (event!.blueprint !== "house_garage" || event!.facing !== facing) wrong.push(`the built event says ${event!.blueprint} facing ${event!.facing}`);
       if (JSON.stringify(event!.options) !== JSON.stringify({ floors: 1, garage: true, people: 0, kids: 0, car: null, ...DEFAULT_COLOURS })) wrong.push(`the built event's options are ${JSON.stringify(event!.options)}`);
       // The garage door: open 3 wide and 2 high, the driveway in front of it.
-      for (let c = 11; c <= 13; c++)
-        for (const l of [1, 2]) if (!test.getBlock(cellPos(site, c, 7, l)).isAir) wrong.push(`the garage door at [${c},7,${l}] is blocked`);
+      const houseCols = HOUSE.layers[0][0].length;
+      const front = HOUSE.layers[0].length - 1;
+      for (let c = houseCols; c <= houseCols + 2; c++)
+        for (const l of [1, 2]) if (!test.getBlock(cellPos(site, c, front, l)).isAir) wrong.push(`the garage door at [${c},${front},${l}] is blocked`);
       const people = entitiesOnSite(test, site, TOWNSPERSON).length;
       const cars = entitiesOnSite(test, site, FAMILY_CAR).length;
       if (people !== 0) wrong.push(`${people} townspeople moved in, nobody was chosen`);
@@ -319,7 +321,7 @@ gametest(
     await waitFor(test, () => builtAt(test, two) !== undefined, 400);
     const refused = builtAt(test, two) === undefined && test.getBlock(cellPos(two, 0, 0, 1)).isAir;
     // The 1-story house on the same spot fits under the planks.
-    const one: Site = { ...two, bp: HOUSE, layers: HOUSE.layers.length };
+    const one: Site = { ...two, bp: HOUSE, cols: HOUSE.layers[0][0].length, rows: HOUSE.layers[0].length, layers: HOUSE.layers.length };
     buildHouse(test, one, "");
     const ticks = await waitFor(test, () => builtAt(test, one) !== undefined, 1500);
     const event = builtAt(test, one);
@@ -335,6 +337,42 @@ gametest(
   { maxTicks: 2200, batch: FLOORS_BATCH, structure: BIG_FLOOR },
 );
 
+// ===== the stairs of the 2-story house: a player walks up them, facing every way (2027-01-01: Samuel couldn't) =====
+/** Its own batch: four more 2-story houses would be more builds at once than Core's builders take. */
+const STAIRS_BATCH = "cooper-city-house-stairs";
+for (const facing of FACINGS)
+  gametest(
+    CLS,
+    `house_two_story_stairs_walk_up_${facing}`,
+    async (test) => {
+      const site = siteFor(HOUSE_VARIANTS.house_2, facing);
+      const { bottom, top } = site.bp.stairs!;
+      buildHouse(test, site, "floors=2");
+      const ticks = await waitFor(test, () => builtAt(test, site) !== undefined, 3000);
+      expect(builtAt(test, site) !== undefined, `the 2-story house wasn't finished after ${ticks} ticks`);
+      await test.idle(10);
+      // A survival player at the foot of the stairs walks straight to the landing (moveToLocation: no pathfinding,
+      // no jumping, so only stairs a player can walk up get it there).
+      const from = cellPos(site, ...bottom);
+      const to = cellPos(site, ...top);
+      const player = test.spawnSimulatedPlayer({ x: from.x + 0.5, y: from.y, z: from.z + 0.5 }, `stairs_${facing}_${system.currentTick % 100000}`, GameMode.Survival);
+      await test.idle(20);
+      player.moveToLocation({ x: to.x + 0.5, y: to.y, z: to.z + 0.5 });
+      const want = test.worldBlockLocation(to);
+      const at = (): Vector3 => ({ x: Math.floor(player.location.x), y: Math.floor(player.location.y + 0.01), z: Math.floor(player.location.z) });
+      const walked = await waitFor(test, () => keyOf(at()) === keyOf(want), 200);
+      const got = at();
+      const up = got.y - test.worldBlockLocation(from).y;
+      const stuck = `stuck at [${got.x - want.x}, ${got.y - want.y}, ${got.z - want.z}] from the landing, ${up} blocks up`;
+      const there = keyOf(got) === keyOf(want);
+      note(test, `${CLS}:house_two_story_stairs_walk_up_${facing}`, `${site.bp.id} facing ${facing}: ${there ? `on the landing after ${walked} ticks, ${up} blocks up` : stuck}`);
+      player.disconnect();
+      cleanUp(test, site);
+      expect(there, `a player can't walk up the stairs: ${stuck}`);
+    },
+    { maxTicks: 4000, batch: STAIRS_BATCH, structure: BIG_FLOOR },
+  );
+
 // ===== the room check covers the garage =====
 gametest(
   CLS,
@@ -342,12 +380,12 @@ gametest(
   async (test) => {
     const site = siteFor(GARAGE, "south");
     // Planks where the garage goes, nothing where the house goes.
-    const inGarage = cellPos(site, 12, 4, 1);
+    const inGarage = cellPos(site, HOUSE.layers[0][0].length + 1, 4, 1);
     test.setBlockType("minecraft:oak_planks", inGarage);
     buildHouse(test, site, "garage");
     // Long enough for a whole house to rise (about 100 ticks): nothing may come.
     await waitFor(test, () => builtAt(test, site) !== undefined, 400);
-    const kitCell = test.getBlock(cellPos(site, 5, 7, 1)).typeId;
+    const kitCell = test.getBlock(cellPos(site, ...site.bp.kit)).typeId;
     const garageRefused = builtAt(test, site) === undefined && kitCell === "minecraft:air" && test.getBlock(cellPos(site, 0, 0, 1)).isAir;
     // The same spot without a garage: the house fits, and the planks stay.
     buildHouse(test, siteFor(GARAGE, "south"), "");
@@ -515,7 +553,7 @@ gametest(
     await test.idle(2); // the answer arrives a tick later
     player.useItemInSlotOnBlock(0, floor, Direction.Up);
     await waitFor(test, () => builtAt(test, site) !== undefined, 400);
-    const kitCell = test.getBlock(cellPos(site, 5, 7, 1)).typeId;
+    const kitCell = test.getBlock(cellPos(site, ...site.bp.kit)).typeId;
     const cancelled = builtAt(test, site) === undefined && kitCell === "minecraft:air" && test.getBlock(cellPos(site, 0, 0, 1)).isAir;
     const kits = player.getComponent("minecraft:inventory")?.container.getItem(0)?.amount ?? 0;
 

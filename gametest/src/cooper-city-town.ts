@@ -304,20 +304,21 @@ function compare(test: Test, site: Site): { wrong: string[]; blocks: number } {
  */
 const KEY_BLOCKS: Record<string, { at: [number, number, number]; id: string; dir?: Cardinal; cell?: boolean }[]> = {
   house: [
-    { at: [5, 7, 1], id: "furn:front_door_red", dir: "south" }, // where the kit stood
-    { at: [5, 7, 2], id: "furn:front_door_red", cell: true },
+    { at: [7, 10, 1], id: "furn:front_door_red", dir: "south" }, // where the kit stood
+    { at: [7, 10, 2], id: "furn:front_door_red", cell: true },
     { at: [0, 0, 1], id: "furn:brick_masonry" },
-    { at: [1, 2, 1], id: "furn:double_bed_blue", dir: "south" },
-    { at: [2, 1, 1], id: "furn:double_bed_blue", cell: true },
-    { at: [9, 1, 2], id: "furn:fridge_steel", cell: true },
+    { at: [1, 8, 1], id: "furn:double_bed_blue", dir: "south" },
+    { at: [2, 7, 1], id: "furn:double_bed_blue", cell: true },
+    { at: [13, 1, 2], id: "furn:fridge_steel", cell: true },
     { at: [4, 4, 1], id: "furn:medium_stand_tv", dir: "west" },
     { at: [4, 5, 1], id: "furn:medium_stand_tv", cell: true },
-    { at: [5, 1, 2], id: "furn:fireplace_brick", cell: true },
-    { at: [5, 1, 6], id: "furn:chimney_brick", cell: true },
-    { at: [3, 7, 2], id: "furn:wide_window_vinyl", cell: true },
+    { at: [4, 1, 2], id: "furn:fireplace_brick", cell: true },
+    { at: [4, 1, 6], id: "furn:chimney_brick", cell: true },
+    { at: [3, 10, 2], id: "furn:wide_window_vinyl", cell: true },
+    { at: [13, 7, 1], id: "furn:toilet", dir: "south" },
     { at: [0, 0, 4], id: "furn:brick_roof", dir: "north" },
-    { at: [10, 7, 4], id: "furn:brick_roof", dir: "south" },
-    { at: [5, 3, 6], id: "furn:chandelier_brass" },
+    { at: [14, 10, 4], id: "furn:brick_roof", dir: "south" },
+    { at: [4, 5, 7], id: "furn:chandelier_brass" },
   ],
   coffee_shop: [
     { at: [6, 10, 1], id: "furn:front_door_black", dir: "south" },
@@ -599,15 +600,16 @@ for (const bp of Object.values(BLUEPRINTS))
           else if (k.cell && numberOf(test, at, "furn:cell") < 1) wrong.push(`key block [${k.at.join(",")}] ${k.id} isn't the far cell of its piece (furn:cell ${numberOf(test, at, "furn:cell")})`);
         }
         if (bp.id === "house") {
-          // Placed like a player would: the two couches joined into one sofa, the four rug floor blocks into one rug.
-          const joins = [4, 5].map((row) => numberOf(test, cellPos(site, 1, row, 1), "furn:join_left") + numberOf(test, cellPos(site, 1, row, 1), "furn:join_right"));
-          if (joins.join() !== "1,1") wrong.push(`the two couches didn't join (joined sides: ${joins.join()})`);
+          // Placed like a player would: the three couches joined into one sofa (the middle one on both sides), the four
+          // rug floor blocks into one rug.
+          const joins = [3, 4, 5].map((row) => numberOf(test, cellPos(site, 1, row, 1), "furn:join_left") + numberOf(test, cellPos(site, 1, row, 1), "furn:join_right"));
+          if (joins.join() !== "1,2,1") wrong.push(`the three couches didn't join (joined sides: ${joins.join()})`);
           for (const [c, r] of [[2, 4], [3, 4], [2, 5], [3, 5]]) {
             const sides = ["furn:rug_n", "furn:rug_e", "furn:rug_s", "furn:rug_w"].reduce((n, s) => n + numberOf(test, cellPos(site, c, r, 0), s), 0);
             if (sides !== 2) wrong.push(`rug floor [${c},${r}] joined on ${sides} sides, not 2`);
           }
           // The chimney stands on the sloped roof: both its cells reach down into it.
-          const sunk = [4, 5].map((c) => numberOf(test, cellPos(site, c, 1, 6), "furn:roof"));
+          const sunk = [3, 4].map((c) => numberOf(test, cellPos(site, c, 1, 6), "furn:roof"));
           if (sunk.join() !== "1,1") wrong.push(`the chimney doesn't reach down into the roof (furn:roof ${sunk.join()})`);
         }
         // the hook for the townspeople: the job and where the worker stands
@@ -708,7 +710,7 @@ gametest(
     expect(keyOf(map.origin!) === keyOf(want), `the map is at ${keyOf(map.origin!)}, should be on the block the player looks at: ${keyOf(want)}`);
     expect(map.facing === "south", `the map's front should face the player (south), faces ${String(map.facing)}`);
     expect(map.problem === "none" && map.red === 0, `a free spot should show no problem, shows ${String(map.problem)} with ${String(map.red)} red tiles`);
-    // One tile per column of the footprint and an outline bar per outer side: 11 x 8 + 2 x (11 + 8).
+    // One tile per column of the footprint and an outline bar per outer side: cols x rows + 2 x (cols + rows).
     const tiles = site.cols * site.rows;
     expect(map.cells === tiles && map.particles === tiles + 2 * (site.cols + site.rows), `the map should be ${tiles} tiles and ${tiles + 2 * (site.cols + site.rows)} particles, is ${String(map.cells)} and ${String(map.particles)}`);
     // The map follows the eyes: two blocks to the right, the map is there.
@@ -740,7 +742,7 @@ gametest(
     expect(door === "south" && event?.facing === "south", `the front door should face the player (south), faces ${String(door)}`);
     expect(left === "nothing", `the kit should be used up in survival, the player still holds ${left}`);
   },
-  { maxTicks: 900, batch: BATCH },
+  { maxTicks: 900, batch: BATCH, structure: BIG_FLOOR },
 );
 
 gametest(
@@ -776,7 +778,7 @@ gametest(
     expect(kept === "furn:kit_house", `a refused tap used the kit up (holding ${kept})`);
     expect(clear.problem === "none" && clear.red === 0, `with the spot cleared the map should be free again, says ${String(clear.problem)} with ${String(clear.red)} red tiles`);
   },
-  { maxTicks: 600, batch: BATCH },
+  { maxTicks: 600, batch: BATCH, structure: BIG_FLOOR },
 );
 
 gametest(
@@ -816,7 +818,7 @@ gametest(
     expect(event?.facing === "north" && wrong.length === 0, `built facing ${String(event?.facing)}, ${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
     expect(held === "furn:kit_house", `a creative player keeps the kit, holds ${held}`);
   },
-  { maxTicks: 900, batch: BATCH },
+  { maxTicks: 900, batch: BATCH, structure: BIG_FLOOR },
 );
 
 // ===== two farms: the Farm Kit is the Crop Farm Kit now (same ids), the Animal Farm Kit is new =====
@@ -969,7 +971,7 @@ gametest(
     expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
     expect(held === "furn:kit_house", `tapping a kit block shouldn't use up the kit in the hand (holding ${held})`);
   },
-  { maxTicks: 1500, batch: BATCH },
+  { maxTicks: 1500, batch: BATCH, structure: BIG_FLOOR },
 );
 
 // ===== something a player built is in the way: nothing is touched =====
@@ -1006,7 +1008,7 @@ gametest(
     cleanUp(test, site);
     expect(event !== undefined, "control: with the spot clear the house should build");
   },
-  { maxTicks: 1800, batch: BATCH },
+  { maxTicks: 1800, batch: BATCH, structure: BIG_FLOOR },
 );
 
 gametest(
@@ -1017,7 +1019,7 @@ gametest(
     const site = siteFor(bp, "south");
     placeKit(test, site);
     // Standing where the front wall goes.
-    const wall = cellPos(site, 2, 7, 1);
+    const wall = cellPos(site, 2, bp.layers[0].length - 1, 1);
     const player = test.spawnSimulatedPlayer(wall, "kit_in_the_way", GameMode.Creative);
     await test.idle(10);
     const before = snapshot(test, site);
@@ -1034,7 +1036,7 @@ gametest(
     expect(refused, "the house was built on top of a player standing in its wall");
     expect(event !== undefined, "control: with the player out of the way the house should build");
   },
-  { maxTicks: 1500, batch: BATCH },
+  { maxTicks: 1500, batch: BATCH, structure: BIG_FLOOR },
 );
 
 // ===== a Cooper City room add-on is off: unknown blocks become their vanilla stand-in =====
@@ -1477,7 +1479,7 @@ gametest(
     await test.idle(MAP_TICKS);
     const before = around(test, site);
     const sees = await wreckerOf(test, player.name);
-    // The red map: one tile per column and a bar per outer side, 11 x 8 + 2 x (11 + 8), like the kit's map.
+    // The red map: one tile per column and a bar per outer side, cols x rows + 2 x (cols + rows), like the kit's map.
     const tiles = site.cols * site.rows;
     expect(sees.sees === "building" && sees.blueprint === "house" && keyOf(sees.kit!) === keyOf(kitAt) && sees.facing === "south", `looking at the house with the Wrecking Ball should show it, shows ${JSON.stringify(sees)}`);
     expect(sees.particles === tiles + 2 * (site.cols + site.rows), `the red map should be ${tiles + 2 * (site.cols + site.rows)} particles, is ${sees.particles}`);
@@ -1519,7 +1521,7 @@ gametest(
     expect(Object.keys(litter).length === 0, `the house left items lying around: ${listOf(litter)}`);
     expect(after.sees !== "building" && after.particles === 0, `the house should be off the record, but the Wrecking Ball still shows ${JSON.stringify(after)}`);
   },
-  { maxTicks: 2600, batch: WRECK_BATCH },
+  { maxTicks: 2600, batch: WRECK_BATCH, structure: BIG_FLOOR },
 );
 
 gametest(
@@ -1811,15 +1813,16 @@ for (const facing of FACINGS)
       const bp = BLUEPRINTS.house;
       // House A, and in front of it house B one row into A (B's back row on A's front row: its roof eave and gable
       // where A's front wall and roof go), or one row further on, just touching. The player stands in front of both.
-      // Rows in A's blueprint: A 0..7, B overlapping 7..14, B touching 8..15, the player on row 16 (17 rows, the big floor).
-      const a: Site = { bp, facing, kit: { x: 0, y: FLOOR_Y + 1, z: 0 }, cols: 11, rows: 8, layers: bp.layers.length };
-      const corners = [cellPos(a, 0, 0, 0), cellPos(a, a.cols - 1, 16, 0)];
+      // Rows in A's blueprint (R rows deep): A 0..R-1, B overlapping R-1..2R-2, B touching R..2R-1, the player on row 2R.
+      const R = bp.layers[0].length;
+      const a: Site = { bp, facing, kit: { x: 0, y: FLOOR_Y + 1, z: 0 }, cols: bp.layers[0][0].length, rows: R, layers: bp.layers.length };
+      const corners = [cellPos(a, 0, 0, 0), cellPos(a, a.cols - 1, 2 * R, 0)];
       const fit = (v: number[]): number => -Math.min(...v) + Math.floor((BIG_FLOOR_SIDE - (Math.max(...v) - Math.min(...v) + 1)) / 2);
       a.kit = { x: fit(corners.map((p) => p.x)), y: a.kit.y, z: fit(corners.map((p) => p.z)) };
       const kitCol = bp.kit[0];
-      const into: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + 7, 1) };
-      const touching: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + 8, 1) };
-      const stand = cellPos(a, kitCol, 16, 1);
+      const into: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + R - 1, 1) };
+      const touching: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + R, 1) };
+      const stand = cellPos(a, kitCol, 2 * R, 1);
       const player = test.spawnSimulatedPlayer({ x: stand.x, y: stand.y, z: stand.z }, `overlap_${facing}`, GameMode.Survival);
       await test.idle(10);
       player.setItem(new ItemStack("furn:kit_house", 1), 0, true);
@@ -1838,7 +1841,7 @@ for (const facing of FACINGS)
       await test.idle(MAP_TICKS);
       const red = await previewOf(test, player);
       const keptKit = heldId(player);
-      const wantRed = columnsOf(test, a, Array.from({ length: a.cols }, (_, c): [number, number] => [c, 7]));
+      const wantRed = columnsOf(test, a, Array.from({ length: a.cols }, (_, c): [number, number] => [c, R - 1]));
 
       // Just touching (B's back wall against A's front wall), tapped while A is still rising: built.
       lookAtTop(player, floorOf(touching));
@@ -1901,7 +1904,7 @@ for (const facing of FACINGS)
       expect(same, "a house was built into a player's wall at roof height");
       expect(kept === "furn:kit_house", `a refused tap used the kit up (holding ${kept})`);
     },
-    { maxTicks: 600, batch: OVERLAP_BATCH },
+    { maxTicks: 600, batch: OVERLAP_BATCH, structure: BIG_FLOOR },
   );
 
 // ===== the biggest building a kit may build (Core's MAX_SIZE, 24 x 24 x 12 since 2027-01-01) =====

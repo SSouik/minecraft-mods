@@ -245,17 +245,18 @@ gametest(
       test.spawnSimulatedPlayer({ x: 0, y, z: 0 }, "daily_night");
       setTune({ outingEverySeconds: 100000, retrySeconds: 2 });
       setTime(NOON);
-      const house = await build(test, "house", { x: 6, y, z: 10 }, "resident");
+      // The House (15 x 11 since 2027-01-01) covers x 2 to 16, z 0 to 10.
+      const house = await build(test, "house", { x: 9, y, z: 10 }, "resident");
       const resident = near(test, house.worker).find((p) => p.getProperty("furn:job") === "none");
       expect(resident !== undefined, "the house got no neighbour");
       resident!.addTag(TAG);
       // Somebody from a spawn egg, who has no house: belongs where they were first seen.
-      const startB = { x: 12, y, z: 1 };
+      const startB = { x: 20, y, z: 1 };
       const b = spawnPerson(test, startB);
       await test.idle(PLAN_TICKS * 2 + 5);
       // Both out and about at night: the neighbour in the yard, the other 8 blocks from where it came.
       resident!.teleport(test.worldLocation({ x: 1.5, y, z: 12.5 }));
-      b.teleport(test.worldLocation({ x: 12.5, y, z: 9.5 }));
+      b.teleport(test.worldLocation({ x: 20.5, y, z: 9.5 }));
       setTime(NIGHT);
       const ok = await until(test, 800, async () => {
         const s = await daily(test);
