@@ -206,7 +206,7 @@ for (const facing of FACINGS)
       // The garage door (Cooper City Building's, 3 wide and 2 high, in the front row right of the house): built closed,
       // six cells of one door; a tap from the driveway rolls all of it up.
       const houseCols = HOUSE.layers[0][0].length;
-      const front = HOUSE.layers[0].length - 1;
+      const front = HOUSE.kit[1];
       const door = [houseCols, houseCols + 1, houseCols + 2].flatMap((c) => [1, 2].map((l) => cellPos(site, c, front, l)));
       const doorState = (name: string): string => door.map((p) => { const b = test.getBlock(p); return b.typeId === GARAGE_DOOR ? String(b.permutation.getState(name as never)) : "-"; }).join("");
       const cells = [...doorState("furn:cell")].sort().join("");
@@ -267,7 +267,7 @@ for (const facing of FACINGS)
       const kits = test.getDimension().getEntities({ type: "minecraft:item", location: test.worldLocation(site.kit), maxDistance: 4 })
         .filter((e) => e.getComponent("minecraft:item")?.itemStack.typeId === "furn:kit_house").length;
       // The garage door goes with the rest, and doesn't fall out as an item either.
-      const doors = test.getDimension().getEntities({ type: "minecraft:item", location: test.worldLocation(cellPos(site, HOUSE.layers[0][0].length + 1, HOUSE.layers[0].length - 1, 1)), maxDistance: 6 })
+      const doors = test.getDimension().getEntities({ type: "minecraft:item", location: test.worldLocation(cellPos(site, HOUSE.layers[0][0].length + 1, HOUSE.kit[1], 1)), maxDistance: 6 })
         .filter((e) => e.getComponent("minecraft:item")?.itemStack.typeId.startsWith("furn:garage_door_")).length;
       note(test, `${CLS}:house_painted_faces_${facing}`, `${site.bp.id} (${colours.walls}, ${colours.roof}, ${colours.door} door): ${blocks} blocks right in ${ticks} ticks${wrong.length > 0 ? `; ${wrong.length} wrong` : ""}; down after ${down} ticks, ${left} blocks left, ${kits} House Kit back, ${doors} garage doors dropped`);
       cleanUp(test, site);
@@ -609,4 +609,54 @@ gametest(
     expect(after.blueprint === "house_garage", `the map should show the last choice (house_garage), shows ${after.blueprint}`);
   },
   { maxTicks: 3600, batch: BATCH, structure: BIG_FLOOR },
+);
+
+// ===== porch lanterns by the front door, on auto (Cooper City Building's outdoor lights, Core's src/outdoorlights.ts) =====
+/** Core's test seam for the time the outdoor lights go by ("off": the real time again); the same as cooper-city-outdoor-lights.ts. */
+const lightsTime = (t: number | "off"): void => system.sendScriptEvent("furn:lights_time", String(t));
+for (const [name, bp, words, facing] of [
+  ["house", HOUSE, "", "west"],
+  ["house_2", HOUSE_VARIANTS.house_2, "floors=2", "north"],
+] as [string, Blueprint, string, Cardinal][])
+gametest(
+  CLS,
+  `${name}_porch_lanterns_come_on_at_dusk`,
+  async (test) => {
+    const site = siteFor(bp, facing);
+    // Either side of the front door (the kit cell), in the row in front of the front wall, a layer up.
+    const [kc, kr] = bp.kit;
+    const lanterns = [kc - 1, kc + 1].map((col) => cellPos(site, col, kr + 1, 2));
+    const states = (): string => lanterns.map((p) => {
+      const b = test.getBlock(p);
+      return b.typeId === "furn:porch_lantern_black" ? `${String(b.permutation.getState("furn:on" as never))}${String(b.permutation.getState("furn:manual" as never))}` : "--";
+    }).join(" ");
+    const waitStates = async (want: string): Promise<string> => {
+      for (let i = 0; i < 40 && states() !== want; i++) await test.idle(5);
+      return states();
+    };
+    try {
+      lightsTime(6000);
+      await test.idle(2);
+      buildHouse(test, site, words);
+      const ticks = await waitFor(test, () => builtAt(test, site) !== undefined, 2400);
+      await test.idle(10);
+      const { wrong } = compare(test, site);
+      const noon = states();
+      lightsTime(13000);
+      const dusk = await waitStates("10 10");
+      const light = test.getBlock(cellPos(site, kc, kr + 1, 2)).getLightLevel();
+      lightsTime(23800);
+      const dawn = await waitStates("00 00");
+      note(test, `${CLS}:${name}_porch_lanterns_come_on_at_dusk`, `${bp.id} built in ${ticks} ticks (${wrong.length} wrong); lanterns (on, manual) at noon ${noon}, dusk ${dusk} (light ${light} in front of the door), dawn ${dawn}`);
+      cleanUp(test, site);
+      expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
+      expect(noon === "00 00", `at noon the porch lanterns should be off and on auto: ${noon}`);
+      expect(dusk === "10 10", `at dusk the porch lanterns should come on by themselves: ${dusk}`);
+      expect(dawn === "00 00", `at dawn the porch lanterns should go off by themselves: ${dawn}`);
+    } finally {
+      lightsTime("off");
+    }
+  },
+  // Each its own batch: the lights' time is the whole world's.
+  { maxTicks: 3200, batch: `${BATCH}-porch-${name}`, structure: BIG_FLOOR },
 );

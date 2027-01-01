@@ -47,7 +47,7 @@ Things you put inside yourself (your chest, your own furniture) are not lost: th
 
 | Kit | What you get |
 |---|---|
-| **House Kit** | A cosy brick house with a bed, a fireplace, a kitchen, a dining table, couches and a TV. |
+| **House Kit** | A cosy brick house with a bed, a fireplace, a kitchen, a dining table, couches and a TV, and porch lanterns by the front door that light up at night. |
 | **Coffee Shop Kit** | A shop with big windows and an awning, a counter, a coffee machine that works, tables and chairs. |
 | **Grocery Store Kit** | A shop full of food: barrels, melons, pumpkins, fridges, and a checkout by the door. |
 | **Crop Farm Kit** | A fenced farm with wheat, carrots, potatoes and beetroot ready to pick, water for the fields, a farmhouse for the farmer (bed, wood stove, table and chair, a chest) and a little barn. It used to be called the Farm Kit. |

@@ -2,7 +2,8 @@
 // roof with a chimney. At the back one big room: the living room (couch, coffee table, TV, rug, fireplace, arm chair)
 // and the kitchen with the dining table; at the front, either side of the hall from the front door, the bedroom
 // (double bed, nightstand) and the bathroom (bathtub, toilet, sink). Plants and lights.
-// The front wall beside the front door (columns 6 and 8) stays plain wall: porch lanterns go there.
+// The front wall beside the front door (columns 6 and 8) stays plain wall: the porch lanterns hang on it, in a row of
+// their own in front of the front wall (nothing else is built there).
 import { block, facing, or, part, stairs, type Blueprint } from "./types.js";
 
 const GLASS = block("minecraft:glass_pane");
@@ -74,6 +75,8 @@ export const HOUSE: Blueprint = {
     e: facing("furn:wall_sconce_brass", "east"),
     x: facing("furn:wall_sconce_brass", "west"),
     "*": or(block("furn:chandelier_brass"), block("minecraft:lantern", { hanging: true })),
+    // outside: porch lanterns on the front wall either side of the door (Cooper City Building), on auto (dusk to dawn)
+    j: facing("furn:porch_lantern_black", "south"),
   },
   layers: [
     // 0: the floor
@@ -89,6 +92,7 @@ export const HOUSE: Blueprint = {
       "#_____________#",
       "#_____________#",
       "###############",
+      "               ",
     ],
     // 1: at the back the living room and the kitchen; at the front the bedroom (left), the hall from the front door
     // and the bathroom (right), their doorways off the hall.
@@ -104,6 +108,7 @@ export const HOUSE: Blueprint = {
       "#Bb...........#",
       "#...pP...Pk...#",
       "#######D#######",
+      "               ",
     ],
     [
       "###############",
@@ -117,6 +122,7 @@ export const HOUSE: Blueprint = {
       "<.............>",
       "#....P...P....#",
       "##Ww###d###Ww##",
+      "      j j      ",
     ],
     [
       "###############",
@@ -130,6 +136,7 @@ export const HOUSE: Blueprint = {
       "#e...P...P...x#",
       "#....P...P....#",
       "###############",
+      "               ",
     ],
     // 4-8: the roof
     [
@@ -144,6 +151,7 @@ export const HOUSE: Blueprint = {
       "#.............#",
       "#.............#",
       "sssssssssssssss",
+      "               ",
     ],
     [
       "               ",
@@ -156,6 +164,7 @@ export const HOUSE: Blueprint = {
       "#.............#",
       "#.............#",
       "sssssssssssssss",
+      "               ",
       "               ",
     ],
     [
@@ -168,6 +177,7 @@ export const HOUSE: Blueprint = {
       "#.............#",
       "#.............#",
       "sssssssssssssss",
+      "               ",
       "               ",
       "               ",
     ],
@@ -183,6 +193,7 @@ export const HOUSE: Blueprint = {
       "               ",
       "               ",
       "               ",
+      "               ",
     ],
     [
       "               ",
@@ -192,6 +203,7 @@ export const HOUSE: Blueprint = {
       "nnnnnnnnnnnnnnn",
       "RRRRRRRRRRRRRRR",
       "sssssssssssssss",
+      "               ",
       "               ",
       "               ",
       "               ",
