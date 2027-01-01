@@ -17,11 +17,11 @@ import { repoRoot } from "../addons.mjs";
 
 const compiled = join(repoRoot, "Cooper-City-Core", "build", "blueprints", "index.js");
 assert.ok(existsSync(compiled), "Cooper-City-Core/build/blueprints/index.js is missing: run npm run build first");
-const { BLUEPRINTS, HOUSE_VARIANTS, SELFTEST, UNSUPPORTED_STATES, FRONT, CELL_KINDS, sizeOf, charAt, cellOffset, offsetCell, rotateStates, rotateCardinal, kindOf, layoutOf, layoutMap, facingFor, inLayout } = await import(pathToFileURL(compiled).href);
+const { BLUEPRINTS, HOUSE_VARIANTS, SELFTEST, SELFTEST_BIG, MAX_SIZE, UNSUPPORTED_STATES, FRONT, CELL_KINDS, sizeOf, charAt, cellOffset, offsetCell, rotateStates, rotateCardinal, kindOf, layoutOf, layoutMap, facingFor, inLayout } = await import(pathToFileURL(compiled).href);
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
-// 12 layers: the House Kit's 2-story house (2026-12-28).
-const MAX = { cols: 17, rows: 17, layers: 12 };
+/** The size limit (Core's MAX_SIZE), written out here too so a change to it is seen: 17 x 17 until 2027-01-01, 12 layers since the House Kit's 2-story house (2026-12-28). */
+const MAX = { cols: 24, rows: 24, layers: 12 };
 /** The townspeople's jobs (JOBS in Core's townspeople.ts): a building's worker has one of them. */
 const JOBS = JSON.parse(`[${/export const JOBS = \[([^\]]+)\]/.exec(readFileSync(join(repoRoot, "Cooper-City-Core", "src", "townspeople.ts"), "utf8"))[1]}]`);
 
@@ -111,7 +111,8 @@ test("the Farm Kit became the Crop Farm Kit in name only: its ids stay, so place
 });
 
 test("layer maps are rectangles, use only their palette and fit the size limit", () => {
-  for (const bp of [...all, SELFTEST]) {
+  assert.deepEqual({ ...MAX_SIZE }, MAX, "Core's MAX_SIZE");
+  for (const bp of [...all, SELFTEST, SELFTEST_BIG]) {
     const [cols, rows, layers] = sizeOf(bp);
     assert.ok(cols <= MAX.cols && rows <= MAX.rows && layers <= MAX.layers, `${bp.id}: ${cols} x ${rows} x ${layers} is over ${MAX.cols} x ${MAX.rows} x ${MAX.layers}`);
     for (const [l, layer] of bp.layers.entries()) {
@@ -383,7 +384,8 @@ test("placement map: the particle and its texture are in Core, the script sets e
   const cap = Number(/const MAX_PARTICLES = (\d+);/.exec(script)?.[1]);
   const count = (bp) => layoutOf(bp, "south").reduce((n, c) => n + 1 + c.edges.length, 0);
   assert.equal(count(BLUEPRINTS.farm), 17 * 15 + 2 * (17 + 15)); // 319
-  assert.equal(count(BLUEPRINTS.animal_farm), 17 * 17 + 2 * (17 + 17)); // 357, the biggest map there can be
+  assert.deepEqual(sizeOf(SELFTEST_BIG), [MAX.cols, MAX.rows, MAX.layers], "the GameTests' big test hall is exactly the biggest size allowed");
+  assert.equal(count(SELFTEST_BIG), 24 * 24 + 2 * (24 + 24)); // 672, the biggest map there can be
   for (const bp of Object.values(BLUEPRINTS)) assert.ok(count(bp) <= cap, `${bp.id}: ${count(bp)} particles, the cap is ${cap}`);
   assert.ok(MAX.cols * MAX.rows + 2 * (MAX.cols + MAX.rows) <= cap, "the biggest blueprint allowed doesn't fit the cap");
 });

@@ -4,7 +4,7 @@
 // The tests work out where every block should be with their own turning tables (TURN, DIR_AFTER), not Core's maths.
 import { BlockPermutation, Direction, type Entity, GameMode, ItemStack, system, Vector3 } from "@minecraft/server";
 import { LookDuration, type SimulatedPlayer, type Test } from "@minecraft/server-gametest";
-import { BLUEPRINTS, SELFTEST, inLayout, layoutOf, pensOf as recordPens, type Blueprint, type Cardinal, type Entry } from "./blueprints.js";
+import { BLUEPRINTS, MAX_SIZE, SELFTEST, SELFTEST_BIG, inLayout, layoutOf, pensOf as recordPens, type Blueprint, type Cardinal, type Entry } from "./blueprints.js";
 import { BIG_FLOOR, BIG_FLOOR_SIDE, expect, gametest, note } from "./harness.js";
 
 /** Kit builds run apart from the other tests (they place hundreds of blocks), and at most 8 buildings at a time (two
@@ -1738,3 +1738,80 @@ for (const facing of FACINGS)
     },
     { maxTicks: 600, batch: OVERLAP_BATCH },
   );
+
+// ===== the biggest building a kit may build (Core's MAX_SIZE, 24 x 24 x 12 since 2027-01-01) =====
+/** Its own batch: the test hall fills the big floor, and the longest tick it measures should be its own. */
+const BIGGEST_BATCH = `${BATCH}-biggest`;
+
+/** Runs `work` and measures the server's ticks meanwhile: the longest one in ms (every script of every pack, the
+ *  builder, the map, the game itself), and how many ticks went by. */
+async function timed<T>(work: () => Promise<T>): Promise<{ result: T; longest: number; ticks: number }> {
+  let last = Date.now();
+  let longest = 0;
+  let ticks = 0;
+  const id = system.runInterval(() => {
+    const now = Date.now();
+    longest = Math.max(longest, now - last);
+    last = now;
+    ticks++;
+  }, 1);
+  try {
+    return { result: await work(), longest, ticks };
+  } finally {
+    system.clearRun(id);
+  }
+}
+
+gametest(
+  "cooper-city",
+  "kit_biggest_building_allowed",
+  async (test) => {
+    const bp = SELFTEST_BIG;
+    const site = siteFor(bp, "south");
+    expect(site.cols === MAX_SIZE.cols && site.rows === MAX_SIZE.rows && site.layers === MAX_SIZE.layers, `the test hall is ${site.cols} x ${site.rows} x ${site.layers}, not the biggest size allowed`);
+    // 0. The baseline: the longest tick of the server while nothing of this test happens.
+    const idle = await timed(() => test.idle(60));
+    // 1. It rises: the room check of all 24 x 24 x 12 cells, then the layers.
+    const up = await timed(async () => {
+      const w = test.worldBlockLocation(site.kit);
+      built.delete(keyOf(w));
+      removed.delete(keyOf(w));
+      system.sendScriptEvent("furn:build_kit", `${bp.id} ${w.x} ${w.y} ${w.z} south`);
+      return waitBuilt(test, site, 1500);
+    });
+    expect(up.result.event !== undefined, `the ${bp.name} wasn't finished ${up.result.ticks} ticks after the tap`);
+    const { wrong, blocks } = compare(test, site);
+    // 2. The Wrecking Ball's red map of it: every column and every outer side, as many particles as a kit's map.
+    const player = test.spawnSimulatedPlayer({ x: site.kit.x - 6, y: site.kit.y, z: site.kit.z - 3 }, "biggest", GameMode.Creative);
+    await test.idle(10);
+    player.setItem(new ItemStack(BALL, 1), 0, true);
+    const wall = cellPos(site, 5, Math.floor(site.rows / 2), 1);
+    player.lookAtLocation({ x: wall.x + 0.5, y: wall.y + 0.5, z: wall.z + 0.5 }, LookDuration.Continuous);
+    const map = await timed(async () => {
+      await test.idle(MAP_TICKS + 30);
+      return wreckerOf(test, player.name);
+    });
+    player.setItem(new ItemStack("minecraft:air", 1), 0, true);
+    player.remove();
+    // 3. It comes down again.
+    const down = await timed(async () => {
+      tapBall(test, wall);
+      await test.idle(10);
+      tapBall(test, wall);
+      return waitRemoved(test, site, 1500);
+    });
+    const left = leftOf(test, site);
+    const want = site.cols * site.rows + 2 * (site.cols + site.rows);
+    note(
+      test,
+      "cooper-city:kit_biggest_building_allowed",
+      `longest tick with nothing to do ${idle.longest} ms; ${site.cols} x ${site.rows} x ${site.layers} hall of ${blocks} blocks: up in ${up.result.ticks} ticks (longest tick ${up.longest} ms), ${wrong.length} wrong; Wrecking Ball map ${map.result.particles} particles (longest tick ${map.longest} ms over ${map.ticks} ticks); down in ${down.result.ticks} ticks (longest tick ${down.longest} ms), ${left.cells} cells clean (${left.wrong.length} wrong)`,
+    );
+    cleanUpWreck(test, site, []);
+    expect(wrong.length === 0, `${wrong.length} cells of the hall are wrong: ${wrong.slice(0, 6).join("; ")}`);
+    expect(map.result.sees === "building" && map.result.blueprint === bp.id, `the Wrecking Ball should see the hall, sees ${JSON.stringify(map.result)}`);
+    expect(map.result.particles === want, `the red map of the biggest building should be ${want} particles (under Core's cap), is ${map.result.particles}`);
+    expect(down.result.event !== undefined && left.wrong.length === 0, `the hall wasn't taken down cleanly: ${left.wrong.slice(0, 6).join("; ")}`);
+  },
+  { maxTicks: 3600, batch: BIGGEST_BATCH, structure: BIG_FLOOR },
+);
