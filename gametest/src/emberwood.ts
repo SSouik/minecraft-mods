@@ -584,7 +584,8 @@ gametest(
       const chopped = { logs: chestCount(test, camp, "minecraft:oak_log"), spot: dim.getBlock(spot)?.typeId };
       const harvested = { bread: chestCount(test, camp, "minecraft:bread"), type: dim.getBlock(crop)?.typeId, growth: dim.getBlock(crop)?.permutation.getState("growth" as never) };
       let ticks = 30;
-      while (cow.isValid && ticks < 300) {
+      // Arrows miss now and then: seen taking 250 ticks on a busy server.
+      while (cow.isValid && ticks < 600) {
         await test.idle(10);
         ticks += 10;
       }
@@ -603,7 +604,7 @@ gametest(
       expect(beef === before.beef + 1, `the cooked beef should go to the camp chest (${before.beef} -> ${beef})`);
     });
   },
-  { batch: "emberwood_hikers_jobs", maxTicks: 500 },
+  { batch: "emberwood_hikers_jobs", maxTicks: 800 },
 );
 
 gametest(
