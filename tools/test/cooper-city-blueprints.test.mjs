@@ -17,7 +17,7 @@ import { repoRoot } from "../addons.mjs";
 
 const compiled = join(repoRoot, "Cooper-City-Core", "build", "blueprints", "index.js");
 assert.ok(existsSync(compiled), "Cooper-City-Core/build/blueprints/index.js is missing: run npm run build first");
-const { BLUEPRINTS, HOUSE_VARIANTS, SELFTEST, SELFTEST_BIG, MAX_SIZE, UNSUPPORTED_STATES, FRONT, CELL_KINDS, sizeOf, charAt, cellOffset, offsetCell, rotateStates, rotateCardinal, kindOf, layoutOf, inLayout, vehiclesOf } = await import(pathToFileURL(compiled).href);, layoutMap, facingFor, inLayout } = await import(pathToFileURL(compiled).href);
+const { BLUEPRINTS, HOUSE_VARIANTS, SELFTEST, SELFTEST_BIG, MAX_SIZE, UNSUPPORTED_STATES, FRONT, CELL_KINDS, sizeOf, charAt, cellOffset, offsetCell, rotateStates, rotateCardinal, kindOf, layoutOf, inLayout, vehiclesOf, layoutMap, facingFor } = await import(pathToFileURL(compiled).href);
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8").replace(/^\uFEFF/, ""));
 /** The size limit (Core's MAX_SIZE), written out here too so a change to it is seen: 17 x 17 until 2027-01-01, 12 layers since the House Kit's 2-story house (2026-12-28). */
