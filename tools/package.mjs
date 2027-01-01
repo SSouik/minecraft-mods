@@ -7,6 +7,8 @@
 //   Family-Mods.mcaddon   every packaged add-on in one file
 //   versions.json         { version, addons: { <Addon>: { bpUuid, rpUuid, hash } } }
 //   release-notes.md      notes for the GitHub release
+//   <Addon>.mctemplate    a world template, for an add-on with its own map (<Addon>/map/template.json and
+//                         <Addon>/map/world/, made by tools/make-map.mjs): that world with the add-on's packs in it
 //
 // The whole repo shares one version: "version" in package.json. Every manifest's header,
 // module and BP->RP dependency version must equal it (set them with npm run version:set).
@@ -202,6 +204,50 @@ function contentHash(files) {
   return h.digest("hex");
 }
 
+// ---------- world template (an add-on that comes with its own world: Emberwood's Hushwood) ----------
+// <Addon>/map/template.json names it; <Addon>/map/world/ holds level.dat and db/ (tools/make-map.mjs).
+// The .mctemplate is that world with the add-on's packs inside it, switched on.
+function templateFor(addon) {
+  const dir = join(repoRoot, addon, "map");
+  const worldDir = join(dir, "world");
+  if (!existsSync(join(dir, "template.json")) || !existsSync(join(worldDir, "level.dat"))) return null;
+  const meta = readJson(join(dir, "template.json"));
+  const files = [];
+  const packs = { behavior_packs: [], resource_packs: [] };
+  for (const f of packFiles(addon)) {
+    const [top, ...rest] = f.path.split("/");
+    const kind = top.endsWith("-BP") ? "behavior_packs" : "resource_packs";
+    files.push({ path: `${kind}/${top}/${rest.join("/")}`, data: f.data });
+    if (rest.join("/") === "manifest.json") {
+      const m = JSON.parse(f.data.toString("utf8").replace(/^\uFEFF/, ""));
+      packs[kind].push({ pack_id: m.header.uuid, version: m.header.version });
+    }
+  }
+  const tv = betaVersion ?? versionArr;
+  const uuid = (u) => (betaVersion ? betaUuid(u) : u);
+  const name = betaVersion ? `[Beta] ${meta.name}` : meta.name;
+  const manifest = {
+    format_version: 2,
+    header: {
+      name,
+      description: betaRef ? `Beta of ${betaRef}. ${meta.description}` : meta.description,
+      uuid: uuid(meta.uuid),
+      version: tv,
+      lock_template_options: false,
+      base_game_version: meta.baseGameVersion,
+      allow_random_seed: false,
+    },
+    modules: [{ type: "world_template", uuid: uuid(meta.moduleUuid), version: tv }],
+  };
+  const json = (o) => Buffer.from(JSON.stringify(o, null, 2) + "\n");
+  files.push({ path: "manifest.json", data: json(manifest) });
+  files.push({ path: "world_behavior_packs.json", data: json(packs.behavior_packs) });
+  files.push({ path: "world_resource_packs.json", data: json(packs.resource_packs) });
+  files.push({ path: "levelname.txt", data: Buffer.from(betaVersion ? `[Beta] ${meta.levelName}` : meta.levelName) });
+  for (const f of walk(worldDir, "", false)) files.push(f);
+  return { name, files: files.sort((a, b) => (a.path < b.path ? -1 : 1)) };
+}
+
 // ---------- minimal deterministic zip writer ----------
 const CRC_TABLE = new Uint32Array(256).map((_, n) => {
   let c = n;
@@ -346,12 +392,31 @@ for (const addon of addons) {
     const prev = previous?.addons?.[addon];
     status = !prev ? "new" : prev.hash === hash ? "unchanged" : "changed";
   }
-  rows.push({ addon, status, files: files.length, size: bytes.length });
+  const template = templateFor(addon);
+  let templateSize = 0;
+  if (template) {
+    const t = zip(template.files);
+    templateSize = t.length;
+    writeFileSync(join(outDir, `${addon}${suffix}.mctemplate`), t);
+  }
+  rows.push({ addon, status, files: files.length, size: bytes.length, template: template ? { name: template.name, size: templateSize } : null });
 }
 all.sort((a, b) => (a.path < b.path ? -1 : 1));
 const family = zip(all);
 writeFileSync(join(outDir, `Family-Mods${suffix}.mcaddon`), family);
 const removed = compared && previous?.addons ? Object.keys(previous.addons).filter((a) => !addons.includes(a)) : [];
+
+/** Notes lines for the world templates: they are worlds to create, not packs to switch on. */
+function templateNotes(link, suffix) {
+  const worlds = rows.filter((r) => r.template);
+  if (worlds.length === 0) return [];
+  return [
+    "**Worlds** (open the file with Minecraft, then Create New > Templates; the packs are already in the world):",
+    "",
+    ...worlds.map((r) => `- ${r.template.name}: [${r.addon}${suffix}.mctemplate](${link(`${r.addon}${suffix}.mctemplate`)})`),
+    "",
+  ];
+}
 
 // ---------- beta notes ----------
 if (betaVersion) {
@@ -366,6 +431,7 @@ if (betaVersion) {
     "|---|---|",
     ...rows.map((r) => `| ${displayName(r.addon)} | [${r.addon}-Beta.mcaddon](${url(`${r.addon}-Beta.mcaddon`)}) |`),
     "",
+    ...templateNotes(url, "-Beta"),
     "## Install on a phone or iPad",
     "",
     "1. Tap the link above in Safari (or Chrome on Android), then open the downloaded file with **Minecraft**. It imports packs named **[Beta] ...**.",
@@ -378,7 +444,7 @@ if (betaVersion) {
   writeFileSync(join(outDir, "beta-notes.md"), notes);
   const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
   console.log(`\nPackaged beta ${pv} (repo version ${version}) -> ${outDir}`);
-  for (const r of rows) console.log(`  ${r.addon}-Beta.mcaddon  ${kb(r.size)}`);
+  for (const r of rows) console.log(`  ${r.addon}-Beta.mcaddon  ${kb(r.size)}${r.template ? `, ${r.addon}-Beta.mctemplate ${kb(r.template.size)}` : ""}`);
   console.log(`  Family-Mods-Beta.mcaddon  ${kb(family.length)}`);
   console.log(`Download after upload: ${url("Family-Mods-Beta.mcaddon")}`);
   process.exit(0);
@@ -406,6 +472,7 @@ const notes = [
   ...rows.map((r) => `| ${displayName(r.addon)} | [${r.addon}.mcaddon](${download(`${r.addon}.mcaddon`)}) | [link](${latest(`${r.addon}.mcaddon`)}) | ${r.status === "-" ? "not compared" : r.status} |`),
   ...removed.map((a) => `| ${displayName(a)} | - | - | removed |`),
   "",
+  ...templateNotes(download, ""),
   ...(whatsNew ? ["## What's new", "", ...whatsNew, ""] : []),
   "## Install on the iPad",
   "",
@@ -425,7 +492,9 @@ const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 const w = Math.max(...rows.map((r) => r.addon.length), "Family-Mods".length);
 console.log(`\nPackaged version ${version} -> ${outDir}`);
 console.log(`${"Add-on".padEnd(w)}  ${"Version".padEnd(8)} ${"Status".padEnd(10)} ${"Files".padStart(5)} ${"Size".padStart(10)}`);
-for (const r of rows)
+for (const r of rows) {
   console.log(`${r.addon.padEnd(w)}  ${version.padEnd(8)} ${r.status.padEnd(10)} ${String(r.files).padStart(5)} ${kb(r.size).padStart(10)}`);
+  if (r.template) console.log(`${"".padEnd(w)}  world template ${r.addon}.mctemplate ${kb(r.template.size)}`);
+}
 console.log(`${"Family-Mods".padEnd(w)}  ${version.padEnd(8)} ${"".padEnd(10)} ${String(all.length).padStart(5)} ${kb(family.length).padStart(10)}`);
 for (const a of removed) console.log(`${a.padEnd(w)}  removed since the last release`);

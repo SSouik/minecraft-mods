@@ -1,0 +1,22 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "ember:hushwood_fog"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 28,
+        "fog_end": 84,
+        "fog_color": "#7f8f86",
+        "render_distance_type": "fixed"
+      },
+      "weather": {
+        "fog_start": 16,
+        "fog_end": 60,
+        "fog_color": "#6f7a75",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

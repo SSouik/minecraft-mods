@@ -99,7 +99,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete "$TAG" --repo "$RELEASES_REPO" --cleanup-tag --yes 2>/dev/null || true
-          gh release create "$TAG" dist/*-Beta.mcaddon \
+          shopt -s nullglob # the world templates (*-Beta.mctemplate) when there are any
+          gh release create "$TAG" dist/*-Beta.mcaddon dist/*-Beta.mctemplate \
             --repo "$RELEASES_REPO" \
             --target "$SHA" \
             --prerelease --latest=false \

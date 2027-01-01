@@ -1,0 +1,8 @@
+{
+  "name": "Emberwood: the Hushwood",
+  "description": "Keep the Ember burning and survive the nights in the Hushwood. Adventure mode; the game starts by itself.",
+  "levelName": "Hushwood",
+  "uuid": "1a045070-3d02-4b91-8267-b80d31f1b083",
+  "moduleUuid": "61d2d2cc-5f9e-4216-9c20-855e9838d200",
+  "baseGameVersion": [1, 26, 70]
+}

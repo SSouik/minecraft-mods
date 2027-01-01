@@ -59,6 +59,7 @@ import {
   WELL_OFFSET,
   type Job,
 } from "./config.js";
+import { insideMap, mapInfo, spawnBand } from "./map.js";
 import { fogPuff, groundSpot } from "./mossmaw.js";
 import { camp, campFire, mirrorHiker, overrides, radiusOf, saveCamp, type HikerState } from "./state.js";
 
@@ -201,16 +202,19 @@ function nearTree(dim: Dimension, at: Vector3): boolean {
 /** Find a spot for a lost hiker roughly in its own direction; next to a tree if one can be found. */
 function hideSpot(dim: Dimension, index: number): Vector3 | undefined {
   if (!camp.at) return undefined;
+  // In the Hushwood each hiker waits at its own hideout (undefined while it isn't loaded: tried again later).
+  const hideout = mapInfo()?.hideouts[index];
+  if (hideout) return groundSpot(dim, hideout.x, hideout.z, camp.at.y);
   let any: Vector3 | undefined;
   for (let t = 0; t < HIKER_SPAWN_TRIES; t++) {
     // Later tries come closer, in case the far woods aren't loaded.
     const far = t < HIKER_SPAWN_TRIES / 2;
-    const min = far ? HIKER_LOST_MIN_DISTANCE : HIKER_LOST_FALLBACK_MIN;
-    const max = far ? HIKER_LOST_MAX_DISTANCE : HIKER_LOST_MIN_DISTANCE;
+    // Inside the map's edge in a Hushwood without hideouts (a test map).
+    const [min, max] = spawnBand(camp.at, far ? HIKER_LOST_MIN_DISTANCE : HIKER_LOST_FALLBACK_MIN, far ? HIKER_LOST_MAX_DISTANCE : HIKER_LOST_MIN_DISTANCE);
     const a = (index * Math.PI) / 2 + (Math.random() - 0.5) * (Math.PI / 3);
     const d = min + Math.random() * (max - min);
     const spot = groundSpot(dim, Math.floor(camp.at.x + Math.cos(a) * d), Math.floor(camp.at.z + Math.sin(a) * d), camp.at.y);
-    if (!spot) continue;
+    if (!spot || !insideMap(spot, 2)) continue;
     if (nearTree(dim, { x: Math.floor(spot.x), y: spot.y, z: Math.floor(spot.z) })) return spot;
     any ??= spot;
     if (!far) return any;
@@ -226,11 +230,44 @@ function placeLost(h: HikerState, index: number): boolean {
   const e = dim.spawnEntity(hikerType(h.job), spot, { spawnEvent: "ember:lost", initialPersistence: true });
   h.entityId = e.id;
   h.lostAt = { x: Math.floor(spot.x), y: spot.y, z: Math.floor(spot.z) };
-  const dx = spot.x - camp.at.x;
-  const dz = spot.z - camp.at.z;
-  tellAll(`§eThe ${JOB_NAMES[h.job]} is lost somewhere ${direction(dx, dz)} of camp, about ${Math.round(Math.hypot(dx, dz) / 10) * 10} blocks away.`);
+  // In the Hushwood hideHikers already said where.
+  if (!mapInfo()?.hideouts[index]) tellAll(`§eThe ${JOB_NAMES[h.job]} is lost ${whereIs(spot)}.`);
   mirrorHiker(h);
   return true;
+}
+
+function whereIs(spot: { x: number; z: number }): string {
+  if (!camp.at) return "somewhere";
+  const dx = spot.x - camp.at.x;
+  const dz = spot.z - camp.at.z;
+  return `somewhere ${direction(dx, dz)} of camp, about ${Math.round(Math.hypot(dx, dz) / 10) * 10} blocks away`;
+}
+
+/** Hushwood: load each hideout for a moment so its hiker can be put there now, not only once someone walks near. */
+function loadHideouts(): void {
+  const m = mapInfo();
+  const dim = campDim();
+  if (!m || !dim) return;
+  camp.hikers.forEach((h, index) => {
+    const spot = m.hideouts[index];
+    if (!spot || h.entityId) return;
+    const id = `ember_hideout_${index}`;
+    const manager = world.tickingAreaManager;
+    try {
+      if (manager.hasTickingArea(id)) manager.removeTickingArea(id);
+      const area = { dimension: dim, from: { x: spot.x - 2, y: 0, z: spot.z - 2 }, to: { x: spot.x + 2, y: 0, z: spot.z + 2 } };
+      if (!manager.hasCapacity(area)) return;
+      manager.createTickingArea(id, area).then(
+        () => {
+          if (!h.entityId && h.status === "lost" && placeLost(h, index)) saveCamp();
+          system.runTimeout(() => manager.hasTickingArea(id) && manager.removeTickingArea(id), 40);
+        },
+        () => undefined,
+      );
+    } catch {
+      // no ticking areas: the hiker is placed once a player comes near
+    }
+  });
 }
 
 function removeHikerEntities(): void {
@@ -245,6 +282,13 @@ export function hideHikers(): void {
   camp.hikers = JOBS.map((job) => ({ job, status: "lost", dead: false, food: NEED_MAX, water: NEED_MAX, rest: NEED_MAX, work: 0, done: 0, mode: "work" }));
   camp.hikers.forEach((h, i) => placeLost(h, i));
   tellAll("§eFour hikers are lost in the Hushwood. Find them, talk to them, and lead them back to the fire.");
+  const m = mapInfo();
+  if (m)
+    camp.hikers.forEach((h, i) => {
+      const spot = m.hideouts[i];
+      if (spot) tellAll(`§eThe ${JOB_NAMES[h.job]} is lost${"where" in spot && spot.where ? ` ${spot.where},` : ""} ${whereIs(spot)}.`);
+    });
+  loadHideouts();
   saveCamp();
 }
 

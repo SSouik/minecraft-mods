@@ -4,6 +4,8 @@
 //   ember.ts    fuel and feeding  circle.ts  the safe circle, torch bubble, edge sparks
 //   clock.ts    day and night     mossmaw.ts the night creature      camp.ts  /emberwood start|reset|status
 //   raid.ts     night raids of ordinary monsters on the camp
+//   map.ts      the Hushwood: Emberwood worlds only, the edge, starting by itself   hushwood.ts its layout
+//   adventure.ts Adventure mode, the stamper, start and respawn kits               regrow.ts coal and saplings at dawn
 import {
   CommandPermissionLevel,
   CustomCommandParamType,
@@ -19,11 +21,25 @@ import {
 import { holdsLight, removeIfInside, pushOut, ringParticles, torchBubbles, torchScare } from "./circle.js";
 import { clockTick, dawn, dusk } from "./clock.js";
 import { HIKER_PREFIX, hikerSecond, jobOf, onAnimalKilled, onHikerDied, onInteract, testPlaceHiker, testSetNeeds } from "./hikers.js";
+import { giveRespawnKit, giveStartKit, keepAdventure, stampEveryone } from "./adventure.js";
 import { campSpawn, resetGame, setSpawn, startGame, statusText } from "./camp.js";
-import { ABSORB_EVERY_TICKS, CLOCK_EVERY_TICKS, MOSSMAW, PUSH_EVERY_TICKS, RAID_NUDGE_EVERY_TICKS, RING_EVERY_TICKS, type Job } from "./config.js";
+import {
+  ABSORB_EVERY_TICKS,
+  AUTO_START_EVERY_TICKS,
+  CLOCK_EVERY_TICKS,
+  EDGE_EVERY_TICKS,
+  MOSSMAW,
+  PUSH_EVERY_TICKS,
+  RAID_NUDGE_EVERY_TICKS,
+  RING_EVERY_TICKS,
+  STAMP_EVERY_TICKS,
+  type Job,
+} from "./config.js";
 import { absorbDropped, burnAll, feedFromHand, registerBlock, showFire, showStatus } from "./ember.js";
 import { fogPuff } from "./mossmaw.js";
+import { autoStartTick, canPlayHere, edgeTick } from "./map.js";
 import { nudgeRaiders } from "./raid.js";
+import { onBlockBroken } from "./regrow.js";
 import { camp, campFire, fireKey, fires, load, mirrorFire, overrides, removeFire, saveCamp, saveFires } from "./state.js";
 
 declare const console: { warn(message: string): void };
@@ -65,6 +81,11 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
     },
     (origin, action: string, position?: Vector3) => {
       if (action === "status") return { status: CustomCommandStatus.Success, message: statusText() };
+      if (!canPlayHere())
+        return {
+          status: CustomCommandStatus.Failure,
+          message: "Emberwood is played in its own world, the Hushwood: create a new world from the Emberwood template (Create New, then Templates). The game starts there by itself.",
+        };
       const source = origin.sourceEntity ?? origin.initiator;
       const dim: Dimension | undefined = source?.dimension ?? origin.sourceBlock?.dimension ?? (position ? world.getDimension("minecraft:overworld") : undefined);
       const at = position ?? source?.location ?? origin.sourceBlock?.location;
@@ -92,6 +113,8 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
 //   work <seconds>      every hiker job round takes this long (0 = normal)
 //   hiker <job> <lost|rescued> <x> <y> <z>   put that hiker there (replaces its entity)
 //   hikerneeds <job> <food> <water> <rest>
+//   anyworld 1|0        /emberwood start works in any world (the GameTests' flat world)
+//   map <x> <y> <z> <edge> <autostart 0|1> [<x> <z> x4]   pretend this world is a Hushwood (middle, edge, hideouts); map off
 system.afterEvents.scriptEventReceive.subscribe(
   ({ id, message }) => {
     if (id !== "ember:test") return;
@@ -123,6 +146,15 @@ system.afterEvents.scriptEventReceive.subscribe(
       else if (what === "hiker" && jobOf(`ember:hiker_${rest[0]}`))
         testPlaceHiker(rest[0] as Job, rest[1] === "rescued" ? "rescued" : "lost", { x: nums[2], y: nums[3], z: nums[4] });
       else if (what === "hikerneeds" && jobOf(`ember:hiker_${rest[0]}`)) testSetNeeds(rest[0] as Job, nums[1], nums[2], nums[3]);
+      else if (what === "anyworld") overrides.anyWorld = nums[0] === 1;
+      else if (what === "map") {
+        if (rest[0] === "off" || nums.length < 5) overrides.map = undefined;
+        else {
+          const hideouts: { x: number; z: number }[] = [];
+          for (let i = 5; i + 1 < nums.length; i += 2) hideouts.push({ x: nums[i], z: nums[i + 1] });
+          overrides.map = { center: { x: nums[0], y: nums[1], z: nums[2] }, edge: nums[3], autoStart: nums[4] === 1, hideouts };
+        }
+      }
     });
   },
   { namespaces: ["ember"] },
@@ -132,7 +164,15 @@ system.afterEvents.scriptEventReceive.subscribe(
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   // Players joining later respawn at the camp too.
   if (initialSpawn && campSpawn()) safe("join", () => setSpawn(player));
+  // In the Hushwood: Adventure every time, the start kit once a game, a new axe, pickaxe and torches after dying.
+  safe("adventure", () => {
+    keepAdventure(player);
+    if (initialSpawn) giveStartKit(player);
+    else giveRespawnKit(player);
+  });
 });
+
+world.afterEvents.playerBreakBlock.subscribe(({ block, brokenBlockPermutation }) => safe("regrow", () => onBlockBroken(block, brokenBlockPermutation)));
 
 // Talking to a hiker. Three ways in, once per tick: GameTest's simulated players fire neither interact event, only the entity's own interact event.
 let lastTalk = "";
@@ -201,6 +241,9 @@ world.afterEvents.worldLoad.subscribe(() => {
     for (const fire of fires.values()) safe("absorb", () => absorbDropped(fire));
   }, ABSORB_EVERY_TICKS);
   system.runInterval(() => safe("ring", ringParticles), RING_EVERY_TICKS);
+  system.runInterval(() => safe("stamp", stampEveryone), STAMP_EVERY_TICKS);
+  system.runInterval(() => safe("edge", edgeTick), EDGE_EVERY_TICKS);
+  system.runInterval(() => safe("auto start", () => autoStartTick(startGame)), AUTO_START_EVERY_TICKS);
   system.runInterval(() => {
     const fire = campFire();
     if (fire && camp.started && camp.phase === "night") safe("raid", () => nudgeRaiders(fire));

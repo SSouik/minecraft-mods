@@ -247,3 +247,77 @@ export const FISH_RADIUS = 12;
 export const FISH_MIN_WATER = 3;
 export const FISH_CHANCE = 0.6;
 export const FISH_CATCH = ["minecraft:cooked_cod", "minecraft:cooked_salmon"];
+
+// ===== The Hushwood map (layout: hushwood.ts; only in a world made from the Emberwood template) =====
+/** How often players, hikers, the Mossmaw and raiders past the edge are pushed back (ticks). */
+export const EDGE_EVERY_TICKS = 10;
+/** Push back towards the middle, and the little hop with it. */
+export const EDGE_PUSH_STRENGTH = 1.2;
+export const EDGE_PUSH_LIFT = 0.25;
+/** Further out than this past the edge (a fall, a teleport) = put back inside, this far from the edge. */
+export const EDGE_RESCUE_DISTANCE = 12;
+export const EDGE_RESCUE_INSIDE = 6;
+export const EDGE_MESSAGE = "§7The Hushwood won't let you go further.";
+/** The Mossmaw and raiders come out at least this far inside the edge. */
+export const EDGE_SPAWN_MARGIN = 4;
+/** The Hushwood's fog (RP fogs/hushwood_fog.json), pushed on every player in the map. */
+export const HUSHWOOD_FOG = "ember:hushwood_fog";
+/** How often the game checks whether to start by itself (first player in a new Hushwood), ticks. */
+export const AUTO_START_EVERY_TICKS = 20;
+
+// ===== Adventure mode (in the Hushwood everyone plays in Adventure: only camp things go down) =====
+/** Blocks an axe can break, a pickaxe can break, and the ground camp things can be put on. */
+export const LOG_BLOCKS = ["minecraft:oak_log", "minecraft:birch_log", "minecraft:spruce_log", "minecraft:dark_oak_log"];
+export const LEAF_BLOCKS = ["minecraft:oak_leaves", "minecraft:birch_leaves", "minecraft:spruce_leaves", "minecraft:dark_oak_leaves"];
+export const MINE_BLOCKS = ["minecraft:coal_ore", "minecraft:stone"];
+export const GROUND_BLOCKS = [
+  "minecraft:grass_block",
+  "minecraft:dirt",
+  "minecraft:coarse_dirt",
+  "minecraft:podzol",
+  "minecraft:stone",
+  "minecraft:gravel",
+  "minecraft:sand",
+  "minecraft:mossy_cobblestone",
+];
+/** What the stamper writes on items in players' inventories (about once a second), by item id pattern.
+ *  Items with nothing here can't break or place anything in Adventure: no walls, no fences. */
+export const STAMPS: { items: RegExp; canDestroy?: string[]; canPlaceOn?: string[] }[] = [
+  { items: /^minecraft:\w+_axe$/, canDestroy: [...LOG_BLOCKS, ...LEAF_BLOCKS] },
+  { items: /^minecraft:\w+_pickaxe$/, canDestroy: MINE_BLOCKS },
+  { items: /^minecraft:(bed|chest|crafting_table|furnace|lantern|soul_lantern)$/, canPlaceOn: GROUND_BLOCKS },
+  // Torches also go on trees.
+  { items: /^minecraft:(torch|soul_torch)$/, canPlaceOn: [...GROUND_BLOCKS, ...LOG_BLOCKS] },
+  { items: /^minecraft:\w+_sapling$/, canPlaceOn: ["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol"] },
+  { items: /^minecraft:(wheat_seeds|beetroot_seeds|pumpkin_seeds|melon_seeds|carrot|potato)$/, canPlaceOn: ["minecraft:farmland"] },
+];
+/** Handed to every player when the game starts (and to a player who joins later), and after dying. */
+export const START_KIT: [string, number][] = [
+  ["minecraft:wooden_axe", 1],
+  ["minecraft:wooden_pickaxe", 1],
+  ["minecraft:torch", 4],
+];
+export const RESPAWN_KIT: [string, number][] = [
+  ["minecraft:wooden_axe", 1],
+  ["minecraft:wooden_pickaxe", 1],
+  ["minecraft:torch", 2],
+];
+/** How often the stamper looks through inventories (ticks). */
+export const STAMP_EVERY_TICKS = 20;
+
+// ===== Renewable fuel (the map is finite) =====
+/** Coal ore a player mines comes back at dawn; a wild tree cut down to its stump gets a sapling there at dawn. */
+export const REGROW_ORE = ["minecraft:coal_ore"];
+export const SAPLING_FOR_LOG: Record<string, string> = {
+  "minecraft:oak_log": "minecraft:oak_sapling",
+  "minecraft:birch_log": "minecraft:birch_sapling",
+  "minecraft:spruce_log": "minecraft:spruce_sapling",
+  "minecraft:dark_oak_log": "minecraft:dark_oak_sapling",
+  "minecraft:jungle_log": "minecraft:jungle_sapling",
+  "minecraft:acacia_log": "minecraft:acacia_sapling",
+  "minecraft:cherry_log": "minecraft:cherry_sapling",
+};
+/** A stump: the cut log stood on one of these. */
+export const STUMP_GROUND = ["minecraft:grass_block", "minecraft:dirt", "minecraft:coarse_dirt", "minecraft:podzol"];
+/** Most spots remembered at once (the oldest go first). */
+export const REGROW_MAX = 600;
