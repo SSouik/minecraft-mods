@@ -4,7 +4,7 @@
 // Stable scripts can't tell a mob where to walk, and the game's own pathfinder takes a closed Cooper City front door
 // for a wall. So the script finds the way itself (pathfind.ts: A* over the blocks, spread over ticks with
 // system.runJob) and then pushes the walker along it every tick (clearVelocity + applyImpulse, a hop for a step up),
-// opening the front doors on the way. Measured in the spike of 2026-12-26: 30 of 30 arrived, also through closed doors
+// opening the front doors and the fence gates on the way. Measured in the spike of 2026-12-26: 30 of 30 arrived, also through closed doors
 // at the back of a house; 0.24 ms of script a tick for 40 walkers.
 //
 // While it walks, the entity's component group furn:walking keeps its own wandering quiet (see the townsperson JSON).
@@ -48,9 +48,33 @@ const DOOR_PREFIX = "furn:front_door_";
 const NO_WATCHER_RANGE = 24;
 /**
  * Blocks somebody two blocks tall walks through. Everything else is a wall (or a floor). Cooper City front doors
- * count: the walker opens them on the way. Rugs and bath mats have no collision.
+ * and fence gates count: the walker opens them on the way. Rugs and bath mats have no collision, and neither have
+ * the crops of a field (a farmer walks between them; walking tramples nothing, only a jump onto farmland does).
  */
-const WALK_THROUGH = /^minecraft:(air|short_grass|tall_grass|fern|large_fern|.*_flower|dandelion|poppy|.*tulip|.*_sapling|torch|.*_carpet|snow_layer|vine|.*_button|.*_sign|rail|.*pressure_plate|light_block.*|structure_void)$|^furn:front_door_|^furn:(round_)?rug_(?!floor_)|^furn:bath_mat_/;
+const WALK_THROUGH = /^minecraft:(air|short_grass|tall_grass|fern|large_fern|.*_flower|dandelion|poppy|.*tulip|.*_sapling|torch|.*_carpet|snow_layer|vine|.*_button|.*_sign|rail|.*pressure_plate|light_block.*|structure_void|wheat|carrots|potatoes|beetroot|(.*_)?fence_gate)$|^furn:front_door_|^furn:(round_)?rug_(?!floor_)|^furn:bath_mat_/;
+/**
+ * In the way, but nothing to stand on: fences and walls are a block and a half high (the way finder would hop onto
+ * them, and the walker was stuck against the fence). Liquids are no floor either (see floor() in plan()).
+ */
+const NO_FOOTING = /^minecraft:((.*_)?fence|.*_wall)$/;
+/**
+ * Fence gates (vanilla, every wood): a closed one on the way is opened when the walker is GATE_LOOK_AHEAD blocks
+ * from it, and closed again GATE_CLOSE_TICKS after the walker is out of its block (or stopped): the animals stay in.
+ * Only gates a walker opened are closed; one a player left open is left open.
+ * While a walker holds a gate open, no animal gets through it: every mob (not players, not townspeople) that comes
+ * within GATE_KEEP_BACK blocks of the middle of the gate is put back GATE_PUT_BACK blocks from it, on the side it
+ * came from (measured without this: a pig and a piglet pushed at a pen's gate were 2 blocks outside after one visit).
+ */
+const GATE = /^minecraft:(.*_)?fence_gate$/;
+const GATE_OPEN_STATE = "open_bit";
+const GATE_LOOK_AHEAD = 0.8;
+const GATE_CLOSE_TICKS = 2;
+const GATE_OPEN_SOUND = "open.fence_gate";
+const GATE_CLOSE_SOUND = "close.fence_gate";
+const GATE_FACING_STATE = "minecraft:cardinal_direction";
+const GATE_KEEP_BACK = 0.9;
+const GATE_PUT_BACK = 1;
+const GATE_GUARD_RANGE = 2.5;
 /**
  * Entities with the furn:walking component group and its events (Cooper City Life's entity JSON). The stop event
  * also puts the wandering back (groups furn:wandering / furn:kid_wandering): removing a component group takes its
@@ -134,6 +158,71 @@ function walkThrough(block: Block | undefined): boolean {
   return WALK_THROUGH.test(block.typeId);
 }
 
+// ===== fence gates =====
+/** A gate a walker opened: the last tick a walker was in it or right in front of it, which way it is walked through, and the side (-1 / 1 along that way) of every animal seen near it. */
+interface HeldGate {
+  dimension: Dimension;
+  at: Vector3;
+  lastUsed: number;
+  alongZ: boolean;
+  sides: Map<string, number>;
+}
+/** The gates walkers hold open, by place. */
+const heldGates = new Map<string, HeldGate>();
+const isGate = (block: Block | undefined): boolean => block !== undefined && GATE.test(block.typeId);
+const gateOpen = (gate: Block): boolean => gate.permutation.getState(GATE_OPEN_STATE as never) === (true as never);
+function setGate(gate: Block, open: boolean): void {
+  gate.setPermutation(gate.permutation.withState(GATE_OPEN_STATE as never, open as never));
+  safe("gate sound", () => gate.dimension.playSound(open ? GATE_OPEN_SOUND : GATE_CLOSE_SOUND, gate.center()));
+}
+/** A fence gate in the walker's block or right ahead on its way: opened if it is closed, and held open. */
+function useGate(gate: Block): void {
+  const key = `${gate.dimension.id} ${gate.x} ${gate.y} ${gate.z}`;
+  const held = heldGates.get(key);
+  if (held) held.lastUsed = system.currentTick;
+  if (gateOpen(gate)) return; // open already: ours is held, a player's is none of our business
+  // A gate facing north or south stands in a fence that runs east-west: it is walked through along z.
+  const facing = String(gate.permutation.getState(GATE_FACING_STATE as never));
+  const entry: HeldGate = { dimension: gate.dimension, at: gate.location, lastUsed: system.currentTick, alongZ: facing === "north" || facing === "south", sides: new Map() };
+  keepAnimalsBack(entry); // where everybody stands while it is still closed
+  setGate(gate, true);
+  heldGates.set(key, entry);
+}
+/** No animal goes through a gate that is held open for a walker: whoever comes too near is put back on its own side. */
+function keepAnimalsBack(held: HeldGate): void {
+  const middle = { x: held.at.x + 0.5, y: held.at.y, z: held.at.z + 0.5 };
+  for (const mob of held.dimension.getEntities({ location: middle, maxDistance: GATE_GUARD_RANGE, families: ["mob"], excludeTypes: ["minecraft:player", ...HAS_WALKING_GROUP] })) {
+    if (walks.has(mob.id)) continue; // somebody on a walk of its own
+    const at = mob.location;
+    const through = held.alongZ ? at.z - middle.z : at.x - middle.x;
+    const beside = held.alongZ ? at.x - middle.x : at.z - middle.z;
+    if (Math.abs(through) >= GATE_KEEP_BACK || Math.abs(beside) >= GATE_KEEP_BACK) {
+      held.sides.set(mob.id, Math.sign(through));
+      continue;
+    }
+    const side = held.sides.get(mob.id) || Math.sign(through);
+    if (side === 0) continue;
+    held.sides.set(mob.id, side);
+    const back = side * GATE_PUT_BACK;
+    mob.teleport(held.alongZ ? { x: at.x, y: at.y, z: middle.z + back } : { x: middle.x + back, y: at.y, z: at.z });
+  }
+}
+/** Every tick: the animals are kept back from the gates held open, and the gates no walker is at any more are closed again. */
+function closeGates(): void {
+  if (heldGates.size === 0) return;
+  const now = system.currentTick;
+  for (const [key, held] of heldGates) {
+    safe("gate guard", () => keepAnimalsBack(held));
+    if (now - held.lastUsed < GATE_CLOSE_TICKS) continue;
+    safe("gate close", () => {
+      const gate = held.dimension.getBlock(held.at);
+      if (!gate) return; // not loaded right now: closed when it is
+      if (isGate(gate) && gateOpen(gate)) setGate(gate, false);
+      heldGates.delete(key);
+    });
+  }
+}
+
 /** The entity's own wandering off (walking) or on again. */
 function setWalkingGroup(person: Entity, on: boolean): void {
   safe(on ? "start event" : "stop event", () => {
@@ -190,7 +279,16 @@ function plan(walk: Walk): void {
       return false;
     }
   };
-  const steps = findPath(from, walk.target, free);
+  // What somebody can stand on: not a fence or wall (too tall to step onto), not water or lava.
+  const floor = (x: number, y: number, z: number): boolean => {
+    try {
+      const block = dimension.getBlock({ x, y, z });
+      return block !== undefined && !walkThrough(block) && !block.isLiquid && !NO_FOOTING.test(block.typeId);
+    } catch {
+      return false;
+    }
+  };
+  const steps = findPath(from, walk.target, free, { floor });
   let ms = 0;
   system.runJob(
     (function* (): Generator<void, void, void> {
@@ -241,6 +339,8 @@ function step(walk: Walk): void {
     d = Math.hypot(dx, dz);
     const last = walk.next === path.length - 1;
     if (d > (last ? walk.reach : POINT_REACHED) || Math.abs(at.y - point.y) >= POINT_HEIGHT) break;
+    // Nobody stops in a gateway (the gate closes behind the walker): within reach there, it walks on to the point.
+    if (last && d > POINT_REACHED && isGate(person.dimension.getBlock({ x: at.x, y: at.y + 0.5, z: at.z }))) break;
     if (last) {
       person.clearVelocity();
       return finish(walk, true);
@@ -249,13 +349,17 @@ function step(walk: Walk): void {
   }
   const last = walk.next === path.length - 1;
   const ux = d > 0 ? dx / d : 0, uz = d > 0 ? dz / d : 0;
-  // A closed front door on the way: opened before the walker is pushed into it (pressed against a door it has no
+  // A closed front door or fence gate on the way: opened before the walker is pushed into it (pressed against a door it has no
   // speed, so the door check for strolling townspeople would never see it coming).
   if (hooks) {
     let seen: Block | undefined;
     for (const ahead of DOOR_LOOK_AHEAD) {
       const reach = Math.min(ahead, d);
       const block = person.dimension.getBlock({ x: at.x + ux * reach, y: at.y + 0.5, z: at.z + uz * reach });
+      if (block && isGate(block)) {
+        if (ahead <= GATE_LOOK_AHEAD) useGate(block);
+        continue;
+      }
       if (!block || !block.typeId.startsWith(DOOR_PREFIX) || (seen && seen.x === block.x && seen.z === block.z)) continue;
       seen = block;
       hooks.useDoor(person, block);
@@ -289,7 +393,7 @@ function step(walk: Walk): void {
 
 /** Every tick; nothing to do while nobody walks. */
 function tick(): void {
-  if (walks.size === 0) return;
+  if (walks.size === 0) return closeGates();
   const started = Date.now();
   for (const walk of [...walks.values()]) {
     try {
@@ -302,12 +406,13 @@ function tick(): void {
   }
   stats.steerMs += Date.now() - started;
   stats.steerTicks++;
+  closeGates();
 }
 
 /**
  * Walks somebody to a block: `target` is anywhere in the block its feet should be in (or the floor block under it).
- * It finds its own way: round walls, up steps of one block, down drops of up to three, through Cooper City front
- * doors (opened for it, closed behind it). The promise resolves true once it stands within `reach` blocks (flat,
+ * It finds its own way: round walls, fences and water, up steps of one block, down drops of up to three, through
+ * Cooper City front doors and fence gates (opened for it, closed behind it). The promise resolves true once it stands within `reach` blocks (flat,
  * default DEFAULT_REACH) of the middle of that block, false when it didn't get there: no way, stuck for good, the
  * walker gone, stopWalking(), or a newer walkTo() for the same walker. When there is no way and no player is near
  * enough to see (NO_WATCHER_RANGE), the walker is put there instead and the promise resolves true.
