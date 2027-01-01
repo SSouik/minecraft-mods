@@ -30,6 +30,7 @@
 // /time jump backwards can't pay twice or lock anybody out.
 import { EntityTypes, Player, system, world, type Entity } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+import { showForm } from "./forms.js";
 import { builtCount } from "./buildkits.js";
 import { JOBS, TOWNSPERSON, jobOf, watchTownspeople } from "./townspeople.js";
 
@@ -341,8 +342,8 @@ function openReport(player: Player): void {
   lastReport.set(player.id, now);
   reportsOpened.set(player.id, (reportsOpened.get(player.id) ?? 0) + 1);
   const report = reportOf(player);
-  // Closed, busy (another screen is open) or not a real player (a GameTest's simulated one): nothing to do.
-  new ActionFormData().title(REPORT_TITLE).body(report.text).button(REPORT_BUTTON).show(player).catch(() => undefined);
+  // showForm() waits while the tap's own screen closes (phones and iPads). Closed, or not a real player: nothing to do.
+  showForm(player, new ActionFormData().title(REPORT_TITLE).body(report.text).button(REPORT_BUTTON)).catch(() => undefined);
 }
 
 /** Called once by main.ts. */

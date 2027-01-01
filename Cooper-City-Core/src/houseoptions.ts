@@ -11,6 +11,7 @@
 // House form instead of showing it.
 import { EntityTypes, Player, system, world, type Dimension, type Vector3 } from "@minecraft/server";
 import { ModalFormData } from "@minecraft/server-ui";
+import { showForm } from "./forms.js";
 import { blueprintOf, safe, setHouseBuilder, startBuild } from "./buildkits.js";
 import {
   CAR_CHOICES, CAR_COLOURS, DEFAULT_HOUSE_OPTIONS, DOOR_COLOURS, MAX_PEOPLE, ROOF_COLOURS, WALL_COLOURS, houseOptionsFromWords, houseVariantId,
@@ -139,10 +140,10 @@ export function chooseAndBuildHouse(player: Player, origin: Vector3, facing: Car
     .dropdown(FORM.door, DOOR_KEYS.map((k) => DOOR_COLOURS[k].label), { defaultValueIndex: Math.max(0, DOOR_KEYS.indexOf(last.door)) });
   if (cars) form.dropdown(FORM.car, CAR_CHOICES.map((c) => CAR_LABELS[c]), { defaultValueIndex: Math.max(0, CAR_CHOICES.indexOf(last.car)) });
   form.submitButton(FORM.build);
-  form
-    .show(player)
+  // showForm() waits while the tap's own screen closes (phones and iPads).
+  showForm(player, form)
     .then((r) => {
-      if (r.canceled || !r.formValues) return;
+      if (!r || r.canceled || !r.formValues) return;
       const [floors, garage, people, kids, walls, roof, door, car] = r.formValues;
       // Without Cooper City Cars the last car choice is kept for a world where it is on.
       const choice = cars && typeof car === "number" ? (CAR_CHOICES[car] ?? "none") : last.car;

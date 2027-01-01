@@ -11,6 +11,7 @@ import "./cooper-city-house.js";
 import "./cooper-city-food.js";
 import "./cooper-city-farmer.js";
 import "./cooper-city-shops.js";
+import "./cooper-city-forms.js";
 import "./cooper-city-rancher.js";
 import "./cooper-city-outdoor-lights.js";
 import "./cooper-city-bank.js";

@@ -21,6 +21,7 @@
 // the coins are taken, and should anything after paying fail, the coins go back and the item back into the crate.
 import { ItemStack, ItemTypes, system, world, type Entity, type Player, type Container } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
+import { showForm } from "./forms.js";
 import { BLUEPRINTS, placeOf, type Cardinal } from "./blueprints/index.js";
 import { CARDINALS, blockAt } from "./buildkits.js";
 import { WORKPLACE_PROPERTY, answerTaps, isAtWork, isKid, jobOf, say, type Job } from "./townspeople.js";
@@ -321,11 +322,10 @@ function showShop(player: Player, keeper: Entity, shop: ShopId, note = ""): void
   const lines = [note, note ? "" : undefined, `Hi! I'm ${keeper.nameTag || "the shopkeeper"}. What would you like?`, "", `You have §l${coinsText(coins)}§r.`].filter((l) => l !== undefined);
   const form = new ActionFormData().title(SHOPS[shop].title).body(lines.join("\n"));
   for (const ware of items) form.button(`${ware.name}${ware.inCrate !== undefined ? ` (${ware.inCrate} fresh from the farm)` : ""}\n${coinsText(ware.price)}`, ware.icon ?? `textures/items/${ware.item.split(":")[1]}`);
-  // Closed, busy (another screen is open) or not a real player (a GameTest's simulated one): nothing to do.
-  form
-    .show(player)
+  // showForm() waits while the tap's own screen closes (phones and iPads). Closed, or not a real player: nothing to do.
+  showForm(player, form)
     .then((response) => {
-      if (response.canceled || response.selection === undefined) return;
+      if (!response || response.canceled || response.selection === undefined) return;
       const ware = items[response.selection];
       if (!ware) return;
       const done = buy(player, keeper, ware.item);
