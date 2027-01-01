@@ -1,0 +1,34 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Emberwood (Behavior)",
+    "description": "Survive the nights in the Hushwood: keep the Ember burning and stay in its light. Start with /emberwood start.",
+    "uuid": "0a45acc1-1113-4ebd-ac7b-6c5fc5bca2ba",
+    "version": [1, 0, 0],
+    "min_engine_version": [1, 26, 70]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "984623da-a78a-4645-a72f-9e7ed757e43c",
+      "version": [1, 0, 0]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "entry": "scripts/main.js",
+      "uuid": "41757412-865f-418a-a480-10a92ed9b0a7",
+      "version": [1, 0, 0]
+    }
+  ],
+  "dependencies": [
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.12.0"
+    },
+    {
+      "uuid": "a049d83b-35ee-47e7-91d3-d8919ab99a0b",
+      "version": [1, 0, 0]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "ember:mossmaw",
+      "materials": {
+        "default": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/ember/mossmaw"
+      },
+      "geometry": {
+        "default": "geometry.ember_mossmaw"
+      },
+      "animations": {
+        "idle": "animation.ember_mossmaw.idle",
+        "walk": "animation.ember_mossmaw.walk",
+        "attack": "animation.ember_mossmaw.attack",
+        "look_at_target": "animation.ember_mossmaw.look_at_target",
+        "move_controller": "controller.animation.ember_mossmaw.move",
+        "attack_controller": "controller.animation.ember_mossmaw.attack"
+      },
+      "scripts": {
+        "scale": "1.07",
+        "animate": [
+          "look_at_target",
+          "move_controller",
+          "attack_controller"
+        ]
+      },
+      "render_controllers": [
+        "controller.render.ember_mossmaw"
+      ],
+      "spawn_egg": {
+        "base_color": "#263f26",
+        "overlay_color": "#bfff9e"
+      }
+    }
+  }
+}
