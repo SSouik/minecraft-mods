@@ -600,15 +600,16 @@ for (const bp of Object.values(BLUEPRINTS))
           else if (k.cell && numberOf(test, at, "furn:cell") < 1) wrong.push(`key block [${k.at.join(",")}] ${k.id} isn't the far cell of its piece (furn:cell ${numberOf(test, at, "furn:cell")})`);
         }
         if (bp.id === "house") {
-          // Placed like a player would: the two couches joined into one sofa, the four rug floor blocks into one rug.
-          const joins = [4, 5].map((row) => numberOf(test, cellPos(site, 1, row, 1), "furn:join_left") + numberOf(test, cellPos(site, 1, row, 1), "furn:join_right"));
-          if (joins.join() !== "1,1") wrong.push(`the two couches didn't join (joined sides: ${joins.join()})`);
+          // Placed like a player would: the three couches joined into one sofa (the middle one on both sides), the four
+          // rug floor blocks into one rug.
+          const joins = [3, 4, 5].map((row) => numberOf(test, cellPos(site, 1, row, 1), "furn:join_left") + numberOf(test, cellPos(site, 1, row, 1), "furn:join_right"));
+          if (joins.join() !== "1,2,1") wrong.push(`the three couches didn't join (joined sides: ${joins.join()})`);
           for (const [c, r] of [[2, 4], [3, 4], [2, 5], [3, 5]]) {
             const sides = ["furn:rug_n", "furn:rug_e", "furn:rug_s", "furn:rug_w"].reduce((n, s) => n + numberOf(test, cellPos(site, c, r, 0), s), 0);
             if (sides !== 2) wrong.push(`rug floor [${c},${r}] joined on ${sides} sides, not 2`);
           }
           // The chimney stands on the sloped roof: both its cells reach down into it.
-          const sunk = [4, 5].map((c) => numberOf(test, cellPos(site, c, 1, 6), "furn:roof"));
+          const sunk = [3, 4].map((c) => numberOf(test, cellPos(site, c, 1, 6), "furn:roof"));
           if (sunk.join() !== "1,1") wrong.push(`the chimney doesn't reach down into the roof (furn:roof ${sunk.join()})`);
         }
         // the hook for the townspeople: the job and where the worker stands
@@ -741,7 +742,7 @@ gametest(
     expect(door === "south" && event?.facing === "south", `the front door should face the player (south), faces ${String(door)}`);
     expect(left === "nothing", `the kit should be used up in survival, the player still holds ${left}`);
   },
-  { maxTicks: 900, batch: BATCH },
+  { maxTicks: 900, batch: BATCH, structure: BIG_FLOOR },
 );
 
 gametest(
@@ -777,7 +778,7 @@ gametest(
     expect(kept === "furn:kit_house", `a refused tap used the kit up (holding ${kept})`);
     expect(clear.problem === "none" && clear.red === 0, `with the spot cleared the map should be free again, says ${String(clear.problem)} with ${String(clear.red)} red tiles`);
   },
-  { maxTicks: 600, batch: BATCH },
+  { maxTicks: 600, batch: BATCH, structure: BIG_FLOOR },
 );
 
 gametest(
@@ -817,7 +818,7 @@ gametest(
     expect(event?.facing === "north" && wrong.length === 0, `built facing ${String(event?.facing)}, ${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
     expect(held === "furn:kit_house", `a creative player keeps the kit, holds ${held}`);
   },
-  { maxTicks: 900, batch: BATCH },
+  { maxTicks: 900, batch: BATCH, structure: BIG_FLOOR },
 );
 
 // ===== two farms: the Farm Kit is the Crop Farm Kit now (same ids), the Animal Farm Kit is new =====
@@ -970,7 +971,7 @@ gametest(
     expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
     expect(held === "furn:kit_house", `tapping a kit block shouldn't use up the kit in the hand (holding ${held})`);
   },
-  { maxTicks: 1500, batch: BATCH },
+  { maxTicks: 1500, batch: BATCH, structure: BIG_FLOOR },
 );
 
 // ===== something a player built is in the way: nothing is touched =====
@@ -1007,7 +1008,7 @@ gametest(
     cleanUp(test, site);
     expect(event !== undefined, "control: with the spot clear the house should build");
   },
-  { maxTicks: 1800, batch: BATCH },
+  { maxTicks: 1800, batch: BATCH, structure: BIG_FLOOR },
 );
 
 gametest(
@@ -1035,7 +1036,7 @@ gametest(
     expect(refused, "the house was built on top of a player standing in its wall");
     expect(event !== undefined, "control: with the player out of the way the house should build");
   },
-  { maxTicks: 1500, batch: BATCH },
+  { maxTicks: 1500, batch: BATCH, structure: BIG_FLOOR },
 );
 
 // ===== a Cooper City room add-on is off: unknown blocks become their vanilla stand-in =====
@@ -1520,7 +1521,7 @@ gametest(
     expect(Object.keys(litter).length === 0, `the house left items lying around: ${listOf(litter)}`);
     expect(after.sees !== "building" && after.particles === 0, `the house should be off the record, but the Wrecking Ball still shows ${JSON.stringify(after)}`);
   },
-  { maxTicks: 2600, batch: WRECK_BATCH },
+  { maxTicks: 2600, batch: WRECK_BATCH, structure: BIG_FLOOR },
 );
 
 gametest(
@@ -1903,7 +1904,7 @@ for (const facing of FACINGS)
       expect(same, "a house was built into a player's wall at roof height");
       expect(kept === "furn:kit_house", `a refused tap used the kit up (holding ${kept})`);
     },
-    { maxTicks: 600, batch: OVERLAP_BATCH },
+    { maxTicks: 600, batch: OVERLAP_BATCH, structure: BIG_FLOOR },
   );
 
 // ===== the biggest building a kit may build (Core's MAX_SIZE, 24 x 24 x 12 since 2027-01-01) =====
