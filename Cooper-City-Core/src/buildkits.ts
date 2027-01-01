@@ -5,7 +5,9 @@
 // A build is a "job" that a ticker works on a little every tick, so nothing lags:
 //   clear (natural blocks in the way, top down; a tree whose trunk is in the way goes whole) -> foundation (fill gaps under the floor) -> build (a layer, a pause, the next) -> finish (a farm's animals move into their pens).
 // Jobs are saved in a world dynamic property after every layer, so a build that was cut short (the world closed,
-// the chunk unloaded) carries on when the place is loaded again. Every step can be repeated safely.
+// the chunk unloaded, /reload) carries on when the place is loaded again. Every step can be repeated safely. The saved
+// jobs are read back before anything else looks at the jobs (loadJobs), so nothing can overwrite them unread, and a
+// cell that keeps failing is left out instead of stopping the build: a build always finishes.
 //
 // Taking a building down again (the Wrecking Ball, ./wrecker.ts) is a job of the same kind, phase DEMOLISH: top layer
 // first, only the building's own cells. Which buildings there are is remembered in a second world dynamic property
@@ -138,6 +140,12 @@ const BUILT_EVENT = "furn:kit_built";
 const REMOVED_EVENT = "furn:kit_removed";
 /** World dynamic property that remembers unfinished builds (and buildings being taken down). */
 const JOBS_PROPERTY = "furn:build_jobs";
+/** For the GameTests: `/scriptevent furn:kit_jobs forget` drops the jobs from memory as a script reload does (they
+ *  come back from JOBS_PROPERTY by themselves); `... fail <x> <y> <z>` makes placing the block there throw, like a
+ *  block that can't be placed; `... fail off` ends that. */
+const JOBS_EVENT = "furn:kit_jobs";
+/** A cell that throws this many times in a row is left out, and the build goes on with the next one. */
+const CELL_TRIES = 3;
 /** World dynamic property that remembers the finished buildings (./blueprints/records.ts: at most MAX_RECORDS). */
 const RECORDS_PROPERTY = "furn:built_buildings";
 /** The House Kit's car (Cooper City Cars): this entity, in the colour of its spawn event furn:<colour>. Not doubled: no
@@ -274,16 +282,37 @@ interface Job {
 const jobs: Job[] = [];
 let ticker: number | undefined;
 
+/** Whether the saved jobs have been read back since the script started (loadJobs). */
+let loaded = false;
+
 function saveJobs(): void {
+  // Never write before the saved jobs are read back: that would wipe builds that were cut short.
+  if (!loadJobs()) return;
   safe("kit save", () => {
-    const data = jobs.map((j) => ({ b: j.bp.id, d: j.dimension, x: j.origin.x, y: j.origin.y, z: j.origin.z, f: j.facing, p: j.phase, l: j.layer, ...(j.options ? { o: j.options } : {}) }));
+    const data = jobs.map((j) => ({ b: j.bp.id, d: j.dimension, x: j.origin.x, y: j.origin.y, z: j.origin.z, f: j.facing, p: j.phase, l: j.layer, ...(j.index > 0 ? { i: j.index } : {}), ...(j.options ? { o: j.options } : {}) }));
     world.setDynamicProperty(JOBS_PROPERTY, data.length > 0 ? JSON.stringify(data) : undefined);
   });
 }
 
-/** After the world loads: carry on with the builds that were cut short (each from the start of its layer). */
-function resumeJobs(): void {
-  const raw = world.getDynamicProperty(JOBS_PROPERTY);
+/**
+ * Reads the saved jobs back once after the script starts (the world loaded, or /reload), and carries on with the
+ * builds that were cut short, each from the cell it had reached. Called by worldLoad, on the first tick, and before
+ * anything uses or saves the jobs. Returns false while the world can't be read yet.
+ */
+function loadJobs(): boolean {
+  if (loaded) return true;
+  let raw: unknown;
+  try {
+    raw = world.getDynamicProperty(JOBS_PROPERTY);
+  } catch {
+    return false; // too early: the world isn't loaded yet
+  }
+  loaded = true;
+  safe("kit resume", () => resumeJobs(raw));
+  return true;
+}
+
+function resumeJobs(raw: unknown): void {
   if (typeof raw !== "string") return;
   let data: unknown;
   try {
@@ -299,7 +328,8 @@ function resumeJobs(): void {
     if (jobs.some((o) => o.dimension === j.d && o.origin.x === j.x && o.origin.y === j.y && o.origin.z === j.z)) continue;
     const o = j.o;
     const options: BuiltOptions | undefined = o && typeof o === "object" ? { floors: o.floors === 2 ? 2 : 1, garage: o.garage === true, ...residents(o.people ?? (o.resident === true ? 1 : 0), o.kids), car: CAR_COLOURS.includes(o.car) ? o.car : null, ...houseColours(o) } : undefined;
-    jobs.push({ bp, dimension: j.d, origin: { x: j.x, y: j.y, z: j.z }, facing: j.f, phase: j.p, layer: j.l, index: 0, wait: 0, asleep: false, perms: new Map(), errors: 0, ...(j.p === DEMOLISH ? { tree: [] } : {}), ...(options ? { options } : {}) });
+    const index = typeof j.i === "number" && Number.isInteger(j.i) && j.i >= 0 ? j.i : 0;
+    jobs.push({ bp, dimension: j.d, origin: { x: j.x, y: j.y, z: j.z }, facing: j.f, phase: j.p, layer: j.l, index, wait: 0, asleep: false, perms: new Map(), errors: 0, ...(j.p === DEMOLISH ? { tree: [] } : {}), ...(options ? { options } : {}) });
   }
   saveJobs();
   startTicker();
@@ -323,14 +353,13 @@ function tick(): void {
     try {
       budget -= work(job, budget);
     } catch (err) {
-      // A bug must not loop forever: give the job a few tries, then drop it.
+      // Something went wrong outside a cell (cells look after themselves in work()): never give up on the building,
+      // look again later without holding up the others.
       job.wait = RETRY_TICKS;
-      if (++job.errors >= 3) {
-        safe("kit build", () => {
-          throw err;
-        });
-        drop(job);
-      }
+      job.asleep = true;
+      safe("kit build", () => {
+        throw err;
+      });
     }
   }
   if (jobs.length === 0 && ticker !== undefined) {
@@ -398,15 +427,31 @@ function work(job: Job, budget: number): number {
     }
     const col = job.index % cols;
     const row = Math.floor(job.index / cols);
-    const cost =
-      job.phase === CLEAR ? clearCell(job, dimension, col, row)
-      : job.phase === FOUNDATION ? foundCell(job, dimension, col, row)
-      : job.phase === DEMOLISH ? demolishCell(job, dimension, col, row)
-      : buildCell(job, dimension, col, row);
+    let cost: number;
+    try {
+      cost =
+        job.phase === CLEAR ? clearCell(job, dimension, col, row)
+        : job.phase === FOUNDATION ? foundCell(job, dimension, col, row)
+        : job.phase === DEMOLISH ? demolishCell(job, dimension, col, row)
+        : buildCell(job, dimension, col, row);
+    } catch (err) {
+      // One cell that can't be done must not stop the building: a few tries, then it is left out.
+      safe("kit cell", () => {
+        throw err;
+      });
+      if (++job.errors < CELL_TRIES) {
+        job.wait = RETRY_TICKS;
+        return used + 1;
+      }
+      cost = 1;
+    }
     if (cost < 0) {
-      // Not loaded (the players walked away): look again later, from this cell.
+      // Not loaded (the players walked away): look again later, from this cell (saved, for a world closed meanwhile).
       job.wait = RETRY_TICKS;
-      job.asleep = true;
+      if (!job.asleep) {
+        job.asleep = true;
+        saveJobs();
+      }
       return used;
     }
     job.asleep = false;
@@ -468,6 +513,7 @@ function buildCell(job: Job, dimension: Dimension, col: number, row: number): nu
   const b = blockAt(dimension, worldPos(job.bp, job.origin, job.facing, [col, row, job.layer]));
   if (!b) return -1;
   if (b.typeId === perm.type.id || !(b.isAir || isNatural(b))) return 1;
+  if (failAt === keyOf(b.location)) throw new Error(`test: can't place ${perm.type.id} at ${failAt}`);
   // Core's custom components run for this like for a player placing the block: multi-block pieces
   // fill their other cells, couches and rugs join their neighbours.
   b.setPermutation(perm);
@@ -681,6 +727,7 @@ export const builtCount = (blueprint: string): number => loadRecords().filter((r
 
 /** What the builders are doing right now with the building whose kit stands (or stood) at `origin`, or that the block `at` belongs to. */
 export function workAt(dimension: Dimension, where: { origin: Vector3 } | { at: Vector3 }): { bp: Blueprint; demolishing: boolean } | undefined {
+  loadJobs();
   const job = jobs.find((j) => j.dimension === dimension.id && ("origin" in where ? keyOf(j.origin) === keyOf(where.origin) : inFootprint(j.bp, j.origin, j.facing, where.at)));
   return job ? { bp: job.bp, demolishing: job.phase === DEMOLISH } : undefined;
 }
@@ -851,6 +898,7 @@ export function startDemolition(dimension: Dimension, origin: Vector3, player?: 
     tell(MESSAGES.notRecorded);
     return false;
   }
+  loadJobs();
   const stale = jobs.length >= MAX_JOBS ? jobs.find((j) => j.asleep) : undefined;
   if (jobs.length >= MAX_JOBS && !stale) {
     tell(MESSAGES.busy);
@@ -1083,6 +1131,7 @@ function playerInTheWay(bp: Blueprint, dimension: Dimension, origin: Vector3, fa
  * itself, so a player sees why a spot is refused before trying. `origin` is where the kit stands or would stand.
  */
 export function checkSpot(bp: Blueprint, dimension: Dimension, origin: Vector3, facing: Cardinal): Spot {
+  loadJobs();
   if (jobs.some((j) => j.dimension === dimension.id && j.origin.x === origin.x && j.origin.y === origin.y && j.origin.z === origin.z)) return { problem: "underway" };
   const found = overlap(bp, dimension, origin, facing) ?? survey(bp, dimension, origin, facing);
   if (found.problem !== "none") return found;
@@ -1099,6 +1148,7 @@ export function startBuild(bp: Blueprint, dimension: Dimension, origin: Vector3,
     if (player?.isValid) player.sendMessage(message);
   };
   // Full: a build that is waiting for its far-away place to load makes room (it stays as far as it got); otherwise, later.
+  loadJobs();
   const stale = jobs.length >= MAX_JOBS ? jobs.find((j) => j.asleep) : undefined;
   if (jobs.length >= MAX_JOBS && !stale) {
     tell(MESSAGES.busy);
@@ -1177,6 +1227,25 @@ function onBuildEvent(message: string, source?: { dimension: Dimension }): void 
   else startBuild(bp, dimension, { x, y, z }, facing, player);
 }
 
+/** Where placing a block throws (the GameTests' `furn:kit_jobs fail`), or undefined. */
+let failAt: string | undefined;
+
+/** `/scriptevent furn:kit_jobs forget` / `fail <x> <y> <z>` / `fail off`: see JOBS_EVENT. */
+function onJobsEvent(message: string): void {
+  const [what, ...rest] = message.trim().split(/\s+/);
+  if (what === "forget") {
+    // What a script reload leaves: no jobs in memory, no ticker. The next look at the jobs reads them back.
+    jobs.length = 0;
+    if (ticker !== undefined) system.clearRun(ticker);
+    ticker = undefined;
+    loaded = false;
+    system.run(() => safe("kit resume", () => void loadJobs()));
+  } else if (what === "fail") {
+    const at = rest.map((w) => Math.floor(Number(w)));
+    failAt = at.length === 3 && at.every(Number.isFinite) ? keyOf({ x: at[0], y: at[1], z: at[2] }) : undefined;
+  }
+}
+
 /** Called once by main.ts. */
 export function registerBuildKits(): void {
   system.beforeEvents.startup.subscribe(({ blockComponentRegistry }) => {
@@ -1184,10 +1253,13 @@ export function registerBuildKits(): void {
       onPlayerInteract: ({ block, player }) => safe("kit tap", () => useKit(block, player)),
     });
   });
-  world.afterEvents.worldLoad.subscribe(() => safe("kit resume", resumeJobs));
+  // The saved jobs come back when the world has loaded, and on the first tick after a /reload (whichever comes first).
+  world.afterEvents.worldLoad.subscribe(() => safe("kit resume", () => void loadJobs()));
+  system.run(() => safe("kit resume", () => void loadJobs()));
   system.afterEvents.scriptEventReceive.subscribe(
     (e) => {
       if (e.id === BUILD_EVENT) safe("kit event", () => onBuildEvent(e.message, e.sourceEntity ?? e.sourceBlock));
+      else if (e.id === JOBS_EVENT) safe("kit jobs event", () => onJobsEvent(e.message));
     },
     { namespaces: ["furn"] },
   );

@@ -1983,3 +1983,95 @@ gametest(
   },
   { maxTicks: 3600, batch: BIGGEST_BATCH, structure: BIG_FLOOR },
 );
+
+// ===== a build always finishes: after a script reload, with another build started meanwhile, with a cell that fails =====
+/** Their own batch: `furn:kit_jobs forget` drops every build from Core's memory, also those of other tests. */
+const RESUME_BATCH = `${BATCH}-resume`;
+/** The test hut with its kit at `kit` (relative), facing south. */
+const hutAt = (kit: Vector3): Site => ({ ...siteFor(SELFTEST, "south"), kit });
+function buildHutAt(test: Test, site: Site): void {
+  const w = test.worldBlockLocation(site.kit);
+  built.delete(keyOf(w));
+  system.sendScriptEvent("furn:build_kit", `selftest ${w.x} ${w.y} ${w.z} south`);
+}
+
+gametest(
+  "cooper-city",
+  "kit_build_finishes_after_a_reload",
+  async (test) => {
+    // A house is rising when the script reloads (what /reload or leaving the world does to Core's memory). It must carry on by itself.
+    const bp = BLUEPRINTS.house;
+    const site = siteFor(bp, "south");
+    placeKit(test, site);
+    await test.idle(2);
+    tapKit(test, site);
+    // Wait for the walls (layer 2) to be going up, then reload.
+    const walls = (): number => {
+      let n = 0;
+      eachCell(site, (ch, at, cell) => {
+        if (cell[2] === 2 && ch !== " " && ch !== "." && !test.getBlock(at).isAir) n++;
+      });
+      return n;
+    };
+    let waited = 0;
+    while (walls() === 0 && waited < 600) {
+      await test.idle(1);
+      waited++;
+    }
+    const before = walls();
+    system.sendScriptEvent("furn:kit_jobs", "forget");
+    const { event, ticks } = await waitBuilt(test, site, 1500);
+    await test.idle(5);
+    const { wrong, blocks } = event ? compare(test, site) : { wrong: ["not built"], blocks: 0 };
+    note(test, "cooper-city:kit_build_finishes_after_a_reload", `reloaded ${waited} ticks after the tap with ${before} wall blocks up; ${event ? `finished ${ticks} ticks later, ${blocks} blocks, ${wrong.length} wrong` : `NOT finished after ${ticks} ticks`}`);
+    cleanUp(test, site);
+    expect(before > 0, "the walls never started going up: the reload came too early to show anything");
+    expect(event !== undefined, `the house that was rising when the script reloaded wasn't finished ${ticks} ticks later`);
+    expect(wrong.length === 0, `the house finished after the reload has ${wrong.length} wrong blocks: ${wrong.slice(0, 5).join("; ")}`);
+  },
+  { maxTicks: 2400, batch: RESUME_BATCH },
+);
+
+gametest(
+  "cooper-city",
+  "kit_reload_keeps_a_build_when_another_starts",
+  async (test) => {
+    // Right after a reload, before Core has looked at its saved builds, a second build starts. It must not wipe the first.
+    const first = hutAt({ x: 2, y: FLOOR_Y + 1, z: 2 });
+    const second = hutAt({ x: 9, y: FLOOR_Y + 1, z: 9 });
+    buildHutAt(test, first);
+    system.sendScriptEvent("furn:kit_jobs", "forget");
+    buildHutAt(test, second);
+    const a = await waitBuilt(test, first, 400);
+    const b = await waitBuilt(test, second, 100);
+    note(test, "cooper-city:kit_reload_keeps_a_build_when_another_starts", `hut rising at the reload: ${a.event ? `finished after ${a.ticks} ticks` : "NOT finished"}; hut started right after it: ${b.event ? "finished" : "NOT finished"}`);
+    cleanUp(test, first);
+    cleanUp(test, second);
+    expect(a.event !== undefined, "the hut that was rising at the reload was forgotten when the next build started");
+    expect(b.event !== undefined, "control: the hut started after the reload should be finished too");
+  },
+  { maxTicks: 700, batch: RESUME_BATCH },
+);
+
+gametest(
+  "cooper-city",
+  "kit_leaves_out_a_cell_that_fails",
+  async (test) => {
+    // Placing one floor block of the hut throws every time: the hut is finished without it.
+    const site = hutAt({ x: 6, y: FLOOR_Y + 1, z: 6 });
+    const bad = cellPos(site, 0, 0, 0);
+    const w = test.worldBlockLocation(bad);
+    system.sendScriptEvent("furn:kit_jobs", `fail ${w.x} ${w.y} ${w.z}`);
+    buildHutAt(test, site);
+    const { event, ticks } = await waitBuilt(test, site, 600);
+    system.sendScriptEvent("furn:kit_jobs", "fail off");
+    const badId = test.getBlock(bad).typeId;
+    const floor = [0, 1, 2].flatMap((c) => [0, 1, 2].map((r) => test.getBlock(cellPos(site, c, r, 0)).typeId));
+    const bricks = floor.filter((id) => id === "minecraft:stone_bricks").length;
+    note(test, "cooper-city:kit_leaves_out_a_cell_that_fails", `one floor cell fails every time: hut ${event ? `finished after ${ticks} ticks` : `NOT finished after ${ticks} ticks`}, ${bricks}/9 floor blocks placed, the failing cell is ${badId}`);
+    cleanUp(test, site);
+    expect(event !== undefined, `with one cell that can't be placed the hut wasn't finished after ${ticks} ticks`);
+    expect(bricks === 8 && badId !== "minecraft:stone_bricks", `the other 8 floor blocks should be placed and the failing one left out: ${bricks} placed, the failing cell is ${badId}`);
+  },
+  { maxTicks: 800, batch: RESUME_BATCH },
+);
