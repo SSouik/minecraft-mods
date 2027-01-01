@@ -1,18 +1,18 @@
 // The House Kit's options (Cooper City Town, 2026-12-28): before a house is built the player chooses, in a form,
-// a garage, whether someone lives there, and a family car (only with Cooper City Cars). The choices are remembered per
+// a garage, how many people live there (and how many of them are kids), and a family car (only with Cooper City Cars). The choices are remembered per
 // player and the next form starts from them; the placement map (./kitplacer.ts) already shows the last choices'
 // footprint (a garage is wider). The data (the garage and driveway blueprints, the options) is ./blueprints/house-options.ts.
 //
 // buildHouse() is the one way a house is built: the form's Build button, a House Kit block of the old kind
 // (./buildkits.ts: the player's last choices), `/scriptevent furn:build_kit house <x> <y> <z> <facing> [garage]
-// [resident] [car=<none|random|colour>]`, and the GameTests. A form can't be clicked in a GameTest, so
-// `/scriptevent furn:house_answer <player name> cancel|build [garage] [resident] [car=...]` answers that player's next
+// [people=<0-4>] [kids=<n>] [car=<none|random|colour>]`, and the GameTests. A form can't be clicked in a GameTest, so
+// `/scriptevent furn:house_answer <player name> cancel|build [garage] [people=..] [kids=..] [car=...]` answers that player's next
 // House form instead of showing it.
 import { EntityTypes, Player, system, world, type Dimension, type Vector3 } from "@minecraft/server";
 import { ModalFormData } from "@minecraft/server-ui";
 import { blueprintOf, safe, setHouseBuilder, startBuild } from "./buildkits.js";
 import {
-  CAR_CHOICES, CAR_COLOURS, DEFAULT_HOUSE_OPTIONS, houseOptionsFromWords, houseVariantId, parseHouseOptions,
+  CAR_CHOICES, CAR_COLOURS, DEFAULT_HOUSE_OPTIONS, MAX_PEOPLE, houseOptionsFromWords, houseVariantId, parseHouseOptions, residents,
   type Blueprint, type BuiltOptions, type CarChoice, type Cardinal, type HouseOptions,
 } from "./blueprints/index.js";
 
@@ -24,7 +24,8 @@ const FAMILY_CAR = "furn:family_car";
 const FORM = {
   title: "Build a House",
   garage: "Garage (with a driveway)",
-  resident: "Someone lives here\n§7Off: it's your own house",
+  people: "People who live here\n§70: it's your own house",
+  kids: "How many of them are kids",
   car: "Car",
   build: "Build",
 };
@@ -88,7 +89,7 @@ export function buildHouse(dimension: Dimension, origin: Vector3, facing: Cardin
   const bp = variantOf(options);
   if (!bp) return false;
   const car = !carsLoaded() || options.car === "none" ? null : options.car === "random" ? CAR_COLOURS[Math.floor(Math.random() * CAR_COLOURS.length)] : options.car;
-  const built: BuiltOptions = { garage: options.garage, resident: options.resident, car };
+  const built: BuiltOptions = { garage: options.garage, ...residents(options.people, options.kids), car };
   return startBuild(bp, dimension, origin, facing, player, built);
 }
 
@@ -118,22 +119,23 @@ export function chooseAndBuildHouse(player: Player, origin: Vector3, facing: Car
   const form = new ModalFormData()
     .title(FORM.title)
     .toggle(FORM.garage, { defaultValue: last.garage })
-    .toggle(FORM.resident, { defaultValue: last.resident });
+    .slider(FORM.people, 0, MAX_PEOPLE, { defaultValue: last.people, valueStep: 1 })
+    .slider(FORM.kids, 0, MAX_PEOPLE, { defaultValue: last.kids, valueStep: 1 });
   if (cars) form.dropdown(FORM.car, CAR_CHOICES.map((c) => CAR_LABELS[c]), { defaultValueIndex: Math.max(0, CAR_CHOICES.indexOf(last.car)) });
   form.submitButton(FORM.build);
   form
     .show(player)
     .then((r) => {
       if (r.canceled || !r.formValues) return;
-      const [garage, resident, car] = r.formValues;
+      const [garage, people, kids, car] = r.formValues;
       // Without Cooper City Cars the last car choice is kept for a world where it is on.
       const choice = cars && typeof car === "number" ? (CAR_CHOICES[car] ?? "none") : last.car;
-      safe("house build", () => answer({ garage: garage === true, resident: resident === true, car: choice }));
+      safe("house build", () => answer({ garage: garage === true, ...residents(people, kids), car: choice }));
     })
     .catch(() => undefined);
 }
 
-/** `/scriptevent furn:house_answer <player name> cancel|build [garage] [resident] [car=...]`: answers that player's next House form. */
+/** `/scriptevent furn:house_answer <player name> cancel|build [garage] [people=..] [kids=..] [car=...]`: answers that player's next House form. */
 function onAnswerEvent(message: string): void {
   const [name, what, ...words] = message.trim().split(/\s+/);
   if (!name || (what !== "cancel" && what !== "build")) return;

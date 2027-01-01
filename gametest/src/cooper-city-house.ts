@@ -1,6 +1,6 @@
-// Cooper City Town, the House Kit's options (2026-12-28): a garage, someone who lives there, a family car. Core's
+// Cooper City Town, the House Kit's options (2026-12-28): a garage, who lives there (people, kids), a family car. Core's
 // src/houseoptions.ts asks in a form and builds with buildHouse(); a form can't be clicked here, so the tests build
-// with `/scriptevent furn:build_kit house <x> <y> <z> <facing> [garage] [resident] [car=<colour>]` (the same
+// with `/scriptevent furn:build_kit house <x> <y> <z> <facing> [garage] [people=<n>] [kids=<n>] [car=<colour>]` (the same
 // buildHouse()) or answer a simulated player's next form with `/scriptevent furn:house_answer <name> cancel|build ...`.
 // The blueprints of the garage and driveway houses come from Core's compiled src/blueprints (house-options.ts).
 import { Direction, type Entity, GameMode, ItemStack, system, type Vector3 } from "@minecraft/server";
@@ -41,7 +41,7 @@ interface Built {
   blueprint: string;
   kit: Vector3;
   facing: string;
-  options?: { garage: boolean; resident: boolean; car: string | null };
+  options?: { garage: boolean; people: number; kids: number; car: string | null };
 }
 const keyOf = (p: Vector3): string => `${p.x},${p.y},${p.z}`;
 const built = new Map<string, Built>();
@@ -190,7 +190,7 @@ for (const facing of FACINGS)
       await test.idle(10);
       const { wrong, blocks } = compare(test, site);
       if (event!.blueprint !== "house_garage" || event!.facing !== facing) wrong.push(`the built event says ${event!.blueprint} facing ${event!.facing}`);
-      if (JSON.stringify(event!.options) !== JSON.stringify({ garage: true, resident: false, car: null })) wrong.push(`the built event's options are ${JSON.stringify(event!.options)}`);
+      if (JSON.stringify(event!.options) !== JSON.stringify({ garage: true, people: 0, kids: 0, car: null })) wrong.push(`the built event's options are ${JSON.stringify(event!.options)}`);
       // The garage door: open 3 wide and 2 high, the driveway in front of it.
       for (let c = 11; c <= 13; c++)
         for (const l of [1, 2]) if (!test.getBlock(cellPos(site, c, 7, l)).isAir) wrong.push(`the garage door at [${c},7,${l}] is blocked`);
@@ -236,15 +236,15 @@ gametest(
   { maxTicks: 2200, batch: BATCH, structure: BIG_FLOOR },
 );
 
-// ===== someone lives here: only when chosen, and they move out when the house comes down =====
+// ===== who lives here: as many people and kids as chosen, and they all move out when the house comes down =====
 gametest(
   CLS,
-  "house_resident_only_when_chosen",
+  "house_residents_as_many_as_chosen",
   async (test) => {
     const site = siteFor(HOUSE, "west");
     buildHouse(test, site, "");
     await waitFor(test, () => builtAt(test, site) !== undefined, 1500);
-    expect(builtAt(test, site) !== undefined, "the house without a resident wasn't built");
+    expect(builtAt(test, site) !== undefined, "the house where nobody lives wasn't built");
     await test.idle(20);
     const nobody = entitiesOnSite(test, site, TOWNSPERSON).length;
     const down1 = await demolish(test, site);
@@ -252,23 +252,25 @@ gametest(
     cleanUp(test, site);
     await test.idle(5);
 
-    buildHouse(test, site, "resident");
+    // The most there can be: 4 people, 2 of them kids.
+    buildHouse(test, site, "people=4 kids=2");
     const ticks = await waitFor(test, () => builtAt(test, site) !== undefined, 1500);
     const event = builtAt(test, site);
-    expect(event !== undefined, `the house with a resident wasn't built after ${ticks} ticks`);
+    expect(event !== undefined, `the house with 4 people wasn't built after ${ticks} ticks`);
     await test.idle(20);
     const residents = entitiesOnSite(test, site, TOWNSPERSON);
-    const kid = residents.some((p) => p.getProperty("furn:kid") === true);
-    const job = residents.map((p) => String(p.getProperty("furn:job"))).join(",");
+    const kids = residents.filter((p) => p.getProperty("furn:kid") === true).length;
+    const jobs = [...new Set(residents.map((p) => String(p.getProperty("furn:job"))))].join(",");
+    const names = new Set(residents.map((p) => p.nameTag)).size;
     const down2 = await demolish(test, site);
-    // The resident says goodbye, waves and is gone in a puff.
+    // They say goodbye, wave and are gone in a puff.
     const gone = await waitFor(test, () => residents.every((p) => !p.isValid), 200);
-    note(test, `${CLS}:house_resident_only_when_chosen`, `nobody chosen: ${nobody} townspeople; resident chosen: ${residents.length} (job ${job}, ${kid ? "a kid" : "a grown-up"}), options ${JSON.stringify(event!.options)}; house down after ${down2} ticks, the resident gone ${gone} ticks later`);
+    note(test, `${CLS}:house_residents_as_many_as_chosen`, `nobody chosen: ${nobody} townspeople; 4 people, 2 kids chosen: ${residents.length} moved in, ${kids} kids, jobs ${jobs}, ${names} different names, options ${JSON.stringify(event!.options)}; house down after ${down2} ticks, all gone ${gone} ticks later`);
     cleanUp(test, site);
     expect(nobody === 0, `${nobody} townspeople moved into a house where nobody was chosen`);
-    expect(residents.length === 1 && !kid && job === "none", `one grown-up without a job should move in, found ${residents.length} (${job}, ${kid ? "kid" : "grown-up"})`);
-    expect(event!.options?.resident === true, `the built event's options say ${JSON.stringify(event!.options)}`);
-    expect(residents.every((p) => !p.isValid), "the resident didn't move out when the house came down");
+    expect(residents.length === 4 && kids === 2 && jobs === "none", `4 people without a job, 2 of them kids, should move in, found ${residents.length} (${kids} kids, jobs ${jobs})`);
+    expect(event!.options?.people === 4 && event!.options.kids === 2, `the built event's options say ${JSON.stringify(event!.options)}`);
+    expect(residents.every((p) => !p.isValid), `${residents.filter((p) => p.isValid).length} of them didn't move out when the house came down`);
   },
   { maxTicks: 4000, batch: BATCH, structure: BIG_FLOOR },
 );
@@ -387,16 +389,18 @@ gametest(
     const cancelled = builtAt(test, site) === undefined && kitCell === "minecraft:air" && test.getBlock(cellPos(site, 0, 0, 1)).isAir;
     const kits = player.getComponent("minecraft:inventory")?.container.getItem(0)?.amount ?? 0;
 
-    // Build with a garage and a resident: the house with its garage rises, one kit is used.
+    // Build with a garage and 3 people, 1 of them a kid: the house with its garage rises, one kit is used.
     await test.idle(25);
-    system.sendScriptEvent("furn:house_answer", `${player.name} build garage resident`);
+    system.sendScriptEvent("furn:house_answer", `${player.name} build garage people=3 kids=1`);
     await test.idle(2);
     player.useItemInSlotOnBlock(0, floor, Direction.Up);
     const ticks = await waitFor(test, () => builtAt(test, site) !== undefined, 2400);
     const event = builtAt(test, site);
     await test.idle(20);
     const left = player.getComponent("minecraft:inventory")?.container.getItem(0)?.amount ?? 0;
-    const residents = entitiesOnSite(test, site, TOWNSPERSON).length;
+    const people = entitiesOnSite(test, site, TOWNSPERSON);
+    const residents = people.length;
+    const kids = people.filter((p) => p.getProperty("furn:kid") === true).length;
     // The map now shows the last choice: the house with a garage.
     player.lookAtLocation({ x: floor.x + 0.5, y: floor.y + 1, z: floor.z + 3.5 }, LookDuration.Continuous);
     await test.idle(30);
@@ -404,15 +408,15 @@ gametest(
     note(
       test,
       `${CLS}:house_form_cancel_builds_nothing_and_build_builds_the_choice`,
-      `blocked spot: ${refusedFirst ? "no form, nothing built" : "BUILT"}; map before: ${before.blueprint} (${String(before.cells)} tiles); cancel: ${cancelled ? "nothing built" : "BUILT"}, ${kits} kits kept; build garage + resident: ${event?.blueprint ?? "nothing"} in ${ticks} ticks, ${residents} resident, ${left} kit left; map afterwards: ${after.blueprint} (${String(after.cells)} tiles)`,
+      `blocked spot: ${refusedFirst ? "no form, nothing built" : "BUILT"}; map before: ${before.blueprint} (${String(before.cells)} tiles); cancel: ${cancelled ? "nothing built" : "BUILT"}, ${kits} kits kept; build garage + 3 people (1 kid): ${event?.blueprint ?? "nothing"} in ${ticks} ticks, ${residents} moved in (${kids} kids), ${left} kit left; map afterwards: ${after.blueprint} (${String(after.cells)} tiles)`,
     );
     cleanUp(test, site);
     expect(refusedFirst, "a tap on a blocked spot built something or used the kit");
     expect(before.blueprint === "house", `with no choices the map should show the house, shows ${before.blueprint}`);
     expect(cancelled && kits === 2, `cancelling the form should build nothing and keep both kits (${cancelled ? "nothing built" : "built"}, ${kits} kits)`);
-    expect(event?.blueprint === "house_garage" && event.options?.garage === true && event.options.resident === true, `the form's choice built ${event?.blueprint} with ${JSON.stringify(event?.options)}`);
+    expect(event?.blueprint === "house_garage" && event.options?.garage === true && event.options.people === 3 && event.options.kids === 1, `the form's choice built ${event?.blueprint} with ${JSON.stringify(event?.options)}`);
     expect(left === 1, `building should use up one kit, ${left} left`);
-    expect(residents === 1, `${residents} townspeople moved in, 1 was chosen`);
+    expect(residents === 3 && kids === 1, `${residents} townspeople (${kids} kids) moved in, 3 (1 kid) were chosen`);
     expect(after.blueprint === "house_garage", `the map should show the last choice (house_garage), shows ${after.blueprint}`);
   },
   { maxTicks: 3600, batch: BATCH, structure: BIG_FLOOR },

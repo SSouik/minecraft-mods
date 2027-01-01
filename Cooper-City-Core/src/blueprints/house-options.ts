@@ -1,4 +1,4 @@
-// The House Kit's options (2026-12-28): a garage, someone who lives there, a family car. The player picks them in a
+// The House Kit's options (2026-12-28): a garage, who lives there (how many people, how many of them kids), a family car. The player picks them in a
 // form before the house is built (../houseoptions.ts); this file is the data and the pure maths, no game imports
 // (Node tests it: tools/test/cooper-city-blueprints.test.mjs).
 //
@@ -17,15 +17,28 @@ export type CarColour = (typeof CAR_COLOURS)[number];
 export type CarChoice = "none" | "random" | CarColour;
 export const CAR_CHOICES: CarChoice[] = ["none", "random", ...CAR_COLOURS];
 
+/** At most this many townspeople live in one house. */
+export const MAX_PEOPLE = 4;
+
 export interface HouseOptions {
   /** A 1-car garage on the right of the house, with a short driveway. */
   garage: boolean;
-  /** A townsperson (a grown-up, no job, any look) moves in. Off: the house is the players' own. */
-  resident: boolean;
+  /** How many townspeople (no job, any look) move in, 0 to MAX_PEOPLE. 0: the house is the players' own. */
+  people: number;
+  /** How many of them are kids, 0 to `people`. */
+  kids: number;
   car: CarChoice;
 }
 /** The form starts with these the first time; later with the player's last choices. */
-export const DEFAULT_HOUSE_OPTIONS: HouseOptions = { garage: false, resident: false, car: "none" };
+export const DEFAULT_HOUSE_OPTIONS: HouseOptions = { garage: false, people: 0, kids: 0, car: "none" };
+
+/** A whole number from 0 to `max`; anything else is 0. */
+const count = (n: unknown, max: number): number => (typeof n === "number" && Number.isFinite(n) ? Math.min(max, Math.max(0, Math.round(n))) : 0);
+/** People and kids that make sense together: at most MAX_PEOPLE people, at most as many kids as people. */
+export function residents(people: unknown, kids: unknown): { people: number; kids: number } {
+  const p = count(people, MAX_PEOPLE);
+  return { people: p, kids: count(kids, p) };
+}
 
 /** Options from saved text (a player dynamic property) or anything else: unknown parts are the defaults. */
 export function parseHouseOptions(raw: unknown): HouseOptions {
@@ -38,25 +51,32 @@ export function parseHouseOptions(raw: unknown): HouseOptions {
     }
   }
   const o = typeof data === "object" && data !== null ? (data as Record<string, unknown>) : {};
+  // Saved before the people count (2026-12-28): `resident: true` was one person.
+  const people = o.people === undefined && o.resident === true ? 1 : o.people;
   return {
     garage: o.garage === true,
-    resident: o.resident === true,
+    ...residents(people, o.kids),
     car: CAR_CHOICES.includes(o.car as CarChoice) ? (o.car as CarChoice) : DEFAULT_HOUSE_OPTIONS.car,
   };
 }
 
 /**
- * Options from words, as `/scriptevent furn:build_kit house <x> <y> <z> <facing> garage resident car=red` and the
- * GameTests write them: "garage", "resident", "car=<none|random|colour>". Words it doesn't know are left out.
+ * Options from words, as `/scriptevent furn:build_kit house <x> <y> <z> <facing> garage people=3 kids=1 car=red`
+ * and the GameTests write them: "garage", "people=<0-4>", "kids=<0-people>", "resident" (the same as people=1),
+ * "car=<none|random|colour>". Words it doesn't know are left out.
  */
 export function houseOptionsFromWords(words: string[]): HouseOptions {
   const options: HouseOptions = { ...DEFAULT_HOUSE_OPTIONS };
+  let people: unknown = 0;
+  let kids: unknown = 0;
   for (const word of words.map((w) => w.toLowerCase())) {
     if (word === "garage") options.garage = true;
-    else if (word === "resident") options.resident = true;
+    else if (word === "resident") people = 1;
+    else if (word.startsWith("people=")) people = Number(word.slice(7));
+    else if (word.startsWith("kids=")) kids = Number(word.slice(5));
     else if (word.startsWith("car=") && CAR_CHOICES.includes(word.slice(4) as CarChoice)) options.car = word.slice(4) as CarChoice;
   }
-  return options;
+  return { ...options, ...residents(people, kids) };
 }
 
 /** The blueprint id the options build: "house", "house_garage" (the car, if any, in the garage) or "house_driveway" (a car, no garage). */

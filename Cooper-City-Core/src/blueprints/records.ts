@@ -2,7 +2,7 @@
 // The Wrecking Ball (../wrecker.ts) only takes down a building that is in this record, and only its own cells.
 // Also here: where a recorded building's animal pens are (pensOf). Pure maths and text, no game imports: Node tests it (tools/test/cooper-city-records.test.mjs). ../buildkits.ts
 // keeps the list in the world dynamic property furn:built_buildings.
-import { CAR_COLOURS, type CarColour } from "./house-options.js";
+import { CAR_COLOURS, residents, type CarColour } from "./house-options.js";
 import { CLOCKWISE, KEEP, cellOffset, charAt, offsetCell, sizeOf, type Blueprint, type Cardinal, type Cell } from "./types.js";
 
 /** One finished building, kept short (it is saved as text): b = blueprint id, d = dimension id, x y z = where the kit
@@ -15,28 +15,35 @@ export interface BuildingRecord {
   z: number;
   f: Cardinal;
   /** The options it was built with (the House Kit's: see recordOptions()); absent for every other building and a
-   *  house built without choosing. Kept short: g = garage, r = a resident moved in, c = the car's colour. */
-  o?: { g?: 1; r?: 1; c?: CarColour };
+   *  house built without choosing. Kept short: g = garage, p = how many people moved in, k = how many of them are kids, c = the car's
+   *  colour (r = 1 is from before the people count: one person). */
+  o?: { g?: 1; p?: number; k?: number; c?: CarColour };
 }
 
-/** What a recorded house was built with: a garage, a resident, a car (its colour, or null). Undefined: built without options. */
+/**
+ * What a recorded house was built with: a garage, how many people live there (and how many of them are kids), a car
+ * (its colour, or null). Undefined: built without options.
+ */
 export interface BuiltOptions {
   garage: boolean;
-  resident: boolean;
+  people: number;
+  kids: number;
   car: CarColour | null;
 }
 export function recordOptions(r: BuildingRecord): BuiltOptions | undefined {
-  return r.o ? { garage: r.o.g === 1, resident: r.o.r === 1, car: r.o.c ?? null } : undefined;
+  return r.o ? { garage: r.o.g === 1, ...residents(r.o.p ?? 0, r.o.k ?? 0), car: r.o.c ?? null } : undefined;
 }
 /** The short form of BuiltOptions, for BuildingRecord.o. */
 export function shortOptions(o: BuiltOptions): NonNullable<BuildingRecord["o"]> {
-  return { ...(o.garage ? { g: 1 as const } : {}), ...(o.resident ? { r: 1 as const } : {}), ...(o.car ? { c: o.car } : {}) };
+  const { people, kids } = residents(o.people, o.kids);
+  return { ...(o.garage ? { g: 1 as const } : {}), ...(people ? { p: people } : {}), ...(kids ? { k: kids } : {}), ...(o.car ? { c: o.car } : {}) };
 }
-/** BuildingRecord.o from saved data: only the parts that make sense. */
+/** BuildingRecord.o from saved data: only the parts that make sense (an old r = 1 is one person). */
 function cleanOptions(raw: unknown): BuildingRecord["o"] {
   if (typeof raw !== "object" || raw === null) return undefined;
-  const { g, r, c } = raw as Record<string, unknown>;
-  return { ...(g === 1 ? { g: 1 as const } : {}), ...(r === 1 ? { r: 1 as const } : {}), ...(CAR_COLOURS.includes(c as CarColour) ? { c: c as CarColour } : {}) };
+  const { g, p, k, r, c } = raw as Record<string, unknown>;
+  const { people, kids } = residents(p === undefined && r === 1 ? 1 : p, k);
+  return { ...(g === 1 ? { g: 1 as const } : {}), ...(people ? { p: people } : {}), ...(kids ? { k: kids } : {}), ...(CAR_COLOURS.includes(c as CarColour) ? { c: c as CarColour } : {}) };
 }
 
 /**
