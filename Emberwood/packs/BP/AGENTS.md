@@ -8,8 +8,9 @@
 |---|---|
 | `manifest.json` | Pack identity; modules `data` + `script` (entry `scripts/main.js`); depends on `@minecraft/server` 2.12.0 and the RP |
 | `blocks/` | `ember.json`: the Ember (`ember:ember`) |
-| `entities/` | `mossmaw.json`: the night creature (`ember:mossmaw`) |
+| `entities/` | `mossmaw.json`: the night creature (`ember:mossmaw`); `hiker_<job>.json`: the four hikers |
 | `loot_tables/blocks/ember.json` | Empty: the Ember drops nothing |
+| `loot_tables/entities/hiker_<job>_gear.json` | What each hiker holds |
 | `scripts/` | **Not in git**: created at deploy from `../../build/` |
 
 ## How to use

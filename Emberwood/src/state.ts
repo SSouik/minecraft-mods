@@ -2,7 +2,7 @@
 // so they survive saving, /reload and reopening the world. A copy goes to scoreboards (hidden, never
 // displayed) because dynamic properties are per pack: the GameTests read the scoreboards.
 import { world, type Dimension, type Vector3 } from "@minecraft/server";
-import { BURN_PER_SECOND, MAX_FIRES, MAX_FUEL, MAX_LEVEL, SAFE_RADIUS } from "./config.js";
+import { BURN_PER_SECOND, MAX_FIRES, MAX_FUEL, MAX_LEVEL, SAFE_RADIUS, type Job } from "./config.js";
 
 /** One Ember block in the world. */
 export interface Fire {
@@ -19,11 +19,24 @@ export interface Fire {
   warned?: boolean;
 }
 
-/** A future rescued hiker (next PR): its job, needs and where it lives. */
+/** One of the four hikers: lost in the woods, following a player, or rescued and living at camp. */
 export interface HikerState {
-  id: string;
-  rescued: boolean;
-  [key: string]: unknown;
+  job: Job;
+  /** The entity (Entity.id); missing while not placed yet. */
+  entityId?: string;
+  status: "lost" | "following" | "rescued";
+  /** Died after being rescued; comes back at the next dawn. */
+  dead: boolean;
+  food: number;
+  water: number;
+  rest: number;
+  /** Seconds of work done towards the next job round, and job rounds done. */
+  work: number;
+  done: number;
+  /** Lying in bed (night; the Guard by day) or standing idle because a need is empty. */
+  mode: "work" | "rest" | "idle";
+  /** Where it was hidden. */
+  lostAt?: { x: number; y: number; z: number };
 }
 
 /** The game: where the camp's Ember is and how far you got. */
@@ -39,7 +52,7 @@ export interface Camp {
   phase: "day" | "night";
   /** Ticks into the current day or night. */
   phaseTicks: number;
-  /** Reserved for the lost hikers (next PR). */
+  /** The four hikers. */
   hikers: HikerState[];
 }
 
@@ -50,7 +63,15 @@ export const fires = new Map<string, Fire>();
 export let camp: Camp = { started: false, survived: 0, best: 0, phase: "day", phaseTicks: 0, hikers: [] };
 
 /** Test-only overrides (set by /scriptevent ember:test, see main.ts); never saved. */
-export const overrides: { radii?: number[]; dayTicks?: number; nightTicks?: number; raidFirst?: number; raidEvery?: number } = {};
+export const overrides: {
+  radii?: number[];
+  dayTicks?: number;
+  nightTicks?: number;
+  raidFirst?: number;
+  raidEvery?: number;
+  needScale?: number;
+  jobSeconds?: number;
+} = {};
 
 export function fireKey(dim: string, at: Vector3): string {
   return `${dim}|${Math.floor(at.x)},${Math.floor(at.y)},${Math.floor(at.z)}`;
@@ -98,6 +119,7 @@ export function load(): void {
     // Keep the default.
   }
   for (const f of fires.values()) mirrorFire(f);
+  for (const h of camp.hikers) mirrorHiker(h);
   mirrorCamp();
 }
 
@@ -155,6 +177,18 @@ export function mirrorFire(fire: Fire): void {
   setScore(PROGRESS_OBJECTIVE, name, Math.round(fire.progress * 10));
   setScore(LEVEL_OBJECTIVE, name, fire.level);
   setScore(LIT_OBJECTIVE, name, fire.lit ? 1 : 0);
+}
+
+const HIKERS_OBJECTIVE = "ember_hikers"; // <job>_status (0 lost, 1 following, 2 rescued; -1 not placed), _dead, _food, _water, _rest, _done, _mode (0 work, 1 rest, 2 idle)
+export function mirrorHiker(h: HikerState): void {
+  const status = h.status === "rescued" ? 2 : h.status === "following" ? 1 : h.entityId ? 0 : -1;
+  setScore(HIKERS_OBJECTIVE, `${h.job}_status`, status);
+  setScore(HIKERS_OBJECTIVE, `${h.job}_dead`, h.dead ? 1 : 0);
+  setScore(HIKERS_OBJECTIVE, `${h.job}_food`, Math.round(h.food));
+  setScore(HIKERS_OBJECTIVE, `${h.job}_water`, Math.round(h.water));
+  setScore(HIKERS_OBJECTIVE, `${h.job}_rest`, Math.round(h.rest));
+  setScore(HIKERS_OBJECTIVE, `${h.job}_done`, h.done);
+  setScore(HIKERS_OBJECTIVE, `${h.job}_mode`, h.mode === "work" ? 0 : h.mode === "rest" ? 1 : 2);
 }
 
 export function mirrorCamp(): void {

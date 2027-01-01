@@ -103,7 +103,7 @@ export const RAID_SOUND = "mob.zombie.say";
 
 // ===== The camp =====
 /** Blocks cleared round the camp (radius), and how high. */
-export const CAMP_CLEAR_RADIUS = 4;
+export const CAMP_CLEAR_RADIUS = 6;
 export const CAMP_CLEAR_HEIGHT = 5;
 /** Where the chest, crafting table and spawn point go, from the Ember. */
 export const CHEST_OFFSET = { x: 2, y: 0, z: 1 };
@@ -137,3 +137,113 @@ export const LEVEL_STATE = "ember:level";
 export const LIT_STATE = "ember:lit";
 /** Future hikers' family; the Mossmaw already hunts it. */
 export const HIKER_FAMILY = "ember_hiker";
+
+// ===== Camp extras for the hikers (offsets from the Ember; all inside the level 1 circle) =====
+/** The well: a water source in a stone ring. */
+export const WELL_OFFSET = { x: 0, y: 0, z: -4 };
+/** The garden: 3 x 3 farmland round a water source at this spot (one block down). */
+export const GARDEN_CENTER = { x: 4, y: -1, z: 3 };
+/** The tree farm: a sapling on each spot. */
+export const TREE_SPOTS = [
+  { x: -5, y: 0, z: -3 },
+  { x: -5, y: 0, z: 3 },
+];
+/** Beds (foot block; the head is one further south), one per hiker in JOBS order. */
+export const BED_SPOTS = [
+  { x: -3, y: 0, z: 5 },
+  { x: -1, y: 0, z: 5 },
+  { x: 1, y: 0, z: 5 },
+  { x: 3, y: 0, z: 5 },
+];
+
+// ===== The lost hikers =====
+export const JOBS = ["lumberjack", "gardener", "guard", "hunter"] as const;
+export type Job = (typeof JOBS)[number];
+export const JOB_NAMES: Record<Job, string> = { lumberjack: "Lumberjack", gardener: "Gardener", guard: "Guard", hunter: "Hunter" };
+/** Where /emberwood start hides them (blocks from the Ember); closer if the far ground isn't loaded. */
+export const HIKER_LOST_MIN_DISTANCE = 40;
+export const HIKER_LOST_MAX_DISTANCE = 90;
+export const HIKER_LOST_FALLBACK_MIN = 16;
+export const HIKER_SPAWN_TRIES = 30;
+/** A hiker that couldn't be placed yet is tried again this often (ticks). */
+export const HIKER_RETRY_TICKS = 200;
+/** A lost hiker sparkles this often, and calls out when a player is this close. */
+export const HIKER_MARKER_EVERY_SECONDS = 3;
+export const HIKER_CALL_DISTANCE = 32;
+export const HIKER_CALL_SOUND = "mob.villager.idle";
+/** A rescued hiker further than this from the Ember is brought back to its bed. */
+export const HIKER_LEASH_DISTANCE = 20;
+
+// ===== Hiker needs (0..100) =====
+export const NEED_MAX = 100;
+/** Lost per second (food ~17 min, water ~12 min, rest ~21 min awake). */
+export const FOOD_DECAY = 0.1;
+export const WATER_DECAY = 0.14;
+export const REST_DECAY = 0.08;
+/** Rest gained per second while sleeping. */
+export const REST_GAIN = 0.6;
+/** Eat from the chest / drink at the well below this. */
+export const EAT_BELOW = 50;
+export const DRINK_BELOW = 50;
+/** Needs after coming back from death. */
+export const RESPAWN_NEEDS = 50;
+/** Full work speed while every need is at least this; slower below; 0 = stops. */
+export const FULL_SPEED_ABOVE = 30;
+/** Healing: 1 health every this many seconds while fed (food at least EAT_BELOW). */
+export const HEAL_EVERY_SECONDS = 5;
+/** "No food in the chest" warning at most this often (ticks). */
+export const NO_FOOD_WARN_TICKS = 2 * 60 * 20;
+/** How much a food item fills (anything else edible: DEFAULT_FOOD_VALUE). */
+export const FOOD_VALUES: Record<string, number> = {
+  "minecraft:bread": 30,
+  "minecraft:cooked_beef": 45,
+  "minecraft:cooked_porkchop": 45,
+  "minecraft:cooked_mutton": 40,
+  "minecraft:cooked_chicken": 35,
+  "minecraft:cooked_rabbit": 30,
+  "minecraft:cooked_cod": 30,
+  "minecraft:cooked_salmon": 35,
+  "minecraft:baked_potato": 30,
+  "minecraft:apple": 20,
+  "minecraft:carrot": 15,
+  "minecraft:potato": 10,
+  "minecraft:beetroot": 10,
+  "minecraft:beef": 20,
+  "minecraft:porkchop": 20,
+  "minecraft:mutton": 20,
+  "minecraft:chicken": 15,
+  "minecraft:rabbit": 15,
+  "minecraft:cod": 15,
+  "minecraft:salmon": 15,
+  "minecraft:sweet_berries": 10,
+  "minecraft:melon_slice": 10,
+};
+
+// ===== Hiker jobs =====
+/** Seconds of work (at full speed) per job round. */
+export const JOB_SECONDS: Record<Job, number> = { lumberjack: 20, gardener: 15, guard: 10, hunter: 60 };
+/** Lumberjack: chance per round that a sapling grows into a tree, and the tree's trunk height. */
+export const TREE_GROW_CHANCE = 0.34;
+export const TREE_HEIGHT = 5;
+/** Gardener: crops planted round the garden in turn, and what a ripe one gives. */
+export const CROPS = ["minecraft:wheat", "minecraft:carrots", "minecraft:potatoes"];
+export const HARVEST: Record<string, [string, number][]> = {
+  "minecraft:wheat": [["minecraft:bread", 1]],
+  "minecraft:carrots": [["minecraft:carrot", 2]],
+  "minecraft:potatoes": [["minecraft:potato", 2]],
+  "minecraft:beetroot": [["minecraft:beetroot", 2]],
+};
+/** Hunter: cooked food for each animal it brings down. */
+export const HUNT_FOOD: Record<string, string> = {
+  "minecraft:cow": "minecraft:cooked_beef",
+  "minecraft:mooshroom": "minecraft:cooked_beef",
+  "minecraft:pig": "minecraft:cooked_porkchop",
+  "minecraft:sheep": "minecraft:cooked_mutton",
+  "minecraft:chicken": "minecraft:cooked_chicken",
+  "minecraft:rabbit": "minecraft:cooked_rabbit",
+};
+/** Hunter: fishes when at least FISH_MIN_WATER water blocks (not the well) are this close to the Ember. */
+export const FISH_RADIUS = 12;
+export const FISH_MIN_WATER = 3;
+export const FISH_CHANCE = 0.6;
+export const FISH_CATCH = ["minecraft:cooked_cod", "minecraft:cooked_salmon"];

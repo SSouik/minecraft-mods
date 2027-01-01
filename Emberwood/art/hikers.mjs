@@ -276,8 +276,8 @@ export function hikerControllers() {
       "controller.animation.ember_hiker.sleep": {
         initial_state: "awake",
         states: {
-          awake: { transitions: [{ sleeping: "q.is_sleeping" }] },
-          sleeping: { animations: ["sleep"], transitions: [{ awake: "!q.is_sleeping" }] },
+          awake: { transitions: [{ sleeping: "q.is_sleeping || q.property('ember:resting')" }] },
+          sleeping: { animations: ["sleep"], transitions: [{ awake: "!q.is_sleeping && !q.property('ember:resting')" }] },
         },
       },
     },

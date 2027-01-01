@@ -7,6 +7,7 @@ import {
   CHEST_OFFSET,
   CRAFTING_TABLE_OFFSET,
   EMBER_BLOCK,
+  JOB_NAMES,
   LEVEL_THRESHOLDS,
   MAX_LEVEL,
   SPAWN_OFFSET,
@@ -15,6 +16,7 @@ import {
 } from "./config.js";
 import { dayTicks, nightTicks, timeNow } from "./clock.js";
 import { blockOf, emberPermutation, registerBlock } from "./ember.js";
+import { buildHikerCamp, hideHikers } from "./hikers.js";
 import { removeMossmaws } from "./mossmaw.js";
 import { camp, campFire, fireKey, maxFuelOf, radiusOf, removeFire, saveCamp } from "./state.js";
 
@@ -59,6 +61,7 @@ function buildCamp(dim: Dimension, base: Vector3): void {
     for (const [id, n] of START_CHEST) container?.addItem(new ItemStack(id, n));
   }
   dim.getBlock(add(base, CRAFTING_TABLE_OFFSET))?.setType("minecraft:crafting_table");
+  buildHikerCamp(dim, base);
 }
 
 function setRules(): void {
@@ -94,6 +97,7 @@ function newGame(dim: Dimension, emberAt: Vector3): void {
     );
   }
   removeMossmaws(dim);
+  hideHikers();
 }
 
 /** /emberwood start: a new camp at this spot (the old camp's Ember goes). */
@@ -131,5 +135,12 @@ export function statusText(): string {
       `The Ember: level ${fire.level}, ${fire.lit ? "burning" : "§cOUT§r"}, fuel ${Math.ceil(fire.fuel)}/${maxFuelOf(fire)}, ${bar}, safe circle ${radiusOf(fire)} blocks. At ${fire.x} ${fire.y} ${fire.z}.`,
     );
   } else lines.push("The camp's Ember is missing: /emberwood reset builds it again.");
+  if (camp.hikers.length > 0)
+    lines.push(
+      "Hikers: " +
+        camp.hikers
+          .map((h) => `${JOB_NAMES[h.job]} ${h.dead ? "(back at dawn)" : h.status === "rescued" ? `(food ${Math.round(h.food)}, water ${Math.round(h.water)}, rest ${Math.round(h.rest)})` : `(${h.status})`}`)
+          .join(", "),
+    );
   return lines.join("\n");
 }

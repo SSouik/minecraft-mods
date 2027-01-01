@@ -23,6 +23,17 @@ The Ember is the last warm fire in the Hushwood, a forest where the fog comes in
 - Near the fire, the bar at the bottom of the screen shows its level, fuel and the night.
 - If you die you wake up at the fire with nothing. Your things are where you died, so you can go and get them (if you dare).
 
+## The lost hikers
+
+Four hikers are lost in the Hushwood: the **Lumberjack**, the **Gardener**, the **Guard** and the **Hunter**. The chat tells you roughly where each one is; look for sparkles and listen for them calling. Talk to a hiker (tap or right-click) and it follows you. Bring it inside the fire's light and it stays at camp and helps:
+
+- the **Lumberjack** chops the trees in the tree farm and plants new ones (logs go in the camp chest),
+- the **Gardener** grows wheat, carrots and potatoes in the garden (food goes in the chest),
+- the **Guard** fights monsters that come into camp (it keeps watch at night and sleeps by day),
+- the **Hunter** hunts animals near camp and fishes if there is water close by (food goes in the chest).
+
+Hikers need **food** (keep some in the camp chest), **water** (the well) and **sleep** (their bed at night). A hungry, thirsty or tired hiker works slowly and then stops. Talk to a hiker to see how it's doing. If a hiker gets hurt too badly, it comes back to the fire in the morning. You can name them with a name tag.
+
 ## Other commands
 
 - `/emberwood status`: the night, your best, the fire's level and fuel.
@@ -36,4 +47,4 @@ The host (PC or iPad) opens the world with **Visible to LAN Players** on (World 
 
 - All numbers (day and night length, fuel values, circle sizes, how fast the Mossmaw gets braver) are at the top of `src/config.ts`.
 - Build and deploy from the `Minecraft-Mods` folder: `npm run deploy -- Emberwood`, then `/reload` in game.
-- Coming next: four lost hikers to rescue (Lumberjack, Gardener, Guard, Hunter) who work at camp.
+- The hikers' numbers (how fast they get hungry, how long a job takes) are in `src/config.ts` too.

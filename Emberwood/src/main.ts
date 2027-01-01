@@ -12,12 +12,15 @@ import {
   system,
   world,
   type Dimension,
+  type Entity,
+  type Player,
   type Vector3,
 } from "@minecraft/server";
 import { holdsLight, removeIfInside, pushOut, ringParticles, torchBubbles, torchScare } from "./circle.js";
-import { clockTick } from "./clock.js";
+import { clockTick, dawn, dusk } from "./clock.js";
+import { HIKER_PREFIX, hikerSecond, jobOf, onAnimalKilled, onHikerDied, onInteract, testPlaceHiker, testSetNeeds } from "./hikers.js";
 import { campSpawn, resetGame, setSpawn, startGame, statusText } from "./camp.js";
-import { ABSORB_EVERY_TICKS, CLOCK_EVERY_TICKS, MOSSMAW, PUSH_EVERY_TICKS, RAID_NUDGE_EVERY_TICKS, RING_EVERY_TICKS } from "./config.js";
+import { ABSORB_EVERY_TICKS, CLOCK_EVERY_TICKS, MOSSMAW, PUSH_EVERY_TICKS, RAID_NUDGE_EVERY_TICKS, RING_EVERY_TICKS, type Job } from "./config.js";
 import { absorbDropped, burnAll, feedFromHand, registerBlock, showFire, showStatus } from "./ember.js";
 import { fogPuff } from "./mossmaw.js";
 import { nudgeRaiders } from "./raid.js";
@@ -84,6 +87,11 @@ system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
 //   fuel <x> <y> <z> <n> set an Ember's fuel (overworld)
 //   raid <first> <every> ticks to the first raid wave and between waves (0 0 = back to normal)
 //   stop                end the game (no camp: the clock stops)
+//   dusk | dawn         night falls / morning comes now
+//   needs <scale>       hikers' needs drop <scale> times faster (1 = normal)
+//   work <seconds>      every hiker job round takes this long (0 = normal)
+//   hiker <job> <lost|rescued> <x> <y> <z>   put that hiker there (replaces its entity)
+//   hikerneeds <job> <food> <water> <rest>
 system.afterEvents.scriptEventReceive.subscribe(
   ({ id, message }) => {
     if (id !== "ember:test") return;
@@ -108,7 +116,13 @@ system.afterEvents.scriptEventReceive.subscribe(
       } else if (what === "stop") {
         camp.started = false;
         saveCamp();
-      }
+      } else if (what === "dusk") dusk();
+      else if (what === "dawn") dawn();
+      else if (what === "needs") overrides.needScale = nums[0] > 0 ? nums[0] : undefined;
+      else if (what === "work") overrides.jobSeconds = nums[0] > 0 ? nums[0] : undefined;
+      else if (what === "hiker" && jobOf(`ember:hiker_${rest[0]}`))
+        testPlaceHiker(rest[0] as Job, rest[1] === "rescued" ? "rescued" : "lost", { x: nums[2], y: nums[3], z: nums[4] });
+      else if (what === "hikerneeds" && jobOf(`ember:hiker_${rest[0]}`)) testSetNeeds(rest[0] as Job, nums[1], nums[2], nums[3]);
     });
   },
   { namespaces: ["ember"] },
@@ -120,7 +134,31 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn && campSpawn()) safe("join", () => setSpawn(player));
 });
 
+// Talking to a hiker. Three ways in, once per tick: GameTest's simulated players fire neither interact event, only the entity's own interact event.
+let lastTalk = "";
+function talk(player: Player, target: Entity): void {
+  const key = `${player.id}|${target.id}|${system.currentTick}`;
+  if (key === lastTalk || !target.isValid || !target.typeId.startsWith(HIKER_PREFIX)) return;
+  lastTalk = key;
+  safe("talk", () => onInteract(player, target));
+}
+world.beforeEvents.playerInteractWithEntity.subscribe(({ player, target }) => {
+  if (target.typeId.startsWith(HIKER_PREFIX)) system.run(() => talk(player, target));
+});
+world.afterEvents.playerInteractWithEntity.subscribe(({ player, target }) => talk(player, target));
+// The hiker's minecraft:interact runs its event ember:interacted: the nearest player talked to it.
+world.afterEvents.dataDrivenEntityTrigger.subscribe(
+  ({ entity }) => {
+    if (!entity.isValid) return;
+    const [player] = entity.dimension.getPlayers({ location: entity.location, maxDistance: 8, closest: 1 });
+    if (player) talk(player, entity);
+  },
+  { eventTypes: ["ember:interacted"] },
+);
+
 world.afterEvents.entityDie.subscribe(({ deadEntity, damageSource }) => {
+  if (deadEntity.typeId.startsWith(HIKER_PREFIX)) safe("hiker died", () => onHikerDied(deadEntity));
+  else if (camp.started) safe("hunt", () => onAnimalKilled(damageSource.damagingEntity, deadEntity));
   // Caught by the Mossmaw: a puff of fog (the player respawns at the fire with nothing; vanilla drops).
   if (deadEntity.typeId === "minecraft:player" && damageSource.damagingEntity?.typeId === MOSSMAW)
     safe("caught", () => fogPuff(deadEntity.dimension, deadEntity.location));
@@ -152,6 +190,7 @@ world.afterEvents.worldLoad.subscribe(() => {
     safe("burn", burnAll);
     const fire = campFire();
     if (fire) safe("status", () => showStatus(fire));
+    safe("hikers", hikerSecond);
   }, 20);
   system.runInterval(() => {
     if (fires.size === 0) return;
