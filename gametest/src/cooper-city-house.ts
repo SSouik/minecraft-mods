@@ -19,6 +19,9 @@ const FACINGS: Cardinal[] = ["south", "west", "north", "east"];
 const FLOOR_Y = 1;
 const TOWNSPERSON = "furn:townsperson";
 const FAMILY_CAR = "furn:family_car";
+const GARAGE_DOOR = "furn:garage_door_white";
+/** The face of a block that looks the way the building faces (its front). */
+const FACE: Record<Cardinal, Direction> = { south: Direction.South, west: Direction.West, north: Direction.North, east: Direction.East };
 const COLOURS = ["red", "blue", "green", "yellow", "white", "black", "pink", "purple"];
 const GARAGE: Blueprint = HOUSE_VARIANTS.house_garage;
 const DRIVEWAY: Blueprint = HOUSE_VARIANTS.house_driveway;
@@ -200,16 +203,30 @@ for (const facing of FACINGS)
       const { wrong, blocks } = compare(test, site);
       if (event!.blueprint !== "house_garage" || event!.facing !== facing) wrong.push(`the built event says ${event!.blueprint} facing ${event!.facing}`);
       if (JSON.stringify(event!.options) !== JSON.stringify({ floors: 1, garage: true, people: 0, kids: 0, car: null, ...DEFAULT_COLOURS })) wrong.push(`the built event's options are ${JSON.stringify(event!.options)}`);
-      // The garage door: open 3 wide and 2 high, the driveway in front of it.
+      // The garage door (Cooper City Building's, 3 wide and 2 high, in the front row right of the house): built closed,
+      // six cells of one door; a tap from the driveway rolls all of it up.
       const houseCols = HOUSE.layers[0][0].length;
       const front = HOUSE.layers[0].length - 1;
-      for (let c = houseCols; c <= houseCols + 2; c++)
-        for (const l of [1, 2]) if (!test.getBlock(cellPos(site, c, front, l)).isAir) wrong.push(`the garage door at [${c},${front},${l}] is blocked`);
+      const door = [houseCols, houseCols + 1, houseCols + 2].flatMap((c) => [1, 2].map((l) => cellPos(site, c, front, l)));
+      const doorState = (name: string): string => door.map((p) => { const b = test.getBlock(p); return b.typeId === GARAGE_DOOR ? String(b.permutation.getState(name as never)) : "-"; }).join("");
+      const cells = [...doorState("furn:cell")].sort().join("");
+      const closed = doorState("furn:open");
+      if (cells !== "012345") wrong.push(`the garage door's cells are ${doorState("furn:cell")}, not one door`);
+      if (closed !== "000000") wrong.push(`the garage door isn't closed: furn:open ${closed}`);
+      const tapper = test.spawnSimulatedPlayer(cellPos(site, houseCols + 1, front + 2, 1), `garage_opener_${facing}`, GameMode.Survival);
+      await test.idle(5);
+      tapper.lookAtBlock(door[2]);
+      await test.idle(2);
+      tapper.interactWithBlock(door[2], FACE[facing]);
+      await test.idle(5);
+      const opened = doorState("furn:open");
+      if (opened !== "111111") wrong.push(`a tap didn't open the garage door: furn:open ${opened}`);
+      tapper.remove();
       const people = entitiesOnSite(test, site, TOWNSPERSON).length;
       const cars = entitiesOnSite(test, site, FAMILY_CAR).length;
       if (people !== 0) wrong.push(`${people} townspeople moved in, nobody was chosen`);
       if (cars !== 0) wrong.push(`${cars} cars came, none was chosen`);
-      note(test, `${CLS}:house_with_garage_faces_${facing}`, `${blocks} blocks right in ${ticks} ticks${wrong.length > 0 ? `; ${wrong.length} wrong` : ""}; ${people} townspeople, ${cars} cars`);
+      note(test, `${CLS}:house_with_garage_faces_${facing}`, `${blocks} blocks right in ${ticks} ticks${wrong.length > 0 ? `; ${wrong.length} wrong` : ""}; garage door cells ${cells}, furn:open ${closed}, after a tap ${opened}; ${people} townspeople, ${cars} cars`);
       cleanUp(test, site);
       expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
     },
@@ -249,11 +266,15 @@ for (const facing of FACINGS)
       });
       const kits = test.getDimension().getEntities({ type: "minecraft:item", location: test.worldLocation(site.kit), maxDistance: 4 })
         .filter((e) => e.getComponent("minecraft:item")?.itemStack.typeId === "furn:kit_house").length;
-      note(test, `${CLS}:house_painted_faces_${facing}`, `${site.bp.id} (${colours.walls}, ${colours.roof}, ${colours.door} door): ${blocks} blocks right in ${ticks} ticks${wrong.length > 0 ? `; ${wrong.length} wrong` : ""}; down after ${down} ticks, ${left} blocks left, ${kits} House Kit back`);
+      // The garage door goes with the rest, and doesn't fall out as an item either.
+      const doors = test.getDimension().getEntities({ type: "minecraft:item", location: test.worldLocation(cellPos(site, HOUSE.layers[0][0].length + 1, HOUSE.layers[0].length - 1, 1)), maxDistance: 6 })
+        .filter((e) => e.getComponent("minecraft:item")?.itemStack.typeId.startsWith("furn:garage_door_")).length;
+      note(test, `${CLS}:house_painted_faces_${facing}`, `${site.bp.id} (${colours.walls}, ${colours.roof}, ${colours.door} door): ${blocks} blocks right in ${ticks} ticks${wrong.length > 0 ? `; ${wrong.length} wrong` : ""}; down after ${down} ticks, ${left} blocks left, ${kits} House Kit back, ${doors} garage doors dropped`);
       cleanUp(test, site);
       expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
       expect(removed.has(keyOf(test.worldBlockLocation(site.kit))) && left === 0, `the Wrecking Ball left ${left} blocks of the painted house (down: ${removed.has(keyOf(test.worldBlockLocation(site.kit)))})`);
       expect(kits === 1, `${kits} House Kits came back, should be 1`);
+      expect(doors === 0, `${doors} garage doors fell out as items`);
     },
     { maxTicks: 4400, batch: PAINT_BATCH, structure: BIG_FLOOR },
   );
