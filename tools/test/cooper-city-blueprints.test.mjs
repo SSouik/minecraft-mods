@@ -368,7 +368,7 @@ test("placement map: what a tile is comes from the blueprint (doors, windows, wa
     "#########D##############",
   ]);
   // Furniture against a wall is floor, not wall (the house's fireplace and kitchen along the back wall).
-  assert.equal(layoutMap(BLUEPRINTS.house)[1], "#_________#");
+  assert.equal(layoutMap(BLUEPRINTS.house)[1], "#_____________#");
 });
 
 test("placement map: the front faces the player, a sneak tap turns it a quarter clockwise", () => {
@@ -512,12 +512,12 @@ test("turning: directions, stairs, barrels and logs follow the building; four qu
   assert.deepEqual(rotateStates({ "minecraft:cardinal_direction": "east", "furn:on": 1 }, "south"), { "minecraft:cardinal_direction": "east", "furn:on": 1 });
   const bp = BLUEPRINTS.house;
   // The kit is the front door: the back wall is behind it, the right-hand wall to the right of someone facing the door.
-  assert.deepEqual(cellOffset(bp, [5, 0, 1], "south"), { x: 0, y: 0, z: -7 });
-  assert.deepEqual(cellOffset(bp, [5, 0, 1], "west"), { x: 7, y: 0, z: 0 });
-  assert.deepEqual(cellOffset(bp, [10, 7, 3], "south"), { x: 5, y: 2, z: 0 });
-  assert.deepEqual(cellOffset(bp, [10, 7, 3], "north"), { x: -5, y: 2, z: 0 });
-  assert.deepEqual(cellOffset(bp, [10, 7, 3], "east"), { x: 0, y: 2, z: -5 });
-  for (const to of ["north", "east", "south", "west"]) for (const cell of [[0, 0, 0], [10, 7, 7], [3, 5, 2]]) assert.deepEqual(offsetCell(bp, cellOffset(bp, cell, to), to), cell);
+  assert.deepEqual(cellOffset(bp, [7, 0, 1], "south"), { x: 0, y: 0, z: -10 });
+  assert.deepEqual(cellOffset(bp, [7, 0, 1], "west"), { x: 10, y: 0, z: 0 });
+  assert.deepEqual(cellOffset(bp, [14, 10, 3], "south"), { x: 7, y: 2, z: 0 });
+  assert.deepEqual(cellOffset(bp, [14, 10, 3], "north"), { x: -7, y: 2, z: 0 });
+  assert.deepEqual(cellOffset(bp, [14, 10, 3], "east"), { x: 0, y: 2, z: -7 });
+  for (const to of ["north", "east", "south", "west"]) for (const cell of [[0, 0, 0], [14, 10, 8], [3, 5, 2]]) assert.deepEqual(offsetCell(bp, cellOffset(bp, cell, to), to), cell);
 });
 
 // ===== parked vehicles (Blueprint.vehicles, 2026-12-28: the police car, the fire truck) =====

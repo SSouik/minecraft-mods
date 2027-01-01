@@ -708,7 +708,7 @@ gametest(
     expect(keyOf(map.origin!) === keyOf(want), `the map is at ${keyOf(map.origin!)}, should be on the block the player looks at: ${keyOf(want)}`);
     expect(map.facing === "south", `the map's front should face the player (south), faces ${String(map.facing)}`);
     expect(map.problem === "none" && map.red === 0, `a free spot should show no problem, shows ${String(map.problem)} with ${String(map.red)} red tiles`);
-    // One tile per column of the footprint and an outline bar per outer side: 11 x 8 + 2 x (11 + 8).
+    // One tile per column of the footprint and an outline bar per outer side: cols x rows + 2 x (cols + rows).
     const tiles = site.cols * site.rows;
     expect(map.cells === tiles && map.particles === tiles + 2 * (site.cols + site.rows), `the map should be ${tiles} tiles and ${tiles + 2 * (site.cols + site.rows)} particles, is ${String(map.cells)} and ${String(map.particles)}`);
     // The map follows the eyes: two blocks to the right, the map is there.
@@ -1017,7 +1017,7 @@ gametest(
     const site = siteFor(bp, "south");
     placeKit(test, site);
     // Standing where the front wall goes.
-    const wall = cellPos(site, 2, 7, 1);
+    const wall = cellPos(site, 2, bp.layers[0].length - 1, 1);
     const player = test.spawnSimulatedPlayer(wall, "kit_in_the_way", GameMode.Creative);
     await test.idle(10);
     const before = snapshot(test, site);
@@ -1477,7 +1477,7 @@ gametest(
     await test.idle(MAP_TICKS);
     const before = around(test, site);
     const sees = await wreckerOf(test, player.name);
-    // The red map: one tile per column and a bar per outer side, 11 x 8 + 2 x (11 + 8), like the kit's map.
+    // The red map: one tile per column and a bar per outer side, cols x rows + 2 x (cols + rows), like the kit's map.
     const tiles = site.cols * site.rows;
     expect(sees.sees === "building" && sees.blueprint === "house" && keyOf(sees.kit!) === keyOf(kitAt) && sees.facing === "south", `looking at the house with the Wrecking Ball should show it, shows ${JSON.stringify(sees)}`);
     expect(sees.particles === tiles + 2 * (site.cols + site.rows), `the red map should be ${tiles + 2 * (site.cols + site.rows)} particles, is ${sees.particles}`);
@@ -1811,15 +1811,16 @@ for (const facing of FACINGS)
       const bp = BLUEPRINTS.house;
       // House A, and in front of it house B one row into A (B's back row on A's front row: its roof eave and gable
       // where A's front wall and roof go), or one row further on, just touching. The player stands in front of both.
-      // Rows in A's blueprint: A 0..7, B overlapping 7..14, B touching 8..15, the player on row 16 (17 rows, the big floor).
-      const a: Site = { bp, facing, kit: { x: 0, y: FLOOR_Y + 1, z: 0 }, cols: 11, rows: 8, layers: bp.layers.length };
-      const corners = [cellPos(a, 0, 0, 0), cellPos(a, a.cols - 1, 16, 0)];
+      // Rows in A's blueprint (R rows deep): A 0..R-1, B overlapping R-1..2R-2, B touching R..2R-1, the player on row 2R.
+      const R = bp.layers[0].length;
+      const a: Site = { bp, facing, kit: { x: 0, y: FLOOR_Y + 1, z: 0 }, cols: bp.layers[0][0].length, rows: R, layers: bp.layers.length };
+      const corners = [cellPos(a, 0, 0, 0), cellPos(a, a.cols - 1, 2 * R, 0)];
       const fit = (v: number[]): number => -Math.min(...v) + Math.floor((BIG_FLOOR_SIDE - (Math.max(...v) - Math.min(...v) + 1)) / 2);
       a.kit = { x: fit(corners.map((p) => p.x)), y: a.kit.y, z: fit(corners.map((p) => p.z)) };
       const kitCol = bp.kit[0];
-      const into: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + 7, 1) };
-      const touching: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + 8, 1) };
-      const stand = cellPos(a, kitCol, 16, 1);
+      const into: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + R - 1, 1) };
+      const touching: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + R, 1) };
+      const stand = cellPos(a, kitCol, 2 * R, 1);
       const player = test.spawnSimulatedPlayer({ x: stand.x, y: stand.y, z: stand.z }, `overlap_${facing}`, GameMode.Survival);
       await test.idle(10);
       player.setItem(new ItemStack("furn:kit_house", 1), 0, true);
@@ -1838,7 +1839,7 @@ for (const facing of FACINGS)
       await test.idle(MAP_TICKS);
       const red = await previewOf(test, player);
       const keptKit = heldId(player);
-      const wantRed = columnsOf(test, a, Array.from({ length: a.cols }, (_, c): [number, number] => [c, 7]));
+      const wantRed = columnsOf(test, a, Array.from({ length: a.cols }, (_, c): [number, number] => [c, R - 1]));
 
       // Just touching (B's back wall against A's front wall), tapped while A is still rising: built.
       lookAtTop(player, floorOf(touching));

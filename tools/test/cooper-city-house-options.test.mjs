@@ -27,8 +27,9 @@ test("the garage and driveway houses are the House Kit's, not kits of their own"
     assert.equal(bp.variantOf, "house");
     assert.equal(bp.name, "House");
     assert.ok(!Object.hasOwn(BLUEPRINTS, id), `${id} must not be a kit`);
-    assert.deepEqual(bp.kit, HOUSE.kit);
-    assert.deepEqual(bp.worker, HOUSE.worker);
+    const base = id.startsWith("house_2") ? HOUSE_VARIANTS.house_2 : HOUSE;
+    assert.deepEqual(bp.kit, base.kit);
+    assert.deepEqual(bp.worker, base.worker);
   }
 });
 
@@ -43,34 +44,39 @@ test("the house itself is the same block for block, in the same place, except th
           if (charAt(bp, c, r, l) !== ch) changed.push(`[${c},${r},${l}] ${ch} -> ${charAt(bp, c, r, l)}`);
           else if (ch !== "." && ch !== " ") assert.deepEqual(bp.palette[ch], HOUSE.palette[ch], `${bp.id}: '${ch}' isn't the House's`);
         }
-    assert.deepEqual(changed, bp === HOUSE_GARAGE ? ["[10,3,2] > -> #"] : []);
+    // its windows on the garage side: the kitchen's and the bathroom's
+    assert.deepEqual(changed, bp === HOUSE_GARAGE ? ["[14,3,2] > -> #", "[14,8,2] > -> #"] : []);
   }
 });
 
 test("the garage: 3 wide inside, its door open 3 wide and 2 high to the driveway, a roof, a car fits", () => {
-  const [cols, rows, layers] = sizeOf(HOUSE_GARAGE);
-  assert.deepEqual([cols, rows, layers], [15, 11, 8]);
-  // Inside (columns 11 to 13, rows 1 to 6) and the door (row 7): air two high on a floor.
-  for (let c = 11; c <= 13; c++) {
-    for (let r = 1; r <= 7; r++) {
-      assert.equal(HOUSE_GARAGE.palette[charAt(HOUSE_GARAGE, c, r, 0)]?.id, "minecraft:polished_andesite", `garage floor [${c},${r}]`);
-      for (const l of [1, 2]) assert.equal(charAt(HOUSE_GARAGE, c, r, l), ".", `garage [${c},${r},${l}] should be open`);
+  for (const [bp, house] of [[HOUSE_GARAGE, HOUSE], [HOUSE_VARIANTS.house_2_garage, HOUSE_VARIANTS.house_2]]) {
+    const [hc, hr] = sizeOf(house);
+    const [cols, rows, layers] = sizeOf(bp);
+    assert.deepEqual([cols, rows, layers], [hc + 4, hr + 3, sizeOf(house)[2]], bp.id);
+    const front = hr - 1;
+    // Inside (3 columns right of the house, rows 1 to the front) and the door (the front row): air two high on a floor.
+    for (let c = hc; c <= hc + 2; c++) {
+      for (let r = 1; r <= front; r++) {
+        assert.equal(bp.palette[charAt(bp, c, r, 0)]?.id, "minecraft:polished_andesite", `${bp.id}: garage floor [${c},${r}]`);
+        for (const l of [1, 2]) assert.equal(charAt(bp, c, r, l), ".", `${bp.id}: garage [${c},${r},${l}] should be open`);
+      }
+      // the driveway: three rows in front, cleared for the car
+      for (let r = hr; r < hr + 3; r++) {
+        assert.equal(bp.palette[charAt(bp, c, r, 0)]?.id, "minecraft:gray_concrete", `driveway [${c},${r}]`);
+        for (const l of [1, 2]) assert.equal(charAt(bp, c, r, l), ".");
+      }
+      assert.equal(bp.palette[charAt(bp, c, front, 3)]?.id, "minecraft:white_concrete", "the frame over the door");
+      for (let r = 0; r <= front; r++) assert.equal(bp.palette[charAt(bp, c, r, 4)]?.id, "furn:brick_roof_block", `roof [${c},${r}]`);
     }
-    // the driveway: three rows in front, cleared for the car
-    for (let r = 8; r <= 10; r++) {
-      assert.equal(HOUSE_GARAGE.palette[charAt(HOUSE_GARAGE, c, r, 0)]?.id, "minecraft:gray_concrete", `driveway [${c},${r}]`);
-      for (const l of [1, 2]) assert.equal(charAt(HOUSE_GARAGE, c, r, l), ".");
+    // Walls: the house's right wall on the left, its own on the right and at the back.
+    for (const l of [1, 2, 3]) {
+      for (let r = 0; r <= front; r++) assert.ok(bp.palette[charAt(bp, hc + 3, r, l)], `garage right wall [${hc + 3},${r},${l}]`);
+      for (let c = hc - 1; c <= hc + 3; c++) assert.ok(bp.palette[charAt(bp, c, 0, l)], `garage back wall [${c},0,${l}]`);
     }
-    assert.equal(HOUSE_GARAGE.palette[charAt(HOUSE_GARAGE, c, 7, 3)]?.id, "minecraft:white_concrete", "the frame over the door");
-    for (let r = 0; r <= 7; r++) assert.equal(HOUSE_GARAGE.palette[charAt(HOUSE_GARAGE, c, r, 4)]?.id, "furn:brick_roof_block", `roof [${c},${r}]`);
+    // The house's own columns are left alone in front of the house.
+    for (let r = hr; r < rows; r++) for (let c = 0; c < hc; c++) for (let l = 0; l < layers; l++) assert.equal(charAt(bp, c, r, l), " ");
   }
-  // Walls: the house's right wall on the left, its own on the right and at the back.
-  for (const l of [1, 2, 3]) {
-    for (let r = 0; r <= 7; r++) assert.ok(HOUSE_GARAGE.palette[charAt(HOUSE_GARAGE, 14, r, l)], `garage right wall [14,${r},${l}]`);
-    for (let c = 10; c <= 14; c++) assert.ok(HOUSE_GARAGE.palette[charAt(HOUSE_GARAGE, c, 0, l)], `garage back wall [${c},0,${l}]`);
-  }
-  // The house's own columns are left alone in front of the house.
-  for (let r = 8; r <= 10; r++) for (let c = 0; c <= 10; c++) for (let l = 0; l < layers; l++) assert.equal(charAt(HOUSE_GARAGE, c, r, l), " ");
 });
 
 test("the car's parking spot has room for a family car (2 x 4 blocks) on a floor, nose to the front", () => {
@@ -87,27 +93,33 @@ test("the car's parking spot has room for a family car (2 x 4 blocks) on a floor
 
 test("placement maps: the garage and the driveway, and no tile where the building leaves the ground alone", () => {
   assert.deepEqual(layoutMap(HOUSE_GARAGE), [
-    "###############",
-    "#_________#___#",
-    "#_________#___#",
-    "#_________#___o",
-    "#_________#___#",
-    "o_________#___#",
-    "#_________#___#",
-    "##oo#D#oo##___#",
-    "           ::: ",
-    "           ::: ",
-    "           ::: ",
+    "###################",
+    "#_____________#___#",
+    "#_____________#___#",
+    "o_____________#___#",
+    "#_____________#___#",
+    "#_____________#___o",
+    "######___######___#",
+    "#____#___#____#___#",
+    "o_____________#___#",
+    "#____#___#____#___#",
+    "##oo###D###oo##___#",
+    "               ::: ",
+    "               ::: ",
+    "               ::: ",
   ]);
   assert.deepEqual(layoutMap(HOUSE_DRIVEWAY), [
-    "###########   ",
-    "#_________#:::",
-    "#_________#:::",
-    "#_________o:::",
-    "#_________#:::",
-    "o_________#:::",
-    "#_________#:::",
-    "##oo#D#oo##:::",
+    "###############   ",
+    "#_____________#:::",
+    "#_____________#:::",
+    "o_____________o:::",
+    "#_____________#:::",
+    "#_____________#:::",
+    "######___######:::",
+    "#____#___#____#:::",
+    "o_____________o:::",
+    "#____#___#____#:::",
+    "##oo###D###oo##:::",
   ]);
   // The map's tiles are the building's columns, and its outline runs around them, not around the whole box.
   for (const bp of [HOUSE_GARAGE, HOUSE_DRIVEWAY])
@@ -243,52 +255,63 @@ test("colours: every Cooper City block a painted house uses is a real block", as
             if (entry.id.startsWith("furn:")) assert.ok(known.has(entry.id), `${entry.id} (${walls}, ${roof}, ${door})`);
 });
 
-test("the 2-story house: the House's footprint, map and ground, four layers taller, a staircase you can walk up", () => {
+test("the 2-story house: as wide as the House, a row deeper, taller, a staircase a player can walk up", () => {
   const two = HOUSE_VARIANTS.house_2;
   const [cols, rows, layers] = sizeOf(two);
-  assert.deepEqual([cols, rows, layers], [11, 8, 12]);
-  assert.deepEqual(layoutMap(two), layoutMap(HOUSE));
-  assert.deepEqual(two.layers[0], HOUSE.layers[0]);
-  assert.deepEqual(two.layers.slice(8), HOUSE.layers.slice(4), "the roof is the House's, 4 layers up");
-  // Its garage and driveway houses are the 1-story ones with the house taller: same map, same new cells.
+  assert.deepEqual([cols, rows, layers], [15, 12, 12]);
+  assert.deepEqual(two.kit, [7, rows - 1, 1], "the kit is the front door");
+  // Its garage and driveway houses: the same garage and driveway beside the taller, deeper house.
   for (const [a, b] of [["house_2_garage", "house_garage"], ["house_2_driveway", "house_driveway"]]) {
-    assert.deepEqual(layoutMap(HOUSE_VARIANTS[a]), layoutMap(HOUSE_VARIANTS[b]), a);
-    assert.deepEqual(HOUSE_VARIANTS[a].parking, HOUSE_VARIANTS[b].parking);
-    for (let l = 0; l < 5; l++)
-      for (let r = 0; r < sizeOf(HOUSE_VARIANTS[b])[1]; r++)
-        assert.equal(HOUSE_VARIANTS[a].layers[l][r].slice(11), HOUSE_VARIANTS[b].layers[l][r].slice(11), `${a} layer ${l} row ${r}`);
+    const [c2, r2] = sizeOf(HOUSE_VARIANTS[a]);
+    const [c1, r1] = sizeOf(HOUSE_VARIANTS[b]);
+    assert.deepEqual([c2 - cols, r2 - rows], [c1 - sizeOf(HOUSE)[0], r1 - sizeOf(HOUSE)[1]], `${a}: as much added as to ${b}`);
+    assert.deepEqual(HOUSE_VARIANTS[a].stairs, two.stairs, `${a} has the stairs`);
   }
-  // Walk up the stairs: from the floor by the table (feet in layer 1) to the landing upstairs (feet in layer 5),
-  // one block up per step, with 2 blocks of air for the player all the way.
+  // Walk up the stairs, from the foot (feet in layer 1) to the landing upstairs (feet in layer 5), straight along a
+  // column: one step per layer, the last one in the upstairs floor, no full block to climb.
   const solid = (c, r, l) => !". ".includes(charAt(two, c, r, l));
   const air = (c, r, l) => charAt(two, c, r, l) === ".";
-  // Each step (and the landing) has 2 blocks of air above it for the player.
-  for (const [c, r, l] of [[9, 3, 1], [9, 4, 2], [9, 5, 3]]) {
-    assert.match(two.palette[charAt(two, c, r, l)].id, /oak_stairs/, `the step at ${c},${r},${l}`);
-    assert.ok(air(c, r, l + 1) && air(c, r, l + 2), `head room over the step at ${c},${r},${l}`);
-  }
-  assert.ok(air(9, 6, 5) && air(9, 6, 6), "head room on the landing");
-  assert.ok(solid(9, 6, 4), "the landing upstairs");
-  assert.ok(air(9, 2, 1) && air(9, 2, 2) && solid(9, 2, 0), "the foot of the stairs is free floor");
-  // Every room upstairs is reached from the landing (feet layer 5, walking on layer 4).
+  const { bottom, top } = two.stairs;
+  assert.equal(bottom[0], top[0], "a straight staircase");
+  assert.ok(air(...bottom) && air(bottom[0], bottom[1], 2) && solid(bottom[0], bottom[1], 0), "the foot of the stairs is free floor");
+  assert.ok(solid(top[0], top[1], top[2] - 1) && air(...top) && air(top[0], top[1], top[2] + 1), "the landing upstairs");
+  const way = Math.sign(top[1] - bottom[1]);
+  const steps = [];
+  for (let r = bottom[1] + way; r !== top[1]; r += way) steps.push(r);
+  assert.equal(steps.length, top[2] - bottom[2], "one step per layer");
+  // A player is 1.8 high and 0.6 wide: stepping up, half of them is still over the cell behind. So over each step and
+  // over the cell behind it there are 2 blocks of air above the step's top, for both columns of the stairs.
+  steps.forEach((r, i) => {
+    const l = bottom[2] + i;
+    for (const c of [top[0], top[0] + 1]) {
+      assert.match(two.palette[charAt(two, c, r, l)]?.id ?? "", /oak_stairs/, `the step at ${c},${r},${l}`);
+      for (const [rr, ll] of [[r, l + 1], [r, l + 2], [r - way, l + 1], [r - way, l + 2]]) assert.ok(air(c, rr, ll), `head room over the step at ${c},${r},${l}: ${c},${rr},${ll} is '${charAt(two, c, rr, ll)}'`);
+    }
+  });
+  // Every room upstairs is reached from the landing: feet in layer 5 on a floor in layer 4, the doorways 2 high.
   const seen = new Set();
-  const todo = [[9, 6]];
+  const todo = [[top[0], top[1]]];
   while (todo.length) {
     const [c, r] = todo.pop();
     const key = `${c},${r}`;
-    if (seen.has(key) || c < 1 || r < 1 || c > 9 || r > 6) continue;
-    if (!air(c, r, 5) && !two.palette[charAt(two, c, r, 5)]?.id.startsWith("furn:")) continue; // walls, the railing
-    if (charAt(two, c, r, 4) === ".") continue; // the stairwell
+    if (seen.has(key) || c < 1 || r < 1 || c > cols - 2 || r > rows - 2) continue;
+    if (!solid(c, r, 4)) continue; // the stairwell
+    const furniture = !air(c, r, 5) && two.palette[charAt(two, c, r, 5)]?.id.startsWith("furn:");
+    if (!furniture && !(air(c, r, 5) && air(c, r, 6))) continue; // walls
     seen.add(key);
-    if (!air(c, r, 5)) continue; // furniture: reached, not walked through
+    if (furniture) continue; // reached, not walked through
     todo.push([c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]);
   }
-  for (const id of ["furn:toilet", "furn:bathtub", "furn:sink", "furn:double_bed_blue", "furn:bunk_bed_oak", "furn:single_bed_light_blue"]) {
+  for (const id of ["furn:toilet", "furn:bathtub", "furn:sink", "furn:double_bed_blue", "furn:bunk_bed_oak", "furn:single_bed_light_blue", "furn:dresser_oak"]) {
     const cells = [];
-    for (let r = 1; r <= 6; r++) for (let c = 1; c <= 9; c++) if (two.palette[charAt(two, c, r, 5)]?.id === id) cells.push(`${c},${r}`);
+    for (let r = 1; r < rows - 1; r++) for (let c = 1; c < cols - 1; c++) if (two.palette[charAt(two, c, r, 5)]?.id === id) cells.push(`${c},${r}`);
     assert.ok(cells.length > 0, `${id} upstairs`);
     assert.ok(cells.some((k) => seen.has(k)), `${id} can't be reached from the landing`);
   }
+  // The kids' room has two beds, and the guest room one: 3 single or bunk beds upstairs besides the double bed.
+  let beds = 0;
+  for (let r = 1; r < rows - 1; r++) for (let c = 1; c < cols - 1; c++) if (/^furn:(bunk|single)_bed/.test(two.palette[charAt(two, c, r, 5)]?.id ?? "") && !two.palette[charAt(two, c, r, 5)].part) beds++;
+  assert.equal(beds, 3, "beds upstairs besides the parents'");
   // No bed downstairs any more.
   for (let l = 1; l <= 3; l++) for (const row of two.layers[l]) for (const ch of row) assert.ok(!/bed/.test(two.palette[ch]?.id ?? ""), "a bed downstairs");
 });

@@ -25,6 +25,8 @@ export interface Blueprint {
   /** The House with its options (house-options.ts): the kit it belongs to, and where the car parks ([column, row], halves allowed). */
   variantOf?: string;
   parking?: [number, number];
+  /** A staircase (the 2-story house): the cell before the first step and the landing at the top, feet cells. */
+  stairs?: { bottom: [number, number, number]; top: [number, number, number] };
 }
 export declare const BLUEPRINTS: Record<string, Blueprint>;
 /** The House with a garage (house_garage) or a driveway (house_driveway): the House Kit's options. */

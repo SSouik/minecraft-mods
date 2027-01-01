@@ -130,7 +130,7 @@ function houseWith(base: Blueprint, id: string, right: string[][], front: string
       return house + (right[l]?.[r] ?? " ".repeat(wide));
     });
     // Every layer has as many rows in front as the longest: the missing ones are left alone (" ").
-    const depth = Math.max(...front.map((f) => f.length));
+    const depth = Math.max(0, ...front.map((f) => f.length));
     for (let i = 0; i < depth; i++) rows.push(" ".repeat(cols) + (front[l]?.[i] ?? " ".repeat(wide)));
     return rows;
   });
@@ -153,57 +153,62 @@ const times = (n: number, s: string): string[] => Array.from({ length: n }, () =
 
 /**
  * The House with a garage: 4 columns on the right (3 inside, the house's own right wall is the garage's left wall,
- * then the garage's right wall) and 3 rows of driveway in front of the garage door. The door is an opening 3 wide and
- * 2 high with a white frame above it (Cooper City Building has no garage door yet). Flat shingled roof one layer above
- * the walls; a lantern inside. The house's window on that side would look into the garage: it becomes wall.
- * The car parks in the middle of the garage, nose to the door.
+ * then the garage's right wall) and 3 rows of driveway in front of the garage door, as deep as the house. The door is
+ * an opening 3 wide and 2 high with a white frame above it (Cooper City Building has no garage door yet). Flat
+ * shingled roof one layer above the walls; a window in its side wall and a lantern inside, half way back. The house's
+ * windows on that side would look into the garage: they become wall. The car parks in the middle of the garage, nose
+ * to the door.
  */
-const garageOf = (base: Blueprint, id: string): Blueprint => houseWith(
-  base,
-  id,
-  [
-    // 0: ground. The garage floor runs out under the door; the right wall stands on the house's foundation.
-    ["####", ...times(7, "GGG#")],
-    // 1, 2: walls, the garage door in the front row
-    ["####", ...times(6, "...#"), `${GARAGE_DOOR[0]}#`],
-    ["####", "...#", "...#", "...)", "...#", "...#", "...#", `${GARAGE_DOOR[1]}#`],
-    // 3: the top of the walls, the frame over the door, the lantern hanging from the roof
-    ["####", "...#", "...#", ".K.#", "...#", "...#", "...#", "QQQ#"],
-    // 4: the roof
-    times(8, "RRRR"),
-    times(8, "    "),
-    times(8, "    "),
-    times(8, "    "),
-  ],
-  [
-    // the driveway in front of the door, cleared two high for the car
-    times(3, "VVV "),
-    times(3, "... "),
-    times(3, "... "),
-    [],
-    [],
-    [],
-    [],
-    [],
-  ],
-  [[10, 3, 2, "#"]],
-  [12, 3.5],
-);
+const garageOf = (base: Blueprint, id: string): Blueprint => {
+  const cols = base.layers[0][0].length;
+  const rows = base.layers[0].length;
+  const middle = Math.floor((rows - 1) / 2);
+  const inside = (ch: string): string[] => ["####", ...times(rows - 2, ch), ""];
+  const walls = (front: string, middleRow: string): string[] =>
+    inside("...#").map((row, r) => (r === rows - 1 ? front : r === middle ? middleRow : row));
+  const windows: [number, number, number, string][] = [];
+  for (let l = 1; l <= 3; l++) for (let r = 1; r < rows - 1; r++) if (base.layers[l][r][cols - 1] === ">") windows.push([cols - 1, r, l, "#"]);
+  return houseWith(
+    base,
+    id,
+    [
+      // 0: ground. The garage floor runs out under the door; the right wall stands on the house's foundation.
+      ["####", ...times(rows - 1, "GGG#")],
+      // 1, 2: walls, the garage door in the front row, a window half way back
+      walls(`${GARAGE_DOOR[0]}#`, "...#"),
+      walls(`${GARAGE_DOOR[1]}#`, "...)"),
+      // 3: the top of the walls, the frame over the door, the lantern hanging from the roof
+      walls("QQQ#", ".K.#"),
+      // 4: the roof
+      times(rows, "RRRR"),
+    ],
+    [
+      // the driveway in front of the door, cleared two high for the car
+      times(3, "VVV "),
+      times(3, "... "),
+      times(3, "... "),
+    ],
+    windows,
+    [cols + 1, (rows - 1) / 2],
+  );
+};
 
-/** The House with a driveway on its right, from the front of the house back along its side, for the car: 3 wide, 7 long. */
-const drivewayOf = (base: Blueprint, id: string): Blueprint => houseWith(
-  base,
-  id,
-  [
-    ["   ", ...times(7, "VVV")],
-    ["   ", ...times(7, "...")],
-    ["   ", ...times(7, "...")],
-    ...times(5, "x").map(() => times(8, "   ")),
-  ],
-  times(8, "x").map(() => []),
-  [],
-  [12, 4],
-);
+/** The House with a driveway on its right, from the front of the house back along its side, for the car: 3 wide. */
+const drivewayOf = (base: Blueprint, id: string): Blueprint => {
+  const rows = base.layers[0].length;
+  return houseWith(
+    base,
+    id,
+    [
+      ["   ", ...times(rows - 1, "VVV")],
+      ["   ", ...times(rows - 1, "...")],
+      ["   ", ...times(rows - 1, "...")],
+    ],
+    [],
+    [],
+    [base.layers[0][0].length + 1, rows / 2],
+  );
+};
 
 /** Blueprints that are a kit's building with options (their kit is `variantOf`), by id. Not kits of their own. */
 export const HOUSE_GARAGE: Blueprint = garageOf(HOUSE, "house_garage");

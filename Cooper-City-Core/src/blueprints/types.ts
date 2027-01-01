@@ -89,6 +89,11 @@ export interface Blueprint {
    * feet are in, usually layer 1, on air above a floor. Optional: without it a visitor stands just inside the front door.
    */
   visits?: Cell[];
+  /**
+   * A staircase up to another floor (the House Kit's 2-story house): `bottom` is the cell you stand in before the first
+   * step, `top` the cell of the landing at the top (both the cell your feet are in). The tests walk it.
+   */
+  stairs?: { bottom: Cell; top: Cell };
   /** One character = one block. "." (air: the cell is cleared) and " " (left alone) are built in. */
   palette: Record<string, Entry>;
   /**
