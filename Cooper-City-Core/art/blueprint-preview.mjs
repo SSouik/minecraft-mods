@@ -3,6 +3,9 @@
 // map a player sees on the ground while holding the kit (src/blueprints/layout.ts, colours as in src/kitplacer.ts).
 // Run `npm run build` first (it reads the compiled blueprints), then:
 //   node Cooper-City-Core/art/blueprint-preview.mjs <folder>      writes <folder>/blueprint_<id>.png
+//   ... <folder> --colours    instead: the House Kit's colours, one sheet each for the walls, roofs and front doors
+//                             (house_colours_<walls|roof|door>.png, the choices left to right, top to bottom, in the
+//                             form's order; the garage house, seen from the front corner)
 // The colours are rough guesses from the block ids; the game is the real check.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -11,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { deflateSync } from "node:zlib";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { BLUEPRINTS, HOUSE_VARIANTS, sizeOf, charAt, kindOf, inLayout } = await import(pathToFileURL(join(here, "..", "build", "blueprints", "index.js")).href);
+const { BLUEPRINTS, HOUSE_VARIANTS, WALL_COLOURS, ROOF_COLOURS, DOOR_COLOURS, DEFAULT_COLOURS, paintedBlueprint, sizeOf, charAt, kindOf, inLayout } = await import(pathToFileURL(join(here, "..", "build", "blueprints", "index.js")).href);
 const out = process.argv[2] ?? join(tmpdir(), "cooper-city-blueprints");
 
 // ---------- how a block looks: [colour, kind] ----------
@@ -20,10 +23,15 @@ const out = process.argv[2] ?? join(tmpdir(), "cooper-city-blueprints");
 const LOOKS = [
   [/kit_/, "#c8902a", "full"],
   [/chimney/, "#8a4a3a", "small"],
+  [/deepslate_tile/, "#3b3c42", "roof"],
+  [/dark_oak_stairs/, "#4a3220", "roof"],
+  [/^brick_stairs/, "#b5553a", "roof"],
   [/_roof_block|_roof$|stairs/, "#4d5361", "roof"],
   [/window|glass/, "#9fd4f0", "glass"],
   [/front_door_red/, "#b5332e", "door"],
   [/front_door_black/, "#2b2b31", "door"],
+  [/front_door_white/, "#eeeeea", "door"],
+  [/front_door_oak/, "#b8935a", "door"],
   [/front_door/, "#9cae8a", "door"],
   [/brick_masonry|brick_block/, "#a5523e", "full"],
   [/white_masonry|quartz/, "#ecebe6", "full"],
@@ -50,6 +58,8 @@ const LOOKS = [
   [/lime_concrete/, "#5faa1f", "full"],
   [/mangrove_planks/, "#8f3b32", "full"],
   [/white_concrete/, "#f0f0ee", "full"],
+  [/light_blue_concrete/, "#5fb4dc", "full"],
+  [/yellow_concrete/, "#f0c43a", "full"],
   [/coarse_dirt/, "#77553b", "full"],
   [/^sand$/, "#e3d6a3", "full"],
   [/waterlily/, "#2f8f3a", "pad"],
@@ -237,6 +247,25 @@ function encodePng({ w, h, data }) {
 }
 
 mkdirSync(out, { recursive: true });
+if (process.argv.includes("--colours")) {
+  const base = HOUSE_VARIANTS.house_garage;
+  const [cols, rows, layers] = sizeOf(base);
+  const w = (cols + rows) * (TW / 2) + 24, h = Math.ceil((cols + rows) * (TH / 2)) + layers * BH + 24;
+  const sheets = {
+    walls: Object.keys(WALL_COLOURS).map((walls) => ({ ...DEFAULT_COLOURS, walls })),
+    roof: Object.keys(ROOF_COLOURS).flatMap((roof) => [{ ...DEFAULT_COLOURS, roof }, { ...DEFAULT_COLOURS, walls: "white_painted", roof }]),
+    door: Object.keys(DOOR_COLOURS).map((door) => ({ ...DEFAULT_COLOURS, door })),
+  };
+  for (const [name, list] of Object.entries(sheets)) {
+    const perRow = name === "roof" ? 2 : 4;
+    const img = image(perRow * w, Math.ceil(list.length / perRow) * h, "#2b2d33");
+    list.forEach((colours, i) => iso(img, paintedBlueprint(base, colours), (i % perRow) * w + rows * (TW / 2) + 12, Math.floor(i / perRow) * h + layers * BH + 12, layers - 1));
+    const file = join(out, `house_colours_${name}.png`);
+    writeFileSync(file, encodePng(img));
+    console.log(file);
+  }
+  process.exit(0);
+}
 // The kits' buildings, and the House with its options (a garage, a driveway for the car).
 for (const bp of [...Object.values(BLUEPRINTS), ...Object.values(HOUSE_VARIANTS)]) {
   const file = join(out, `blueprint_${bp.id}.png`);

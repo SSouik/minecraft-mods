@@ -5,7 +5,7 @@
 // The blueprints of the garage and driveway houses come from Core's compiled src/blueprints (house-options.ts).
 import { Direction, type Entity, GameMode, ItemStack, system, type Vector3 } from "@minecraft/server";
 import { LookDuration, type SimulatedPlayer, type Test } from "@minecraft/server-gametest";
-import { BLUEPRINTS, HOUSE_VARIANTS, type Blueprint, type Cardinal, type Entry } from "./blueprints.js";
+import { BLUEPRINTS, DEFAULT_COLOURS, HOUSE_VARIANTS, paintedBlueprint, type Blueprint, type Cardinal, type Entry, type HouseColours } from "./blueprints.js";
 import { BIG_FLOOR, BIG_FLOOR_SIDE, expect, gametest, note } from "./harness.js";
 
 const CLS = "cooper-city";
@@ -27,6 +27,8 @@ const TURN: Record<Cardinal, (dc: number, dr: number) => [number, number]> = {
   north: (dc, dr) => [-dc, -dr],
   east: (dc, dr) => [dr, -dc],
 };
+/** weirdo_direction of vanilla stairs: the index is the state value, the name is the high side. */
+const WEIRDO: Cardinal[] = ["east", "west", "south", "north"];
 const DIR_AFTER: Record<Cardinal, Record<Cardinal, Cardinal>> = {
   south: { north: "north", east: "east", south: "south", west: "west" },
   west: { north: "east", east: "south", south: "west", west: "north" },
@@ -102,7 +104,10 @@ function compare(test: Test, site: Site): { wrong: string[]; blocks: number } {
     if (b.typeId !== entry.id) return void wrong.push(`${where} '${ch}' should be ${entry.id}, is ${b.typeId}`);
     if (entry.part) return;
     for (const [name, value] of Object.entries(entry.states ?? {})) {
-      const want = name === "minecraft:cardinal_direction" ? DIR_AFTER[site.facing][value as Cardinal] : value;
+      const want =
+        name === "minecraft:cardinal_direction" ? DIR_AFTER[site.facing][value as Cardinal]
+        : name === "weirdo_direction" ? WEIRDO.indexOf(DIR_AFTER[site.facing][WEIRDO[value as number]])
+        : value;
       const got = b.permutation.getState(name as never);
       if (got !== want) wrong.push(`${where} ${entry.id} ${name} should be ${String(want)}, is ${String(got)}`);
     }
@@ -190,7 +195,7 @@ for (const facing of FACINGS)
       await test.idle(10);
       const { wrong, blocks } = compare(test, site);
       if (event!.blueprint !== "house_garage" || event!.facing !== facing) wrong.push(`the built event says ${event!.blueprint} facing ${event!.facing}`);
-      if (JSON.stringify(event!.options) !== JSON.stringify({ garage: true, people: 0, kids: 0, car: null })) wrong.push(`the built event's options are ${JSON.stringify(event!.options)}`);
+      if (JSON.stringify(event!.options) !== JSON.stringify({ garage: true, people: 0, kids: 0, car: null, ...DEFAULT_COLOURS })) wrong.push(`the built event's options are ${JSON.stringify(event!.options)}`);
       // The garage door: open 3 wide and 2 high, the driveway in front of it.
       for (let c = 11; c <= 13; c++)
         for (const l of [1, 2]) if (!test.getBlock(cellPos(site, c, 7, l)).isAir) wrong.push(`the garage door at [${c},7,${l}] is blocked`);
@@ -203,6 +208,48 @@ for (const facing of FACINGS)
       expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
     },
     { maxTicks: 2800, batch: BATCH, structure: BIG_FLOOR },
+  );
+
+// ===== colours: walls, roof and front door, facing every way; the Wrecking Ball takes a painted house down =====
+/** One painted house per facing; together they use every roof, both kinds of shingles' materials, and four doors. */
+const PAINTS: Record<Cardinal, HouseColours> = {
+  south: { walls: "blue_painted", roof: "grey_tiles", door: "sage" },
+  west: { walls: "white_brick", roof: "slate", door: "white" },
+  north: { walls: "spruce_wood", roof: "brown_wood", door: "black" },
+  east: { walls: "fieldstone", roof: "red_clay", door: "oak" },
+};
+for (const facing of FACINGS)
+  gametest(
+    CLS,
+    `house_painted_faces_${facing}`,
+    async (test) => {
+      const colours = PAINTS[facing];
+      const site = siteFor(paintedBlueprint(GARAGE, colours), facing);
+      buildHouse(test, site, `garage walls=${colours.walls} roof=${colours.roof} door=${colours.door}`);
+      const ticks = await waitFor(test, () => builtAt(test, site) !== undefined, 2400);
+      const event = builtAt(test, site);
+      expect(event !== undefined, `the painted house wasn't finished after ${ticks} ticks`);
+      await test.idle(10);
+      const { wrong, blocks } = compare(test, site);
+      if (event!.blueprint !== site.bp.id) wrong.push(`the built event says ${event!.blueprint}, not ${site.bp.id}`);
+      const o = event!.options as unknown as HouseColours | undefined;
+      if (o?.walls !== colours.walls || o.roof !== colours.roof || o.door !== colours.door) wrong.push(`the built event's options are ${JSON.stringify(event!.options)}`);
+      // The Wrecking Ball knows it: everything comes down, the House Kit comes back.
+      const down = await demolish(test, site);
+      await test.idle(10);
+      let left = 0;
+      eachCell(site, (ch, at, cell) => {
+        if (ch !== " " && ch !== "." && cell[2] > 0 && !test.getBlock(at).isAir) left++;
+      });
+      const kits = test.getDimension().getEntities({ type: "minecraft:item", location: test.worldLocation(site.kit), maxDistance: 4 })
+        .filter((e) => e.getComponent("minecraft:item")?.itemStack.typeId === "furn:kit_house").length;
+      note(test, `${CLS}:house_painted_faces_${facing}`, `${site.bp.id} (${colours.walls}, ${colours.roof}, ${colours.door} door): ${blocks} blocks right in ${ticks} ticks${wrong.length > 0 ? `; ${wrong.length} wrong` : ""}; down after ${down} ticks, ${left} blocks left, ${kits} House Kit back`);
+      cleanUp(test, site);
+      expect(wrong.length === 0, `${wrong.length} wrong: ${wrong.slice(0, 6).join("; ")}`);
+      expect(removed.has(keyOf(test.worldBlockLocation(site.kit))) && left === 0, `the Wrecking Ball left ${left} blocks of the painted house (down: ${removed.has(keyOf(test.worldBlockLocation(site.kit)))})`);
+      expect(kits === 1, `${kits} House Kits came back, should be 1`);
+    },
+    { maxTicks: 4400, batch: BATCH, structure: BIG_FLOOR },
   );
 
 // ===== the room check covers the garage =====

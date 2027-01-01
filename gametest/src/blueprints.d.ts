@@ -29,6 +29,14 @@ export declare const BLUEPRINTS: Record<string, Blueprint>;
 /** The House with a garage (house_garage) or a driveway (house_driveway): the House Kit's options. */
 export declare const HOUSE_VARIANTS: Record<string, Blueprint>;
 export declare const SELFTEST: Blueprint;
+/** The House Kit's colours (house-options.ts): a house blueprint with its walls, roof and front door swapped, and its painted id. */
+export interface HouseColours {
+  walls: string;
+  roof: string;
+  door: string;
+}
+export declare const DEFAULT_COLOURS: HouseColours;
+export declare function paintedBlueprint(bp: Blueprint, colours: HouseColours): Blueprint;
 /** The placement map (Core's src/blueprints/layout.ts): one cell per column of the footprint, x / z in blocks from the kit. */
 export interface LayoutCell {
   col: number;

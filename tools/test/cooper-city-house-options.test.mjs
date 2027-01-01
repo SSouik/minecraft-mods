@@ -126,7 +126,7 @@ test("placement maps: the garage and the driveway, and no tile where the buildin
 });
 
 test("options: from saved text, from words, and the blueprint they build", () => {
-  const none = { garage: false, people: 0, kids: 0, car: "none" };
+  const none = { garage: false, people: 0, kids: 0, car: "none", walls: "red_brick", roof: "slate", door: "red" };
   assert.deepEqual(DEFAULT_HOUSE_OPTIONS, none);
   assert.equal(m.MAX_PEOPLE, 4);
   assert.deepEqual(m.parseHouseOptions(undefined), DEFAULT_HOUSE_OPTIONS);
@@ -141,7 +141,7 @@ test("options: from saved text, from words, and the blueprint they build", () =>
   // Saved before the people count: a resident was one grown-up.
   assert.deepEqual(m.parseHouseOptions(JSON.stringify({ garage: false, resident: true, car: "random" })), { ...none, people: 1, car: "random" });
   assert.deepEqual(m.houseOptionsFromWords([]), DEFAULT_HOUSE_OPTIONS);
-  assert.deepEqual(m.houseOptionsFromWords(["garage", "RESIDENT", "car=pink", "jetpack"]), { garage: true, people: 1, kids: 0, car: "pink" });
+  assert.deepEqual(m.houseOptionsFromWords(["garage", "RESIDENT", "car=pink", "jetpack"]), { ...none, garage: true, people: 1, car: "pink" });
   assert.deepEqual(m.houseOptionsFromWords(["people=3", "kids=2"]), { ...none, people: 3, kids: 2 });
   assert.deepEqual(m.houseOptionsFromWords(["kids=2"]), none);
   assert.deepEqual(m.houseOptionsFromWords(["people=lots", "kids=1"]), none);
@@ -161,7 +161,7 @@ test("the record keeps a house's options; other records stay as they were", () =
   assert.ok(!text.includes('"o":{}') && text.includes('"o":{"g":1,"p":3,"k":1,"c":"blue"}'), text);
   const back = m.parseRecords(text, lookup);
   assert.deepEqual(back, [house, shop]);
-  assert.deepEqual(m.recordOptions(back[0]), { garage: true, people: 3, kids: 1, car: "blue" });
+  assert.deepEqual(m.recordOptions(back[0]), { garage: true, people: 3, kids: 1, car: "blue", walls: "red_brick", roof: "slate", door: "red" });
   assert.equal(m.recordOptions(back[1]), undefined);
   // Nonsense in the options is left out, the record stays.
   const odd = m.parseRecords(JSON.stringify([{ ...shop, o: { g: 2, p: 7, k: 9, c: "teal" } }]), lookup);
@@ -169,7 +169,70 @@ test("the record keeps a house's options; other records stay as they were", () =
   // A record from before the people count: r = 1 was one person.
   const old = m.parseRecords(JSON.stringify([{ ...shop, o: { g: 1, r: 1 } }]), lookup);
   assert.deepEqual(old[0].o, { g: 1, p: 1 });
-  assert.deepEqual(m.recordOptions(old[0]), { garage: true, people: 1, kids: 0, car: null });
+  assert.deepEqual(m.recordOptions(old[0]), { garage: true, people: 1, kids: 0, car: null, walls: "red_brick", roof: "slate", door: "red" });
   assert.deepEqual(m.shortOptions({ garage: false, people: 0, kids: 0, car: null }), {});
-  assert.deepEqual(m.recordOptions({ ...shop, o: m.shortOptions({ garage: false, people: 0, kids: 0, car: null }) }), { garage: false, people: 0, kids: 0, car: null });
+  assert.deepEqual(m.recordOptions({ ...shop, o: m.shortOptions({ garage: false, people: 0, kids: 0, car: null }) }), { garage: false, people: 0, kids: 0, car: null, walls: "red_brick", roof: "slate", door: "red" });
+});
+
+test("colours: painted ids, and a painted house swaps only walls, roof and door", () => {
+  const D = m.DEFAULT_COLOURS;
+  assert.deepEqual(D, { walls: "red_brick", roof: "slate", door: "red" });
+  assert.equal(m.paintedId("house", D), "house");
+  const blue = { walls: "blue_painted", roof: "grey_tiles", door: "white" };
+  assert.equal(m.paintedId("house_garage", blue), "house_garage~bp.gt.w");
+  assert.deepEqual(m.parsePaintedId("house_garage~bp.gt.w"), { id: "house_garage", colours: blue });
+  assert.deepEqual(m.parsePaintedId("house"), { id: "house", colours: D });
+  // A wrong code, too many parts, or the default colours written as a code: not an id.
+  for (const bad of ["house~zz.gt.w", "house~bp.gt", "house~bp.gt.w.x", "house~rb.sl.r"]) assert.equal(m.parsePaintedId(bad), undefined, bad);
+  // Every code is unique in its list.
+  for (const list of [m.WALL_COLOURS, m.ROOF_COLOURS, m.DOOR_COLOURS]) {
+    const codes = Object.values(list).map((c) => c.code);
+    assert.equal(new Set(codes).size, codes.length);
+    for (const c of codes) assert.ok(/^[a-z]+$/.test(c), c);
+  }
+  assert.deepEqual(m.houseColours({ walls: "fieldstone", roof: "lava", door: 3 }), { ...D, walls: "fieldstone" });
+  assert.deepEqual(m.houseOptionsFromWords(["walls=oak_wood", "roof=red_clay", "door=black"]).walls, "oak_wood");
+  assert.equal(m.paintedBlueprint(HOUSE, D), HOUSE);
+  const changed = new Set(["#", "n", "s", "R", "D", "d"]);
+  for (const base of [HOUSE, ...Object.values(HOUSE_VARIANTS)])
+    for (const walls of Object.keys(m.WALL_COLOURS))
+      for (const roof of Object.keys(m.ROOF_COLOURS))
+        for (const door of Object.keys(m.DOOR_COLOURS)) {
+          const colours = { walls, roof, door };
+          const bp = m.paintedBlueprint(base, colours);
+          assert.equal(bp.id, m.paintedId(base.id, colours));
+          assert.equal(bp.variantOf ?? bp.id, "house");
+          assert.deepEqual(bp.layers, base.layers);
+          assert.deepEqual(Object.keys(bp.palette).sort(), Object.keys(base.palette).sort());
+          for (const [ch, entry] of Object.entries(bp.palette)) if (!changed.has(ch)) assert.deepEqual(entry, base.palette[ch], `${bp.id} ${ch}`);
+          // The map is the same: the walls are still walls, the door still a door.
+          assert.deepEqual(m.layoutOf(bp, "south"), m.layoutOf(base, "south"), bp.id);
+        }
+  const white = m.paintedBlueprint(m.HOUSE_GARAGE, { walls: "white_brick", roof: "slate", door: "sage" });
+  assert.equal(white.palette["#"].id, "furn:white_masonry");
+  assert.equal(white.palette.n.id, "furn:white_roof");
+  assert.equal(white.palette.R.id, "furn:white_roof_block");
+  assert.equal(white.palette.D.id, "furn:front_door_sage");
+  assert.equal(white.palette.d.part, true);
+  const tiles = m.paintedBlueprint(HOUSE, { walls: "oak_wood", roof: "grey_tiles", door: "red" });
+  assert.equal(tiles.palette.n.id, "minecraft:deepslate_tile_stairs");
+  assert.equal(tiles.palette.n.states.weirdo_direction, HOUSE.palette.n.fallback.states.weirdo_direction);
+  assert.equal(tiles.palette.s.states.weirdo_direction, HOUSE.palette.s.fallback.states.weirdo_direction);
+});
+
+test("colours: every Cooper City block a painted house uses is a real block", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const known = new Set();
+  for (const addon of readdirSync(repoRoot)) {
+    const dir = join(repoRoot, addon, "packs", "BP", "blocks");
+    if (!existsSync(dir)) continue;
+    for (const f of readdirSync(dir).filter((f) => f.endsWith(".json")))
+      known.add(JSON.parse(readFileSync(join(dir, f), "utf8"))["minecraft:block"].description.identifier);
+  }
+  for (const base of [HOUSE, ...Object.values(HOUSE_VARIANTS)])
+    for (const walls of Object.keys(m.WALL_COLOURS))
+      for (const roof of Object.keys(m.ROOF_COLOURS))
+        for (const door of Object.keys(m.DOOR_COLOURS))
+          for (const entry of Object.values(m.paintedBlueprint(base, { walls, roof, door }).palette))
+            if (entry.id.startsWith("furn:")) assert.ok(known.has(entry.id), `${entry.id} (${walls}, ${roof}, ${door})`);
 });
