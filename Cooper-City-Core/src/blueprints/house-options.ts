@@ -133,11 +133,12 @@ function houseWith(base: Blueprint, id: string, right: string[][], front: string
     const rows = layer.map((row, r) => {
       let house = row;
       for (const [c, rr, ll, ch] of changes) if (rr === r && ll === l) house = house.slice(0, c) + ch + house.slice(c + 1);
-      return house + (right[l]?.[r] ?? " ".repeat(wide));
+      return house + (r < right[0].length ? (right[l]?.[r] ?? " ".repeat(wide)) : (front[l]?.[r - right[0].length] ?? " ".repeat(wide)));
     });
-    // Every layer has as many rows in front as the longest: the missing ones are left alone (" ").
+    // Every layer has as many rows in front as the longest: the missing ones are left alone (" "). The house's own rows
+    // in front of its front wall (the porch lanterns) share them.
     const depth = Math.max(0, ...front.map((f) => f.length));
-    for (let i = 0; i < depth; i++) rows.push(" ".repeat(cols) + (front[l]?.[i] ?? " ".repeat(wide)));
+    for (let i = rows.length - right[0].length; i < depth; i++) rows.push(" ".repeat(cols) + (front[l]?.[i] ?? " ".repeat(wide)));
     return rows;
   });
   const used = new Set(layers.flat().join(""));
@@ -166,7 +167,8 @@ const times = (n: number, s: string): string[] => Array.from({ length: n }, () =
  */
 const garageOf = (base: Blueprint, id: string): Blueprint => {
   const cols = base.layers[0][0].length;
-  const rows = base.layers[0].length;
+  // As deep as the house's walls (its front wall is the kit's row), without the porch lanterns' row in front.
+  const rows = base.kit[1] + 1;
   const middle = Math.floor((rows - 1) / 2);
   const inside = (ch: string): string[] => ["####", ...times(rows - 2, ch), ""];
   const walls = (front: string, middleRow: string): string[] =>
@@ -200,7 +202,8 @@ const garageOf = (base: Blueprint, id: string): Blueprint => {
 
 /** The House with a driveway on its right, from the front of the house back along its side, for the car: 3 wide. */
 const drivewayOf = (base: Blueprint, id: string): Blueprint => {
-  const rows = base.layers[0].length;
+  // As deep as the house's walls (its front wall is the kit's row), without the porch lanterns' row in front.
+  const rows = base.kit[1] + 1;
   return houseWith(
     base,
     id,

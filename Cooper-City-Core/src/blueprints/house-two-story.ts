@@ -10,7 +10,8 @@
 // behind while stepping up, so the floor is open over the steps below layer 4 (rows 7 to 9 at layer 4) and the rooms
 // are clear over the top steps (rows 5 to 8 at layer 5, rows 5 to 7 at layer 6).
 // Characters of its own must not be the garage's (house-options.ts, GARAGE_PALETTE: G V Q K and ")"; R is the same).
-// The front wall beside the front door (columns 6 and 8) stays plain wall: porch lanterns go there.
+// The front wall beside the front door (columns 6 and 8) stays plain wall: the porch lanterns hang on it, in a row of
+// their own in front of the front wall (nothing else is built there).
 import { HOUSE } from "./house.js";
 import { block, facing, part, stairs, type Blueprint } from "./types.js";
 
@@ -51,6 +52,7 @@ const TWO_STORY: Blueprint = {
       "#_____________#",
       "#_____________#",
       "###############",
+      "               ",
     ],
     // 1: downstairs. The living room, the kitchen and the dining table as in the House, a reading corner at the
     // front left; the stairs at the front right, walled on their left, the space under them closed.
@@ -67,6 +69,7 @@ const TWO_STORY: Blueprint = {
       "#L.........P^^#",
       "#p............#",
       "#######D#######",
+      "               ",
     ],
     [
       "###############",
@@ -81,6 +84,7 @@ const TWO_STORY: Blueprint = {
       "#..........P..>",
       "#.............#",
       "##Ww###d###Ww##",
+      "      j j      ",
     ],
     [
       "###############",
@@ -95,6 +99,7 @@ const TWO_STORY: Blueprint = {
       "#..........P..#",
       "#.............#",
       "###############",
+      "               ",
     ],
     // 4: the upstairs floor: the last step in it, open over the steps below
     [
@@ -110,6 +115,7 @@ const TWO_STORY: Blueprint = {
       "#___________..#",
       "#_____________#",
       "###############",
+      "               ",
     ],
     // 5: upstairs. The hall (row 5) from the top of the stairs; behind it the parents' room and the bathroom, in
     // front the kids' room and the guest room, a doorway off the hall into each.
@@ -126,6 +132,7 @@ const TWO_STORY: Blueprint = {
       "#.....P....PPP#",
       "#p....P...pPPP#",
       "###############",
+      "               ",
     ],
     [
       "###############",
@@ -140,6 +147,7 @@ const TWO_STORY: Blueprint = {
       "#.....P....PPP#",
       "#.....P....PPP#",
       "##Ww####Ww#####",
+      "               ",
     ],
     // 7: under the roof: the eaves, the rooms still 3 high inside
     [
@@ -155,6 +163,7 @@ const TWO_STORY: Blueprint = {
       "#.....P....PPP#",
       "#.....P....PPP#",
       "sssssssssssssss",
+      "               ",
     ],
     // 8-11: the roof
     [
@@ -170,6 +179,7 @@ const TWO_STORY: Blueprint = {
       "#.............#",
       "sssssssssssssss",
       "               ",
+      "               ",
     ],
     [
       "               ",
@@ -184,6 +194,7 @@ const TWO_STORY: Blueprint = {
       "sssssssssssssss",
       "               ",
       "               ",
+      "               ",
     ],
     [
       "               ",
@@ -198,6 +209,7 @@ const TWO_STORY: Blueprint = {
       "               ",
       "               ",
       "               ",
+      "               ",
     ],
     [
       "               ",
@@ -208,6 +220,7 @@ const TWO_STORY: Blueprint = {
       "RRRRRRRRRRRRRRR",
       "RRRRRRRRRRRRRRR",
       "sssssssssssssss",
+      "               ",
       "               ",
       "               ",
       "               ",

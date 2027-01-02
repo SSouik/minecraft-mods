@@ -81,6 +81,20 @@ function cellPos(site: Site, col: number, row: number, layer: number): Vector3 {
 }
 
 /** A site for the building in the test area: the kit placed so the whole footprint fits, as near the middle as it goes. */
+/** The map's size, from the blueprint (the tests' own count): a tile per column built in some layer, a bar per side of one with no tile next to it. */
+function mapSize(bp: Blueprint): { tiles: number; bars: number } {
+  const on = (c: number, r: number): boolean => bp.layers.some((layer) => (layer[r]?.[c] ?? " ") !== " ");
+  let tiles = 0;
+  let bars = 0;
+  for (let r = 0; r < bp.layers[0].length; r++)
+    for (let c = 0; c < bp.layers[0][0].length; c++) {
+      if (!on(c, r)) continue;
+      tiles++;
+      bars += [[-1, 0], [1, 0], [0, -1], [0, 1]].filter(([dc, dr]) => !on(c + dc, r + dr)).length;
+    }
+  return { tiles, bars };
+}
+
 function siteFor(bp: Blueprint, facing: Cardinal, kitY = FLOOR_Y + 1): Site {
   const site: Site = { bp, facing, kit: { x: 0, y: kitY, z: 0 }, cols: bp.layers[0][0].length, rows: bp.layers[0].length, layers: bp.layers.length };
   const xs: number[] = [];
@@ -709,9 +723,9 @@ gametest(
     expect(keyOf(map.origin!) === keyOf(want), `the map is at ${keyOf(map.origin!)}, should be on the block the player looks at: ${keyOf(want)}`);
     expect(map.facing === "south", `the map's front should face the player (south), faces ${String(map.facing)}`);
     expect(map.problem === "none" && map.red === 0, `a free spot should show no problem, shows ${String(map.problem)} with ${String(map.red)} red tiles`);
-    // One tile per column of the footprint and an outline bar per outer side: cols x rows + 2 x (cols + rows).
-    const tiles = site.cols * site.rows;
-    expect(map.cells === tiles && map.particles === tiles + 2 * (site.cols + site.rows), `the map should be ${tiles} tiles and ${tiles + 2 * (site.cols + site.rows)} particles, is ${String(map.cells)} and ${String(map.particles)}`);
+    // One tile per column of the footprint (the House and its 2 porch lanterns) and an outline bar per outer side.
+    const { tiles, bars } = mapSize(bp);
+    expect(map.cells === tiles && map.particles === tiles + bars, `the map should be ${tiles} tiles and ${tiles + bars} particles, is ${String(map.cells)} and ${String(map.particles)}`);
     // The map follows the eyes: two blocks to the right, the map is there.
     lookAtTop(player, { x: floor.x + 1, y: floor.y, z: floor.z });
     await test.idle(MAP_TICKS);
@@ -1018,7 +1032,7 @@ gametest(
     const site = siteFor(bp, "south");
     placeKit(test, site);
     // Standing where the front wall goes.
-    const wall = cellPos(site, 2, bp.layers[0].length - 1, 1);
+    const wall = cellPos(site, 2, bp.kit[1], 1);
     const player = test.spawnSimulatedPlayer(wall, "kit_in_the_way", GameMode.Creative);
     await test.idle(10);
     const before = snapshot(test, site);
@@ -1478,10 +1492,10 @@ gametest(
     await test.idle(MAP_TICKS);
     const before = around(test, site);
     const sees = await wreckerOf(test, player.name);
-    // The red map: one tile per column and a bar per outer side, cols x rows + 2 x (cols + rows), like the kit's map.
-    const tiles = site.cols * site.rows;
+    // The red map: one tile per column and a bar per outer side, like the kit's map.
+    const { tiles, bars } = mapSize(site.bp);
     expect(sees.sees === "building" && sees.blueprint === "house" && keyOf(sees.kit!) === keyOf(kitAt) && sees.facing === "south", `looking at the house with the Wrecking Ball should show it, shows ${JSON.stringify(sees)}`);
-    expect(sees.particles === tiles + 2 * (site.cols + site.rows), `the red map should be ${tiles + 2 * (site.cols + site.rows)} particles, is ${sees.particles}`);
+    expect(sees.particles === tiles + bars, `the red map should be ${tiles + bars} particles, is ${sees.particles}`);
     expect(!sees.asked, "no tap yet, but the Wrecking Ball already waits for the second one");
 
     // The first tap only asks.
@@ -1811,17 +1825,20 @@ for (const facing of FACINGS)
     async (test) => {
       const bp = BLUEPRINTS.house;
       // House A, and in front of it house B one row into A (B's back row on A's front row: its roof eave and gable
-      // where A's front wall and roof go), or one row further on, just touching. The player stands in front of both.
-      // Rows in A's blueprint (R rows deep): A 0..R-1, B overlapping R-1..2R-2, B touching R..2R-1, the player on row 2R.
+      // where A's front wall and roof go, and its back room where A's porch lanterns hang), or just touching A's
+      // lanterns. The player stands in front of both, between B's lanterns.
+      // Rows in A's blueprint (W rows of walls, then the porch lanterns' row W): A 0..W, B overlapping W-1..2W-1,
+      // B touching W+1..2W+1 (its lanterns on 2W+1), the player on row 2W+1 (24 rows, the big floor).
       const R = bp.layers[0].length;
+      const W = bp.kit[1] + 1;
       const a: Site = { bp, facing, kit: { x: 0, y: FLOOR_Y + 1, z: 0 }, cols: bp.layers[0][0].length, rows: R, layers: bp.layers.length };
-      const corners = [cellPos(a, 0, 0, 0), cellPos(a, a.cols - 1, 2 * R, 0)];
+      const corners = [cellPos(a, 0, 0, 0), cellPos(a, a.cols - 1, 2 * W + 1, 0)];
       const fit = (v: number[]): number => -Math.min(...v) + Math.floor((BIG_FLOOR_SIDE - (Math.max(...v) - Math.min(...v) + 1)) / 2);
       a.kit = { x: fit(corners.map((p) => p.x)), y: a.kit.y, z: fit(corners.map((p) => p.z)) };
       const kitCol = bp.kit[0];
-      const into: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + R - 1, 1) };
-      const touching: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + R, 1) };
-      const stand = cellPos(a, kitCol, 2 * R, 1);
+      const into: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + W - 1, 1) };
+      const touching: Site = { ...a, kit: cellPos(a, kitCol, bp.kit[1] + W + 1, 1) };
+      const stand = cellPos(a, kitCol, 2 * W + 1, 1);
       const player = test.spawnSimulatedPlayer({ x: stand.x, y: stand.y, z: stand.z }, `overlap_${facing}`, GameMode.Survival);
       await test.idle(10);
       player.setItem(new ItemStack("furn:kit_house", 1), 0, true);
@@ -1840,9 +1857,9 @@ for (const facing of FACINGS)
       await test.idle(MAP_TICKS);
       const red = await previewOf(test, player);
       const keptKit = heldId(player);
-      const wantRed = columnsOf(test, a, Array.from({ length: a.cols }, (_, c): [number, number] => [c, R - 1]));
+      const wantRed = columnsOf(test, a, [...Array.from({ length: a.cols }, (_, c): [number, number] => [c, W - 1]), [kitCol - 1, W], [kitCol + 1, W]]);
 
-      // Just touching (B's back wall against A's front wall), tapped while A is still rising: built.
+      // Just touching (B's back wall against A's porch lanterns), tapped while A is still rising: built.
       lookAtTop(player, floorOf(touching));
       await test.idle(MAP_TICKS);
       const next = await previewOf(test, player);
@@ -1859,7 +1876,7 @@ for (const facing of FACINGS)
       note(
         test,
         `cooper-city:kit_never_builds_into_a_rising_house_${facing}`,
-        `before A: map ${String(free.problem)}; tap 1 tick after A started, one row into A: ${intoBuilt ? "BUILT" : "refused"}, kit ${keptKit === "furn:kit_house" ? "kept" : "used up"}, map ${String(red.problem)} with ${String(red.red)} red tiles (want the ${wantRed.length} of A's front row); touching A: map ${String(next.problem)} with ${String(next.red)} red, built ${doneB.event ? "yes" : "NO"}; A ${wrongA.length} wrong, B ${wrongB.length} wrong`,
+        `before A: map ${String(free.problem)}; tap 1 tick after A started, one row into A: ${intoBuilt ? "BUILT" : "refused"}, kit ${keptKit === "furn:kit_house" ? "kept" : "used up"}, map ${String(red.problem)} with ${String(red.red)} red tiles (want the ${wantRed.length} of A's front row and lanterns); touching A: map ${String(next.problem)} with ${String(next.red)} red, built ${doneB.event ? "yes" : "NO"}; A ${wrongA.length} wrong, B ${wrongB.length} wrong`,
       );
       cleanUp(test, a);
       cleanUp(test, touching);
@@ -1867,7 +1884,7 @@ for (const facing of FACINGS)
       expect(free.problem === "none", `before A the spot should be free, says ${String(free.problem)}`);
       expect(!intoBuilt, "a house tapped one row into a rising house was built into it");
       expect(keptKit === "furn:kit_house", `a refused tap used the kit up (holding ${keptKit})`);
-      expect(red.problem === "blocked" && redOf(red).join(" ") === wantRed.join(" "), `the map should be red on A's front row (${wantRed.join(" ")}), is ${String(red.problem)}: ${redOf(red).join(" ")}`);
+      expect(red.problem === "blocked" && redOf(red).join(" ") === wantRed.join(" "), `the map should be red on A's front row and porch lanterns (${wantRed.join(" ")}), is ${String(red.problem)}: ${redOf(red).join(" ")}`);
       expect(next.problem === "none" && next.red === 0, `a house just touching A should be free, says ${String(next.problem)} with ${String(next.red)} red`);
       expect(doneA.event !== undefined && doneB.event !== undefined, `both houses should be finished (A ${doneA.event ? "yes" : "no"}, B ${doneB.event ? "yes" : "no"})`);
       expect(wrongA.length === 0 && wrongB.length === 0, `A: ${wrongA.slice(0, 4).join("; ")} | B: ${wrongB.slice(0, 4).join("; ")}`);

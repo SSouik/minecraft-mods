@@ -51,7 +51,9 @@ test("the house itself is the same block for block, in the same place, except th
 
 test("the garage: 3 wide inside, its garage door 3 wide and 2 high to the driveway, a roof, a car fits", () => {
   for (const [bp, house] of [[HOUSE_GARAGE, HOUSE], [HOUSE_VARIANTS.house_2_garage, HOUSE_VARIANTS.house_2]]) {
-    const [hc, hr] = sizeOf(house);
+    // hr: the house's rows up to its front wall (the kit's row); the porch lanterns' row shares the driveway's
+    const [hc] = sizeOf(house);
+    const hr = house.kit[1] + 1;
     const [cols, rows, layers] = sizeOf(bp);
     assert.deepEqual([cols, rows, layers], [hc + 4, hr + 3, sizeOf(house)[2]], bp.id);
     const front = hr - 1;
@@ -83,8 +85,8 @@ test("the garage: 3 wide inside, its garage door 3 wide and 2 high to the drivew
       for (let r = 0; r <= front; r++) assert.ok(bp.palette[charAt(bp, hc + 3, r, l)], `garage right wall [${hc + 3},${r},${l}]`);
       for (let c = hc - 1; c <= hc + 3; c++) assert.ok(bp.palette[charAt(bp, c, 0, l)], `garage back wall [${c},0,${l}]`);
     }
-    // The house's own columns are left alone in front of the house.
-    for (let r = hr; r < rows; r++) for (let c = 0; c < hc; c++) for (let l = 0; l < layers; l++) assert.equal(charAt(bp, c, r, l), " ");
+    // The house's own columns are left alone in front of the house, but for its porch lanterns (the house's own).
+    for (let r = hr; r < rows; r++) for (let c = 0; c < hc; c++) for (let l = 0; l < layers; l++) assert.equal(charAt(bp, c, r, l), charAt(house, c, r, l));
   }
 });
 
@@ -113,7 +115,7 @@ test("placement maps: the garage and the driveway, and no tile where the buildin
     "o_____________#___#",
     "#____#___#____#___#",
     "##oo###D###oo##DDD#",
-    "               ::: ",
+    "      . .      ::: ",
     "               ::: ",
     "               ::: ",
   ]);
@@ -129,6 +131,7 @@ test("placement maps: the garage and the driveway, and no tile where the buildin
     "o_____________o:::",
     "#____#___#____#:::",
     "##oo###D###oo##:::",
+    "      . .         ",
   ]);
   // The map's tiles are the building's columns, and its outline runs around them, not around the whole box.
   for (const bp of [HOUSE_GARAGE, HOUSE_DRIVEWAY])
@@ -267,8 +270,8 @@ test("colours: every Cooper City block a painted house uses is a real block", as
 test("the 2-story house: as wide as the House, a row deeper, taller, a staircase a player can walk up", () => {
   const two = HOUSE_VARIANTS.house_2;
   const [cols, rows, layers] = sizeOf(two);
-  assert.deepEqual([cols, rows, layers], [15, 12, 12]);
-  assert.deepEqual(two.kit, [7, rows - 1, 1], "the kit is the front door");
+  assert.deepEqual([cols, rows, layers], [15, 13, 12]);
+  assert.deepEqual(two.kit, [7, rows - 2, 1], "the kit is the front door (the porch lanterns' row in front of it)");
   // Its garage and driveway houses: the same garage and driveway beside the taller, deeper house.
   for (const [a, b] of [["house_2_garage", "house_garage"], ["house_2_driveway", "house_driveway"]]) {
     const [c2, r2] = sizeOf(HOUSE_VARIANTS[a]);
