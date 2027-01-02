@@ -1,4 +1,5 @@
-// The House Kit's options (2026-12-28): a garage, who lives there (how many people, how many of them kids), a family car. The player picks them in a
+// The House Kit's options (2026-12-28): a garage, who lives there (how many grown-ups and kids, each a man or a woman,
+// a boy or a girl; 2027-01-01), a family car. The player picks them in a
 // form before the house is built (../houseoptions.ts); this file is the data and the pure maths, no game imports
 // (Node tests it: tools/test/cooper-city-blueprints.test.mjs).
 //
@@ -18,29 +19,72 @@ export type CarColour = (typeof CAR_COLOURS)[number];
 export type CarChoice = "none" | "random" | CarColour;
 export const CAR_CHOICES: CarChoice[] = ["none", "random", ...CAR_COLOURS];
 
-/** At most this many townspeople live in one house. */
-export const MAX_PEOPLE = 4;
+/** At most this many grown-ups, and this many kids, live in one house (the form's sliders). */
+export const MAX_ADULTS = 4;
+export const MAX_KIDS = 4;
+/** At most this many townspeople live in one house: the 2-story house has beds for 6, the House one double bed (and a couch). */
+export const MAX_PEOPLE = 6;
+export const maxPeople = (floors: 1 | 2): number => (floors === 2 ? 6 : 4);
+
+/**
+ * Who a resident is, one letter each: m = a man, w = a woman (grown-ups), b = a boy, g = a girl (kids); ? = not
+ * chosen (a house saved before genders: buildHouse() picks one). HouseOptions.genders has one per person, the grown-ups first.
+ */
+export type Gender = "m" | "w" | "b" | "g";
+export const ADULT_GENDERS = ["m", "w"] as const;
+export const KID_GENDERS = ["b", "g"] as const;
+/**
+ * The townsperson looks (Cooper City Life's minecraft:variant; art/make-people.mjs LOOKS and KID_LOOKS) by gender, as
+ * they look: the grown-up looks 0-11 and the kid looks 0-5 (variant 12 + n). A new look goes in one of these lists.
+ */
+export const LOOKS_BY_GENDER: Record<Gender, readonly number[]> = { m: [0, 1, 4, 7, 10, 11], w: [2, 3, 5, 6, 8, 9], b: [1, 2, 3], g: [0, 4, 5] };
+/** The kid looks come after the grown-up looks in minecraft:variant. */
+export const KID_VARIANT_BASE = 12;
+/** The gender a look (minecraft:variant) shows, for the GameTests; undefined: not a known look. */
+export function genderOfVariant(variant: number): Gender | undefined {
+  for (const g of ["m", "w"] as const) if (LOOKS_BY_GENDER[g].includes(variant)) return g;
+  for (const g of ["b", "g"] as const) if (LOOKS_BY_GENDER[g].includes(variant - KID_VARIANT_BASE)) return g;
+  return undefined;
+}
+/** The form's first picks: grown-ups a man, a woman, a man, ...; kids a boy, a girl, ... */
+export const defaultGender = (i: number, kid: boolean): Gender => (kid ? KID_GENDERS : ADULT_GENDERS)[i % 2]!;
 
 export interface HouseOptions extends HouseColours {
   /** 1: the House (one room); 2: the 2-story house (./house-two-story.ts: bedrooms and the bathroom upstairs). */
   floors: 1 | 2;
   /** A 1-car garage on the right of the house, with a short driveway. */
   garage: boolean;
-  /** How many townspeople (no job, any look) move in, 0 to MAX_PEOPLE. 0: the house is the players' own. */
+  /** How many townspeople (no job) move in, 0 to maxPeople(floors). 0: the house is the players' own. */
   people: number;
-  /** How many of them are kids, 0 to `people`. */
+  /** How many of them are kids, 0 to MAX_KIDS; the rest (at most MAX_ADULTS) are grown-ups. */
   kids: number;
+  /** One Gender letter (or ?) per person, the grown-ups first: "mwb" is a man, a woman and a boy. */
+  genders: string;
   car: CarChoice;
 }
 /** The form starts with these the first time; later with the player's last choices. */
-export const DEFAULT_HOUSE_OPTIONS: HouseOptions = { floors: 1, garage: false, people: 0, kids: 0, car: "none", walls: "red_brick", roof: "slate", door: "red" };
+export const DEFAULT_HOUSE_OPTIONS: HouseOptions = { floors: 1, garage: false, people: 0, kids: 0, genders: "", car: "none", walls: "red_brick", roof: "slate", door: "red" };
 
 /** A whole number from 0 to `max`; anything else is 0. */
 const count = (n: unknown, max: number): number => (typeof n === "number" && Number.isFinite(n) ? Math.min(max, Math.max(0, Math.round(n))) : 0);
-/** People and kids that make sense together: at most MAX_PEOPLE people, at most as many kids as people. */
-export function residents(people: unknown, kids: unknown): { people: number; kids: number } {
-  const p = count(people, MAX_PEOPLE);
-  return { people: p, kids: count(kids, p) };
+/**
+ * People, kids and genders that make sense together: at most MAX_ADULTS grown-ups and MAX_KIDS kids, at most
+ * maxPeople(floors) together (kids are left out first), and one gender per person (a wrong or missing one is ?).
+ */
+export function residents(people: unknown, kids: unknown, genders?: unknown, floors: 1 | 2 = 2): { people: number; kids: number; genders: string } {
+  const all = count(people, MAX_ADULTS + MAX_KIDS);
+  let k = count(kids, Math.min(all, MAX_KIDS));
+  const adults = Math.min(all - k, MAX_ADULTS);
+  k = Math.min(k, maxPeople(floors) - adults);
+  const letters = typeof genders === "string" ? genders.toLowerCase() : "";
+  const one = (i: number, allowed: readonly string[]): string => (allowed.includes(letters[i] ?? "") ? letters[i]! : "?");
+  const g = [...Array.from({ length: adults }, (_, i) => one(i, ADULT_GENDERS)), ...Array.from({ length: k }, (_, i) => one(adults + i, KID_GENDERS))].join("");
+  return { people: adults + k, kids: k, genders: g };
+}
+/** Genders with every ? picked at random (buildHouse(): the house remembers who moved in). */
+export function pickGenders(genders: string, kids: number, random: () => number = Math.random): string {
+  const adults = genders.length - kids;
+  return [...genders].map((c, i) => (c !== "?" ? c : (i < adults ? ADULT_GENDERS : KID_GENDERS)[random() < 0.5 ? 0 : 1])).join("");
 }
 
 /** Options from saved text (a player dynamic property) or anything else: unknown parts are the defaults. */
@@ -56,10 +100,11 @@ export function parseHouseOptions(raw: unknown): HouseOptions {
   const o = typeof data === "object" && data !== null ? (data as Record<string, unknown>) : {};
   // Saved before the people count (2026-12-28): `resident: true` was one person.
   const people = o.people === undefined && o.resident === true ? 1 : o.people;
+  const floors = o.floors === 2 ? 2 : 1;
   return {
-    floors: o.floors === 2 ? 2 : 1,
+    floors,
     garage: o.garage === true,
-    ...residents(people, o.kids),
+    ...residents(people, o.kids, o.genders, floors),
     car: CAR_CHOICES.includes(o.car as CarChoice) ? (o.car as CarChoice) : DEFAULT_HOUSE_OPTIONS.car,
     ...houseColours(o),
   };
@@ -67,13 +112,16 @@ export function parseHouseOptions(raw: unknown): HouseOptions {
 
 /**
  * Options from words, as `/scriptevent furn:build_kit house <x> <y> <z> <facing> garage people=3 kids=1 car=red`
- * and the GameTests write them: "garage", "floors=<1|2>", "people=<0-4>", "kids=<0-people>", "resident" (the same as people=1),
+ * and the GameTests write them: "garage", "floors=<1|2>", "people=<0-8>", "kids=<0-4>", "resident" (the same as people=1),
+ * "adults=<0-4>" (with "kids=" or "children=": people is adults + kids), "genders=<m|w per grown-up, then b|g per kid>",
  * "car=<none|random|colour>", "walls=<WALL_COLOURS key>", "roof=<ROOF_COLOURS key>", "door=<DOOR_COLOURS key>". Words it doesn't know are left out.
  */
 export function houseOptionsFromWords(words: string[]): HouseOptions {
   const options: HouseOptions = { ...DEFAULT_HOUSE_OPTIONS };
   let people: unknown = 0;
   let kids: unknown = 0;
+  let adults: number | undefined;
+  let genders = "";
   const colours: { walls?: string; roof?: string; door?: string } = {};
   for (const word of words.map((w) => w.toLowerCase())) {
     if (word === "garage") options.garage = true;
@@ -82,12 +130,16 @@ export function houseOptionsFromWords(words: string[]): HouseOptions {
     else if (word === "resident") people = 1;
     else if (word.startsWith("people=")) people = Number(word.slice(7));
     else if (word.startsWith("kids=")) kids = Number(word.slice(5));
+    else if (word.startsWith("children=")) kids = Number(word.slice(9));
+    else if (word.startsWith("adults=")) adults = Number(word.slice(7));
+    else if (word.startsWith("genders=")) genders = word.slice(8);
     else if (word.startsWith("walls=")) colours.walls = word.slice(6);
     else if (word.startsWith("roof=")) colours.roof = word.slice(5);
     else if (word.startsWith("door=")) colours.door = word.slice(5);
     else if (word.startsWith("car=") && CAR_CHOICES.includes(word.slice(4) as CarChoice)) options.car = word.slice(4) as CarChoice;
   }
-  return { ...options, ...residents(people, kids), ...houseColours(colours) };
+  if (adults !== undefined) people = Math.min(MAX_ADULTS, Math.max(0, Math.round(adults) || 0)) + count(kids, MAX_KIDS);
+  return { ...options, ...residents(people, kids, genders, options.floors), ...houseColours(colours) };
 }
 
 /**

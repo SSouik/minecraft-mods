@@ -2,6 +2,7 @@
 // Core runs this, like every other furn: behaviour, so Cooper City Life needs no script of its own.
 // With Cooper City Life turned off there are no townspeople and nothing here ever runs.
 import { EntityTypes, system, world, type Block, type Dimension, type Entity, type Player, type Vector3 } from "@minecraft/server";
+import { LOOKS_BY_GENDER, type Gender } from "./blueprints/index.js";
 import { parsePens } from "./pens.js";
 import { isWalking, registerWalking, stopWalking } from "./walking.js";
 
@@ -18,12 +19,19 @@ export const JOBS = ["none", "farmer", "barista", "grocer", "mail_carrier", "doc
 /** Kids are townspeople with this property on (the entity's furn:kid component group makes them small and quick). They have no job. */
 export const KID_PROPERTY = "furn:kid";
 export type Job = (typeof JOBS)[number];
-/** First names for new townspeople (one is picked on spawn; a name tag changes it). Friendly, short, made up for nobody in particular. */
-const NAMES = [
-  "Maya", "Leo", "Zoe", "Sam", "Ruby", "Max", "Ivy", "Noah", "Lily", "Finn", "Ava", "Theo", "Nora", "Eli", "Luna", "Jack",
-  "Rosa", "Omar", "Mia", "Hugo", "Ella", "Kai", "Nina", "Otis", "Emma", "Remy", "Tess", "Milo", "Cora", "Abel", "Wren", "Jude",
-  "Priya", "Mateo", "Sofia", "Kenji", "Amara", "Diego", "Freya", "Tariq", "Elsa", "Bo", "Pippa", "Gus", "Dot", "Ned", "Fern", "Walt",
+/**
+ * First names for new townspeople (one is picked on spawn; a name tag changes it). Friendly, short, made up for nobody
+ * in particular. Girls' and women's names, boys' and men's names: a House Kit's woman or girl gets one of the first.
+ */
+const GIRL_NAMES = [
+  "Maya", "Zoe", "Ruby", "Ivy", "Lily", "Ava", "Nora", "Luna", "Rosa", "Mia", "Ella", "Nina",
+  "Emma", "Tess", "Cora", "Wren", "Priya", "Sofia", "Amara", "Freya", "Elsa", "Pippa", "Dot", "Fern",
 ];
+const BOY_NAMES = [
+  "Leo", "Sam", "Max", "Noah", "Finn", "Theo", "Eli", "Jack", "Omar", "Hugo", "Kai", "Otis",
+  "Remy", "Milo", "Abel", "Jude", "Mateo", "Kenji", "Diego", "Tariq", "Bo", "Gus", "Ned", "Walt",
+];
+const NAMES = [...GIRL_NAMES, ...BOY_NAMES];
 /** What a townsperson says when tapped; {name} is its name. One is picked at random, never the same twice in a row for a player. */
 const LINES = [
   "Hi, I'm {name}! Nice day in Cooper City.",
@@ -244,10 +252,18 @@ function voiceOf(person: Entity): Job | "kid" {
 }
 
 /** A first name, different from the townspeople nearby when there are names left. */
-function newName(person: Entity): string {
+function newName(person: Entity, gender?: Gender): string {
+  const names = gender === "w" || gender === "g" ? GIRL_NAMES : gender === "m" || gender === "b" ? BOY_NAMES : NAMES;
   const taken = new Set(person.dimension.getEntities({ type: TOWNSPERSON, location: person.location, maxDistance: UNIQUE_NAME_RANGE }).map((e) => e.nameTag));
-  const free = NAMES.filter((n) => !taken.has(n));
-  return pick(free.length > 0 ? free : NAMES);
+  const free = names.filter((n) => !taken.has(n));
+  return pick(free.length > 0 ? free : names);
+}
+
+/** A house's resident gets a look of their gender (the entity's furn:look_<n> and furn:kid_look_<n> events) and a name to match. */
+function giveGender(person: Entity, gender: Gender): void {
+  const look = pick(LOOKS_BY_GENDER[gender]);
+  person.triggerEvent(gender === "b" || gender === "g" ? `furn:kid_look_${look}` : `furn:look_${look}`);
+  person.nameTag = newName(person, gender);
 }
 
 /** A townsperson that spawns without a name gets one (an egg or /summon with a name keeps it). */
@@ -482,17 +498,18 @@ function staffedBuildings(): string[] {
   }
 }
 
-/** A house can have at most this many townspeople (the House Kit's people slider goes up to 4). */
-const MAX_RESIDENTS = 4;
+/** A house can have at most this many townspeople (the House Kit's: 4 grown-ups and 4 kids, at most 6 together; house-options.ts). */
+const MAX_RESIDENTS = 6;
 
 /**
  * A build kit finished a building: its worker moves in, once. A house built with the House Kit's options gets
- * `options.people` townspeople instead (none: the players live there), `options.kids` of them kids, all without a job.
+ * `options.people` townspeople instead (none: the players live there), `options.kids` of them kids, all without a job; `options.genders` says
+ * who each one is (m, w, b, g: a look and a name to match; anything else: any look).
  */
 function kitBuilt(message: string): void {
   // Without Cooper City Life there are no townspeople: nothing happens, and nothing is remembered.
   if (!EntityTypes.get(TOWNSPERSON)) return;
-  let built: { blueprint?: unknown; dimension?: unknown; kit?: unknown; facing?: unknown; job?: unknown; worker?: unknown; pens?: unknown; options?: { people?: unknown; kids?: unknown } };
+  let built: { blueprint?: unknown; dimension?: unknown; kit?: unknown; facing?: unknown; job?: unknown; worker?: unknown; pens?: unknown; options?: { people?: unknown; kids?: unknown; genders?: unknown } };
   try {
     built = JSON.parse(message) as typeof built;
   } catch {
@@ -504,6 +521,7 @@ function kitBuilt(message: string): void {
   const chose = typeof built.options === "object" && built.options !== null;
   const people = chose ? whole(built.options!.people, MAX_RESIDENTS) : 1;
   const kids = chose ? whole(built.options!.kids, people) : 0;
+  const genders = chose && typeof built.options!.genders === "string" ? built.options!.genders : "";
   // A house whose builder chose nobody: it is the players' own.
   if (people === 0) return;
   const key = `${built.dimension} ${Math.floor(built.kit.x)} ${Math.floor(built.kit.y)} ${Math.floor(built.kit.z)}`;
@@ -526,6 +544,9 @@ function kitBuilt(message: string): void {
   everyone.forEach((person, i) => {
     person.setDynamicProperty(BUILDING_PROPERTY, key);
     person.setDynamicProperty(WORKER_NUMBER_PROPERTY, first + i);
+    // A wrong letter (a grown-up "b") is left out: that one gets any look, like a house without genders.
+    const gender = genders[i];
+    if (gender && (i < people - kids ? "mw" : "bg").includes(gender)) safe("resident look", () => giveGender(person, gender as Gender));
     nameNewcomer(person);
     // Kids have no job; a kit's worker has the building's.
     setJob(person, i < people - kids ? job : "none");

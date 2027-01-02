@@ -116,6 +116,9 @@ test("kids are a small, quick kind of townsperson with their own looks", () => {
   assert.ok(kidSkins.length >= 6, `only ${kidSkins.length} kid looks`);
   assert.equal(Number(/const KID_LOOKS = (\d+);/.exec(gametests)?.[1]), kidSkins.length, "KID_LOOKS in the GameTests");
   kidSkins.forEach((_, i) => assert.equal(entity.component_groups[`furn:kid_look_${i}`]["minecraft:variant"].value, skinNames.indexOf(`kid_${i}`), `furn:kid_look_${i} shows kid_${i}`));
+  // The House Kit picks a boy's or a girl's look with these events (Core's townspeople.ts): each one leaves exactly its own kid look.
+  const kidGroups = kidSkins.map((_, i) => `furn:kid_look_${i}`);
+  for (const g of kidGroups) assert.deepEqual(entity.events[g]?.sequence, [{ remove: { component_groups: kidGroups.filter((o) => o !== g) } }, { add: { component_groups: [g] } }], `the event ${g}`);
   const [become, looks] = entity.events["furn:spawn_kid"].sequence;
   assert.deepEqual(become.add.component_groups, ["furn:kid"]);
   assert.deepEqual(become.set_property, { "furn:kid": true });

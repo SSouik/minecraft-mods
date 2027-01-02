@@ -138,23 +138,36 @@ test("placement maps: the garage and the driveway, and no tile where the buildin
 });
 
 test("options: from saved text, from words, and the blueprint they build", () => {
-  const none = { floors: 1, garage: false, people: 0, kids: 0, car: "none", walls: "red_brick", roof: "slate", door: "red" };
+  const none = { floors: 1, garage: false, people: 0, kids: 0, genders: "", car: "none", walls: "red_brick", roof: "slate", door: "red" };
   assert.deepEqual(DEFAULT_HOUSE_OPTIONS, none);
-  assert.equal(m.MAX_PEOPLE, 4);
+  assert.equal(m.MAX_PEOPLE, 6);
+  assert.equal(m.maxPeople(1), 4);
+  assert.equal(m.maxPeople(2), 6);
   assert.deepEqual(m.parseHouseOptions(undefined), DEFAULT_HOUSE_OPTIONS);
   assert.deepEqual(m.parseHouseOptions("not json"), DEFAULT_HOUSE_OPTIONS);
   assert.deepEqual(m.parseHouseOptions('{"garage":true,"people":"two","car":"teal"}'), { ...none, garage: true });
-  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 3, kids: 2, car: "random" })), { ...none, people: 3, kids: 2, car: "random" });
-  // Too many people, more kids than people, halves: clamped and rounded.
-  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 9, kids: 7 })), { ...none, people: 4, kids: 4 });
-  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 2, kids: 3 })), { ...none, people: 2, kids: 2 });
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 3, kids: 2, car: "random" })), { ...none, people: 3, kids: 2, genders: "???", car: "random" });
+  // Too many people, more kids than people, halves: clamped and rounded; a 1-floor house leaves the kids out first.
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 9, kids: 7 })), { ...none, people: 4, kids: 0, genders: "????" });
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ floors: 2, people: 9, kids: 7 })), { ...none, floors: 2, people: 6, kids: 2, genders: "??????" });
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 2, kids: 3 })), { ...none, people: 2, kids: 2, genders: "??" });
   assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: -1, kids: 1 })), none);
-  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 1.6, kids: 0.4 })), { ...none, people: 2 });
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 1.6, kids: 0.4 })), { ...none, people: 2, genders: "??" });
+  // Genders: grown-ups m / w, kids b / g; a wrong one is ?, extra letters are dropped.
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 3, kids: 1, genders: "mwb" })), { ...none, people: 3, kids: 1, genders: "mwb" });
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 3, kids: 1, genders: "bWmgg" })), { ...none, people: 3, kids: 1, genders: "?w?" });
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ people: 2, kids: 0, genders: 7 })), { ...none, people: 2, genders: "??" });
   // Saved before the people count: a resident was one grown-up.
-  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ garage: false, resident: true, car: "random" })), { ...none, people: 1, car: "random" });
+  assert.deepEqual(m.parseHouseOptions(JSON.stringify({ garage: false, resident: true, car: "random" })), { ...none, people: 1, genders: "?", car: "random" });
   assert.deepEqual(m.houseOptionsFromWords([]), DEFAULT_HOUSE_OPTIONS);
-  assert.deepEqual(m.houseOptionsFromWords(["garage", "RESIDENT", "car=pink", "jetpack"]), { ...none, garage: true, people: 1, car: "pink" });
-  assert.deepEqual(m.houseOptionsFromWords(["people=3", "kids=2"]), { ...none, people: 3, kids: 2 });
+  assert.deepEqual(m.houseOptionsFromWords(["garage", "RESIDENT", "car=pink", "jetpack"]), { ...none, garage: true, people: 1, genders: "?", car: "pink" });
+  assert.deepEqual(m.houseOptionsFromWords(["people=3", "kids=2"]), { ...none, people: 3, kids: 2, genders: "???" });
+  // Grown-ups and kids, as the form and its GameTests answer: a man, a woman and a boy.
+  assert.deepEqual(m.houseOptionsFromWords(["adults=2", "children=1", "genders=mwb"]), { ...none, people: 3, kids: 1, genders: "mwb" });
+  assert.deepEqual(m.houseOptionsFromWords(["kids=2", "adults=0", "genders=gb"]), { ...none, people: 2, kids: 2, genders: "gb" });
+  assert.deepEqual(m.houseOptionsFromWords(["adults=4", "kids=4", "floors=2", "genders=mwmwbgbg"]), { ...none, floors: 2, people: 6, kids: 2, genders: "mwmwbg" });
+  assert.deepEqual(m.houseOptionsFromWords(["adults=4", "kids=4", "genders=mwmwbgbg"]), { ...none, people: 4, kids: 0, genders: "mwmw" });
+  assert.deepEqual(m.houseOptionsFromWords(["adults=9", "kids=1", "floors=2"]), { ...none, floors: 2, people: 5, kids: 1, genders: "?????" });
   assert.deepEqual(m.houseOptionsFromWords(["kids=2"]), none);
   assert.deepEqual(m.houseOptionsFromWords(["people=lots", "kids=1"]), none);
   assert.deepEqual(m.houseOptionsFromWords(["car=teal"]), DEFAULT_HOUSE_OPTIONS);
@@ -171,25 +184,45 @@ test("options: from saved text, from words, and the blueprint they build", () =>
   assert.equal(m.parseHouseOptions('{"floors":2}').floors, 2);
 });
 
+test("genders: the looks are split by gender, the form's defaults, and ? picked at random", () => {
+  const all = [...m.LOOKS_BY_GENDER.m, ...m.LOOKS_BY_GENDER.w].sort((a, b) => a - b);
+  assert.deepEqual(all, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "every grown-up look is a man's or a woman's, once");
+  assert.deepEqual([...m.LOOKS_BY_GENDER.b, ...m.LOOKS_BY_GENDER.g].sort((a, b) => a - b), [0, 1, 2, 3, 4, 5], "every kid look is a boy's or a girl's, once");
+  assert.equal(m.genderOfVariant(2), "w");
+  assert.equal(m.genderOfVariant(0), "m");
+  assert.equal(m.genderOfVariant(12), "g");
+  assert.equal(m.genderOfVariant(13), "b");
+  assert.equal(m.genderOfVariant(18), undefined);
+  assert.deepEqual([0, 1, 2, 3].map((i) => m.defaultGender(i, false)).join(""), "mwmw");
+  assert.deepEqual([0, 1, 2, 3].map((i) => m.defaultGender(i, true)).join(""), "bgbg");
+  assert.equal(m.pickGenders("m?b?", 2, () => 0.9), "mwbg");
+  assert.equal(m.pickGenders("??", 0, () => 0.1), "mm");
+  assert.equal(m.pickGenders("", 0), "");
+});
+
 test("the record keeps a house's options; other records stay as they were", () => {
   const lookup = (id) => BLUEPRINTS[id] ?? HOUSE_VARIANTS[id];
-  const house = { b: "house_garage", d: "minecraft:overworld", x: 1, y: 64, z: 2, f: "west", o: m.shortOptions({ garage: true, people: 3, kids: 1, car: "blue" }) };
+  const house = { b: "house_garage", d: "minecraft:overworld", x: 1, y: 64, z: 2, f: "west", o: m.shortOptions({ garage: true, people: 3, kids: 1, genders: "wmg", car: "blue" }) };
   const shop = { b: "coffee_shop", d: "minecraft:overworld", x: 40, y: 64, z: 2, f: "south" };
   const text = m.serializeRecords([house, shop]);
-  assert.ok(!text.includes('"o":{}') && text.includes('"o":{"g":1,"p":3,"k":1,"c":"blue"}'), text);
+  assert.ok(!text.includes('"o":{}') && text.includes('"o":{"g":1,"p":3,"k":1,"s":"wmg","c":"blue"}'), text);
   const back = m.parseRecords(text, lookup);
   assert.deepEqual(back, [house, shop]);
-  assert.deepEqual(m.recordOptions(back[0]), { floors: 1, garage: true, people: 3, kids: 1, car: "blue", walls: "red_brick", roof: "slate", door: "red" });
+  assert.deepEqual(m.recordOptions(back[0]), { floors: 1, garage: true, people: 3, kids: 1, genders: "wmg", car: "blue", walls: "red_brick", roof: "slate", door: "red" });
   assert.equal(m.recordOptions(back[1]), undefined);
   // Nonsense in the options is left out, the record stays.
-  const odd = m.parseRecords(JSON.stringify([{ ...shop, o: { g: 2, p: 7, k: 9, c: "teal" } }]), lookup);
-  assert.deepEqual(odd[0].o, { p: 4, k: 4 });
+  const odd = m.parseRecords(JSON.stringify([{ ...shop, o: { g: 2, p: 7, k: 9, s: "xyz", c: "teal" } }]), lookup);
+  assert.deepEqual(odd[0].o, { p: 6, k: 3 });
+  // A house from before genders reads its old residents: nobody chose, any look.
+  const before = m.parseRecords(JSON.stringify([{ ...house, o: { g: 1, p: 3, k: 1 } }]), lookup);
+  assert.deepEqual(before[0].o, { g: 1, p: 3, k: 1 });
+  assert.equal(m.recordOptions(before[0]).genders, "???");
   // A record from before the people count: r = 1 was one person.
   const old = m.parseRecords(JSON.stringify([{ ...shop, o: { g: 1, r: 1 } }]), lookup);
   assert.deepEqual(old[0].o, { g: 1, p: 1 });
-  assert.deepEqual(m.recordOptions(old[0]), { floors: 1, garage: true, people: 1, kids: 0, car: null, walls: "red_brick", roof: "slate", door: "red" });
-  assert.deepEqual(m.shortOptions({ garage: false, people: 0, kids: 0, car: null }), {});
-  assert.deepEqual(m.recordOptions({ ...shop, o: m.shortOptions({ garage: false, people: 0, kids: 0, car: null }) }), { floors: 1, garage: false, people: 0, kids: 0, car: null, walls: "red_brick", roof: "slate", door: "red" });
+  assert.deepEqual(m.recordOptions(old[0]), { floors: 1, garage: true, people: 1, kids: 0, genders: "?", car: null, walls: "red_brick", roof: "slate", door: "red" });
+  assert.deepEqual(m.shortOptions({ garage: false, people: 0, kids: 0, genders: "", car: null }), {});
+  assert.deepEqual(m.recordOptions({ ...shop, o: m.shortOptions({ garage: false, people: 0, kids: 0, genders: "", car: null }) }), { floors: 1, garage: false, people: 0, kids: 0, genders: "", car: null, walls: "red_brick", roof: "slate", door: "red" });
 });
 
 test("colours: painted ids, and a painted house swaps only walls, roof and door", () => {

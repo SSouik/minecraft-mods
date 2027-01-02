@@ -1118,6 +1118,138 @@
           }
         ]
       },
+      "furn:kid_look_0": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:kid_look_1",
+                "furn:kid_look_2",
+                "furn:kid_look_3",
+                "furn:kid_look_4",
+                "furn:kid_look_5"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:kid_look_0"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:kid_look_1": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:kid_look_0",
+                "furn:kid_look_2",
+                "furn:kid_look_3",
+                "furn:kid_look_4",
+                "furn:kid_look_5"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:kid_look_1"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:kid_look_2": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:kid_look_0",
+                "furn:kid_look_1",
+                "furn:kid_look_3",
+                "furn:kid_look_4",
+                "furn:kid_look_5"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:kid_look_2"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:kid_look_3": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:kid_look_0",
+                "furn:kid_look_1",
+                "furn:kid_look_2",
+                "furn:kid_look_4",
+                "furn:kid_look_5"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:kid_look_3"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:kid_look_4": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:kid_look_0",
+                "furn:kid_look_1",
+                "furn:kid_look_2",
+                "furn:kid_look_3",
+                "furn:kid_look_5"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:kid_look_4"
+              ]
+            }
+          }
+        ]
+      },
+      "furn:kid_look_5": {
+        "sequence": [
+          {
+            "remove": {
+              "component_groups": [
+                "furn:kid_look_0",
+                "furn:kid_look_1",
+                "furn:kid_look_2",
+                "furn:kid_look_3",
+                "furn:kid_look_4"
+              ]
+            }
+          },
+          {
+            "add": {
+              "component_groups": [
+                "furn:kid_look_5"
+              ]
+            }
+          }
+        ]
+      },
       "furn:spawn_mail_carrier": {
         "sequence": [
           {

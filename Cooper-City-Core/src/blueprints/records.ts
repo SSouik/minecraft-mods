@@ -15,9 +15,9 @@ export interface BuildingRecord {
   z: number;
   f: Cardinal;
   /** The options it was built with (the House Kit's: see recordOptions()); absent for every other building and a
-   *  house built without choosing. Kept short: g = garage, p = how many people moved in, k = how many of them are kids, c = the car's
-   *  colour (r = 1 is from before the people count: one person). */
-  o?: { g?: 1; p?: number; k?: number; c?: CarColour };
+   *  house built without choosing. Kept short: g = garage, p = how many people moved in, k = how many of them are kids, s = who they are
+   *  (HouseOptions.genders: "mwb"; absent in houses from before 2027-01-01), c = the car's colour (r = 1 is from before the people count: one person). */
+  o?: { g?: 1; p?: number; k?: number; s?: string; c?: CarColour };
 }
 
 /**
@@ -30,24 +30,26 @@ export interface BuiltOptions extends HouseColours {
   garage: boolean;
   people: number;
   kids: number;
+  /** HouseOptions.genders; ? where nobody chose (a house from before 2027-01-01). */
+  genders: string;
   car: CarColour | null;
 }
 export function recordOptions(r: BuildingRecord): BuiltOptions | undefined {
   // The colours are in the blueprint id (house-options.ts: paintedId()).
   const colours = parsePaintedId(r.b)?.colours ?? { ...DEFAULT_COLOURS };
-  return r.o ? { floors: r.b.startsWith("house_2") ? 2 : 1, garage: r.o.g === 1, ...residents(r.o.p ?? 0, r.o.k ?? 0), car: r.o.c ?? null, ...colours } : undefined;
+  return r.o ? { floors: r.b.startsWith("house_2") ? 2 : 1, garage: r.o.g === 1, ...residents(r.o.p ?? 0, r.o.k ?? 0, r.o.s), car: r.o.c ?? null, ...colours } : undefined;
 }
 /** The short form of BuiltOptions, for BuildingRecord.o. */
 export function shortOptions(o: BuiltOptions): NonNullable<BuildingRecord["o"]> {
-  const { people, kids } = residents(o.people, o.kids);
-  return { ...(o.garage ? { g: 1 as const } : {}), ...(people ? { p: people } : {}), ...(kids ? { k: kids } : {}), ...(o.car ? { c: o.car } : {}) };
+  const { people, kids, genders } = residents(o.people, o.kids, o.genders);
+  return { ...(o.garage ? { g: 1 as const } : {}), ...(people ? { p: people } : {}), ...(kids ? { k: kids } : {}), ...(/[mwbg]/.test(genders) ? { s: genders } : {}), ...(o.car ? { c: o.car } : {}) };
 }
 /** BuildingRecord.o from saved data: only the parts that make sense (an old r = 1 is one person). */
 function cleanOptions(raw: unknown): BuildingRecord["o"] {
   if (typeof raw !== "object" || raw === null) return undefined;
-  const { g, p, k, r, c } = raw as Record<string, unknown>;
-  const { people, kids } = residents(p === undefined && r === 1 ? 1 : p, k);
-  return { ...(g === 1 ? { g: 1 as const } : {}), ...(people ? { p: people } : {}), ...(kids ? { k: kids } : {}), ...(CAR_COLOURS.includes(c as CarColour) ? { c: c as CarColour } : {}) };
+  const { g, p, k, s, r, c } = raw as Record<string, unknown>;
+  const { people, kids, genders } = residents(p === undefined && r === 1 ? 1 : p, k, s);
+  return { ...(g === 1 ? { g: 1 as const } : {}), ...(people ? { p: people } : {}), ...(kids ? { k: kids } : {}), ...(/[mwbg]/.test(genders) ? { s: genders } : {}), ...(CAR_COLOURS.includes(c as CarColour) ? { c: c as CarColour } : {}) };
 }
 
 /**
