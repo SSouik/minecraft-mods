@@ -5,6 +5,7 @@
 //   - a recorded building as a place: its kind, door, outside / inside the door, visit spots, facing all four ways
 //   - inside a building (shop workers stay in by day): the worker's spot and the visit spots are, the doorway and
 //     the pavement aren't; a farm is its whole footprint
+//   - a house's own townspeople, and the free house a kit worker moves into (never the players' own, never a full one)
 //   - the day parts, the pick of a place (never a house, never too far, businesses more often), the free visit spot
 // The in-game side (they walk there and back) is gametest/src/cooper-city-daily.ts.
 import assert from "node:assert/strict";
@@ -16,7 +17,7 @@ import { repoRoot } from "../addons.mjs";
 
 const compiled = join(repoRoot, "Cooper-City-Core", "build", "blueprints", "index.js");
 assert.ok(existsSync(compiled), "Cooper-City-Core/build/blueprints/index.js is missing: run npm run build first");
-const { BLUEPRINTS, BUSINESSES, charAt, cellOffset, sizeOf, placeKindOf, townPlaceOf, placeKey, parseKey, dayPartOf, pickPlace, visitSpot, isInside } = await import(pathToFileURL(compiled).href);
+const { BLUEPRINTS, BUSINESSES, charAt, cellOffset, sizeOf, placeKindOf, townPlaceOf, placeKey, parseKey, dayPartOf, pickPlace, visitSpot, isInside, pickHouse, HOUSE_CAPACITY } = await import(pathToFileURL(compiled).href);
 
 const FACINGS = ["south", "west", "north", "east"];
 const OVERWORLD = "minecraft:overworld";
@@ -146,4 +147,28 @@ test("inside a building: the worker's spot and the visit spots are, the doorway,
         assert.ok(!isInside(p, bp, feet(p.outside)), `${bp.id} ${f}: the pavement`);
       }
     }
+});
+
+test("a house's own townspeople: the House Kit's people, 1 for an old house, 0 for the players' own", () => {
+  const r = (o) => ({ b: "house", d: OVERWORLD, x: 0, y: 64, z: 0, f: "south", ...(o ? { o } : {}) });
+  assert.equal(townPlaceOf(BLUEPRINTS.house, r()).residents, 1);
+  assert.equal(townPlaceOf(BLUEPRINTS.house, r({ p: 3, k: 1 })).residents, 3);
+  assert.equal(townPlaceOf(BLUEPRINTS.house, r({ g: 1 })).residents, 0);
+  assert.equal(townPlaceOf(BLUEPRINTS.grocery_store, { ...r(), b: "grocery_store" }).residents, 0);
+  assert.equal(HOUSE_CAPACITY, 4);
+});
+
+test("a free house for a kit worker: the nearest with room, never full, never the players' own, not too far", () => {
+  const house = (x, o, d = OVERWORLD) => townPlaceOf(BLUEPRINTS.house, { b: "house", d, x, y: 64, z: 0, f: "south", ...(o ? { o } : {}) });
+  const shop = townPlaceOf(BLUEPRINTS.coffee_shop, { b: "coffee_shop", d: OVERWORLD, x: 5, y: 64, z: 0, f: "south" });
+  const near = house(10, { p: 1 }), far = house(40, { p: 1 }), players = house(3, { g: 1 }), full = house(6, { p: 4 }), nether = house(2, { p: 1 }, "minecraft:nether");
+  const all = [shop, players, full, nether, far, near];
+  const work = { x: 0, y: 64, z: 0 };
+  assert.equal(pickHouse(all, {}, work, OVERWORLD, 64)?.key, near.key);
+  // Three workers already moved in: with its own one it is full, so the next nearest.
+  assert.equal(pickHouse(all, { [near.key]: ["a", "b", "c"] }, work, OVERWORLD, 64)?.key, far.key);
+  assert.equal(pickHouse(all, { [near.key]: ["a", "b"] }, work, OVERWORLD, 64)?.key, near.key);
+  assert.equal(pickHouse(all, { [near.key]: ["a", "b", "c"] }, work, OVERWORLD, 30), undefined);
+  assert.equal(pickHouse(all, {}, work, "minecraft:nether", 64)?.key, nether.key);
+  assert.equal(pickHouse([shop, players, full], {}, work, OVERWORLD, 64), undefined);
 });

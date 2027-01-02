@@ -161,8 +161,8 @@ const WORKER_NUMBER_PROPERTY = "furn:worker_number";
 export const WORKPLACE_PROPERTY = "furn:workplace";
 /**
  * On a townsperson who lives in a kit's house (entity dynamic property): that house's key (dimension and kit place,
- * as BUILDING_PROPERTY). Read it with homeOf(). For now only the House Kit's residents have one (2026-12-28); jobs will
- * give workers a home as well. A house built with the House Kit's options (`options` in the built event) gets
+ * as BUILDING_PROPERTY). Read it with homeOf(). The House Kit's residents get it here (2026-12-28); kit workers move
+ * into a free house with room later (daily.ts, 2027-01-01). A house built with the House Kit's options (`options` in the built event) gets
  * `options.people` townspeople (`options.kids` of them kids); 0: the players live there.
  */
 const HOME_PROPERTY = "furn:home";

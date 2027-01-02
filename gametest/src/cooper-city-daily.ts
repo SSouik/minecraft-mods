@@ -41,6 +41,8 @@ interface DailyState {
   outings: number;
   maxWalkers: number;
   failed: number;
+  /** Kit workers who moved into a house: house key -> their entity ids. */
+  movers: Record<string, string[]>;
 }
 interface WalkStats {
   steerMs: number;
@@ -256,7 +258,7 @@ gametest(
     const y = standY(test);
     try {
       test.spawnSimulatedPlayer({ x: 0, y, z: 0 }, "daily_shop_day");
-      setTune({ outingEverySeconds: 0.1, restSeconds: 0, retrySeconds: 2 });
+      setTune({ outingEverySeconds: 0.1, restSeconds: 0, retrySeconds: 2, moveInRange: 0 });
       setTime(NOON);
       const { grocer: g, spot } = await grocer(test, y);
       const tagged = await until(test, 200, () => g.hasTag(AT_WORK_TAG));
@@ -292,7 +294,7 @@ gametest(
     const y = standY(test);
     try {
       test.spawnSimulatedPlayer({ x: 0, y, z: 0 }, "daily_shop_night");
-      setTune({ outingEverySeconds: 100000, retrySeconds: 2 });
+      setTune({ outingEverySeconds: 100000, retrySeconds: 2, moveInRange: 0 });
       setTime(NOON);
       const { grocer: g, spot } = await grocer(test, y);
       // Somewhere else in the shop at closing time.
@@ -319,6 +321,102 @@ gametest(
     }
   },
   { maxTicks: 2000, batch: "cooper-city-daily-shop-night", structure: BIG_FLOOR },
+);
+
+// ===== kit workers move into a free House Kit house; the Wrecking Ball makes them homeless again =====
+// The house (kit at 8, 10, facing south) is x 3 to 13, z 3 to 10: its room x 4 to 12, z 4 to 9. The barista works
+// south of it at (8, 15): the event a coffee shop sends, without one (no room for both on the test floor).
+async function baristaSouthOfHouse(test: Test, y: number): Promise<{ barista: Entity; work: Vector3 }> {
+  const work = test.worldBlockLocation({ x: 8, y, z: 15 });
+  system.sendScriptEvent("furn:kit_built", JSON.stringify({ blueprint: "coffee_shop", dimension: test.getDimension().id, kit: test.worldBlockLocation({ x: 16, y, z: 16 }), facing: "north", job: "barista", worker: work }));
+  await test.idle(5);
+  const barista = near(test, work).find((p) => p.getProperty("furn:job") === "barista");
+  expect(barista !== undefined, "no barista moved in");
+  barista!.addTag(TAG);
+  return { barista: barista!, work };
+}
+/** Two Wrecking Ball taps (Core's furn:demolish) on a block of a building: it comes down. */
+async function wreck(test: Test, at: Vector3): Promise<void> {
+  const w = test.worldBlockLocation(at);
+  system.sendScriptEvent("furn:demolish", `${w.x} ${w.y} ${w.z}`);
+  await test.idle(25);
+  system.sendScriptEvent("furn:demolish", `${w.x} ${w.y} ${w.z}`);
+}
+
+gametest(
+  CLS,
+  "kit_worker_moves_into_a_free_house_and_is_homeless_when_it_comes_down",
+  async (test) => {
+    const id = `${CLS}:kit_worker_moves_into_a_free_house_and_is_homeless_when_it_comes_down`;
+    const y = standY(test);
+    try {
+      test.spawnSimulatedPlayer({ x: 0, y, z: 0 }, "daily_move_in");
+      setTune({ outingEverySeconds: 100000, retrySeconds: 2 });
+      setTime(NOON);
+      const house = await build(test, "house", { x: 8, y, z: 10 }, "resident");
+      // Only this house (other tests leave building records behind).
+      setTune({ outingEverySeconds: 100000, retrySeconds: 2, onlyPlaces: [house.key] });
+      // The house's own neighbour: one of its four places. Tagged, so the test takes it away afterwards.
+      const neighbour = near(test, house.worker).find((p) => p.getProperty("furn:job") === "none");
+      expect(neighbour !== undefined, "the house got no neighbour");
+      neighbour!.addTag(TAG);
+      const { barista, work } = await baristaSouthOfHouse(test, y);
+      // Moves in by itself within a plan or two.
+      const moved = await until(test, 300, async () => ((await daily(test)).movers[house.key] ?? []).includes(barista.id));
+      expect(moved >= 0, `the barista never moved into the house with room (movers: ${JSON.stringify((await daily(test)).movers)})`);
+      // Evening: home to its new house.
+      setTime(EVENING);
+      const home = await until(test, 600, async () => insideBox(test, barista, 4, 12, 4, 9) && tripOf(await daily(test), barista)?.state !== "walking");
+      expect(home >= 0, `the barista never went home to the house it moved into (${offWorld(barista, house.worker).toFixed(1)} blocks from the house's spot)`);
+      // The Wrecking Ball takes the house down: homeless again, it lives at work.
+      setTime(NOON);
+      await wreck(test, { x: 8, y, z: 10 });
+      const gone = await until(test, 600, async () => !((await daily(test)).movers[house.key] ?? []).includes(barista.id));
+      expect(gone >= 0, "the barista still lives in the house after it came down");
+      expect(barista.isValid, "the barista moved out of town with the house (it works at the coffee shop)");
+      setTime(NIGHT);
+      const atWork = await until(test, 600, async () => tripOf(await daily(test), barista)?.state === "inside" && offWorld(barista, work) <= 1);
+      expect(atWork >= 0, `homeless at night, the barista isn't held at work (${offWorld(barista, work).toFixed(1)} blocks from its spot, trip ${JSON.stringify(tripOf(await daily(test), barista))})`);
+      note(test, id, `moved into the house with room ${(moved / 20).toFixed(1)} s after it got its job; home there ${(home / 20).toFixed(1)} s after the evening began; the house taken down: homeless ${((gone + 25) / 20).toFixed(1)} s after the first tap, and at night held at work ${offWorld(barista, work).toFixed(2)} from its spot after ${(atWork / 20).toFixed(1)} s`);
+    } finally {
+      reset(test);
+    }
+  },
+  { maxTicks: 3000, batch: "cooper-city-daily-move-in", structure: BIG_FLOOR },
+);
+
+gametest(
+  CLS,
+  "kit_worker_stays_out_of_a_full_house",
+  async (test) => {
+    const id = `${CLS}:kit_worker_stays_out_of_a_full_house`;
+    const y = standY(test);
+    try {
+      test.spawnSimulatedPlayer({ x: 0, y, z: 0 }, "daily_full_house");
+      setTune({ outingEverySeconds: 100000, retrySeconds: 2 });
+      setTime(NOON);
+      // Four of its own: full.
+      const house = await build(test, "house", { x: 8, y, z: 10 }, "people=4");
+      setTune({ outingEverySeconds: 100000, retrySeconds: 2, onlyPlaces: [house.key] });
+      const own = near(test, house.worker).filter((p) => p.getProperty("furn:job") === "none");
+      expect(own.length === 4, `the house got ${own.length} townspeople, not 4`);
+      for (const p of own) p.addTag(TAG);
+      const { barista, work } = await baristaSouthOfHouse(test, y);
+      // 10 s of plans: nobody moves in.
+      await test.idle(200);
+      const s = await daily(test);
+      expect(!(s.movers[house.key] ?? []).includes(barista.id), `the barista moved into a full house (movers: ${JSON.stringify(s.movers)})`);
+      // Evening: it stays at work (no home to go to).
+      setTime(EVENING);
+      await test.idle(200);
+      const off = offWorld(barista, work);
+      expect(off <= HOME_NEAR, `the barista left work in the evening (${off.toFixed(1)} blocks away) without a house`);
+      note(test, id, `a house with 4 townspeople of its own: nobody moved in in 10 s; in the evening the barista stayed ${off.toFixed(2)} blocks from its work spot`);
+    } finally {
+      reset(test);
+    }
+  },
+  { maxTicks: 1200, batch: "cooper-city-daily-full-house", structure: BIG_FLOOR },
 );
 
 // ===== night: everybody is home =====
