@@ -49,17 +49,26 @@ test("the house itself is the same block for block, in the same place, except th
   }
 });
 
-test("the garage: 3 wide inside, its door open 3 wide and 2 high to the driveway, a roof, a car fits", () => {
+test("the garage: 3 wide inside, its garage door 3 wide and 2 high to the driveway, a roof, a car fits", () => {
   for (const [bp, house] of [[HOUSE_GARAGE, HOUSE], [HOUSE_VARIANTS.house_2_garage, HOUSE_VARIANTS.house_2]]) {
     const [hc, hr] = sizeOf(house);
     const [cols, rows, layers] = sizeOf(bp);
     assert.deepEqual([cols, rows, layers], [hc + 4, hr + 3, sizeOf(house)[2]], bp.id);
     const front = hr - 1;
-    // Inside (3 columns right of the house, rows 1 to the front) and the door (the front row): air two high on a floor.
+    // Inside (3 columns right of the house, rows 1 to the front) : air two high on a floor; the door (the front row) on the same floor.
     for (let c = hc; c <= hc + 2; c++) {
       for (let r = 1; r <= front; r++) {
         assert.equal(bp.palette[charAt(bp, c, r, 0)]?.id, "minecraft:polished_andesite", `${bp.id}: garage floor [${c},${r}]`);
-        for (const l of [1, 2]) assert.equal(charAt(bp, c, r, l), ".", `${bp.id}: garage [${c},${r},${l}] should be open`);
+        if (r < front) for (const l of [1, 2]) assert.equal(charAt(bp, c, r, l), ".", `${bp.id}: garage [${c},${r},${l}] should be open`);
+      }
+      // The garage door, closed: Cooper City Building's white one, its anchor in the middle of the bottom, facing out;
+      // the other 5 cells are its parts. Without Cooper City Building the doorway is left open.
+      for (const l of [1, 2]) {
+        const door = bp.palette[charAt(bp, c, front, l)];
+        assert.equal(door?.id, "furn:garage_door_white", `${bp.id}: garage door [${c},${front},${l}]`);
+        assert.equal(door.fallback?.id, "minecraft:air", `${bp.id}: garage door [${c},${front},${l}] without Cooper City Building`);
+        if (c === hc + 1 && l === 1) assert.deepEqual([door.part, door.states?.["minecraft:cardinal_direction"]], [undefined, "south"], `${bp.id}: the door's anchor`);
+        else assert.equal(door.part, true, `${bp.id}: garage door [${c},${front},${l}] is a part`);
       }
       // the driveway: three rows in front, cleared for the car
       for (let r = hr; r < hr + 3; r++) {
@@ -103,7 +112,7 @@ test("placement maps: the garage and the driveway, and no tile where the buildin
     "#____#___#____#___#",
     "o_____________#___#",
     "#____#___#____#___#",
-    "##oo###D###oo##___#",
+    "##oo###D###oo##DDD#",
     "               ::: ",
     "               ::: ",
     "               ::: ",

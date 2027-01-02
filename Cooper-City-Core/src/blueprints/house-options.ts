@@ -112,6 +112,12 @@ const GARAGE_PALETTE: Record<string, Entry> = {
   K: block("minecraft:lantern", { hanging: true }),
   /** A window in the garage's side wall. */
   ")": { ...facing("furn:window_vinyl", "east"), fallback: block("minecraft:glass_pane") },
+  /**
+   * The garage door (Cooper City Building, 3 wide x 2 high, closed): "{" is its anchor (bottom middle, where a player
+   * would place it), "}" its other 5 cells, which the anchor fills. Without Cooper City Building: an open doorway.
+   */
+  "{": { ...facing("furn:garage_door_white", "south"), fallback: block("minecraft:air") },
+  "}": part("furn:garage_door_white", block("minecraft:air")),
 };
 
 /**
@@ -142,11 +148,10 @@ function houseWith(base: Blueprint, id: string, right: string[][], front: string
 
 /**
  * The garage door: the 3 cells of each of its 2 layers in the front row (left to right, as seen from the front).
- * Now an open doorway ("." = air). To swap in a real garage door block (Cooper City Building, 3 wide x 2 high): give it
- * palette entries in GARAGE_PALETTE (the anchor with facing(id, "south") and part(id) for its other cells) and put their
- * characters here; nothing else changes. The car drives through when the door is open.
+ * Cooper City Building's white garage door, closed: its anchor "{" in the middle of the bottom layer, "}" the rest
+ * (GARAGE_PALETTE). A tap rolls it up and the car drives through.
  */
-const GARAGE_DOOR: [lower: string, upper: string] = ["...", "..."];
+const GARAGE_DOOR: [lower: string, upper: string] = ["}{}", "}}}"];
 
 /** The same string `n` times. */
 const times = (n: number, s: string): string[] => Array.from({ length: n }, () => s);
@@ -154,7 +159,7 @@ const times = (n: number, s: string): string[] => Array.from({ length: n }, () =
 /**
  * The House with a garage: 4 columns on the right (3 inside, the house's own right wall is the garage's left wall,
  * then the garage's right wall) and 3 rows of driveway in front of the garage door, as deep as the house. The door is
- * an opening 3 wide and 2 high with a white frame above it (Cooper City Building has no garage door yet). Flat
+ * Cooper City Building's garage door, 3 wide and 2 high and closed (GARAGE_DOOR), with a white frame above it. Flat
  * shingled roof one layer above the walls; a window in its side wall and a lantern inside, half way back. The house's
  * windows on that side would look into the garage: they become wall. The car parks in the middle of the garage, nose
  * to the door.
