@@ -11,8 +11,8 @@
 // MAX_WALKERS of them walk at once, and the planning is one system.runJob pass every PLAN_TICKS.
 import { system, world, type Entity, type Vector3 } from "@minecraft/server";
 import { blueprintOf } from "./buildkits.js";
-import { dayPartOf, isInside, parseKey, parseRecords, pickPlace, townPlaceOf, visitSpot, type DayPart, type Place, type PlaceKind } from "./blueprints/index.js";
-import { isKid, isLeaving, jobOf, say, TOWNSPERSON, workersOnErrand } from "./townspeople.js";
+import { dayPartOf, isInside, parseKey, parseRecords, pickHouse, pickPlace, townPlaceOf, visitSpot, type DayPart, type Place, type PlaceKind } from "./blueprints/index.js";
+import { isKid, isLeaving, jobOf, say, TOWNSPERSON, watchTownspeople, workersOnErrand } from "./townspeople.js";
 import { isWalking, stopWalking, walkTo } from "./walking.js";
 
 // ===== TUNABLES: change these, rebuild, deploy, /reload =====
@@ -32,6 +32,8 @@ const STAY_SECONDS: [number, number] = [15, 40];
 const ON_TO_NEXT_PLACE_CHANCE = 0.3;
 /** Places further than this (blocks, flat) from somebody aren't picked (the way-finding covers about that). */
 const MAX_TRIP_DISTANCE = 48;
+/** A kit worker without a home moves into a free House Kit house at most this far (blocks, flat) from its work spot. */
+const MOVE_IN_RANGE = 64;
 /** How much more likely a business (coffee shop, grocery, bank, mail) is picked than any other place. */
 const BUSINESS_WEIGHT = 4;
 const OTHER_WEIGHT = 1;
@@ -91,6 +93,8 @@ const STOP_WORK_EVENT = "furn:stop_work";
 const AT_WORK_TAG = "furn_at_work";
 /** What a worker says when they notice they are outside their shop by day. */
 const BACK_TO_WORK_LINES = ["Oops, back to work!", "The shop's open, I'd better get back."];
+const MOVE_IN_LINES = ["I found a home nearby. I'm moving in!", "A house with room for me? I'm moving in!"];
+const HOUSE_GONE_LINES = ["Oh no, my house is gone! I'll sleep at work for now.", "My house came down! Back to living at work."];
 const CLOSING_LINES = ["Closing time! See you tomorrow.", "The shop's closed. Home time!"];
 /** On somebody who is out (on a trip, or held at home at night). One that still has it after a reload is walked home. */
 const OUT_TAG = "furn_out";
@@ -106,6 +110,12 @@ const SPAWN_DIMENSION_PROPERTY = "furn:daily_spawn_dim";
 /** World dynamic property: true while the day is switched off (/scriptevent furn:daily off). */
 const OFF_PROPERTY = "furn:daily_off";
 const RECORDS_PROPERTY = "furn:built_buildings";
+/**
+ * World dynamic property: the kit workers who moved into a House Kit house, JSON { house key: [entity ids] }. The
+ * house's own townspeople aren't in it (their number is in the house's record). An entry goes when its house comes
+ * down; an id when its townsperson dies or leaves for good.
+ */
+const MOVERS_PROPERTY = "furn:house_movers";
 /** The places are read again this often (ticks), and at once after a kit building went up or came down. */
 const PLACES_REFRESH_TICKS = 600;
 /**
@@ -137,7 +147,8 @@ interface Tune {
   nextPlaceChance: number;
   maxTripDistance: number;
   retrySeconds: number;
-  /** Only these places (keys), or all of them. */
+  moveInRange: number;
+  /** Only these places (keys), or all of them: to visit, and to move into. */
   onlyPlaces?: string[];
 }
 const DEFAULT_TUNE: Tune = {
@@ -148,6 +159,7 @@ const DEFAULT_TUNE: Tune = {
   nextPlaceChance: ON_TO_NEXT_PLACE_CHANCE,
   maxTripDistance: MAX_TRIP_DISTANCE,
   retrySeconds: RETRY_SECONDS,
+  moveInRange: MOVE_IN_RANGE,
 };
 let tune: Tune = { ...DEFAULT_TUNE };
 /** The time of day the GameTests say it is (furn:daily_time), or undefined for the world's. */
@@ -207,8 +219,62 @@ function loadPlaces(): void {
       const bp = blueprintOf(r.b);
       return bp ? [townPlaceOf(bp, r)] : [];
     });
+    // A house that came down has nobody living in it any more.
+    const all = movers();
+    const left = Object.fromEntries(Object.entries(all).filter(([key]) => placeByKey(key)?.kind === "home"));
+    if (Object.keys(left).length !== Object.keys(all).length) saveMovers(left);
   });
   placesTick = system.currentTick;
+}
+
+// ===== kit workers move into a house =====
+let moversCache: Record<string, string[]> | undefined;
+function movers(): Record<string, string[]> {
+  if (moversCache) return moversCache;
+  let out: Record<string, string[]> = {};
+  try {
+    const raw: unknown = JSON.parse(String(world.getDynamicProperty(MOVERS_PROPERTY) ?? "{}"));
+    if (typeof raw === "object" && raw !== null && !Array.isArray(raw))
+      out = Object.fromEntries(Object.entries(raw as Record<string, unknown>).filter((e): e is [string, string[]] => parseKey(e[0]) !== undefined && Array.isArray(e[1]) && e[1].every((id) => typeof id === "string")));
+  } catch {
+    // Broken: nobody has moved in.
+  }
+  return (moversCache = out);
+}
+function saveMovers(next: Record<string, string[]>): void {
+  moversCache = next;
+  world.setDynamicProperty(MOVERS_PROPERTY, Object.keys(next).length > 0 ? JSON.stringify(next) : undefined);
+}
+/** Somebody no longer lives in the house they moved into. */
+function leaveHouse(id: string): void {
+  const all = movers();
+  if (!Object.values(all).some((ids) => ids.includes(id))) return;
+  saveMovers(Object.fromEntries(Object.entries(all).map(([key, ids]) => [key, ids.filter((i) => i !== id)] as const).filter(([, ids]) => ids.length > 0)));
+}
+/**
+ * A kit worker without a home moves into the nearest House Kit house with room (pickHouse): from then on it walks
+ * there after work and back in the morning. One whose house came down (the Wrecking Ball) is homeless again and
+ * lives at work until a house has room. True when its home changed.
+ */
+function findHome(person: Entity, work: { at: Vector3; dimension: string }): boolean {
+  // Not before the places are known (a house missing from them would look like one that came down).
+  if (placesTick === -Infinity) return false;
+  const key = person.getDynamicProperty(HOME_PROPERTY);
+  if (typeof key === "string") {
+    if (placeByKey(key)?.kind === "home") return false;
+    person.setDynamicProperty(HOME_PROPERTY, undefined);
+    leaveHouse(person.id);
+    speak(person, HOUSE_GONE_LINES);
+    return true;
+  }
+  const only = tune.onlyPlaces;
+  const house = pickHouse(only ? places.filter((p) => only.includes(p.key)) : places, movers(), work.at, work.dimension, tune.moveInRange);
+  if (!house) return false;
+  const all = movers();
+  saveMovers({ ...all, [house.key]: [...(all[house.key] ?? []).filter((i) => i !== person.id), person.id] });
+  person.setDynamicProperty(HOME_PROPERTY, house.key);
+  speak(person, MOVE_IN_LINES);
+  return true;
 }
 const placeByKey = (key: string): Place | undefined => places.find((p) => p.key === key);
 
@@ -465,6 +531,9 @@ function planFor(person: Entity, part: DayPart, outingChance: number): void {
     if (trip) endTrip(trip);
     return;
   }
+  // A kit worker finds a house, or has lost one: whatever it was doing for its old home is over.
+  const workAt = isWorker(person) ? workSpot(person) : undefined;
+  if (workAt && findHome(person, workAt) && trip && trip.purpose === "home") return endTrip(trip);
   if (trip) {
     if (trip.state === "waiting") return startLeg(trip);
     if (trip.state === "walking") return;
@@ -613,6 +682,7 @@ function state(): string {
     places: places.length,
     walkers: walkers(),
     tick: system.currentTick,
+    movers: movers(),
     trips: [...trips.values()].map((t) => ({ id: t.id, purpose: t.purpose, state: t.state, place: t.place?.kind ?? null, key: t.place?.key ?? null, tries: t.tries })),
     ...stats,
   });
@@ -652,4 +722,7 @@ export function registerDaily(): void {
     }
   });
   system.afterEvents.scriptEventReceive.subscribe(({ id, message }) => safe(id, () => onScriptEvent(id, message)), { namespaces: ["furn"] });
+  // Whoever is gone for good frees their place in the house they moved into (an unloaded one keeps it).
+  watchTownspeople({ gone: (id) => safe("moved out", () => leaveHouse(id)) });
+  world.afterEvents.entityDie.subscribe(({ deadEntity }) => safe("died", () => leaveHouse(deadEntity.id)), { entityTypes: [TOWNSPERSON] });
 }

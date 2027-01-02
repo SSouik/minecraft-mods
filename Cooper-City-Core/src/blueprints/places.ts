@@ -3,7 +3,7 @@
 // Pure maths, no game imports: Node tests it (tools/test/cooper-city-daily.test.mjs).
 import { FRONT, cellOffset, offsetCell, sizeOf, type Blueprint, type Cardinal } from "./types.js";
 import { kindOf } from "./layout.js";
-import type { BuildingRecord } from "./records.js";
+import { recordOptions, type BuildingRecord } from "./records.js";
 
 /** What a place is to the townspeople. Businesses are where they like to go; a home is somebody's own. */
 export type PlaceKind = "home" | "coffee_shop" | "grocery" | "bank" | "police" | "fire" | "mail" | "gas" | "farm" | "other";
@@ -50,6 +50,11 @@ export interface Place {
   worker: Position;
   /** The way its front faces (the record's). */
   facing: Cardinal;
+  /**
+   * A house's own townspeople (the House Kit's "people"; 1 for a house built before the options, 0 when the players
+   * chose to live there themselves); 0 for every other building.
+   */
+  residents: number;
 }
 
 /** The key of a building, as townspeople.ts writes it. */
@@ -75,6 +80,7 @@ export function townPlaceOf(bp: Blueprint, r: BuildingRecord): Place {
     visits: bp.visits && bp.visits.length > 0 ? bp.visits.map(at) : [inside],
     worker: at(bp.worker.spot),
     facing: f,
+    residents: placeKindOf(bp.id) === "home" ? (recordOptions(r)?.people ?? 1) : 0,
   };
 }
 
@@ -150,4 +156,20 @@ export function isInside(place: Place, bp: Blueprint, at: Position): boolean {
   // In front of the front wall (the door's row) is out: a porch or a pavement, even under a roof.
   if (row >= bp.kit[1]) return false;
   return kindOf(bp, col, row) === "floor";
+}
+
+/** At most this many townspeople live in one house: its own and the kit workers who moved in (the House Kit's people slider goes up to 4). */
+export const HOUSE_CAPACITY = 4;
+
+/**
+ * A free house for a kit worker who has none (../daily.ts): the nearest House Kit house in its dimension within
+ * `maxDistance` of its work spot (flat, to the house's door) with room left: its own townspeople and the workers who
+ * moved in already (`movers`, house key -> their ids) fewer than HOUSE_CAPACITY. Never a house the players kept for
+ * themselves (no townspeople of its own). Undefined: none.
+ */
+export function pickHouse(places: Place[], movers: Readonly<Record<string, readonly string[]>>, work: Position, dimension: string, maxDistance: number): Place | undefined {
+  const far = (p: Place): number => Math.hypot(p.door.x - work.x, p.door.z - work.z);
+  return places
+    .filter((p) => p.kind === "home" && p.dimension === dimension && p.residents > 0 && p.residents + (movers[p.key]?.length ?? 0) < HOUSE_CAPACITY && far(p) <= maxDistance)
+    .sort((a, b) => far(a) - far(b))[0];
 }
