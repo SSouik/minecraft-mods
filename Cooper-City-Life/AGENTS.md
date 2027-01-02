@@ -43,7 +43,7 @@ A kid is the same entity with the component group `furn:kid` and the bool proper
 
 - Small: `minecraft:scale` 0.6 (model and hitbox: head 0.92 blocks up instead of 1.53, measured). The client animation `animation.furn_townsperson.kid` gives the bigger head (head bone x 1.3) and a little skip while walking.
 - Quick and busy: `minecraft:movement` 0.6 instead of 0.5, strolls at 0.75 instead of 0.5 and sets off every 40 ticks instead of 100, looks at players more often.
-- 6 kid looks (`KID_LOOKS` in the art script: t-shirts, dungarees, a hoodie, a cap, pigtails, backpacks, freckles, bigger eyes): component groups `furn:kid_look_<n>` set `minecraft:variant` 12 + n; `furn:spawn_kid` picks one.
+- 6 kid looks (`KID_LOOKS` in the art script: t-shirts, dungarees, a hoodie, a cap, pigtails, backpacks, freckles, bigger eyes): component groups `furn:kid_look_<n>` set `minecraft:variant` 12 + n; `furn:spawn_kid` picks one, and the events `furn:kid_look_<n>` (2027-01-01, like `furn:look_<n>` for the grown-ups) set one: the House Kit gives a boy or a girl a look to match (Core's `LOOKS_BY_GENDER`; a new look goes in its list there).
 - Kid lines when tapped (`KID_LINES`: "I'm {name}! Wanna play tag?").
 - Kids have no job: `setJob()` refuses them, `jobOf()` says `none`, and they keep their kid lines even if the property is set. (The render controller would still dress them in the work outfit, kid sized.)
 

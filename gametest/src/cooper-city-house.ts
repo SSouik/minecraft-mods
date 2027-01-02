@@ -5,7 +5,7 @@
 // The blueprints of the garage and driveway houses come from Core's compiled src/blueprints (house-options.ts).
 import { Direction, type Entity, GameMode, ItemStack, system, type Vector3 } from "@minecraft/server";
 import { LookDuration, type SimulatedPlayer, type Test } from "@minecraft/server-gametest";
-import { BLUEPRINTS, DEFAULT_COLOURS, HOUSE_VARIANTS, paintedBlueprint, type Blueprint, type Cardinal, type Entry, type HouseColours } from "./blueprints.js";
+import { BLUEPRINTS, DEFAULT_COLOURS, HOUSE_VARIANTS, genderOfVariant, paintedBlueprint, type Blueprint, type Cardinal, type Entry, type HouseColours } from "./blueprints.js";
 import { BIG_FLOOR, BIG_FLOOR_SIDE, expect, gametest, note } from "./harness.js";
 
 const CLS = "cooper-city";
@@ -47,7 +47,7 @@ interface Built {
   blueprint: string;
   kit: Vector3;
   facing: string;
-  options?: { garage: boolean; people: number; kids: number; car: string | null };
+  options?: { garage: boolean; people: number; kids: number; genders?: string; car: string | null };
 }
 const keyOf = (p: Vector3): string => `${p.x},${p.y},${p.z}`;
 const built = new Map<string, Built>();
@@ -199,7 +199,7 @@ for (const facing of FACINGS)
       await test.idle(10);
       const { wrong, blocks } = compare(test, site);
       if (event!.blueprint !== "house_garage" || event!.facing !== facing) wrong.push(`the built event says ${event!.blueprint} facing ${event!.facing}`);
-      if (JSON.stringify(event!.options) !== JSON.stringify({ floors: 1, garage: true, people: 0, kids: 0, car: null, ...DEFAULT_COLOURS })) wrong.push(`the built event's options are ${JSON.stringify(event!.options)}`);
+      if (JSON.stringify(event!.options) !== JSON.stringify({ floors: 1, garage: true, people: 0, kids: 0, genders: "", car: null, ...DEFAULT_COLOURS })) wrong.push(`the built event's options are ${JSON.stringify(event!.options)}`);
       // The garage door: open 3 wide and 2 high, the driveway in front of it.
       const houseCols = HOUSE.layers[0][0].length;
       const front = HOUSE.layers[0].length - 1;
@@ -443,6 +443,48 @@ gametest(
   { maxTicks: 4000, batch: BATCH, structure: BIG_FLOOR },
 );
 
+// ===== who lives here: grown-ups and kids, each a man or a woman, a boy or a girl; facing every way =====
+/** A different family each way: [words, the genders that move in, grown-ups first]. The 1-floor house has room for 4, the last kids stay out. */
+const FAMILIES: Record<Cardinal, { words: string; genders: string }> = {
+  south: { words: "adults=2 kids=1 genders=mwb", genders: "mwb" },
+  west: { words: "floors=2 adults=4 kids=2 genders=mwwmgb", genders: "mwwmgb" },
+  north: { words: "adults=0 kids=3 genders=gbg", genders: "gbg" },
+  east: { words: "adults=3 kids=4 genders=wmwgbgb", genders: "wmwg" },
+};
+const FAMILY_BATCH = "cooper-city-house-family";
+/** A resident's gender from their look, m / w / b / g, and x if the look isn't a grown-up's (or a kid's) when it should be. */
+function genderOf(person: Entity): string {
+  const g = genderOfVariant(person.getComponent("minecraft:variant")?.value ?? -1) ?? "x";
+  const kid = person.getProperty("furn:kid") === true;
+  return (kid ? "bg" : "mw").includes(g) ? g : "x";
+}
+const sorted = (letters: string): string => [...letters].sort().join("");
+for (const facing of FACINGS)
+  gametest(
+    CLS,
+    `house_family_as_chosen_faces_${facing}`,
+    async (test) => {
+      const want = FAMILIES[facing];
+      const site = siteFor(want.words.includes("floors=2") ? HOUSE_VARIANTS.house_2 : HOUSE, facing);
+      buildHouse(test, site, want.words);
+      const ticks = await waitFor(test, () => builtAt(test, site) !== undefined, 3000);
+      const event = builtAt(test, site);
+      expect(event !== undefined, `the house wasn't built after ${ticks} ticks`);
+      await test.idle(20);
+      const residents = entitiesOnSite(test, site, TOWNSPERSON);
+      const got = residents.map(genderOf).join("");
+      const names = residents.map((p) => `${p.nameTag} (${genderOf(p)}, look ${p.getComponent("minecraft:variant")?.value ?? "-"})`).join(", ");
+      const down = await demolish(test, site);
+      const gone = await waitFor(test, () => residents.every((p) => !p.isValid), 200);
+      note(test, `${CLS}:house_family_as_chosen_faces_${facing}`, `${site.bp.id} "${want.words}": ${residents.length} moved in: ${names}; the event says ${event?.options?.genders ?? "-"}; down after ${down} ticks, everyone gone ${gone} ticks later`);
+      cleanUp(test, site);
+      expect(event?.options?.genders === want.genders, `the built event's genders are ${event?.options?.genders}, should be ${want.genders}`);
+      expect(sorted(got) === sorted(want.genders), `moved in: ${got || "nobody"} (m man, w woman, b boy, g girl, x wrong look), should be ${want.genders}`);
+      expect(residents.every((p) => !p.isValid), `${residents.filter((p) => p.isValid).length} of them didn't move out when the house came down`);
+    },
+    { maxTicks: 6000, batch: FAMILY_BATCH, structure: BIG_FLOOR },
+  );
+
 // ===== a car: in the driveway, or in the garage =====
 async function carTest(test: Test, bp: Blueprint, facing: Cardinal, words: string, colour: string): Promise<void> {
   const id = `${CLS}:house_car_in_the_${bp === GARAGE ? "garage" : "driveway"}`;
@@ -559,7 +601,7 @@ gametest(
 
     // Build with a garage and 3 people, 1 of them a kid: the house with its garage rises, one kit is used.
     await test.idle(25);
-    system.sendScriptEvent("furn:house_answer", `${player.name} build garage people=3 kids=1`);
+    system.sendScriptEvent("furn:house_answer", `${player.name} build garage adults=2 kids=1 genders=wmg`);
     await test.idle(2);
     player.useItemInSlotOnBlock(0, floor, Direction.Up);
     const ticks = await waitFor(test, () => builtAt(test, site) !== undefined, 2400);
@@ -569,6 +611,7 @@ gametest(
     const people = entitiesOnSite(test, site, TOWNSPERSON);
     const residents = people.length;
     const kids = people.filter((p) => p.getProperty("furn:kid") === true).length;
+    const genders = sorted(people.map(genderOf).join(""));
     // The map now shows the last choice: the house with a garage.
     player.lookAtLocation({ x: floor.x + 0.5, y: floor.y + 1, z: floor.z + 3.5 }, LookDuration.Continuous);
     await test.idle(30);
@@ -576,15 +619,15 @@ gametest(
     note(
       test,
       `${CLS}:house_form_cancel_builds_nothing_and_build_builds_the_choice`,
-      `blocked spot: ${refusedFirst ? "no form, nothing built" : "BUILT"}; map before: ${before.blueprint} (${String(before.cells)} tiles); cancel: ${cancelled ? "nothing built" : "BUILT"}, ${kits} kits kept; build garage + 3 people (1 kid): ${event?.blueprint ?? "nothing"} in ${ticks} ticks, ${residents} moved in (${kids} kids), ${left} kit left; map afterwards: ${after.blueprint} (${String(after.cells)} tiles)`,
+      `blocked spot: ${refusedFirst ? "no form, nothing built" : "BUILT"}; map before: ${before.blueprint} (${String(before.cells)} tiles); cancel: ${cancelled ? "nothing built" : "BUILT"}, ${kits} kits kept; build garage + a woman, a man and a girl: ${event?.blueprint ?? "nothing"} in ${ticks} ticks, ${residents} moved in (${kids} kids, ${genders}), ${left} kit left; map afterwards: ${after.blueprint} (${String(after.cells)} tiles)`,
     );
     cleanUp(test, site);
     expect(refusedFirst, "a tap on a blocked spot built something or used the kit");
     expect(before.blueprint === "house", `with no choices the map should show the house, shows ${before.blueprint}`);
     expect(cancelled && kits === 2, `cancelling the form should build nothing and keep both kits (${cancelled ? "nothing built" : "built"}, ${kits} kits)`);
-    expect(event?.blueprint === "house_garage" && event.options?.garage === true && event.options.people === 3 && event.options.kids === 1, `the form's choice built ${event?.blueprint} with ${JSON.stringify(event?.options)}`);
+    expect(event?.blueprint === "house_garage" && event.options?.garage === true && event.options.people === 3 && event.options.kids === 1 && event.options.genders === "wmg", `the form's choice built ${event?.blueprint} with ${JSON.stringify(event?.options)}`);
     expect(left === 1, `building should use up one kit, ${left} left`);
-    expect(residents === 3 && kids === 1, `${residents} townspeople (${kids} kids) moved in, 3 (1 kid) were chosen`);
+    expect(residents === 3 && kids === 1 && genders === "gmw", `${residents} townspeople (${kids} kids, ${genders}) moved in, a woman, a man and a girl were chosen`);
     expect(after.blueprint === "house_garage", `the map should show the last choice (house_garage), shows ${after.blueprint}`);
   },
   { maxTicks: 3600, batch: BATCH, structure: BIG_FLOOR },

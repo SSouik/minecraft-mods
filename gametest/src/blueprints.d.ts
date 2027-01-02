@@ -40,6 +40,8 @@ export interface HouseColours {
 }
 export declare const DEFAULT_COLOURS: HouseColours;
 export declare function paintedBlueprint(bp: Blueprint, colours: HouseColours): Blueprint;
+/** The gender a townsperson look (minecraft:variant) shows (house-options.ts): m, w (grown-ups), b, g (kids). */
+export declare function genderOfVariant(variant: number): "m" | "w" | "b" | "g" | undefined;
 /** The biggest building a kit may build (columns x rows x layers), and a test hall exactly that big. */
 export declare const MAX_SIZE: { readonly cols: number; readonly rows: number; readonly layers: number };
 export declare const SELFTEST_BIG: Blueprint;
